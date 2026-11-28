@@ -107,7 +107,7 @@ export function marksToMarkdown(title: string, pdf: string, a: Annots, link: (pa
   const out = [`# ${title}`, '', `Resaltados de \`${pdf}\``, ''];
   for (const k of Object.keys(a.pages).map(Number).sort((x, y) => x - y)) {
     const p = a.pages[k]!;
-    const items = [...p.marks.filter((m) => m.text).map((m) => `> ${m.text}${m.kind !== 'highlight' ? ` _(${m.kind === 'underline' ? 'subrayado' : 'tachado'})_` : ''}`), ...p.notes.map((n) => `- 📝 ${n.text}`)];
+    const items = [...p.marks.filter((m) => m.text).map((m) => `> ${m.text.replace(/\r?\n/g, '\n> ')}${m.kind !== 'highlight' ? ` _(${m.kind === 'underline' ? 'subrayado' : 'tachado'})_` : ''}`), ...p.notes.map((n) => `- 📝 ${n.text}`)];
     if (!items.length) continue;
     out.push(`## [Página ${k}](${link(k)})`, '', ...items.flatMap((x) => [x, '']));
   }

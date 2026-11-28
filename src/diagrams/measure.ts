@@ -48,16 +48,24 @@ export function setMeasurer(m: Measurer | null): void { injected = m; cache.clea
 export function clearMeasureCache(): void { cache.clear(); }
 
 interface Piece { t: string; st: St }
-/** Quita `[[ ]]` y separa por `**`/`*` (alternan negrita/cursiva). */
-function pieces(text: string): Piece[] {
+/** Trozos con estilo, con la MISMA gramática que pinta la pantalla (`inline` de view.tsx): solo pares `**x**`, `*x*` y `[[nota]]`; un `*` suelto es texto. */
+export function pieces(text: string): Piece[] {
   const out: Piece[] = [];
-  let b = false, i = false;
-  for (const part of text.replace(/\[\[|\]\]/g, '').split(/(\*\*|\*)/)) {
-    if (part === '**') b = !b; else if (part === '*') i = !i;
-    else if (part) out.push({ t: part, st: ((b ? 'b' : '') + (i ? 'i' : '')) as St });
+  const re = /\*\*([^*]+)\*\*|\*([^*]+)\*|\[\[([^\]]+)\]\]/g;
+  let last = 0, m: RegExpExecArray | null;
+  const lit = (t: string) => { if (t) out.push({ t, st: '' }); };
+  while ((m = re.exec(text))) {
+    lit(text.slice(last, m.index));
+    if (m[1] !== undefined) out.push({ t: m[1], st: 'b' });
+    else if (m[2] !== undefined) out.push({ t: m[2], st: 'i' });
+    else out.push({ t: m[3]!, st: '' });
+    last = m.index + m[0].length;
   }
+  lit(text.slice(last));
   return out;
 }
+/** Texto tal como se ve, sin marcas. */
+export const plainText = (text: string) => pieces(text).map((p) => p.t).join('');
 
 function wrap(text: string, px: number, area: number, m: Measurer): { lines: string[]; widest: number } {
   const lines: string[] = [];

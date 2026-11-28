@@ -24,13 +24,19 @@ export async function fileOf(vault: FileSource, path: string): Promise<File> {
 export async function openPdfFile(file: Blob): Promise<{ doc: PDFDoc; destroy: () => Promise<void> }> {
   const lib = await pdfjs();
   const head = new Uint8Array(await file.slice(0, Math.min(file.size, RANGE_CHUNK)).arrayBuffer());
+  let onFail: (e: unknown) => void = () => {};
+  const failed = new Promise<never>((_, rej) => { onFail = rej; });
+  failed.catch(() => {}); // sin oyente tras abrir: no es un rechazo sin atender
+  let opened = false;
   const transport = new lib.PDFDataRangeTransport(file.size, head);
   transport.requestDataRange = (begin: number, end: number) => {
     perf.inc('rangeReads');
     perf.inc('rangeBytes', end - begin);
-    void file.slice(begin, end).arrayBuffer().then((b) => transport.onDataRange(begin, new Uint8Array(b)));
+    // si la lectura falla, pdf.js esperaría ese rango para siempre: se aborta y el error llega a quien abre
+    void file.slice(begin, end).arrayBuffer().then((b) => transport.onDataRange(begin, new Uint8Array(b))).catch((e) => { if (opened) return; onFail(e); void task.destroy(); });
   };
   const task = lib.getDocument({ range: transport, rangeChunkSize: RANGE_CHUNK, disableAutoFetch: true, disableStream: true });
-  const doc = countGetPage(await task.promise);
+  const doc = countGetPage(await Promise.race([task.promise, failed]));
+  opened = true;
   return { doc, destroy: () => task.destroy() };
 }

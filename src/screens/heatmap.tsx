@@ -40,7 +40,7 @@ export function Heatmap(props: { act: Map<string, DayAct>; today: string; byDeck
     for (let d = 0; d < 7; d++) {
       const day = addDays(wk, d);
       const n = values.get(day) ?? 0;
-      cells.push(<button type="button" class={`c${day > props.today ? ' future' : ''}${day === props.today ? ' today' : ''}`} data-l={lv(n)} style={{ gridColumn: w + 1 }} aria-label={`${day}: ${metric === 'cards' ? tn('plural.cards', n) : `${n} min`}`} onClick={() => setOpen(day)} />);
+      cells.push(<button type="button" class={`c${day > props.today ? ' future' : ''}${day === props.today ? ' today' : ''}`} data-l={lv(n)} style={{ gridColumn: w + 1 }} aria-label={`${day}: ${metric === 'cards' ? tn('plural.cards', n) : `${n} ${t('unit.min')}`}`} onClick={() => setOpen(day)} />);
     }
   }
   const a = open ? props.act.get(open) : null;
@@ -60,7 +60,7 @@ export function Heatmap(props: { act: Map<string, DayAct>; today: string; byDeck
           )}
         </div>
       </div>
-      <div class={`heat${full ? '' : ' prop'}`} ref={ref} role="grid" aria-label={t('heatmap.actividad_por_dia_hasta_end', { end: end })}>{cells}</div>
+      <div class={`heat${full ? '' : ' prop'}`} ref={ref} role="group" aria-label={t('heatmap.actividad_por_dia_hasta_end', { end: end })}>{cells}</div>
       <div class="row wrap" style={{ justifyContent: 'space-between', marginTop: '8px' }}>
         <span class="foot">{t('heatmap.dias_estudiados_daysstudied', { daysStudied: st.daysStudied })}{span ? ` (${Math.round((st.daysStudied / span) * 100)} %)` : ''}{' '}{t('heatmap.racha_mas_larga_longest_racha_actual', { longest: st.longest, current: st.current })}{st.todayCounts ? t('heatmap.hoy_ya_cuenta') : ''}</span>
         <span class="legend" aria-hidden="true">{t('heatmap.menos')} {[0, 1, 2, 3, 4].map((l) => <span class="c" data-l={l} />)}{' '}{t('design.mas')}</span>
@@ -70,9 +70,9 @@ export function Heatmap(props: { act: Map<string, DayAct>; today: string; byDeck
           <div class="stack-s">
             <div class="kv"><span class="k">{t('heatmap.tarjetas')}</span><span class="v">{a?.cards ?? 0}</span></div>
             <div class="kv"><span class="k">{t('heatmap.minutos_de_estudio')}</span><span class="v">{Math.round(studyMs(a ?? undefined) / 60000)}</span></div>
-            <div class="kv"><span class="k">{t('heatmap.enfoque_pomodoro')}</span><span class="v">{Math.round((a?.focusMs ?? 0) / 60000)} min</span></div>
-            <div class="kv"><span class="k">{t('calendar.simulacros')}</span><span class="v">{Math.round((a?.examMs ?? 0) / 60000)} min</span></div>
-            {props.byDeck?.(open).map(([d, n]) => <div class="kv"><span class="k">{d}</span><span class="v">{n}</span></div>)}
+            <div class="kv"><span class="k">{t('heatmap.enfoque_pomodoro')}</span><span class="v">{Math.round((a?.focusMs ?? 0) / 60000)} {t('unit.min')}</span></div>
+            <div class="kv"><span class="k">{t('calendar.simulacros')}</span><span class="v">{Math.round((a?.examMs ?? 0) / 60000)} {t('unit.min')}</span></div>
+            {props.byDeck?.(open).map(([d, n]) => <div class="kv"><span class="k" data-user-content>{d}</span><span class="v">{n}</span></div>)}
           </div>
         </Sheet>
       )}

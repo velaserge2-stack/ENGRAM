@@ -46,7 +46,7 @@ export function onScreen(r: WorldRect, v: View, W: number, H: number, margin = 2
 export function awakePanels(panels: WorldRect[], v: View, W: number, H: number, focus: string | null, max: number, margin = 200): Set<string> {
   const vis = panels.filter((r) => onScreen(r, v, W, H, margin));
   const order = [...vis.filter((r) => r.id !== focus), ...vis.filter((r) => r.id === focus)];
-  return new Set(order.slice(-max).map((r) => r.id));
+  return new Set((max > 0 ? order.slice(-max) : []).map((r) => r.id));
 }
 /** Por debajo de este zoom los paneles se dibujan como tarjeta ligera (icono y título). */
 export const LITE_ZOOM = 0.35;

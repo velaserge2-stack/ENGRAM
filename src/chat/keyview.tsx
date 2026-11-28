@@ -53,8 +53,11 @@ export function KeyView(p: { onBack: () => void; onChange: () => void }) {
 
   const choose = (k: KeyEntry) => {
     if (!usable(k, now)) return;
-    if (k.id !== keys[0]?.id) {
-      const next = { v: 1 as const, keys: [k, ...keys.filter((x) => x.id !== k.id)] };
+    const fresh = loadKeys(); // se relee: la sesión pudo invalidar claves o Ajustes cambiarlas desde que se abrió la vista
+    const kf = fresh.keys.find((x) => x.id === k.id);
+    if (!kf || !usable(kf, now)) { setStore(fresh); return; }
+    if (kf.id !== fresh.keys[0]?.id) {
+      const next = { ...fresh, keys: [kf, ...fresh.keys.filter((x) => x.id !== k.id)] };
       saveKeys(next); setStore(next); p.onChange();
     }
     setLive(t('dock.ahora', { alias: k.alias }));

@@ -157,7 +157,7 @@ export function AdaptiveTile(props: { exams: Exam[] }) {
   const col = app.col;
   const gp = { newPerDay: s.newPerDay, reviewLimit: s.reviewLimit, tz: s.timeZone, dayStartHour: s.dayStartHour };
   const now = minute();
-  const goals = useDeferred(() => (col ? cached.smartNewGoals(col, props.exams, now, gp) : []), [col, props.exams, app.tick, now, s.newPerDay, s.reviewLimit], true);
+  const goals = useDeferred(() => (col ? cached.smartNewGoals(col, props.exams, now, gp) : []), [col, props.exams, app.tick, now, s.newPerDay, s.reviewLimit, s.timeZone, s.dayStartHour], true);
   const shown = (goals ?? []).filter((g) => g.newLeft > 0).slice(0, 6);
   return (
     <section class="glass panel stack-s" aria-label={t('analitica.objetivos_hoy')}>

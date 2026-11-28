@@ -15,13 +15,14 @@ export interface ParsedDoc {
   errors: string[];
 }
 
+const ESC: Record<string, string> = { n: '\n', t: '\t', r: '\r', b: '\b', f: '\f' };
 function scalar(raw: string): FMValue {
   const s = raw.trim();
   if (s === '' || s === '~' || s === 'null') return null;
   if ((s.startsWith('"') && s.endsWith('"') && s.length >= 2) || (s.startsWith("'") && s.endsWith("'") && s.length >= 2)) {
     const inner = s.slice(1, -1);
     // una sola pasada (si no, «\\\\» se duplica en cada ida y vuelta); las demás secuencias quedan tal cual
-    return s[0] === '"' ? inner.replace(/\\(["\\nt])/g, (_, c: string) => (c === 'n' ? '\n' : c === 't' ? '\t' : c)) : inner.replace(/''/g, "'");
+    return s[0] === '"' ? inner.replace(/\\(["\\ntrbf]|u[0-9a-fA-F]{4})/g, (_, c: string) => (c.length > 1 ? String.fromCharCode(parseInt(c.slice(1), 16)) : ESC[c] ?? c)) : inner.replace(/''/g, "'");
   }
   if (s === 'true') return true;
   if (s === 'false') return false;
@@ -103,7 +104,7 @@ function fmt(v: FMValue): string {
   if (typeof v === 'string') {
     // sin comillas solo si se vuelve a leer igual: no vacío, no empieza con «#» (comentario en YAML), ni
     // palabra reservada ni número canónico («1.0» y «007» se leen como texto: van sin comillas)
-    const plain = v !== '' && /^[\w\-áéíóúñÁÉÍÓÚÑü #/.]*$/.test(v) && v.trim() === v && !v.startsWith('#') && !/^(true|false|null|~)$/.test(v) && !(/^-?\d+(\.\d+)?$/.test(v) && String(Number(v)) === v);
+    const plain = v !== '' && /^[\w\-áéíóúñÁÉÍÓÚÑü #/.]*$/.test(v) && v.trim() === v && !v.startsWith('#') && !/\s#/.test(v) && !/^(true|false|null|~)$/.test(v) && !(/^-?\d+(\.\d+)?$/.test(v) && String(Number(v)) === v);
     return plain ? v : JSON.stringify(v);
   }
   return String(v);

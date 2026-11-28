@@ -7,7 +7,7 @@ import { ambient, onAudioError, player } from '../lib/ambient';
 import { fadeGain, sleepAt, SOUNDS, type SoundId } from '../lib/noise';
 import type { Settings } from '../lib/settings';
 import { useApp, useAsync } from '../state';
-import { mediaUrl } from '../ui/background';
+import { acquireMediaUrl, releaseMediaUrl } from '../ui/background';
 import { Group, Row, Segmented, Switch } from '../ui/kit';
 import { walk } from '../vault/util';
 
@@ -66,6 +66,40 @@ export function AmbientController() {
   return null;
 }
 
+/** Préstamos de la lista en reproducción: se devuelven al cambiar de lista (no al cerrar el panel: la música sigue). */
+let held: string[] = [];
+
+const durCache = new Map<string, number>();
+let durChain: Promise<unknown> = Promise.resolve();
+/** Duración de una pista: metadatos leídos de una en una, con el préstamo devuelto enseguida. */
+function TrackDur(p: { path: string }) {
+  const app = useApp();
+  const [d, setD] = useState(durCache.get(p.path) ?? 0);
+  useEffect(() => {
+    if (durCache.has(p.path)) return setD(durCache.get(p.path)!);
+    let gone = false;
+    durChain = durChain.then(async () => {
+      if (gone) return;
+      const url = await acquireMediaUrl(app.vault, p.path).catch(() => null);
+      if (!url) return releaseMediaUrl(p.path); // el préstamo se cuenta aunque no haya URL
+      const secs = await new Promise<number>((ok) => {
+        const a = new Audio();
+        const end = (n: number) => { a.removeAttribute('src'); a.load(); ok(n); };
+        a.preload = 'metadata';
+        a.onloadedmetadata = () => end(isFinite(a.duration) ? a.duration : 0);
+        a.onerror = () => end(0);
+        setTimeout(() => end(0), 4000);
+        a.src = url;
+      });
+      releaseMediaUrl(p.path);
+      durCache.set(p.path, secs);
+      if (!gone) setD(secs);
+    }).catch(() => {});
+    return () => { gone = true; };
+  }, [p.path]);
+  return <span class="v num">{d > 0 ? `${Math.floor(d / 60)}:${String(Math.floor(d % 60)).padStart(2, '0')}` : ''}</span>;
+}
+
 const label = (id: SoundId) => t(`ambient.s_${id}`);
 
 /** Mini reproductor (panel pequeño, panel del lienzo o hoja). */
@@ -81,11 +115,13 @@ export function AmbientPlayer() {
     ambient.setLevels(levels);
   };
   const { data: tracks } = useAsync(async () => (await walk(app.vault, MUSIC_DIR)).filter((f) => /\.(mp3|m4a|aac|wav|ogg)$/i.test(f.name)).map((f) => ({ path: f.path, title: f.name.replace(/\.[^.]+$/, '') })), [app.version, app.notesVersion]);
-  const [dur, setDur] = useState<Record<string, number>>({});
   const playList = async (start: number) => {
     player.prime(); // en el mismo toque, antes de leer los archivos (Safari)
-    const list = await Promise.all((tracks ?? []).map(async (x) => ({ ...x, url: (await mediaUrl(app.vault, x.path)) ?? '' })));
+    const old = held;
+    held = (tracks ?? []).map((x) => x.path);
+    const list = await Promise.all((tracks ?? []).map(async (x) => ({ ...x, url: (await acquireMediaUrl(app.vault, x.path)) ?? '' })));
     player.play(list, start, { shuffle: s.shuffle, loop: s.loop });
+    old.forEach(releaseMediaUrl);
   };
   const [, bump] = useState(0);
   const choose = (c: SleepChoice) => { sleep.choice = c; sleep.at = sleepAt(Date.now(), c, app.pomo.state); bump((n) => n + 1); if (c === 'pomodoro' && sleep.at === null) app.toast(t('ambient.sin_pomodoro')); };
@@ -109,7 +145,7 @@ export function AmbientPlayer() {
         ))}
       </Group>
       <Group title={t('ambient.apagado')}>
-        <div class="row-i"><Segmented label={t('ambient.apagado')} value={String(sleep.choice) as string} onChange={(v) => choose((v === 'pomodoro' ? 'pomodoro' : Number(v)) as SleepChoice)} options={[['0', t('ambient.sin_temporizador')], ['15', '15 min'], ['30', '30 min'], ['60', '60 min'], ['pomodoro', t('ambient.al_terminar_pomodoro')]]} /></div>
+        <div class="row-i"><Segmented label={t('ambient.apagado')} value={String(sleep.choice) as string} onChange={(v) => choose((v === 'pomodoro' ? 'pomodoro' : Number(v)) as SleepChoice)} options={[['0', t('ambient.sin_temporizador')], ['15', `15 ${t('unit.min')}`], ['30', `30 ${t('unit.min')}`], ['60', `60 ${t('unit.min')}`], ['pomodoro', t('ambient.al_terminar_pomodoro')]]} /></div>
         {left !== null && <Row k={t('ambient.se_apaga_en', { n: left })} />}
       </Group>
       <Group title={t('ambient.opciones')} footer={t('ambient.limites_safari')}>
@@ -122,9 +158,23 @@ export function AmbientPlayer() {
           <label class="btn small"><Upload size={16} />{' '}{t('ambient.importar_audio')}
             <input type="file" accept="audio/*,.mp3,.m4a,.wav" multiple hidden onChange={async (e) => {
               const files = [...((e.target as HTMLInputElement).files ?? [])];
-              for (const f of files) await app.vault.write(`${MUSIC_DIR}/${f.name.replace(/[\\/:*?"<>|#]+/g, '_')}`, new Uint8Array(await f.arrayBuffer()));
+              (e.target as HTMLInputElement).value = '';
+              const taken = new Set((tracks ?? []).map((x) => x.path.toLowerCase()));
+              let n = 0;
+              try {
+                for (const f of files) {
+                  const clean = f.name.replace(/[\\/:*?"<>|#]+/g, '_');
+                  const dot = clean.lastIndexOf('.');
+                  const [base, ext] = dot > 0 ? [clean.slice(0, dot), clean.slice(dot)] : [clean, ''];
+                  let path = `${MUSIC_DIR}/${clean}`;
+                  for (let k = 2; taken.has(path.toLowerCase()); k++) path = `${MUSIC_DIR}/${base} (${k})${ext}`;
+                  taken.add(path.toLowerCase());
+                  await app.vault.write(path, new Uint8Array(await f.arrayBuffer()));
+                  n++;
+                }
+              } catch (err) { app.toast(t('app.error_de_almacenamiento', { e: err instanceof Error ? err.message : String(err) })); }
               app.changed();
-              app.toast(t('ambient.n_pistas', { n: files.length }));
+              app.toast(t('ambient.n_pistas', { n }));
             }} />
           </label>
           <button type="button" class="btn small icon" aria-label={t('ambient.anterior')} disabled={!player.current} onClick={() => player.prev()}><SkipBack size={16} /></button>
@@ -136,33 +186,16 @@ export function AmbientPlayer() {
         {tracks?.map((x, i) => (
           <button type="button" class="row-i tap track" aria-current={player.current?.path === x.path ? 'true' : undefined} onClick={() => void playList(i)}>
             <Music size={16} aria-hidden="true" /><span class="k ellipsis" data-user-content>{x.title}</span>
-            <span class="v num">{dur[x.path] ? `${Math.floor(dur[x.path]! / 60)}:${String(Math.round(dur[x.path]! % 60)).padStart(2, '0')}` : <Duration path={x.path} onDur={(d) => setDur((m) => ({ ...m, [x.path]: d }))} />}</span>
+            <TrackDur path={x.path} />
           </button>
         ))}
         <Row k={t('ambient.app_de_musica')} sub={t('ambient.app_de_musica_sub')}>
           <input class="input" style={{ width: '180px' }} value={s.musicUrl} placeholder="https://…" aria-label={t('ambient.enlace_app')} onChange={(e) => set({ musicUrl: (e.target as HTMLInputElement).value.trim() })} />
-          {/^[a-z][a-z0-9+.-]*:\/\//i.test(s.musicUrl) && <a class="btn small" href={s.musicUrl} target="_blank" rel="noopener noreferrer"><ExternalLink size={14} />{' '}{t('ambient.abrir')}</a>}
+          {/^https?:\/\/[^\s]+$/i.test(s.musicUrl) && <a class="btn small" href={s.musicUrl} target="_blank" rel="noopener noreferrer"><ExternalLink size={14} />{' '}{t('ambient.abrir')}</a>}
         </Row>
       </Group>
     </div>
   );
-}
-
-/** Duración leída de los metadatos del archivo (sin reproducir). */
-function Duration(p: { path: string; onDur: (s: number) => void }) {
-  const app = useApp();
-  useEffect(() => {
-    let alive = true;
-    void mediaUrl(app.vault, p.path).then((url) => {
-      if (!url || !alive) return;
-      const a = new Audio();
-      a.preload = 'metadata';
-      a.onloadedmetadata = () => alive && Number.isFinite(a.duration) && p.onDur(a.duration);
-      a.src = url;
-    });
-    return () => { alive = false; };
-  }, [p.path]);
-  return <>—</>;
 }
 
 /**

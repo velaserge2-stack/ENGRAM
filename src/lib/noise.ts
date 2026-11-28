@@ -140,8 +140,11 @@ export function wav(samples: Float32Array, rate: number): Uint8Array {
 /** Mezcla de varios sonidos con su volumen (0–1), recortada a [-1, 1]. */
 export function mix(levels: Partial<Record<SoundId, number>>, seconds: number, rate: number): Float32Array {
   let out: Float32Array | null = null;
+  // la suma de volúmenes no pasa de 1: así la mezcla no se recorta (distorsión)
+  const total = SOUNDS.reduce((n, id) => n + Math.max(0, levels[id] ?? 0), 0);
+  const norm = Math.max(1, total);
   for (const id of SOUNDS) {
-    const g = levels[id] ?? 0;
+    const g = (levels[id] ?? 0) / norm;
     if (!(g > 0)) continue;
     const x = generate(id, seconds, rate);
     out ??= new Float32Array(x.length);

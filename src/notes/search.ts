@@ -78,7 +78,9 @@ export function findHits(text: string, q: string): Hit[] {
       hits.push({ start: map[i]!, end: map[i + term.length]! });
     }
   }
-  return hits.sort((a, b) => a.start - b.start).filter((h, i, a) => !i || h.start >= a[i - 1]!.end);
+  const out: Hit[] = [];
+  for (const h of hits.sort((a, b) => a.start - b.start)) if (!out.length || h.start >= out[out.length - 1]!.end) out.push(h); // contra el último conservado
+  return out;
 }
 
 /** Fragmento alrededor de la primera coincidencia, dividido en trozos normales y resaltados. */

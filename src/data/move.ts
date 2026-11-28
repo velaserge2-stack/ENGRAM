@@ -10,6 +10,7 @@
  * Cada operación devuelve un registro para deshacerla (movimientos inversos y textos previos).
  */
 import { newId, noteIdOf, parseDeck } from '../cards/parse';
+import { noteStore } from '../notes/store';
 import { parseFrontmatter, setKeys } from '../lib/frontmatter';
 import { fromICS, toICS } from '../lib/ics';
 import { makeUri, parseUri } from '../lib/links';
@@ -140,7 +141,10 @@ export function removeBlock(text: string, id: string): string {
   if (!n) return text;
   const lines = doc.body.split(/\r?\n/);
   lines.splice(n.line, n.endLine - n.line + 1);
-  return head + lines.join('\n').replace(/\n{3,}/g, '\n\n');
+  // solo se junta el hueco que dejó el bloque (dos líneas en blanco seguidas en su sitio); el resto del texto queda tal cual
+  const i = n.line;
+  if (i > 0 && i < lines.length && !lines[i - 1]!.trim() && !lines[i]!.trim()) lines.splice(i, 1);
+  return head + lines.join(doc.body.includes('\r\n') ? '\r\n' : '\n');
 }
 
 /** Cambia el nombre visible (`deck:`) de un archivo de mazo. */
@@ -159,7 +163,7 @@ export function moveDeck(vault: VaultAdapter, col: Collection, d: Deck, folder: 
 async function moveDeckIn(vault: VaultAdapter, col: Collection, d: Deck, folder: string, clash: Clash, log: Undo): Promise<Undo> {
   if (!canMoveTo(d, folder) || folder === d.folder) return log;
   const subs = withSubdecks(col, d).slice(1);
-  const oldSub = `${dirOf(d.folder)}/${d.name}`;
+  const oldSub = d.path.slice(0, -3); // la carpeta de los submazos sigue el nombre del ARCHIVO, no el `deck:` (como `withSubdecks`)
   const other = clashOf(col, d, folder);
   let name = d.name;
   let moved = other?.path ?? '';
@@ -180,7 +184,7 @@ async function moveDeckIn(vault: VaultAdapter, col: Collection, d: Deck, folder:
     moved = to;
   }
   const newFull = folder ? `${folder}/${name}` : name;
-  const newSub = `${dirOf(folder)}/${name}`;
+  const newSub = moved.slice(0, -3);
   const paths: [string, string][] = [[d.path, moved]];
   // submazos: archivo por archivo (si ya hay uno igual en la carpeta del destino, «(2)»)
   for (const s of subs) {
@@ -196,8 +200,12 @@ async function moveDeckIn(vault: VaultAdapter, col: Collection, d: Deck, folder:
     paths.push([s.path, to]);
   }
   if (subs.length && (await vault.exists(oldSub)) && !(await walk(vault, oldSub)).length) await vault.remove(oldSub);
-  await rewriteDeckRefs(vault, log, [[d.full, newFull]], paths);
-  await rewriteSpaces(vault, log, spaceFix([[d.full, newFull]], paths));
+  // los submazos cuelgan de la carpeta del archivo: si difiere del nombre visible, su jerarquía también cambia
+  const names: [string, string][] = [[d.full, newFull]];
+  const [oldRel, newRel] = [oldSub.slice('decks/'.length), newSub.slice('decks/'.length)];
+  if (subs.length && oldRel !== d.full && oldRel !== newRel) names.push([oldRel, newRel]);
+  await rewriteDeckRefs(vault, log, names, paths);
+  await rewriteSpaces(vault, log, spaceFix(names, paths));
   return log;
 }
 
@@ -226,15 +234,32 @@ export type IdClash = 'skip' | 'duplicate';
  * `skip` la deja donde está; `duplicate` copia la nota con un ID nuevo (sin historial) y
  * deja el original.
  */
-export function moveCards(vault: VaultAdapter, col: Collection, cids: string[], target: Deck, onClash: IdClash = 'skip'): Promise<{ undo: Undo; moved: number; skipped: number; duplicated: number }> {
-  return batch(vault, (tx) => moveCardsIn(tx, col, cids, target, onClash)); // destino y orígenes en un solo diario: todo o nada
+export async function moveCards(vault: VaultAdapter, col: Collection, cids: string[], target: Deck, onClash: IdClash = 'skip'): Promise<{ undo: Undo; moved: number; skipped: number; duplicated: number }> {
+  // mazos abiertos en un editor: lo pendiente se guarda ya (el disco = el documento) y, al terminar, el editor recibe el texto nuevo
+  // (si no, su siguiente guardado deshace el movimiento o pierde la tarjeta)
+  await Promise.all(col.decks.map((d) => noteStore.flush(d.path)));
+  const texts = new Map<string, { base: string; x: string; edit: (t: string) => string }>();
+  const r = await batch(vault, (tx) => moveCardsIn(tx, col, cids, target, onClash, texts)); // destino y orígenes en un solo diario: todo o nada
+  for (const [p, { base, x, edit }] of texts) {
+    const now = noteStore.peek(p);
+    if (now === null) continue;
+    // lo tecleado mientras corría el lote no se pisa: el movimiento se aplica sobre el texto actual
+    noteStore.set(vault, p, now === base ? x : edit(now));
+    await noteStore.flush(p);
+  }
+  return r;
 }
-async function moveCardsIn(vault: VaultAdapter, col: Collection, cids: string[], target: Deck, onClash: IdClash): Promise<{ undo: Undo; moved: number; skipped: number; duplicated: number }> {
+async function moveCardsIn(vault: VaultAdapter, col: Collection, cids: string[], target: Deck, onClash: IdClash, texts: Map<string, { base: string; x: string; edit: (t: string) => string }>): Promise<{ undo: Undo; moved: number; skipped: number; duplicated: number }> {
   const log: Undo = [];
   const ids = [...new Set(cids.map(noteIdOf))];
-  let dest = await readTextOr(vault, target.path, '');
+  const cur = async (p: string) => noteStore.peek(p) ?? (await readTextOr(vault, p, ''));
+  let dest = await cur(target.path);
+  const destBase = dest;
+  const adds: string[] = [];
   const destIds = new Set(parseDeck(dest).notes.map((n) => n.id));
-  const taken = new Set<string>([...col.byCid.keys()].map(noteIdOf));
+  // también los IDs del historial y de notas con errores (como `appendCard`): un ID nuevo no hereda el FSRS de otra tarjeta
+  const taken = new Set<string>([...col.byCid.keys(), ...col.log.map((e) => e.id)].map(noteIdOf));
+  for (const d of col.decks) for (const n of d.notes) if (n.id) taken.add(n.id);
   const bySource = new Map<string, string[]>();
   let moved = 0, skipped = 0, duplicated = 0;
   for (const id of ids) {
@@ -245,7 +270,8 @@ async function moveCardsIn(vault: VaultAdapter, col: Collection, cids: string[],
       const raw = src.notes.find((n) => n.id === id)!.raw.replace(/\s*\^[A-Za-z0-9_-]+\s*$/, '');
       const nid = newId(taken);
       taken.add(nid);
-      dest = `${dest.replace(/\s*$/, '')}\n\n${raw.trim()} ^${nid}\n`;
+      adds.push(`${raw.trim()} ^${nid}\n`);
+      dest = `${dest.replace(/\s*$/, '')}\n\n${adds[adds.length - 1]}`;
       duplicated++;
       continue;
     }
@@ -253,21 +279,25 @@ async function moveCardsIn(vault: VaultAdapter, col: Collection, cids: string[],
   }
   // primero se calcula todo; se escribe el DESTINO antes que los orígenes: un fallo a mitad deja
   // la tarjeta duplicada (aviso de ID repetido), nunca en ningún archivo. Y se deshace lo escrito.
-  const sources: [string, string][] = [];
+  const sources: [string, string, string, string[]][] = [];
   for (const [path, list] of bySource) {
-    let text = await readTextOr(vault, path, '');
+    const base = await cur(path);
+    let text = base;
+    const gone: string[] = [];
     for (const id of list) {
       const n = parseDeck(text).notes.find((x) => x.id === id);
       if (!n) continue;
-      dest = `${dest.replace(/\s*$/, '')}\n\n${n.raw.trim()}\n`;
+      adds.push(`${n.raw.trim()}\n`);
+      dest = `${dest.replace(/\s*$/, '')}\n\n${adds[adds.length - 1]}`;
       text = removeBlock(text, id);
+      gone.push(id);
       moved++;
     }
-    sources.push([path, text]);
+    sources.push([path, text, base, gone]);
   }
   try {
-    if (moved || duplicated) await write(vault, log, target.path, dest);
-    for (const [path, text] of sources) await write(vault, log, path, text);
+    if (moved || duplicated) (await write(vault, log, target.path, dest), texts.set(target.path, { base: destBase, x: dest, edit: (t) => adds.reduce((a, c) => `${a.replace(/\s*$/, '')}\n\n${c}`, t) }));
+    for (const [path, text, base, gone] of sources) (await write(vault, log, path, text), texts.set(path, { base, x: text, edit: (t) => gone.reduce(removeBlock, t) }));
   } catch (e) {
     await undoMove(vault, log).catch(() => {});
     throw e;

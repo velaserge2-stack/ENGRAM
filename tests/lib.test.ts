@@ -36,14 +36,14 @@ describe('días con corte a las 4:00', () => {
 });
 
 describe('ajustes', () => {
-  it('mezcla con valores por defecto y descarta tipos erróneos', () => {
+  it('mezcla con valores por defecto y descarta tipos erróneos y conserva claves desconocidas', () => {
     const s = mergeSettings({ glass: 500, textScale: 'grande', glassMode: 'dark', lastExportAt: 5, extra: 1, pomo: { work: 50 } });
     expect(s.glass).toBe(100);
     expect(s.textScale).toBe(1);
     expect(s.glassMode).toBe('dark');
     expect(s.pomo).toEqual({ work: 50, short: 5, long: 15, every: 4, sound: true });
     expect(s.lastExportAt).toBe(5);
-    expect('extra' in s).toBe(false);
+    expect((s as unknown as { extra?: number }).extra).toBe(1); // las claves desconocidas se conservan
   });
   it('aviso de respaldo', () => {
     const DAY = 86_400_000;

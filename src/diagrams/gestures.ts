@@ -101,13 +101,21 @@ export const hitHandle = (b: Box, p: Pt, k: number) => {
 
 // --- Flechas: el trazo del acomodo (`M`, `L`, `C`) como polilínea muestreada ---
 export function pathPoints(d: string): Pt[] {
-  const tk = d.match(/[MLC]|-?\d+(?:\.\d+)?/g) ?? [];
+  const tk = d.match(/[MLCQ]|-?\d+(?:\.\d+)?/g) ?? [];
   const out: Pt[] = [];
   let cmd = '';
   for (let i = 0; i < tk.length;) {
-    if (/[MLC]/.test(tk[i]!)) { cmd = tk[i++]!; continue; }
+    if (/[MLCQ]/.test(tk[i]!)) { cmd = tk[i++]!; continue; }
     const n = (j: number) => Number(tk[i + j]);
-    if (cmd === 'C') {
+    if (cmd === 'Q') { // cuadrática (esquinas redondeadas de las rutas ortogonales)
+      if (i + 3 >= tk.length || !out.length) break;
+      const p0 = out[out.length - 1]!, c = { x: n(0), y: n(1) }, p2 = { x: n(2), y: n(3) };
+      for (let s = 1; s <= 4; s++) {
+        const t = s / 4, u = 1 - t;
+        out.push({ x: u * u * p0.x + 2 * u * t * c.x + t * t * p2.x, y: u * u * p0.y + 2 * u * t * c.y + t * t * p2.y });
+      }
+      i += 4;
+    } else if (cmd === 'C') {
       if (i + 5 >= tk.length || !out.length) break;
       const p0 = out[out.length - 1]!, c1 = { x: n(0), y: n(1) }, c2 = { x: n(2), y: n(3) }, p3 = { x: n(4), y: n(5) };
       for (let s = 1; s <= 8; s++) {

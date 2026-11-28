@@ -1,3 +1,5 @@
+import { escapeMarkers } from './mdsafe';
+
 /** CSV/TSV mínimo con comillas (RFC 4180). Detecta el separador por la primera línea. */
 export function parseCSV(text: string): string[][] {
   const src = text.replace(/^﻿/, '');
@@ -52,7 +54,8 @@ export function guessMapping(rows: string[][]): CsvMapping {
   };
 }
 
-const flat = (s: string) => s.replace(/\r?\n\s*\r?\n/g, '\n').trim();
+/** Celda → texto de tarjeta: sin líneas que parezcan marcas (`Q::`, `# `…) ni comentarios HTML. */
+const flat = (s: string) => escapeMarkers(s.replace(/\r?\n\s*\r?\n/g, '\n').trim().replace(/<!--/g, '&lt;!--'));
 
 /** Filas → bloques de tarjeta (sin ID; se añaden al guardar). */
 export function rowsToBlocks(rows: string[][], m: CsvMapping): { block: string; error: string | null }[] {
@@ -61,7 +64,7 @@ export function rowsToBlocks(rows: string[][], m: CsvMapping): { block: string; 
     const back = flat(m.back >= 0 ? (r[m.back] ?? '') : '');
     const type = (m.type >= 0 ? r[m.type] ?? '' : '').trim().toLowerCase();
     const img = m.image >= 0 && r[m.image]?.trim() ? `\n![[${r[m.image]!.trim()}]]` : '';
-    const tags = m.tags >= 0 && r[m.tags]?.trim() ? ` <!-- tags: ${r[m.tags]!.trim()} -->` : '';
+    const tags = m.tags >= 0 && r[m.tags]?.trim() ? ` <!-- tags: ${r[m.tags]!.replace(/\s+/g, ' ').replace(/<!--|-->/g, '').trim()} -->` : '';
     if (!front) return { block: '', error: 'Fila sin pregunta' };
     if (type.startsWith('cloze') || /\{\{c\d+::/.test(front)) return { block: `Cloze: ${front}${img}${tags}`, error: /\{\{c\d+::/.test(front) ? null : 'Cloze sin huecos' };
     if (!back) return { block: `Q:: ${front}${img}\nA:: `, error: 'Fila sin respuesta' };

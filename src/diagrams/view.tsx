@@ -5,7 +5,7 @@ import type { ComponentChildren, JSX } from 'preact';
 import { t } from '../i18n';
 import { parseDiagram, readBackdrop } from './parse';
 import { layoutLayered, layoutTree, type SizeMap } from './layout';
-import { clearMeasureCache, MAX_TEXT, measureDoc, type Measured } from './measure';
+import { clearMeasureCache, MAX_TEXT, measureDoc, plainText, type Measured } from './measure';
 import { edgeGeometry, type EdgeGeo } from './edges';
 import type { Backdrop, DiagramDoc, DiagramEdge, DiagramKind, DiagramNode, EdgeEnd, Layout } from './types';
 import './diagram.css';
@@ -36,7 +36,7 @@ export function inline(src: string): ComponentChildren[] {
   return out;
 }
 
-const plain = (s: string) => s.replace(/\*\*|\*|\[\[|\]\]/g, '');
+const plain = plainText;
 
 export interface Model { doc: DiagramDoc; layout: Layout | null; tooBig: boolean; measured: Map<string, Measured>; backdrop: Backdrop }
 

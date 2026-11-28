@@ -211,7 +211,7 @@ export function Study(props: { filter: string | null; embedded?: boolean }) {
           <button type="button" class="btn small" onClick={async () => { await stateOp(app.vault, col, [entry.ref.cid], 'suspend', params); done.add(entry.ref.cid); setCur(null); }}>{tr('decks.suspender')}</button>
         </div>
       )}
-      <article class="study-card glass strong" aria-live="polite" key={entry.ref.cid}>
+      <article class="study-card glass strong" aria-live="polite" key={`${entry.ref.cid}:${count}`}>
         {entry.ref.note.origin === 'ia' && <span class="chip" style={{ alignSelf: 'flex-start' }}>{tr('notes.origen_ia')}</span>}
         {(marks[entry.ref.cid]?.mark || marks[entry.ref.cid]?.flag) && <span class="row" style={{ gap: '6px' }}>{marks[entry.ref.cid]?.mark && <span class="chip">★ {tr('keys.marcada')}</span>}{marks[entry.ref.cid]?.flag && <span class="chip">⚑ {tr('keys.no_la_se')}</span>}</span>}
         <CardView card={entry.ref} revealed={revealed} onReveal={() => setRevealed(true)} onSuggest={setSuggest} startedAt={started} seed={seed.current + entry.ref.cid} />

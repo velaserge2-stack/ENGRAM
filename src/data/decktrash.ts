@@ -9,6 +9,7 @@
  */
 import type { Collection, Deck } from './collection';
 import { withSuffix } from '../vault/paths';
+import { batch } from '../vault/safe';
 import type { VaultAdapter } from '../vault/types';
 import { readTextOr, walk } from '../vault/util';
 
@@ -45,8 +46,11 @@ export async function trashDecks(vault: VaultAdapter, col: Collection, decks: De
   for (let n = 2; await vault.exists(`${DECK_TRASH}/${id}`); n++) id = `${now.toString(36)}-${n}`;
   const entry: TrashEntry = { id, deletedAt: now, decks: decks.map((d) => ({ path: d.path, name: d.full })), ...trashPlan(col, decks) };
   // primero el meta: si la app se cierra a medias, la papelera sabe qué había
-  await vault.write(`${DECK_TRASH}/${id}/meta.json`, JSON.stringify(entry, null, 1));
-  for (const d of decks) await vault.move(d.path, `${DECK_TRASH}/${id}/${d.path}`);
+  // en un lote: un fallo a medias no deja parte del árbol en la papelera con un meta que lista todo
+  await batch(vault, async (tx) => {
+    await tx.write(`${DECK_TRASH}/${id}/meta.json`, JSON.stringify(entry, null, 1));
+    for (const d of decks) await tx.move(d.path, `${DECK_TRASH}/${id}/${d.path}`);
+  });
   return entry;
 }
 

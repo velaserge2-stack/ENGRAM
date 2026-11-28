@@ -26,6 +26,8 @@ export class Batch implements VaultAdapter {
   readonly st = new Map<string, Staged>();
   /** Carpetas borradas: se quitan al final solo si quedan sin archivos. */
   readonly dirsGone = new Set<string>();
+  /** Lo leído del disco (primera lectura por ruta): `SafeVault.batch` lo re-verifica dentro del bloqueo antes de confirmar. */
+  readonly seen = new Map<string, { size: number; hash: string }>();
   private movedCount = 0;
 
   constructor(readonly raw: VaultAdapter) {
@@ -73,9 +75,14 @@ export class Batch implements VaultAdapter {
     const p = normalizePath(path);
     const s = this.st.get(p);
     if (s?.k === 'data') return s.data instanceof Uint8Array ? s.data.slice() : new Uint8Array(await (s.load ? await s.load() : s.data).arrayBuffer());
-    if (s?.k === 'moved') return this.raw.read(s.src);
+    if (s?.k === 'moved') return this.seeing(s.src);
     if (s?.k === 'gone' || this.hidden(p)) throw notFound(p);
-    return this.raw.read(p);
+    return this.seeing(p);
+  }
+  private async seeing(p: string): Promise<Uint8Array> {
+    const b = await this.raw.read(p);
+    if (!this.seen.has(p)) this.seen.set(p, { size: b.length, hash: checksum(b) });
+    return b;
   }
 
   async stat(path: string): Promise<FileStat | null> {

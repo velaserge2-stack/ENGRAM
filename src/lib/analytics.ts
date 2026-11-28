@@ -290,13 +290,17 @@ function memo<T>(col: Collection, name: string, extra: string, f: () => T): T {
   m.set(name, { key, v });
   return v;
 }
+// mover una tarjeta de mazo recrea `byCid`: su identidad entra en la clave de lo que depende del mazo
+let mapSeq = 0;
+const mapIds = new WeakMap<object, number>();
+const mapSig = (col: Collection) => { let i = mapIds.get(col.byCid); if (i === undefined) mapIds.set(col.byCid, (i = ++mapSeq)); return `${i}:${col.byCid.size}`; };
 const pk = (p: SrsParams) => JSON.stringify([p.retention, p.learningSteps, p.relearningSteps, p.maxInterval, p.w, p.fuzz]);
 const attKey = (a: AttemptLike[]) => `${a.length}:${a.reduce((n, x) => n + (x.finishedAt ?? 0), 0)}`;
 export const cached = {
   weaknesses: (col: Collection, now: number) => memo(col, 'weak', `${now}`, () => weaknesses(col, now)),
   masteryTree: (col: Collection, now: number, p: SrsParams) => memo(col, 'tree', `${now}|${pk(p)}`, () => masteryTree(col, now, p)),
   forecastRetention: (col: Collection, now: number, hz: number[], p: SrsParams) => memo(col, 'fc', `${now}|${hz}|${pk(p)}`, () => forecastRetention(col, now, hz, p)),
-  relapses: (col: Collection) => memo(col, 'rel', '', () => relapses(col)),
-  confusions: (col: Collection, at: AttemptLike[] = []) => memo(col, 'conf', attKey(at), () => confusions(col, at)),
+  relapses: (col: Collection) => memo(col, 'rel', mapSig(col), () => relapses(col)),
+  confusions: (col: Collection, at: AttemptLike[] = []) => memo(col, 'conf', `${attKey(at)}|${mapSig(col)}`, () => confusions(col, at)),
   smartNewGoals: (col: Collection, exams: Exam[], now: number, p: GoalParams) => memo(col, 'goals', `${now}|${JSON.stringify(exams)}|${JSON.stringify(p)}`, () => smartNewGoals(col, exams, now, p)),
 };

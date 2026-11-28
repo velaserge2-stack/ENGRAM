@@ -39,11 +39,11 @@ export function parseSticky(path: string, text: string): Sticky {
   const rest: Frontmatter = {};
   for (const [k, v] of Object.entries(d)) if (!KNOWN.includes(k)) rest[k] = v;
   const color = typeof d.color === 'string' && (COLORS as readonly string[]).includes(d.color) ? (d.color as StickyColor) : null;
-  return { path, body: doc.body.replace(/^\n/, ''), order: typeof d.orden === 'number' ? d.orden : Number(d.orden) || 0, color, pinned: d.fijada === true, archived: d.archivada === true, rest, raw: text };
+  return { path, body: doc.body.replace(/^\r?\n/, ''), order: typeof d.orden === 'number' ? d.orden : Number(d.orden) || 0, color, pinned: d.fijada === true, archived: d.archivada === true, rest, raw: text };
 }
 
 /** Cuerpo como se lee de nuevo (`parseSticky` quita una línea en blanco inicial: se repone). */
-const bodyFor = (s: Sticky, body: string) => (s.raw && /^\r?\n/.test(parseFrontmatter(s.raw).body) ? '\n' : '') + body;
+const bodyFor = (s: Sticky, body: string) => (s.raw ? /^\r?\n/.exec(parseFrontmatter(s.raw).body)?.[0] ?? '' : '') + body;
 /** Claves de sticky (undefined = quitarla). */
 const stickyKeys = (s: Sticky) => ({ sticky: true, orden: s.order, color: s.color ?? undefined, fijada: s.pinned || undefined, archivada: s.archived || undefined });
 

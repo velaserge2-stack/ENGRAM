@@ -3,11 +3,17 @@ import { fromICS, occurrences, toICS, type StudyBlock } from '../src/lib/ics';
 
 const B: StudyBlock = { uid: 'b1@engrama', start: Date.UTC(2026, 10, 12, 0, 0), end: Date.UTC(2026, 10, 12, 1, 0), title: 'Cardio; repaso, ECG', subject: 'Cardiología', note: 'Línea 1\nLínea 2', rrule: 'WEEKLY', until: '2026-12-31', done: ['2026-11-12'], alarmMin: 15 };
 
+/** Ejecuta `f` con otra zona horaria y restaura la anterior. */
+function inTZ<T>(tz: string, f: () => T): T {
+  const old = process.env.TZ;
+  process.env.TZ = tz;
+  try { return f(); } finally { if (old === undefined) delete process.env.TZ; else process.env.TZ = old; }
+}
 describe('iCalendar', () => {
   it('ida y vuelta conserva todo', () => {
     const t = toICS([B]);
     expect(t).toContain('BEGIN:VALARM');
-    expect(t).toContain('RRULE:FREQ=WEEKLY;UNTIL=20261231T235959Z');
+    expect(t).toMatch(/RRULE:FREQ=WEEKLY;UNTIL=\d{8}T\d{6}Z/);
     expect(t.split('\r\n').every((l) => l.length <= 75)).toBe(true);
     expect(fromICS(t)[0]).toEqual(B);
   });
@@ -17,6 +23,18 @@ describe('iCalendar', () => {
     expect(e!.title).toBe('Clase de anatomía');
     expect(e!.end - e!.start).toBe(3600_000);
     expect(e!.readonly).toBe(true);
+  });
+  it('UNTIL: fin del día local en UTC, con ida y vuelta, en varias zonas', () => {
+    const casos: [string, string][] = [['America/Mexico_City', '20270101T055959Z'], ['Europe/Paris', '20261231T225959Z'], ['Asia/Tokyo', '20261231T145959Z']];
+    for (const [tz, esperado] of casos) inTZ(tz, () => {
+      const t = toICS([B]);
+      expect(t).toContain(`UNTIL=${esperado}`);
+      expect(fromICS(t)[0]!.until).toBe('2026-12-31');
+    });
+  });
+  it('UNTIL heredado T235959Z conserva la fecha en cualquier zona', () => {
+    const ics = 'BEGIN:VCALENDAR\nBEGIN:VEVENT\nUID:x\nDTSTART:20261112T080000Z\nDTEND:20261112T090000Z\nSUMMARY:a\nRRULE:FREQ=DAILY;UNTIL=20261231T235959Z\nEND:VEVENT\nEND:VCALENDAR';
+    for (const tz of ['Europe/Paris', 'Asia/Tokyo', 'America/Mexico_City']) inTZ(tz, () => expect(fromICS(ics)[0]!.until).toBe('2026-12-31'));
   });
   it('repeticiones', () => {
     const day = (ms: number) => new Date(ms).toISOString().slice(0, 10);
@@ -64,7 +82,7 @@ describe('vínculos del calendario', () => {
     const b: StudyBlock = { ...B, uid: 'v1', rrule: '', until: '', links: ['engrama://deck/k7f3q', 'engrama://note/n1abc'], extra: ['LOCATION:Aula 3', 'X-OTRA;P=1:valor'] };
     const t = toICS([b], 'x', (u) => resolveLink(u, IDX).label);
     expect(t).toContain('X-ENGRAMA-LINK:engrama://deck/k7f3q');
-    expect(t).toContain('DESCRIPTION:Línea 1\\nLínea 2\\n\\nVínculos: Cardiología\\, Clase 3 renombrada');
+    expect(t.replace(/\r\n /g, '')).toContain('DESCRIPTION:Línea 1\\nLínea 2\\n\\nVínculos: Cardiología\\, Clase 3 renombrada');
     const back = fromICS(t)[0]!;
     expect(back.links).toEqual(b.links);
     expect(back.note).toBe('Línea 1\nLínea 2');
@@ -183,7 +201,7 @@ describe('pendientes de la auditoría: RRULE completo y EXDATE con horario de ve
     const [c] = fromICS(cal('UID:n\nDTSTART:20260115T150000Z\nRRULE:FREQ=MONTHLY;BYMONTHDAY=15,30'));
     expect(toICS([c!])).toContain('RRULE:FREQ=MONTHLY;BYMONTHDAY=15,30\r\n');
     // editada en Engrama (otra frecuencia o fin): se escribe la de Engrama
-    expect(toICS([{ ...c!, until: '2026-12-31' }])).toContain('RRULE:FREQ=MONTHLY;UNTIL=20261231T235959Z\r\n');
+    expect(toICS([{ ...c!, until: '2026-12-31' }])).toMatch(/RRULE:FREQ=MONTHLY;UNTIL=\d{8}T\d{6}Z\r\n/);
     // los eventos de Engrama no guardan copia: el ida y vuelta es idéntico
     const [own] = fromICS(cal('UID:o\nDTSTART:20260105T150000Z\nRRULE:FREQ=WEEKLY;BYDAY=MO,WE'));
     expect(own!.rruleRaw).toBeUndefined();

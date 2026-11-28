@@ -1,4 +1,4 @@
-import { locale, t as tr } from '../i18n';
+import { errMsg, locale, t as tr } from '../i18n';
 import { AskButton } from '../chat/ask';
 import { Search, Maximize2, Minimize2, PanelLeft, PanelRight, Bookmark, ClipboardCopy, ClipboardPaste, Code, FilePlus2, FileText, Folder, FolderOutput, History, Import, Link2, ListChecks, ListTree, MoveRight, Share, Sparkles, Star, Trash2 } from 'lucide-preact';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -136,12 +136,13 @@ export function Notes(props: { route: string[] }) {
     }
   }, [first]);
   const [creating, setCreating] = useState(!!first?.startsWith('+nueva'));
+  useEffect(() => { if (first?.startsWith('+nueva')) setCreating(true); }, [first, rest.join('/')]); // Notes no se remonta al cambiar el hash
   const path = first && !first.startsWith('+') ? `notes/${props.route.join('/')}` : null;
   const resolved = useMemo(() => {
     if (!path || !data) return path;
     if (data.notes.some((n) => n.path === path)) return path;
     // [[wikilink]] por título
-    const t = data.idx.titles.get(decodeURIComponent(props.route.join('/')).toLowerCase().replace(/\.md$/, ''));
+    const t = data.idx.titles.get(props.route.join('/').toLowerCase().replace(/\.md$/, ''));
     return t ?? path;
   }, [path, data]);
   const [ui, setUi] = useNotesUI();
@@ -454,11 +455,11 @@ function NewNote(props: { notes: NoteMeta[]; onClose: () => void; initial?: { ma
 }
 
 /** Mini-Dataview: bloque ```query``` que lista notas o tarjetas. */
-function expandQueries(body: string, data: NonNullable<NotesData>, col: ReturnType<typeof useApp>['col']): string {
+function expandQueries(body: string, data: NonNullable<NotesData>, col: ReturnType<typeof useApp>['col'], st: ReturnType<typeof useApp>['settings']): string {
   return body.replace(/```query\n([\s\S]*?)```/g, (_, q: string) => {
     const query = q.trim();
     if (/deck:|is:|due:/.test(query) && col) {
-      const r = searchCards(col, query).slice(0, 30);
+      const r = searchCards(col, query, Date.now(), st.leechThreshold, st.timeZone, st.dayStartHour).slice(0, 30);
       return tr('notes.info_n_tarjetas_query_p', { n: r.length, query: query, p: r.map((x) => `> - ${x.front.slice(0, 80)} _(${x.deck})_`).join('\n') });
     }
     const tag = /tag:(\S+)/.exec(query)?.[1];
@@ -477,12 +478,13 @@ function expandQueries(body: string, data: NonNullable<NotesData>, col: ReturnTy
  * `data` y `col` son objetos nuevos en cada cambio de la bóveda), no con cada tecla.
  */
 const queryCache = new WeakMap<object, { col: unknown; m: Map<string, string> }>();
-function expandBlock(b: string, data: NotesData, col: ReturnType<typeof useApp>['col']): string {
+function expandBlock(b: string, data: NotesData, col: ReturnType<typeof useApp>['col'], st: ReturnType<typeof useApp>['settings']): string {
   if (!data || !b.includes('```query')) return b;
   let e = queryCache.get(data);
   if (!e || e.col !== col) queryCache.set(data, (e = { col, m: new Map() }));
-  let out = e.m.get(b);
-  if (out === undefined) e.m.set(b, (out = expandQueries(b, data, col)));
+  const key = `${st.timeZone}|${st.dayStartHour}|${st.leechThreshold}\n${b}`; // los ajustes también cambian el resultado
+  let out = e.m.get(key);
+  if (out === undefined) e.m.set(key, (out = expandQueries(b, data, col, st)));
   return out;
 }
 
@@ -760,6 +762,50 @@ function NoteEditor(props: { path: string; data: NotesData; ui: NotesUI; setUi: 
     return () => { alive = false; un(); };
   }, [props.path]);
   useEffect(() => { void noteStore.refresh(app.vault, props.path); }, [app.version, app.notesVersion]);
+  const blocksLen = useRef(0); // lo fija el render con la nota cargada; los efectos de abajo van antes del `return` de carga (mismo número de hooks siempre)
+  useEffect(() => {
+    const nChunks = Math.ceil(blocksLen.current / CHUNK);
+    if (blocksLen.current <= 2 * CHUNK || painted >= nChunks) return;
+    const next = () => setPainted((n) => n + 1);
+    const ric = (window as { requestIdleCallback?: (f: () => void) => number }).requestIdleCallback;
+    const id = ric ? ric(next) : setTimeout(next, 16);
+    return () => (ric ? (window as { cancelIdleCallback?: (n: number) => void }).cancelIdleCallback?.(id as number) : clearTimeout(id));
+  }, [painted, text]);
+  const [full, setFull] = useState(() => document.body.classList.contains('notes-full'));
+  const toggleFull = (on: boolean) => (setNotesFull(on), setFull(on));
+  useEffect(() => {
+    if (!full) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !modalOpen() && !document.querySelector('.scrim') && toggleFull(false);
+    addEventListener('keydown', onKey);
+    return () => removeEventListener('keydown', onKey);
+  }, [full]);
+  const insp = props.ui.inspector;
+  // ventana estrecha (< 760 px): árbol e inspector son paneles flotantes y arrancan debajo de la última barra
+  // visible (editor, búsqueda), pegada o aún en su sitio; --side-top lo lee `notes-layout.css`.
+  // Desde 760 px el inspector flotante deja su carril (padding de `.notes`) y no hace falta medir.
+  useEffect(() => {
+    const root = rootRef.current;
+    if (props.embedded || !root) return;
+    let raf = 0;
+    const upd = () => {
+      raf = 0;
+      // altura real de la barra superior (puede partirse en dos renglones en ventanas < 700 px)
+      const tb = document.querySelector('.topbar')?.getBoundingClientRect();
+      document.documentElement.style.setProperty('--topbar-bottom', tb && tb.height ? `${Math.round(tb.bottom)}px` : '0px');
+      if (innerWidth >= 760) return void document.documentElement.style.removeProperty('--side-top');
+      const b = Math.max(0, ...[...root.querySelectorAll('.editorbar, .find-bar')].map((e) => e.getBoundingClientRect().bottom));
+      document.documentElement.style.setProperty('--side-top', b ? `${Math.round(b) + 6}px` : '0px');
+    };
+    const q = () => { if (!raf) raf = requestAnimationFrame(upd); };
+    addEventListener('scroll', q, { passive: true });
+    addEventListener('resize', q);
+    const ro = new ResizeObserver(q);
+    ro.observe(root);
+    const tbEl = document.querySelector('.topbar');
+    if (tbEl) ro.observe(tbEl);
+    q();
+    return () => (removeEventListener('scroll', q), removeEventListener('resize', q), ro.disconnect(), cancelAnimationFrame(raf), document.documentElement.style.removeProperty('--side-top'), document.documentElement.style.removeProperty('--topbar-bottom'));
+  }, [props.embedded, find, mode, insp, full, text === null]);
   if (text === null) return <p class="t2">{tr('deck.cargando')}</p>;
   const doc = parseFrontmatter(text);
   const meta = noteMeta(props.path);
@@ -799,14 +845,7 @@ function NoteEditor(props: { path: string; data: NotesData; ui: NotesUI; setUi: 
     const next = setKeys(text, { fondo: explicit ? b : undefined });
     if (next !== text) set(next);
   };
-  const nChunks = Math.ceil(blocks.length / CHUNK);
-  useEffect(() => {
-    if (blocks.length <= 2 * CHUNK || painted >= nChunks) return;
-    const next = () => setPainted((n) => n + 1);
-    const ric = (window as { requestIdleCallback?: (f: () => void) => number }).requestIdleCallback;
-    const id = ric ? ric(next) : setTimeout(next, 16);
-    return () => (ric ? (window as { cancelIdleCallback?: (n: number) => void }).cancelIdleCallback?.(id as number) : clearTimeout(id));
-  }, [painted, nChunks, blocks.length > 2 * CHUNK]);
+  blocksLen.current = blocks.length;
   /** Cambio desde la barra de imagen: una sola escritura, deshacible con ⌘Z. */
   const setBlocks = (next: string[]) => setBody(next.join('\n\n'));
   const imgEmbed = imgSel ? nthImageEmbed(blocks[imgSel.block] ?? '', imgSel.n) : null;
@@ -946,41 +985,6 @@ function NoteEditor(props: { path: string; data: NotesData; ui: NotesUI; setUi: 
     setEditing(null);
   }
   const bookmarked = props.data?.bookmarks.includes(props.path);
-  const insp = props.ui.inspector;
-  const [full, setFull] = useState(() => document.body.classList.contains('notes-full'));
-  const toggleFull = (on: boolean) => (setNotesFull(on), setFull(on));
-  useEffect(() => {
-    if (!full) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !modalOpen() && !document.querySelector('.scrim') && toggleFull(false);
-    addEventListener('keydown', onKey);
-    return () => removeEventListener('keydown', onKey);
-  }, [full]);
-  // ventana estrecha (< 760 px): árbol e inspector son paneles flotantes y arrancan debajo de la última barra
-  // visible (editor, búsqueda), pegada o aún en su sitio; --side-top lo lee `notes-layout.css`.
-  // Desde 760 px el inspector flotante deja su carril (padding de `.notes`) y no hace falta medir.
-  useEffect(() => {
-    const root = rootRef.current;
-    if (props.embedded || !root) return;
-    let raf = 0;
-    const upd = () => {
-      raf = 0;
-      // altura real de la barra superior (puede partirse en dos renglones en ventanas < 700 px)
-      const tb = document.querySelector('.topbar')?.getBoundingClientRect();
-      document.documentElement.style.setProperty('--topbar-bottom', tb && tb.height ? `${Math.round(tb.bottom)}px` : '0px');
-      if (innerWidth >= 760) return void document.documentElement.style.removeProperty('--side-top');
-      const b = Math.max(0, ...[...root.querySelectorAll('.editorbar, .find-bar')].map((e) => e.getBoundingClientRect().bottom));
-      document.documentElement.style.setProperty('--side-top', b ? `${Math.round(b) + 6}px` : '0px');
-    };
-    const q = () => { if (!raf) raf = requestAnimationFrame(upd); };
-    addEventListener('scroll', q, { passive: true });
-    addEventListener('resize', q);
-    const ro = new ResizeObserver(q);
-    ro.observe(root);
-    const tbEl = document.querySelector('.topbar');
-    if (tbEl) ro.observe(tbEl);
-    q();
-    return () => (removeEventListener('scroll', q), removeEventListener('resize', q), ro.disconnect(), cancelAnimationFrame(raf), document.documentElement.style.removeProperty('--side-top'), document.documentElement.style.removeProperty('--topbar-bottom'));
-  }, [props.embedded, find, mode, insp, full]);
   // los botones de vista no quitan el foco al editor (se conserva el cursor y el bloque abierto)
   const keep = { onPointerDown: (e: PointerEvent) => e.preventDefault(), onMouseDown: (e: MouseEvent) => e.preventDefault() };
   return (
@@ -1033,7 +1037,7 @@ function NoteEditor(props: { path: string; data: NotesData; ui: NotesUI; setUi: 
               ) : DRAW_RE.test(b.trim()) ? (
                 <DrawingBlock key={`d${i}`} id={DRAW_RE.exec(b.trim())![1]!} />
               ) : (
-                <ViewBlock key={i} i={i} onEdit={onEditBlock} html={renderMarkdownCached(expandBlock(b, props.data, app.col))} diagram={diagramFence(b)} embed={blockEmbed(b, props.data)} onAlto={onAlto} />
+                <ViewBlock key={i} i={i} onEdit={onEditBlock} html={renderMarkdownCached(expandBlock(b, props.data, app.col, app.settings))} diagram={diagramFence(b)} embed={blockEmbed(b, props.data)} onAlto={onAlto} />
               )))}
               <button type="button" class="btn ghost" style={{ justifySelf: 'start' }} onClick={() => setEditing(blocks.length)}>{tr('notes.escribe_o_usa_para_insertar')}</button>
             </div>
@@ -1096,8 +1100,9 @@ function NoteEditor(props: { path: string; data: NotesData; ui: NotesUI; setUi: 
     } else if (/^https?:\/\/\S+$/.test(plain.trim())) {
       e.preventDefault();
       const url = plain.trim();
-      const title = prompt(tr('notes.titulo_enlace_prompt'), new URL(url).hostname) ?? url;
-      insertAtCursor(`[${title}](${url})`);
+      let host = url;
+      try { host = new URL(url).hostname; } catch { /* URL no analizable: el propio enlace hace de título */ }
+      insertAtCursor(`[${host}](${url})`);
     }
   }
   function pickImage(block: number, im: Element) {
@@ -1199,7 +1204,7 @@ function BlockInput(p: { onMount?: () => void; caretEnd?: boolean; value: string
         <div class="row wrap glass" style={{ padding: '4px', borderRadius: '14px', marginBottom: '6px' }} role="toolbar" aria-label={tr('notes.formato')}>
           <button type="button" class="btn small" onMouseDown={(e) => e.preventDefault()} onClick={() => fmt((x) => toggleMark(x, '**'))}><b>N</b></button>
           <button type="button" class="btn small" onMouseDown={(e) => e.preventDefault()} onClick={() => fmt((x) => toggleMark(x, '=='))}>{tr('notes.resaltar')}</button>
-          <select aria-label={tr('notes.color_2')} onChange={(e) => { const c = (e.target as HTMLSelectElement).value; if (c) fmt((x) => setSpanClass(x, COLORS, c)); (e.target as HTMLSelectElement).value = ''; }}><option value="">{tr('notes.color')}</option>{['azul', 'verde', 'naranja', 'rojo', 'morado', 'turquesa', 'rosa', 'amarillo'].map((c) => <option value={c}>{c}</option>)}</select>
+          <select aria-label={tr('notes.color_2')} onChange={(e) => { const c = (e.target as HTMLSelectElement).value; if (c) fmt((x) => setSpanClass(x, COLORS, c)); (e.target as HTMLSelectElement).value = ''; }}><option value="">{tr('notes.color')}</option>{([['azul', 'palette.azul'], ['verde', 'palette.verde'], ['naranja', 'palette.naranja'], ['rojo', 'palette.rojo'], ['morado', 'palette.morado'], ['turquesa', 'palette.turquesa'], ['rosa', 'palette.rosa'], ['amarillo', 'palette.amarillo']] as const).map(([c, k]) => <option value={c}>{tr(k)}</option>)}</select>
           <button type="button" class="btn small" onMouseDown={(e) => e.preventDefault()} onClick={() => wrap('[[', ']]')}><Link2 size={14} />{' '}{tr('notes.enlazar_a_nota')}</button>
           <button type="button" class="btn small" onMouseDown={(e) => e.preventDefault()} onClick={() => p.onCard(sel, 'cloze')}>{tr('notes.crear_cloze')}</button>
           <button type="button" class="btn small" onMouseDown={(e) => e.preventDefault()} onClick={() => p.onCard(sel, 'basic')}>{tr('notes.crear_basica')}</button>
@@ -1324,13 +1329,19 @@ function ShareNote(p: { path: string; title: string; text: string; doc: () => HT
           <button type="button" class="btn" disabled={busy} onClick={async () => {
             // A2: imprimir con los originales (de uno en uno), no con las miniaturas
             setBusy(true);
-            dispatchEvent(new Event(PAINT_ALL)); // imprimir lee la nota entera: pintar todos los tramos
-            await new Promise((r) => setTimeout(r, 50));
-            await hydrateAllMedia(); // Prompt 14: también las que aún no se habían cargado
             const target = p.doc();
-            const root = target ?? document.querySelector('.doc') ?? document;
-            const restore = await swapToOriginals(app.vault, root, (n) => resolveMedia(app.vault, n));
-            setBusy(false);
+            let restore: () => void = () => undefined;
+            try {
+              dispatchEvent(new Event(PAINT_ALL)); // imprimir lee la nota entera: pintar todos los tramos
+              await new Promise((r) => setTimeout(r, 50));
+              await hydrateAllMedia(); // Prompt 14: también las que aún no se habían cargado
+              const root = target ?? document.querySelector('.doc') ?? document;
+              restore = await swapToOriginals(app.vault, root, (n) => resolveMedia(app.vault, n));
+            } catch (e) {
+              app.toast(errMsg(e)); // se imprime con lo que haya (miniaturas) en vez de dejar la hoja bloqueada
+            } finally {
+              setBusy(false);
+            }
             p.onClose();
             addEventListener('afterprint', restore, { once: true });
             setTimeout(restore, 120_000); // por si el navegador no avisa al terminar de imprimir (iOS)

@@ -34,6 +34,8 @@ export interface AnkiNote {
   media: string[];
   /** Id de la nota de Engrama (`^id`). */
   src: string;
+  /** Oclusión de imagen (exportada como una sola tarjeta Básica). */
+  io?: true;
 }
 export interface MapResult {
   deckName: string;
@@ -255,6 +257,7 @@ export function mapDeck(deckName: string, deck: ParsedDeck, opts: MapOpts = {}):
         : cardsOf(n).map((c) => ({ id: ankiId(`card:${c.cid}`, used), ord: model === 'cloze' ? c.ord - 1 : c.ord })),
       media: [...ctx.used],
       src: n.id,
+      ...(n.type === 'io' ? { io: true as const } : {}),
     });
     if (!NATIVE.has(n.type)) res.converted[n.type] = (res.converted[n.type] ?? 0) + 1;
   }

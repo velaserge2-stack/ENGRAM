@@ -23,7 +23,7 @@ export interface QStat { n: number; bad: number }
 /** Por id de pregunta (el guardado en el intento): veces respondida y veces fallada. */
 export function qStats(attempts: AttemptLike[]): Map<string, QStat> {
   const m = new Map<string, QStat>();
-  for (const a of attempts) for (const x of a.qs) {
+  for (const a of attempts) if (a.finishedAt) for (const x of a.qs) {
     const g = a.answers[x.q.id];
     if (!g?.length) continue;
     const s = m.get(x.q.id) ?? { n: 0, bad: 0 };

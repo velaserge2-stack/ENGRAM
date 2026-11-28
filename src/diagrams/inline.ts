@@ -2,7 +2,7 @@
 // previa» (con el fantasma dentro, sin escribir el archivo), pegar listas, doble toque, vecinos con flechas
 // y el zoom propio del lienzo de diagramas (hasta 400 %, sin tocar el `ZOOM_MAX` compartido del Lienzo).
 import { ZOOM_MIN, type View } from '../lib/canvaszoom';
-import { applyEdit, parseOutline } from './edit';
+import { applyEdit, parseOutline, renderNode, subtreeEnd } from './edit';
 import { parseDiagram } from './parse';
 import { serializeDiagram } from './serialize';
 import type { DiagramDoc, DiagramKind, Edit, NodeAttrs, Shape } from './types';
@@ -20,17 +20,13 @@ export const MAX_PASTE = 500;
 const GHOST = '​';
 const clean = (s: string) => s.replace(/\s*[\r\n]+\s*/g, ' ').trim();
 
-const OPEN: Record<Shape, string> = { rect: '[', round: '(', diamond: '{', io: '[/', note: '<<' };
-const CLOSE: Record<Shape, string> = { rect: ']', round: ')', diamond: '}', io: '/]', note: '>>' };
-const LAST: Record<Shape, string> = { rect: ']', round: ')', diamond: '}', io: ']', note: '>' };
-
-/** Nodo suelto de flujo/diagrama (sin padre), con posición opcional: una línea al final. */
+/** Nodo suelto de flujo/diagrama (sin padre), con posición opcional: una línea al final. Texto no escribible = edición sin efecto. */
 export function looseLine(doc: DiagramDoc, shape: Shape, text: string, x?: number, y?: number): Edit {
   const n = doc.lines.length;
   const at = n > 1 && doc.lines[n - 1]!.raw === '' ? n - 1 : n;
-  const body = clean(text).replace(/\\/g, '\\\\').split(LAST[shape]).join('\\' + LAST[shape]);
+  const tok = renderNode(shape, clean(text));
   const pos = x !== undefined && y !== undefined ? ` {x=${Math.round(x)},y=${Math.round(y)}}` : '';
-  return { op: 'splice', at, remove: 0, insert: [OPEN[shape] + body + CLOSE[shape] + pos] };
+  return { op: 'splice', at, remove: 0, insert: tok ? [tok + pos] : [] };
 }
 
 /** La edición que produciría el borrador `text` (sin validar). */
@@ -47,10 +43,12 @@ export function draftEdit(doc: DiagramDoc, inl: Inline, text: string): Edit | nu
 }
 
 /** Id del nodo que creó `e` al pasar de `before` a `after` (mapa: la línea insertada; flujo: el último). */
-function createdId(before: DiagramDoc, after: DiagramDoc, inv: Edit[], text: string, shape: Shape): string | null {
+function createdId(before: DiagramDoc, after: DiagramDoc, e: Edit, text: string, shape: Shape): string | null {
   if (after.kind === 'mapa') {
-    const at = inv[0]?.op === 'splice' ? inv[0].at : -1;
-    return after.nodes.find((n) => n.line === at)?.id ?? null;
+    // la línea nueva va tras el subárbol de la referencia (no se deduce del diff: puede ser igual a la siguiente)
+    const ref = e.op === 'addChild' ? e.parent : e.op === 'addSibling' ? e.id : null;
+    const r = before.nodes.find((n) => n.id === ref);
+    return r ? after.nodes.find((n) => n.line === subtreeEnd(before, r) + 1)?.id ?? null : null;
   }
   if (after.nodes.length > before.nodes.length) return after.nodes[after.nodes.length - 1]!.id;
   const t = clean(text);
@@ -67,13 +65,16 @@ export function previewText(text: string, kind: DiagramKind, inl: Inline): { tex
     const e = draftEdit(doc, inl, s);
     const r = e && applyEdit(doc, e);
     if (!r || !r.inverse.length) continue;
-    const id = inl.mode === 'edit' ? inl.id : createdId(doc, r.doc, r.inverse, s, inl.shape);
+    // flujo: un texto igual a un nodo existente no crea nodo; el cuadro se quedaría dentro del otro nodo → se pinta el fantasma
+    if (inl.mode === 'new' && s !== GHOST && doc.kind !== 'mapa' && r.doc.nodes.length === doc.nodes.length) continue;
+    const id = inl.mode === 'edit' ? inl.id : createdId(doc, r.doc, e!, s, inl.shape);
     return { text: serializeDiagram(r.doc), id };
   }
   return { text, id: inl.mode === 'edit' ? inl.id : null };
 }
 
-export interface Commit { edits: Edit[]; text: string; id: string | null }
+/** `invalid` = había algo que guardar pero el formato no lo admite (se avisa en vez de descartarlo en silencio). */
+export interface Commit { edits: Edit[]; text: string; id: string | null; invalid?: true }
 
 /** Confirmar: `rename` solo si cambió (vacío = se restaura); fantasma vacío = nada; etiqueta = `label`. */
 export function commitInline(text: string, kind: DiagramKind, inl: Inline): Commit {
@@ -85,8 +86,9 @@ export function commitInline(text: string, kind: DiagramKind, inl: Inline): Comm
   if (inl.mode === 'label' && t === clean(inl.orig)) return none;
   const e = draftEdit(doc, inl, t);
   const r = e && applyEdit(doc, e);
-  if (!e || !r || !r.inverse.length) return none;
-  const id = inl.mode === 'new' ? createdId(doc, r.doc, r.inverse, t, inl.shape) : inl.id;
+  if (!e) return none;
+  if (!r || !r.inverse.length) return { ...none, invalid: true };
+  const id = inl.mode === 'new' ? createdId(doc, r.doc, e, t, inl.shape) : inl.id;
   return { edits: [e], text: serializeDiagram(r.doc), id };
 }
 
@@ -113,7 +115,7 @@ export function pasteEdits(text: string, kind: DiagramKind, base: { parent?: str
     const e: Edit = parent ? { op: 'addChild', parent, text: it.text, shape } : looseLine(doc, shape, it.text);
     const r = applyEdit(doc, e);
     if (!r.inverse.length) return null;
-    chain[it.depth] = createdId(doc, r.doc, r.inverse, it.text, shape) ?? undefined;
+    chain[it.depth] = createdId(doc, r.doc, e, it.text, shape) ?? undefined;
     chain.length = it.depth + 1;
     doc = r.doc;
     edits.push(e);

@@ -10,7 +10,7 @@ import { clampMinutes, parseBankMarkdown, serializeBank } from '../sim/parse';
 import type { VaultAdapter } from '../vault/types';
 import { readTextOr, walk } from '../vault/util';
 import { fingerprint, pick, type Cand } from './delete';
-import { diffLines, hasCut } from './diff';
+import { cutAviso, diffLines } from './diff';
 import { checkExamFile, one, topicOptions } from './make';
 import { budget } from './providers';
 import { MAX_PROPOSALS, MAX_QUESTIONS, MAX_TURN, turnCount, buildExam, isBad, type Bad, type Proposal, type QIn } from './proposal';
@@ -29,7 +29,7 @@ export function editProposal(destino: string, antes: string, despues: string, re
   if (antes === despues) return { error: 'igual', detail: 'El cambio no modifica nada.' };
   if (despues.length > antes.length + budget().writeChars) return { error: 'largo', detail: `${budget().writeChars}` };
   const items = diffLines(antes, despues);
-  return { tipo: 'edicion', destino, contenido: despues, antes, huella: fingerprint(antes), items, resumen, reversible: true, ...(hasCut(items) ? { aviso: 'asist2.aviso_linea_larga' } : {}) };
+  return { tipo: 'edicion', destino, contenido: despues, antes, huella: fingerprint(antes), items, resumen, reversible: true, ...(cutAviso(items) ? { aviso: cutAviso(items)! } : {}) };
 }
 
 // ───────── texto de una nota ─────────

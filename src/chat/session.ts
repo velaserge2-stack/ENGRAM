@@ -57,14 +57,14 @@ async function run(o: TurnOpts): Promise<TurnResult> {
   const now = o.now ?? Date.now, sleep = o.sleep ?? sleepAbortable;
   let store = loadKeys();
   const skip = new Set<string>();
-  let rotated = false, waited = false, halved = false, notools = false; // halved: ya se reintentó con la mitad de salida (400 por max_tokens)
+  let rotated = false, waited = new Set<string>(), halved = false, notools = false; // halved: ya se reintentó con la mitad de salida (400 por max_tokens)
   let last: { code: Kind; message: string; detail?: Detail } | null = null;
   const fail = (code: 'nokey' | Kind, message: string, detail?: Detail): TurnResult => ({ ok: false, code, message: redact(message, store.keys.map((k) => k.key)), rotated, detail });
 
   for (;;) {
     const k = pickKey(store.keys, now(), skip);
     if (!k) return last ? fail(last.code, last.message, last.detail) : fail('nokey', 'nokey');
-    let text = '', err: unknown, stepped = false, timedOut = false, toolErr = '';
+    let sepNext = false, text = '', err: unknown, stepped = false, timedOut = false, toolErr = '';
     // un AbortController por intento: Detener o 120 s sin señales del servidor lo cortan
     const ac = new AbortController();
     const onAbort = () => ac.abort();
@@ -86,7 +86,13 @@ async function run(o: TurnOpts): Promise<TurnResult> {
       });
       for await (const part of r.fullStream) {
         arm();
-        if (part.type === 'text-delta') { text += part.text; o.onText?.(part.text); }
+        if (part.type === 'text-delta') {
+          // pasos sucesivos: «Voy a buscar» + «Encontré…» no deben pegarse
+          const sep = sepNext && text && !/\s$/.test(text) && !/^\s/.test(part.text) ? '\n\n' : '';
+          sepNext = false;
+          text += sep + part.text; o.onText?.(sep + part.text);
+        }
+        else if (part.type === 'finish-step') sepNext = true;
         else if (part.type === 'tool-call') { stepped = true; o.onTool?.(part.toolName); }
         else if (part.type === 'tool-result') stepped = true;
         else if (part.type === 'tool-error') { toolErr = toolErr || redact(String((part.error as { message?: string } | undefined)?.message ?? part.error), store.keys.map((x) => x.key)).slice(0, 160); }
@@ -97,7 +103,9 @@ async function run(o: TurnOpts): Promise<TurnResult> {
         try { tokens = (await r.totalUsage).totalTokens ?? 0; } catch { /* sin cifra */ }
         try { headers = (await (r as unknown as { response: PromiseLike<{ headers?: Record<string, string> }> }).response).headers; } catch { /* sin cabeceras */ }
         const t = now();
-        saveUsage(setHdr(record(loadUsage(), k.id, tokens, t, k.provider), k.id, fromHeaders(k.provider, headers, t)));
+        let reqs = 1; // un turno hace una petición HTTP por paso
+        try { reqs = Math.max(1, (await r.steps).length); } catch { /* una */ }
+        saveUsage(setHdr(record(loadUsage(), k.id, tokens, t, k.provider, reqs), k.id, fromHeaders(k.provider, headers, t)));
         if (!text.trim() && !o.produced?.()) {
           let why = '', steps = 0;
           try { why = String(await r.finishReason); steps = (await r.steps).length; } catch { /* sin motivo */ }
@@ -117,20 +125,23 @@ async function run(o: TurnOpts): Promise<TurnResult> {
     // el modelo elegido no admite herramientas (p. ej. allam-2-7b en Groq): una vez sin ellas, misma clave
     if (o.tools && !notools && !text && !stepped && NO_TOOLS.test(message + ' ' + (detail?.msg ?? ''))) { notools = true; o.onStatus?.({ code: 'notools', alias: k.alias }); continue; }
     const d = decide(c.kind);
-    if (text || stepped || d === 'fail') return fail(c.kind, message, detail);
-    if (d === 'rotate') {
+    if (d === 'rotate' || (text || stepped || d === 'fail')) {
       // se relee: una clave borrada u «Olvidada» durante el turno no debe reaparecer. 403 puede ser región/permisos: se pausa, no se invalida
-      const st = (err as { statusCode?: number } | undefined)?.statusCode;
-      store = markKey(loadKeys(), k.id, c.kind === 'auth' ? (st === 403 ? 'paused' : 'invalid') : 'exhausted', c.kind === 'auth' ? undefined : c.resetAt ?? now() + 3_600_000);
-      saveKeys(store);
+      // (también si el turno ya avanzó: una clave sin cuota o inválida se marca igual para que el siguiente turno no la repita)
+      if (d === 'rotate') {
+        const st = (err as { statusCode?: number } | undefined)?.statusCode;
+        store = markKey(loadKeys(), k.id, c.kind === 'auth' ? (st === 403 ? 'paused' : 'invalid') : 'exhausted', c.kind === 'auth' ? undefined : c.resetAt ?? now() + 3_600_000);
+        saveKeys(store);
+      }
+      if (text || stepped || d === 'fail') return fail(c.kind, message, detail);
       skip.add(k.id); rotated = true;
       const next = pickKey(store.keys, now(), skip);
       if (next) o.onStatus?.({ code: 'rotated', alias: next.alias });
       continue;
     }
     // wait: misma clave, una sola vez
-    if (waited) return fail(c.kind, message, detail);
-    waited = true;
+    if (waited.has(k.id)) return fail(c.kind, message, detail);
+    waited.add(k.id); // una espera por clave, no por turno
     const ms = Math.min(c.retryAfterMs ?? DEFAULT_WAIT_MS, MAX_WAIT_MS);
     o.onStatus?.({ code: 'waiting', alias: k.alias, waitMs: ms });
     await sleep(ms, o.signal);

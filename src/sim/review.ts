@@ -52,9 +52,9 @@ export function toPending(text: string, bank: Question[]): Pending[] {
   return parseText(text).map((q) => { const p = { q, errors: validateGenerated(q, bank, out) }; out.push(q); return p; });
 }
 /** Reedita una pendiente (texto, opciones, respuesta, explicación o tema) y la vuelve a validar. */
-export function editPending(p: Pending, patch: Partial<Question>, bank: Question[]): Pending {
+export function editPending(p: Pending, patch: Partial<Question>, bank: Question[], others: Question[] = []): Pending {
   const q = finalize({ ...p.q, ...patch });
-  return { q, errors: validateGenerated(q, bank) };
+  return { q, errors: validateGenerated(q, bank, others) };
 }
 
 // ───────── almacenamiento (por SafeVault: `vault.write`) ─────────
@@ -65,7 +65,8 @@ export async function loadPending(vault: VaultAdapter, bank: string): Promise<Pe
     const raw = JSON.parse(await readTextOr(vault, pendingPath(bank), '[]')) as { q?: Question }[];
     // un JSON dañado o editado a mano no debe romper la hoja: se descarta lo que no tenga forma de pregunta y se revalida
     const ok = (q: unknown): q is Question => { const x = q as Question | null; return !!x && typeof x.text === 'string' && Array.isArray(x.options) && x.options.every((o) => !!o && typeof o.text === 'string'); };
-    return Array.isArray(raw) ? raw.filter((x) => ok(x?.q)).map((x) => ({ q: x.q!, errors: validateGenerated(x.q!, []) })) : [];
+    const seen: Question[] = [];
+    return Array.isArray(raw) ? raw.filter((x) => ok(x?.q)).map((x) => { const p = { q: x.q!, errors: validateGenerated(x.q!, [], seen) }; seen.push(x.q!); return p; }) : [];
   } catch { return []; }
 }
 export async function savePending(vault: VaultAdapter, bank: string, items: Pending[]): Promise<void> {

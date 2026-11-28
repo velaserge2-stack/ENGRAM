@@ -45,7 +45,7 @@ export async function runNoteMove(app: ReturnType<typeof useApp>, items: NoteIte
   const reindex = async (pairs: [string, string][]) => {
     for (const [a, b] of pairs) { await noteStore.forget(a); await notesIndex.remove(a); await notesIndex.upsert(b, await readTextOr(app.vault, b, '')); }
   };
-  try { await reindex(moved); } finally { app.changed(); }
+  try { await reindex(moved); } catch { /* el índice es caché reconstruible; el movimiento ya se hizo: seguir con abrir y deshacer */ } finally { app.changed(); }
   const open = moved.find(([a]) => a === current);
   if (open) go('notas', ...open[1].split('/').slice(1));
   if (!moved.length) return;
@@ -100,6 +100,7 @@ export function useNoteMover(current?: string | null, onDone?: () => void) {
 
 /** Hoja «Mover a…» con el árbol Materia → Tema existente (crear uno nuevo es opcional). */
 export function MoveNotesSheet(p: { items: NoteItems; all: string[]; current?: string | null; onClose: () => void; onDone?: () => void }) {
+  const app = useApp();
   const dests = noteDestinations(p.all, p.items);
   const [dest, setDest] = useState<string | null>(null);
   const [extra, setExtra] = useState<string[]>([]);
@@ -165,7 +166,7 @@ export function MoveNotesSheet(p: { items: NoteItems; all: string[]; current?: s
           {forNotes && dest && !valid(dest) && !here(dest) && <p class="foot">{tr('notemove.elige_tema')}</p>}
           <div class="row wrap" style={{ justifyContent: 'flex-end' }}>
             <button type="button" class="btn" onClick={p.onClose}>{tr('settings.cancelar')}</button>
-            <button type="button" class="btn primary" disabled={busy || !valid(target)} onClick={async () => { setBusy(true); await mover.go(renamed ? { ...p.items, title: clean(title) } : p.items, target!); setBusy(false); }}><FolderInput size={16} />{' '}{dest === null && renamed ? tr('notemove.renombrar') : tr('move.mover_aqui')}</button>
+            <button type="button" class="btn primary" disabled={busy || !valid(target)} onClick={async () => { setBusy(true); try { await mover.go(renamed ? { ...p.items, title: clean(title) } : p.items, target!); } catch (e) { app.toast(tr('move.fallo', { message: errMsg(e) })); } finally { setBusy(false); } }}><FolderInput size={16} />{' '}{dest === null && renamed ? tr('notemove.renombrar') : tr('move.mover_aqui')}</button>
           </div>
         </div>
       </Sheet>

@@ -31,7 +31,7 @@ function draftQuestion(q: DraftQ, n: number): Question {
 }
 
 export function draftToBank(d: Draft): Bank {
-  return { name: d.name.trim(), minutes: Math.max(1, Math.round(d.minutes) || 60), shuffle: d.shuffle, questions: d.qs.map((q, i) => draftQuestion(q, i + 1)) };
+  return { name: d.name.trim(), minutes: Math.min(720, Math.max(1, Math.round(d.minutes) || 60)), shuffle: d.shuffle, questions: d.qs.map((q, i) => draftQuestion(q, i + 1)) };
 }
 
 /** Problemas por pregunta (mismas reglas que el analizador) más los del examen. */

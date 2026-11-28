@@ -62,7 +62,7 @@ export function ExportAnkiSheet(props: { onClose: () => void }) {
         if (!p || !p.startsWith('media/') || p.includes('..')) continue; // solo medios de la bóveda
         const b = await app.vault.read(p);
         // tope antes de acumular en memoria (el Worker vuelve a comprobarlo)
-        if (b.length > LIMITS.maxApkgEntryBytes || (bytes += b.length) > LIMITS.maxApkgTotalBytes) throw Object.assign(new Error('too big'), { code: 'apkg_export_too_big' });
+        if (b.length > LIMITS.maxApkgEntryBytes || (bytes += b.length) > LIMITS.maxApkgExportBytes) throw Object.assign(new Error('too big'), { code: 'apkg_export_too_big' });
         media.set(orig, b);
       }
       const req: ExportRequest = { decks: mapped, media };

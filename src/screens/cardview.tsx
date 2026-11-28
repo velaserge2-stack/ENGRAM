@@ -110,8 +110,11 @@ export function Occlusion(p: { image: string; rects: { x: number; y: number; w: 
   const app = useApp();
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {
-    void resolveMedia(app.vault, p.image).then((path) => (path ? mediaUrl(app.vault, path) : null)).then(setUrl);
-  }, [p.image]);
+    let alive = true;
+    setUrl(null);
+    void resolveMedia(app.vault, p.image).then((path) => (path ? mediaUrl(app.vault, path) : null)).then((u) => alive && setUrl(u), () => alive && setUrl(null));
+    return () => { alive = false; };
+  }, [p.image, app.vault]);
   if (!url) return <div class="err">{t('cardview.falta_la_imagen_image', { image: p.image })}</div>;
   return (
     <div style={{ position: 'relative', display: 'inline-block', maxWidth: '100%' }} data-user-content>
@@ -218,6 +221,12 @@ function useDrag(onDrop: (item: string, target: HTMLElement | null) => void) {
       s.el.classList.add('lift');
       s.el.style.transform = `translate(${e.clientX - s.x}px, ${e.clientY - s.y}px)`;
     },
+    // toque cancelado (sistema, gesto): se suelta el elemento sin colocarlo
+    onPointerCancel: () => {
+      const s = st.current;
+      st.current = null;
+      if (s) { s.el.classList.remove('lift'); s.el.style.transform = ''; }
+    },
     onPointerUp: (e: PointerEvent) => {
       const s = st.current;
       if (!s) return;
@@ -261,7 +270,7 @@ function Match(p: CardViewProps) {
           const ri = assign[li];
           const ok = p.revealed ? ri === li : null;
           return (
-            <div class="dz" data-drop={li} key={li} role="button" tabIndex={0} aria-label={t('cardview.pareja_de_l', { l: l })} onClick={() => pick !== null && (place(pick, li), setPick(null))} style={ok === false ? { borderStyle: 'solid', borderWidth: '2px' } : undefined}>
+            <div class="dz" data-drop={li} key={li} role="button" tabIndex={0} aria-label={t('cardview.pareja_de_l', { l: l })} onClick={() => pick !== null && (place(pick, li), setPick(null))} onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && pick !== null) { e.preventDefault(); place(pick, li); setPick(null); } }} style={ok === false ? { borderStyle: 'solid', borderWidth: '2px' } : undefined}>
               <b class="grow"><Html tag="span" html={renderInline(l)} /></b>
               <span>{ri !== undefined ? <Html tag="span" html={renderInline(n.pairs[ri]![1])} /> : <span class="t3">—</span>}</span>
               {ok === true && <Check size={18} aria-label={t('cardview.correcta')} />}

@@ -2,7 +2,7 @@ import { t } from '../i18n';
 import { Eraser, GripVertical, Highlighter, Lasso, PenLine, Redo2, Ruler, ScanText, Undo2 } from 'lucide-preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useKeyScope } from '../ui/keys';
-import { acceptPointer, eraseArea, eraseStrokes, type FingerMode, type History, INK_COLORS, type InkDoc, isFreeMarker, lassoSelect, liveSegments, MARKER_ALPHAS, moveStrokes, newStroke, outline, type Pt, SIZES, type Stroke, straighten, strokeAlpha, strokeId, type Tool, wideWidth } from './model';
+import { acceptPointer, boundsOf, eraseArea, eraseStrokes, type FingerMode, type History, INK_COLORS, type InkDoc, isFreeMarker, lassoSelect, liveSegments, MARKER_ALPHAS, moveStrokes, newStroke, outline, type Pt, SIZES, type Stroke, straighten, strokeAlpha, strokeId, type Tool, wideWidth } from './model';
 
 export interface InkTools { tool: Tool; color: string; size: number; eraser: 'stroke' | 'area'; ruler: boolean; alpha: number }
 export const defaultTools = (): InkTools => ({ tool: 'pen', color: INK_COLORS[0]!, size: SIZES[1]!, eraser: 'stroke', ruler: false, alpha: MARKER_ALPHAS[1]! });
@@ -129,10 +129,10 @@ export function InkLayer(p: { doc: InkDoc; onChange: (d: InkDoc) => void; histor
     if (sel.size && !s?.lasso) {
       const pts = p.doc.strokes.filter((x) => sel.has(x.id)).flatMap((x) => x.pts);
       if (pts.length) {
-        const xs = pts.map((q) => q[0] * W), ys = pts.map((q) => q[1] * W);
+        const [bx0, by0, bx1, by1] = boundsOf(pts);
         ctx.setLineDash([4, 4]);
         ctx.strokeStyle = 'rgba(128,128,128,.9)';
-        ctx.strokeRect(Math.min(...xs) - 6, Math.min(...ys) - 6, Math.max(...xs) - Math.min(...xs) + 12, Math.max(...ys) - Math.min(...ys) + 12);
+        ctx.strokeRect(bx0 * W - 6, by0 * W - 6, (bx1 - bx0) * W + 12, (by1 - by0) * W + 12);
         ctx.setLineDash([]);
       }
     }
@@ -205,7 +205,8 @@ export function InkLayer(p: { doc: InkDoc; onChange: (d: InkDoc) => void; histor
           const tool = p.tools.tool;
           if (tool === 'lasso') {
             const pts = p.doc.strokes.filter((x) => sel.has(x.id)).flatMap((x) => x.pts);
-            const inside = pts.length && pt[0] >= Math.min(...pts.map((q) => q[0])) - 0.02 && pt[0] <= Math.max(...pts.map((q) => q[0])) + 0.02 && pt[1] >= Math.min(...pts.map((q) => q[1])) - 0.02 && pt[1] <= Math.max(...pts.map((q) => q[1])) + 0.02;
+            const bb = boundsOf(pts);
+            const inside = pts.length && pt[0] >= bb[0] - 0.02 && pt[0] <= bb[2] + 0.02 && pt[1] >= bb[1] - 0.02 && pt[1] <= bb[3] + 0.02;
             cur.current = inside ? { id: e.pointerId, type: e.pointerType, pts: [], drawn: 0, moving: { from: [pt[0], pt[1]], ids: sel, doc: p.doc } } : { id: e.pointerId, type: e.pointerType, pts: [], drawn: 0, lasso: [[pt[0], pt[1]]] };
             if (!inside) setSel(new Set());
           } else if (tool === 'eraser') {

@@ -22,22 +22,26 @@ export async function makeThumb(blob: Blob, dims: { w: number; h: number } | nul
     try { bmp = await createImageBitmap(blob, { resizeWidth: Math.max(1, Math.round(dims.w * s)), resizeQuality: 'medium' }); } catch { bmp = null; }
   }
   bmp ??= await createImageBitmap(blob); // lanza si el formato no se puede decodificar (HEIC en Chrome…)
-  let src: CanvasImageSource = bmp;
-  let w = bmp.width, h = bmp.height;
-  const s = Math.min(1, long / Math.max(w, h));
-  const tw = Math.max(1, Math.round(w * s)), th = Math.max(1, Math.round(h * s));
-  // por pasos: nunca más de la mitad por vez (calidad) y nunca un lienzo mayor que el anterior
-  while (w / 2 > tw) {
-    const c = canvas(Math.round(w / 2), Math.round(h / 2));
-    const x = c.getContext('2d') as CanvasRenderingContext2D;
-    x.drawImage(src, 0, 0, c.width, c.height);
-    if (src !== bmp && 'width' in src) (src as Canvas).width = 0; // liberar el paso anterior
-    (src = c), (w = c.width), (h = c.height);
+  try {
+    let src: CanvasImageSource = bmp;
+    let w = bmp.width, h = bmp.height;
+    const s = Math.min(1, long / Math.max(w, h));
+    const tw = Math.max(1, Math.round(w * s)), th = Math.max(1, Math.round(h * s));
+    // por pasos: nunca más de la mitad por vez (calidad) y nunca un lienzo mayor que el anterior
+    while (w / 2 > tw) {
+      const c = canvas(Math.round(w / 2), Math.round(h / 2));
+      const x = c.getContext('2d') as CanvasRenderingContext2D;
+      x.drawImage(src, 0, 0, c.width, c.height);
+      if (src !== bmp && 'width' in src) (src as Canvas).width = 0; // liberar el paso anterior
+      (src = c), (w = c.width), (h = c.height);
+    }
+    const out = canvas(tw, th);
+    const x = out.getContext('2d') as CanvasRenderingContext2D;
+    x.imageSmoothingQuality = 'high';
+    x.drawImage(src, 0, 0, tw, th);
+    bmp.close();
+    return { blob: await toJpeg(out, 0.7), w: tw, h: th };
+  } finally {
+    bmp.close(); // también si falla el dibujo intermedio (si no, ~48 MB retenidos)
   }
-  const out = canvas(tw, th);
-  const x = out.getContext('2d') as CanvasRenderingContext2D;
-  x.imageSmoothingQuality = 'high';
-  x.drawImage(src, 0, 0, tw, th);
-  bmp.close();
-  return { blob: await toJpeg(out, 0.7), w: tw, h: th };
 }

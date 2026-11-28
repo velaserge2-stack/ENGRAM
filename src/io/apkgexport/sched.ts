@@ -23,8 +23,11 @@ export const factorOf = (d: number) => Math.round(1300 + ((10 - Math.min(10, Mat
 /** `cid` de Engrama → id de tarjeta de Anki, con la misma regla que write.ts (`src`, `src:r`, `src:c<ord+1>`). */
 export function cardIdMapOf(decks: MapResult[]): Map<string, number> {
   const out = new Map<string, number>();
-  for (const d of decks) for (const n of d.notes) for (const c of n.cards)
+  for (const d of decks) for (const n of d.notes) for (const c of n.cards) {
     out.set(n.model === 'cloze' ? `${n.src}:c${c.ord + 1}` : n.model === 'reversed' && c.ord === 1 ? `${n.src}:r` : n.src, c.id);
+    // oclusión = una tarjeta (Básica): su historial es el del primer rectángulo
+    if (n.io) out.set(`${n.src}:o1`, c.id);
+  }
   return out;
 }
 

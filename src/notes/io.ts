@@ -16,12 +16,14 @@ const COLORS: Record<string, string> = { azul: '0A6FD8', verde: '1F8A3C', indigo
 /** [[Nota]] → [Nota](Nota.md); colores → HTML o texto plano. */
 const SIZE_EM: Record<string, number> = { pequeno: 0.85, grande: 1.25, muygrande: 1.6 };
 
+const encLink = (s: string) => encodeURI(s).replace(/\(/g, '%28').replace(/\)/g, '%29');
+
 export function compatibleMarkdown(md: string, opts: { links: boolean; colors: 'keep' | 'html' | 'plain' }): string {
   let out = md;
-  if (opts.links) out = out.replace(/(?<!!)\[\[([^\]|#]+)(?:#([^\]|]+))?(?:\|([^\]]+))?\]\]/g, (_, t: string, h?: string, a?: string) => `[${a ?? (h ? `${t}#${h}` : t)}](${encodeURI(t.trim())}.md${h ? `#${encodeURI(h.trim())}` : ''})`).replace(/!\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g, (_, f: string) => `![](${encodeURI(f.trim())})`);
+  if (opts.links) out = out.replace(/(?<!!)\[\[([^\]|#]+)(?:#([^\]|]+))?(?:\|([^\]]+))?\]\]/g, (_, t: string, h?: string, a?: string) => `[${a ?? (h ? `${t}#${h}` : t)}](${encLink(t.trim())}.md${h ? `#${encLink(h.trim())}` : ''})`).replace(/!\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g, (_, f: string) => `![](${encLink(f.trim())})`);
   // colores, tamaños (Prompt 17), ++subrayado++ y alineación ` {.centro}` para editores que no los conocen
   if (opts.colors === 'html') out = out
-    .replace(/\[([^\]\n]+)\]\{((?:\.[a-z]+\s*)+)\}/g, (_, t: string, cs: string) => `<span style="${cs.split(/\s+/).filter(Boolean).map((c) => c.slice(1)).map((c) => (SIZE_EM[c] ? `font-size:${SIZE_EM[c]}em` : `color:#${COLORS[c] ?? '000000'}`)).join(';')}">${t}</span>`)
+    .replace(/\[([^\]\n]+)\]\{((?:\.[a-z]+\s*)+)\}/g, (_, t: string, cs: string) => `<span style="${cs.split(/\s+/).filter(Boolean).map((c) => c.slice(1)).map((c) => (SIZE_EM[c] ? `font-size:${SIZE_EM[c]}em` : `color:#${COLORS[c] ?? '000000'}`)).join(';')}">${t.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>`)
     .replace(/(?<![\p{L}\p{N}_+])\+\+(\S[^+\n]*?)\+\+/gu, '<u>$1</u>');
   if (opts.colors === 'plain') out = out
     .replace(/\[([^\]\n]+)\]\{(?:\.[a-z]+\s*)+\}/g, '$1')

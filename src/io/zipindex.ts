@@ -50,16 +50,20 @@ export async function readZipIndex(blob: Blob, maxEntries = MAX_ENTRIES): Promis
   if (dirAt + dirSize > size || dirSize > MAX_DIR_BYTES) throw new ZipIndexError('corrupt', 'directorio fuera de rango');
   const d = await u8(blob.slice(dirAt, dirAt + dirSize));
   const v = new DataView(d.buffer, d.byteOffset, d.byteLength);
-  const dec = new TextDecoder();
+  const dec = new TextDecoder('utf-8', { fatal: true });
+  const latin1 = new TextDecoder('latin1');
   const out: ZipEntry[] = [];
   let p = 0;
-  for (let i = 0; i < count; i++) {
+  // sin ZIP64 el contador es de 16 bits: si tras `count` siguen entradas centrales, se leen todas
+  for (let i = 0; i < count || (i < maxEntries && p + 4 <= d.length && v.getUint32(p, true) === 0x02014b50); i++) {
     if (p + 46 > d.length || v.getUint32(p, true) !== 0x02014b50) throw new ZipIndexError('corrupt', 'entrada ilegible');
     const flags = v.getUint16(p + 8, true), method = v.getUint16(p + 10, true);
     let csize = v.getUint32(p + 20, true), usize = v.getUint32(p + 24, true), offset = v.getUint32(p + 42, true);
     const n = v.getUint16(p + 28, true), x = v.getUint16(p + 30, true), c = v.getUint16(p + 32, true);
     if (p + 46 + n + x + c > d.length) throw new ZipIndexError('corrupt', 'entrada truncada');
-    const name = dec.decode(d.subarray(p + 46, p + 46 + n));
+    const raw = d.subarray(p + 46, p + 46 + n);
+    let name: string;
+    try { name = dec.decode(raw); } catch { name = latin1.decode(raw); } // sin bit 11 y no UTF-8: antiguo (CP437/Latin-1)
     if (usize === 0xffffffff || csize === 0xffffffff || offset === 0xffffffff) {
       let q = p + 46 + n; const end = q + x;
       while (q + 4 <= end) {
@@ -98,5 +102,9 @@ export async function readEntry(blob: Blob, e: ZipEntry): Promise<Uint8Array> {
   const raw = await u8(blob.slice(at, at + e.csize));
   if (e.method === 0) return raw;
   if (e.method !== 8) throw new ZipIndexError('corrupt', `método ${e.method}`);
-  try { return inflateSync(raw, { out: new Uint8Array(e.usize) }); } catch { throw new ZipIndexError('corrupt', `${e.name}: datos dañados`); }
+  try {
+    const o = inflateSync(raw, { out: new Uint8Array(e.usize) });
+    if (o.length !== e.usize) throw new Error('usize');
+    return o;
+  } catch { throw new ZipIndexError('corrupt', `${e.name}: datos dañados`); }
 }

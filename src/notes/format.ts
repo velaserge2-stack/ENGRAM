@@ -82,7 +82,7 @@ export function toggleMark(sel: Sel, m: Mark): Sel {
   const parts = text.slice(s, e).split('\n').map((l, i) => {
     const pre = i ? /^\s*(?:[-*+]\s\[[ xX]\]\s|[-*+]\s|\d+[.)]\s|>\s?|#{1,6}\s)?/.exec(l)![0] : '';
     const t = l.slice(pre.length).trim();
-    return t ? pre + l.slice(pre.length).replace(t, m + t + m) : l;
+    return t ? pre + l.slice(pre.length).replace(t, () => m + t + m) : l;
   });
   const out = parts.join('\n');
   return { text: text.slice(0, s) + out + text.slice(e), s: s + n, e: s + out.length - n };
@@ -126,7 +126,7 @@ export function clearFormat(sel: Sel): Sel {
   const seg = text.slice(s, e);
   const keep: string[] = [];
   const masked = seg.replace(/!?\[\[[^\]\n]*\]\]|`[^`\n]*`/g, (x) => `\u0000${keep.push(x) - 1}\u0000`);
-  const clean = masked.replace(/\[([^\]\n]+)\]\{(?:\.[a-z]+\s*)+\}/g, '$1').replace(/(\+\+|==)(\S[^\n]*?)\1/g, '$2').replace(/\*\*|~~|(?<![\w*])\*(?!\s)|(?<=\S)\*(?![\w*])/g, '').replace(/\u0000(\d+)\u0000/g, (_m, i: string) => keep[Number(i)]!);
+  const clean = masked.replace(/\[([^\]\n]+)\]\{(?:\.[a-z]+\s*)+\}/g, '$1').replace(/(\+\+|==)(\S[^\n]*?)\1/g, '$2').replace(/(?<![\w*])(\*\*|~~)(?=\S)([^\n]*?)(?<=\S)\1/g, '$2').replace(/(?<!\d)(?:\*\*|~~)|(?:\*\*|~~)(?!\d)/g, '').replace(/(?<![\w*])\*(?!\s)|(?<=\S)\*(?![\w*])/g, '').replace(/\u0000(\d+)\u0000/g, (_m, i: string) => keep[Number(i)]!);
   return { text: text.slice(0, s) + clean + text.slice(e), s, e: s + clean.length };
 }
 
@@ -269,7 +269,7 @@ export function moveListItem(sel: Sel, dir: 1 | -1): Sel | null {
 
 type ColAlign = '' | 'l' | 'c' | 'r';
 export interface Table { a: number; b: number; rows: string[][]; align: ColAlign[]; row: number; col: number }
-const cells = (l: string) => l.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((c) => c.trim());
+const cells = (l: string) => l.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '').split(/(?<!\\)\|/).map((c) => c.trim());
 
 export function makeTable(cols: number, rows: number, head: (i: number) => string): string {
   const h = Array.from({ length: cols }, (_, i) => head(i + 1));
@@ -337,12 +337,17 @@ export function moveBlock(blocks: string[], i: number, dir: 1 | -1, section = fa
   if (dir < 0) {
     if (a === 0) return null;
     // el vecino de arriba entero: el primer bloque cuyo rango (bloque o sección) termina justo aquí
-    let p = a - 1;
-    for (let k = 0; k < a; k++) if (blockRange(blocks, k, section)[1] === a) { p = k; break; }
+    let p = a - 1, found = false;
+    for (let k = 0; k < a; k++) if (blockRange(blocks, k, section)[1] === a) { p = k; found = true; break; }
+    // una subsección no sale de su sección (el de arriba la contiene)
+    if (section && !found && /^#{1,6}\s/.test(blocks[a] ?? '')) return null;
     const out = [...blocks.slice(0, p), ...blocks.slice(a, b), ...blocks.slice(p, a), ...blocks.slice(b)];
     return { blocks: out, i: p };
   }
   if (b >= blocks.length) return null;
+  // una subsección no pasa a otra sección de nivel superior
+  const hl = (x: string | undefined) => /^(#{1,6})\s/.exec(x ?? '')?.[1]!.length;
+  if (section && hl(blocks[a]) && hl(blocks[b]) && hl(blocks[b])! < hl(blocks[a])!) return null;
   const [, nb] = blockRange(blocks, b, section);
   const out = [...blocks.slice(0, a), ...blocks.slice(b, nb), ...blocks.slice(a, b), ...blocks.slice(nb)];
   return { blocks: out, i: a + (nb - b) };

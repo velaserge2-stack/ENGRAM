@@ -1,8 +1,9 @@
 import { UserRound } from 'lucide-preact';
 import { EMPTY_PROFILE, initial, parseProfile, type Profile, PROFILE_PATH } from '../lib/profile';
+import { useEffect, useState } from 'preact/hooks';
 import { useApp, useAsync } from '../state';
 import { readTextOr } from '../vault/util';
-import { mediaUrl } from './background';
+import { acquireMediaUrl, releaseMediaUrl } from './background';
 
 
 /** Perfil compartido por la barra superior, Hoy y la pantalla de perfil. */
@@ -15,7 +16,15 @@ export function useProfile(): Profile {
 /** Foto, emoji o inicial (en ese orden); sin nada, un icono neutro. */
 export function Avatar(props: { profile: Profile; size: number }) {
   const app = useApp();
-  const { data: url } = useAsync(async () => (props.profile.photo ? mediaUrl(app.vault, props.profile.photo) : null), [props.profile.photo]);
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    const path = props.profile.photo;
+    setUrl(null);
+    if (!path) return;
+    let alive = true;
+    void acquireMediaUrl(app.vault, path).then((u) => (alive ? setUrl(u) : void releaseMediaUrl(path)));
+    return () => { alive = false; releaseMediaUrl(path); };
+  }, [props.profile.photo, app.vault]);
   const s = `${props.size}px`;
   const p = props.profile;
   return (

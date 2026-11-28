@@ -148,15 +148,20 @@ export async function loadCollection(vault: VaultAdapter, params: SrsParams, now
   for (const [path, original] of texts) {
     if (!original.trim()) continue; // vacío (p. ej. lo dejó «Deshacer» del Asistente): no es un mazo
     let text = original;
-    const fixed = ensureIds(text, taken);
+    let fixed = ensureIds(text, taken);
     if (fixed.added.length) {
+      // se relee justo antes de escribir: un guardado del editor entre la lectura y aquí no se pisa con texto viejo
+      const now = await readTextOr(vault, path, original);
+      if (now !== original) fixed = ensureIds(now, taken);
       text = fixed.text;
       idsAdded += fixed.added.length;
-      await vault.write(path, text);
-      // el editor abierto de ese mazo recibe los IDs: si tiene cambios sin guardar, se le añaden (su guardado no los quita)
-      const open = noteStore.peek(path);
-      if (open !== null && noteStore.pending(path)) noteStore.set(vault, path, carryIds(open, text));
-      else await noteStore.refresh(vault, path);
+      if (fixed.added.length) {
+        await vault.write(path, text);
+        // el editor abierto de ese mazo recibe los IDs: si tiene cambios sin guardar, se le añaden (su guardado no los quita)
+        const open = noteStore.peek(path);
+        if (open !== null && noteStore.pending(path)) noteStore.set(vault, path, carryIds(open, text));
+        else await noteStore.refresh(vault, path);
+      }
     }
     const p = parseDeck(text);
     const rel = path.slice('decks/'.length, -3);

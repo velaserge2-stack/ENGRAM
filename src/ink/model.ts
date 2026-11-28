@@ -149,7 +149,16 @@ export function straighten(pts: Pt[]): Pt[] {
 
 /** Altura usada por la tinta (en anchos), para que un lienzo crezca hacia abajo. */
 export function inkHeight(doc: InkDoc): number {
-  return doc.strokes.reduce((m, s) => Math.max(m, ...s.pts.map((q) => q[1])), 0);
+  let m = 0;
+  for (const s of doc.strokes) for (const q of s.pts) if (q[1] > m) m = q[1]; // bucle: el spread revienta con trazos muy largos
+  return m;
+}
+
+/** Recuadro [x0, y0, x1, y1] de unos puntos (bucle, sin spread). */
+export function boundsOf(pts: readonly Pt[]): [number, number, number, number] {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const q of pts) { if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0]; if (q[1] < y0) y0 = q[1]; if (q[1] > y1) y1 = q[1]; }
+  return [x0, y0, x1, y1];
 }
 
 /**

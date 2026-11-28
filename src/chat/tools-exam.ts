@@ -6,7 +6,7 @@ import { examples, equivalentPrompt } from '../sim/review';
 import { parseBankMarkdown, type Question } from '../sim/parse';
 import { qStats, difficulty } from '../sim/pick';
 import { readTextOr, walk } from '../vault/util';
-import { MAX_PROPOSALS, MAX_QUESTIONS, buildExam, isBad, type QIn } from './proposal';
+import { MAX_PROPOSALS, MAX_QUESTIONS, MAX_TURN, buildExam, isBad, turnCount, type QIn } from './proposal';
 import type { WriteCtx } from './tools-write';
 
 const str = { type: 'string' } as const;
@@ -14,6 +14,7 @@ const NO = { error: 'El usuario no pidió crear nada: no se propone nada.' };
 
 export function makeExamTools(ctx: WriteCtx): ToolSet {
   let n = 0;
+  const turn = turnCount(ctx); // tope compartido con el resto de herramientas que proponen
   const banks = async () => {
     const out: { path: string; name: string; qs: Question[] }[] = [];
     for (const f of await walk(ctx.vault, 'exams-bank')) if (f.path.endsWith('.md')) {
@@ -40,10 +41,10 @@ export function makeExamTools(ctx: WriteCtx): ToolSet {
       inputSchema: jsonSchema<{ banco: string; preguntas: QIn[] }>({ type: 'object', properties: { banco: str, preguntas: { type: 'array', items: { type: 'object', properties: { texto: str, opciones: { type: 'array', items: str }, correcta: str, explicacion: str, tema: str }, required: ['texto', 'opciones', 'correcta', 'explicacion'], additionalProperties: false } } }, required: ['banco', 'preguntas'], additionalProperties: false }),
       execute: async ({ banco, preguntas }) => {
         if (!ctx.allowed()) return NO;
-        if (n >= MAX_PROPOSALS) return { error: `Límite alcanzado: ${MAX_PROPOSALS} propuestas en este turno.` };
+        if (n >= MAX_PROPOSALS || turn.n >= MAX_TURN) return { error: `Límite alcanzado: ${MAX_PROPOSALS} propuestas en este turno.` };
         const p = buildExam(`${banco} · equivalentes`, undefined, preguntas.filter((q) => q?.explicacion?.trim()));
         if (isBad(p)) return { error: `No válido (${p.error}${p.detail ? ': ' + p.detail : ''}). Corrige y vuelve a intentar.` };
-        n++;
+        n++; turn.n++;
         ctx.propose(p);
         return { estado: 'PROPUESTA mostrada al usuario; no se ha guardado nada hasta que pulse Aceptar.', resumen: p.resumen };
       },

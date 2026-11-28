@@ -8,7 +8,7 @@ const ASSETS = __ASSETS__;
 const CACHE = `engrama-${VERSION}`;
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)));
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(ASSETS.map((a) => c.add(new Request(a, { cache: 'reload' })))) /* sin la caché HTTP: un index viejo apuntaría a chunks de la versión anterior */));
 });
 
 self.addEventListener('activate', (e) => {
@@ -33,7 +33,7 @@ self.addEventListener('fetch', (e) => {
   if (url.pathname.endsWith('/novedades.json')) { e.respondWith(fetch(req, { cache: 'no-store' })); return; }
   if (req.mode === 'navigate') {
     // La app es de una sola página con ruteo por hash: siempre el index cacheado
-    e.respondWith(caches.match('./', { cacheName: CACHE }).then((r) => r || fetch(req)));
+    e.respondWith(caches.match('./', { cacheName: CACHE, ignoreSearch: true }).then((r) => r || fetch(req)));
     return;
   }
   e.respondWith(

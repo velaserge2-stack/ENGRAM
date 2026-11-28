@@ -20,7 +20,8 @@ interface Rec { k: string; size: number; mtime: number; text: string }
 
 let dbp: Promise<IDBDatabase | null> | null = null;
 function open(): Promise<IDBDatabase | null> {
-  if (!('indexedDB' in globalThis)) return Promise.resolve(null);
+  // en el demo el guardián define `indexedDB` como inerte (y cuenta cada acceso): no se toca
+  if (!('indexedDB' in globalThis) || '__demoGuard' in globalThis) return Promise.resolve(null);
   return (dbp ??= new Promise<IDBDatabase | null>((res) => {
     try {
       const r = indexedDB.open(DB, VERSION);

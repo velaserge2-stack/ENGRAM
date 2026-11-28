@@ -56,7 +56,7 @@ export function Stats() {
           <section class="glass panel stack-s">
             <h3 class="center">{t('stats.precision_y_eficiencia')}</h3>
             <div class="kv"><span class="k">{t('design.precision')}</span><span class="v">{pct(acc.value)}</span></div><Bar value={acc.value ?? 0} label={t('design.precision')} />
-            <div class="kv"><span class="k">{t('stats.eficiencia')}</span><span class="v">{eff.value === null ? '—' : `${Math.round(eff.secToday)} s vs ${Math.round(eff.median)} s`}</span></div><Bar value={eff.value ?? 0} label={t('stats.eficiencia')} outline={eff.value === null} />
+            <div class="kv"><span class="k">{t('stats.eficiencia')}</span><span class="v">{eff.value === null ? '—' : t('stats.eficiencia_vs', { a: Math.round(eff.secToday), b: Math.round(eff.median) })}</span></div><Bar value={eff.value ?? 0} label={t('stats.eficiencia')} outline={eff.value === null} />
             <p class="foot">{act.get(today)?.cards ? t('stats.p_tarjetas_min_hoy', { p: (act.get(today)!.cards / Math.max(1, act.get(today)!.ms / 60000)).toFixed(1) }) : t('stats.sin_repasos_hoy')}</p>
           </section>
           <section class="glass panel center stack-s"><h3>{t('today.nuevas_aprendidas')}</h3><Ring value={nl.value ?? 0} label={t('today.nuevas_aprendidas')} text={pct(nl.value)} /><p class="foot">{t('stats.de_n_nuevas_introducidas_en_30', { n: nl.n })}</p></section>

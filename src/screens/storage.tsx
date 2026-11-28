@@ -61,11 +61,17 @@ export function StorageSheet(props: { onClose: () => void }) {
     const used = paths.reduce((n, p) => n + (data?.uses.get(p)?.length ?? 0), 0);
     const msg = t('storage.confirmar_borrar', { n: paths.length, size: formatBytes(selBytes) }) + (used ? '\n\n' + t('storage.confirmar_usados', { n: used }) : '');
     if (!confirm(msg)) return;
-    for (const p of paths) (await app.vault.remove(p), forgetMediaUrl(p));
-    setSel(new Set());
+    const gone = new Set<string>();
+    let fail: unknown = null;
+    try {
+      for (const p of paths) { await app.vault.remove(p); forgetMediaUrl(p); gone.add(p); }
+    } catch (e) { fail = e; }
+    // lo ya borrado sale de la selección aunque otro falle; lo que falló queda para reintentar
+    setSel(new Set(paths.filter((p) => !gone.has(p))));
     setTick((n) => n + 1);
     app.changed();
-    app.toast(t('storage.liberados', { size: formatBytes(selBytes) }));
+    if (fail) app.toast(t('app.error_de_almacenamiento', { e: fail instanceof Error ? fail.message : String(fail) }));
+    else app.toast(t('storage.liberados', { size: formatBytes(selBytes) }));
   };
 
   return (

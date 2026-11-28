@@ -26,13 +26,14 @@ function DiagramPeek({ kind, src }: { kind: string; src: string }) {
   }, [kind, src]);
   return <div ref={host} class="diag-host chat-pv-diag" role="group" aria-label={t('chat.pv_vista_diagrama')} data-kind={kind} data-src={src} data-user-content />;
 }
+const NOTE_PEEK = 6000; // la vista previa de una nota muestra esto; lo demás se avisa, nunca se acepta en silencio
 const FIELDS = ['titulo', 'fecha', 'inicio', 'fin', 'materia', 'nota'] as const;
 const TYPE: Record<string, 'date' | 'time'> = { fecha: 'date', inicio: 'time', fin: 'time' };
 
 /** Código de aviso (i18n `chat.pv_werr_*`) de un fallo al guardar; los DOMException de almacenamiento tienen mensaje propio. */
 const werr = (e: unknown): string => {
-  const n = e instanceof Error ? (e.name === 'Error' ? e.message : e.name) : '';
-  return ({ open: 'open', changed: 'changed', exists: 'exists', gone: 'gone', QuotaExceededError: 'quota', NotAllowedError: 'denied', SecurityError: 'denied', NotFoundError: 'notfound' } as Record<string, string>)[n] ?? 'other';
+  const n0 = e instanceof Error ? (e.name === 'Error' ? e.message : e.name) : '', n = n0.startsWith('rollback') ? 'rollback' : n0;
+  return ({ open: 'open', changed: 'changed', rollback: 'rollback', exists: 'exists', gone: 'gone', QuotaExceededError: 'quota', NotAllowedError: 'denied', SecurityError: 'denied', NotFoundError: 'notfound' } as Record<string, string>)[n] ?? 'other';
 };
 /** «Nombre: mensaje» corto y sin claves, para diagnosticar fallos no clasificados. */
 const tech = (e: unknown): string => redact(e instanceof Error ? `${e.name}: ${e.message}` : String(e)).replace(/\s+/g, ' ').slice(0, 160);
@@ -69,7 +70,7 @@ function WritePreview({ m }: { m: Msg }) {
     lock.current = true;
     patch(m.id, { pstate: 'saving', perr: undefined });
     try {
-      if (p.tipo === 'ajuste') applySetting(app, await appLists(app.vault), p); else if (pure) runAct(p.accion!, app); else await applyProposal(app.vault, app.col, p, m.id);
+      if (p.tipo === 'ajuste') patch(m.id, { proposal: applySetting(app, await appLists(app.vault), p) }); else if (pure) runAct(p.accion!, app); else await applyProposal(app.vault, app.col, p, m.id);
       patch(m.id, { pstate: 'saved' });
       refresh();
     } catch (e) {
@@ -116,7 +117,8 @@ function WritePreview({ m }: { m: Msg }) {
       ) : (
         <>
           {NEWFILE.has(p.tipo) && <p class="foot" data-user-content>{t('chat.pv_ruta', { ruta: p.destino })}</p>}
-          {p.tipo === 'nota' && <div class="chat-pv-md md" tabIndex={0} role="region" aria-label={t('chat.pv_vista_nota')} data-user-content dangerouslySetInnerHTML={{ __html: renderMarkdown(parseFrontmatter(p.contenido).body.slice(0, 6000)) }} />}
+          {p.tipo === 'nota' && <div class="chat-pv-md md" tabIndex={0} role="region" aria-label={t('chat.pv_vista_nota')} data-user-content dangerouslySetInnerHTML={{ __html: renderMarkdown(parseFrontmatter(p.contenido).body.slice(0, NOTE_PEEK)) }} />}
+          {p.tipo === 'nota' && parseFrontmatter(p.contenido).body.length > NOTE_PEEK && <p class="chat-pv-err" role="alert">{t('chat.pv_nota_larga', { n: parseFrontmatter(p.contenido).body.length - NOTE_PEEK })}</p>}
           {p.tipo === 'diagrama' && <><DiagramPeek kind={p.diag ?? 'mapa'} src={parseFrontmatter(p.contenido).body} /><details><summary>{t('chat.pv_codigo')}</summary><pre class="chat-pv-code" tabIndex={0} data-user-content>{parseFrontmatter(p.contenido).body}</pre></details></>}
           {p.tipo === 'fecha' && <p class="foot" data-user-content>{t('chat.pv_faltan', { n: `${p.datos?.dias ?? 0} ${tn('plural.daysword', p.datos?.dias ?? 0)}`, fecha: p.items[1] ?? '' })}</p>}
           {(p.tipo === 'fecha' || !NEWFILE.has(p.tipo)) && <ul class="chat-pv-list" data-user-content>{p.items.map((x, i) => <li key={i}>{x}</li>)}</ul>}

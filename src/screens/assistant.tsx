@@ -1,7 +1,7 @@
 // Ajustes → Asistente (Fase 1b). Se carga con import() solo al abrir la sección con el add-on encendido.
 // La clave nunca aparece en toasts, errores ni registros: los mensajes salen del tipo de error (t('chat.err_*')).
 import { GripVertical, Plus, List, Pause, Play, Plug, Trash2, ArrowUp, ArrowDown } from 'lucide-preact';
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n';
 import { classify, techLine, type Detail, type Kind } from '../chat/errors';
 import { loadKeys, markKey, mask, MAX_KEYS, saveKeys, USAGE_RESET, type KeyEntry, type KeyStore } from '../chat/keys';
@@ -37,13 +37,16 @@ async function probe(k: KeyEntry, signal: AbortSignal): Promise<{ kind: 'ok' | K
 export function AssistantBody() {
   const app = useApp();
   const s = app.settings;
-  setModels(s.chat.models, s.chat.context); // la prueba y la lista usan el modelo elegido
+  useMemo(() => setModels(s.chat.models, s.chat.context), [s.chat.models, s.chat.context]); // la prueba y la lista usan el modelo elegido (solo al cambiar)
   const [store, setStore] = useState<KeyStore>(loadKeys);
   const [adding, setAdding] = useState(false);
   useTick();
   const [test, setTest] = useState<{ id: string; kind: 'busy' | 'ok' | Kind; detail?: Detail; groq?: boolean } | null>(null);
   const [lst, setLst] = useState<{ id: string; busy?: boolean; ids?: string[]; suggested?: string; kind?: Kind; detail?: Detail } | null>(null);
   const abort = useRef<AbortController | null>(null);
+  const timers = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // al desmontar: cancela la petición en curso y su temporizador
+  useEffect(() => () => { clearTimeout(timers.current); abort.current?.abort(); }, []);
   const live = useRef<HTMLDivElement>(null);
   const put = (n: KeyStore) => { saveKeys(n); setStore(n); };
   const move = (id: string, to: number) => {
@@ -66,10 +69,10 @@ export function AssistantBody() {
     if (busy()) return; // un turno en curso: una sola petición a la vez
     const ac = new AbortController();
     abort.current = ac;
-    const timer = setTimeout(() => ac.abort(), TEST_MS);
+    timers.current = setTimeout(() => ac.abort(), TEST_MS);
     setTest({ id: k.id, kind: 'busy' });
     const r = await probe(k, ac.signal);
-    clearTimeout(timer);
+    clearTimeout(timers.current);
     abort.current = null;
     // cifras reales: Groq en las cabeceras de esta misma respuesta; OpenRouter y Kimi con su consulta de cuenta
     let groq: boolean | undefined;
@@ -78,7 +81,7 @@ export function AssistantBody() {
       groq = !!h;
       if (h) saveUsage(setHdr(loadUsage(), k.id, h));
     }
-    if (r.kind === 'ok' && hasAcct(k.provider)) saveUsage(setAcct(loadUsage(), k.id, await fetchAcct(k.provider, k.key, ac.signal)));
+    if (r.kind === 'ok' && hasAcct(k.provider)) { try { saveUsage(setAcct(loadUsage(), k.id, await fetchAcct(k.provider, k.key, ac.signal))); } catch { /* sin cifras de cuenta: la prueba sigue siendo válida */ } }
     setTest({ id: k.id, kind: r.kind, detail: r.detail, groq });
     const cur = loadKeys();
     if (r.kind === 'ok') { if (k.status === 'invalid' || k.status === 'exhausted') put(markKey(cur, k.id, 'active')); }
@@ -90,10 +93,10 @@ export function AssistantBody() {
     if (busy()) return;
     const ac = new AbortController();
     abort.current = ac;
-    const timer = setTimeout(() => ac.abort(), LIST_MS);
+    timers.current = setTimeout(() => ac.abort(), LIST_MS);
     setLst({ id: k.id, busy: true });
     const r = await listModels(k.provider, k.key, ac.signal);
-    clearTimeout(timer);
+    clearTimeout(timers.current);
     abort.current = null;
     if (r.ok) setLst({ id: k.id, ids: r.ids, suggested: r.suggested });
     else setLst({ id: k.id, kind: r.c.kind, detail: r.c.detail });
@@ -111,6 +114,7 @@ export function AssistantBody() {
     app.toast(t('chat.olvidadas'));
   };
   const setLim = (p: ProviderId, f: keyof ChatLimits, v: string) => {
+    if (v.trim() === '') return; // campo vacío: se conserva el límite
     const n = Math.max(1, Math.round(Number(v)));
     if (!Number.isFinite(n)) return;
     app.update({ chat: { ...s.chat, limits: { ...s.chat.limits, [p]: { ...s.chat.limits[p], [f]: n } } } });

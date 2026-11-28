@@ -8,7 +8,7 @@ import { parseExam, type Exam } from '../lib/exams';
 import type { SrsParams } from '../srs/engine';
 import { readTextOr, walk } from '../vault/util';
 import { budget } from './providers';
-import type { Proposal } from './proposal';
+import { MAX_TURN, turnCount, type Proposal } from './proposal';
 import { capped } from './tools';
 import type { WriteCtx } from './tools-write';
 
@@ -35,6 +35,7 @@ function fit<T extends Record<string, unknown>>(out: T, key: keyof T): T {
 export function makeAnalyticsTools(ctx: AnalyticsCtx): ToolSet {
   const used = { n: 0 };
   let proposed = false;
+  const turn = turnCount(ctx); // tope compartido con el resto de herramientas que proponen
   const now = () => (ctx.now ?? Date.now)();
   const lim = () => Math.max(3, budget().frag.n);
   const label = (cid: string) => {
@@ -133,6 +134,7 @@ export function makeAnalyticsTools(ctx: AnalyticsCtx): ToolSet {
         if (!ctx.allowed()) return { error: 'El usuario no pidió cambiar nada: no se propone nada.' };
         if (!ctx.col) return empty();
         if (proposed) return { error: 'Ya hay una propuesta de objetivos en este turno.' };
+        if (turn.n >= MAX_TURN) return { error: 'Límite alcanzado: ya hay 6 propuestas en este turno.' };
         const only = Array.isArray(mazos) && mazos.length ? new Set(mazos.map(String)) : null;
         const cambios = (await goalsNow())
           .filter((g) => g.newLeft > 0 && (!only || only.has(g.deck)))
@@ -146,7 +148,7 @@ export function makeAnalyticsTools(ctx: AnalyticsCtx): ToolSet {
           items: cambios.map((c) => `${c.g.deck}: ${c.antes ?? ctx.goal.newPerDay} → ${c.g.goal} · ${why(c.g)}`),
           resumen: `${cambios.length} mazos`, reversible: true,
         };
-        proposed = true;
+        proposed = true; turn.n++;
         ctx.propose(p);
         return { estado: 'PROPUESTA mostrada al usuario; no se ha guardado nada hasta que pulse Aceptar.', resumen: p.resumen };
       },

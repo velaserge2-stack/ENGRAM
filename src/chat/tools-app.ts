@@ -129,18 +129,24 @@ export const buildSetting = (s: Settings, L: Lists | string[], ruta: string, val
 
 type App = { settings: Settings; update: (p: Partial<Settings>) => void };
 /** Lo llama la interfaz tras «Aceptar» (despues) o «Deshacer» (antes): el mismo `app.update` de Ajustes, un solo parche. */
-export function applySetting(app: App, L: Lists | string[], p: Proposal, undo = false): void {
+export function applySetting(app: App, L: Lists | string[], p: Proposal, undo = false): Proposal {
   const l: Lists = Array.isArray(L) ? { addons: L, builtins: [], fondos: [] } : L;
   let w = app.settings, acc: Partial<Settings> = {};
   const list = undo ? [...(p.ajustes ?? [])].reverse() : p.ajustes ?? [];
   if (!list.length) throw new Error('path');
-  for (const a of list) {
+  const same = (x: unknown, y: unknown) => JSON.stringify(x) === JSON.stringify(y);
+  const seen: unknown[] = [];
+  for (const [i, a] of list.entries()) {
     const e = entryOf(a.ruta, a.ruta === 'fondo' ? { ...l, builtins: ['*'] } : l) ?? (a.ruta === 'fondo' ? FONDO(l) : null);
     if (!e) throw new Error('path');
+    // deshacer solo si el ajuste sigue valiendo lo aceptado; al aceptar se anota el valor de ESE momento (no el de la propuesta)
+    if (undo && !same(e.get(w), a.despues)) throw new Error('changed');
+    if (!undo) seen[i] = e.get(w);
     const patch = e.patch(w, (undo ? a.antes : a.despues) as Val);
     acc = { ...acc, ...patch }; w = { ...w, ...patch };
   }
   app.update(acc);
+  return undo ? p : { ...p, ajustes: (p.ajustes ?? []).map((a, i) => ({ ...a, antes: seen[i] as typeof a.antes })) };
 }
 
 /** Listas de la app en ejecución (carga bajo demanda: la pantalla de add-ons y el módulo de fondos). */

@@ -95,7 +95,7 @@ export const TEMPLATES: Record<string, string> = {
 export function fillTemplate(t: string, title: string, now = new Date()): string {
   const fecha = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   const hora = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  return t.replace(/\{\{\s*titulo\s*\}\}/g, title).replace(/\{\{\s*fecha\s*\}\}/g, fecha).replace(/\{\{\s*hora\s*\}\}/g, hora);
+  return t.replace(/\{\{\s*titulo\s*\}\}/g, () => title).replace(/\{\{\s*fecha\s*\}\}/g, fecha).replace(/\{\{\s*hora\s*\}\}/g, hora);
 }
 
 export function newNoteText(materia: string, tema: string, title: string, template = 'Clase', tags: string[] = [], now = new Date()): string {
@@ -152,10 +152,25 @@ export function outline(text: string): { level: number; text: string; line: numb
 
 // ───────── historial y papelera ─────────
 
-export async function snapshot(vault: VaultAdapter, path: string, text: string, now = Date.now(), minGapMs = 5 * 60_000): Promise<boolean> {
+/** Guardados descartados por el margen: se reintenta el último al cumplirse (así la última versión no se pierde). */
+const lateSnap = new Map<string, ReturnType<typeof setTimeout>>();
+
+export async function snapshot(vault: VaultAdapter, path: string, text: string, at?: number, minGapMs = 5 * 60_000): Promise<boolean> {
+  const real = at === undefined; // con hora inyectada (pruebas) no se programa el reintento
+  const now = at ?? Date.now();
   const dir = `${HISTORY}/${path}`;
   const prev = (await vault.list(dir)).map((e) => Number(e.name.replace(/\.md$/, ''))).filter(Number.isFinite).sort((a, b) => b - a);
-  if (prev[0] && now - prev[0] < minGapMs) return false;
+  const key = path;
+  clearTimeout(lateSnap.get(key));
+  lateSnap.delete(key);
+  if (prev[0] && now - prev[0] < minGapMs) {
+    if (real) lateSnap.set(key, setTimeout(() => {
+      lateSnap.delete(key);
+      // se guarda lo que hay ahora en la ruta (no el texto viejo); si la nota ya no existe (movida o borrada), se omite
+      void (async () => { if (await vault.exists(path)) await snapshot(vault, path, await readTextOr(vault, path, text), undefined, minGapMs); })().catch(() => {});
+    }, Math.max(1000, prev[0] + minGapMs - now + 50)));
+    return false;
+  }
   if (prev[0] && (await readTextOr(vault, `${dir}/${prev[0]}.md`, '')) === text) return false;
   await vault.write(`${dir}/${now}.md`, text);
   for (const old of prev.slice(49)) await vault.remove(`${dir}/${old}.md`);
@@ -172,6 +187,8 @@ export async function readVersion(vault: VaultAdapter, path: string, ts: number)
 
 export async function trash(vault: VaultAdapter, path: string, now = Date.now()): Promise<string> {
   const to = `${TRASH}/${now}/${path}`;
+  clearTimeout(lateSnap.get(path));
+  lateSnap.delete(path);
   await vault.move(path, to);
   return to;
 }
@@ -197,7 +214,8 @@ export async function purge(vault: VaultAdapter, stored: string): Promise<void> 
 
 export async function restore(vault: VaultAdapter, stored: string, path: string): Promise<string> {
   let target = path;
-  for (let i = 2; await vault.exists(target); i++) target = path.replace(/\.md$/, ` (${i}).md`);
+  const ext = path.endsWith('.md') ? '.md' : '';
+  for (let i = 2; await vault.exists(target); i++) target = `${ext ? path.slice(0, -3) : path} (${i})${ext}`;
   await vault.move(stored, target);
   return target;
 }

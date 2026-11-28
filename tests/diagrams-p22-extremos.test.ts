@@ -101,12 +101,11 @@ describe('P22 extremos · texto', () => {
     const m = measureNode({ text: ar, shape: 'rect', fontSize: 15, maxW: 120 }, fake);
     expect(m.lines.join(' ').replace(/\s+/g, ' ').trim()).toBe(ar);
   });
-  it('** sin cerrar y * suelto: no lanza, las marcas no salen en la medida', () => {
+  it('** sin cerrar y * suelto: no lanza; la medida sigue la gramática de la pantalla (solo pares)', () => {
     const t = 'Raíz\n- **negrita sin cerrar\n- *cursiva suelta\n- [[enlace\n';
     expect(rt(t, 'mapa')).toBe(t);
     const m = measureNode({ text: '**sin cerrar y *otra', shape: 'rect', fontSize: 15, maxW: 220 }, fake);
-    expect(m.lines.join('')).not.toMatch(/\*/);
-    expect(m.lines.join('')).toBe('sin cerrar y otra');
+    expect(m.lines.join('')).toBe('*sin cerrar y otra'); // `*sin cerrar y *` es un par; el `*` inicial queda literal, como en view.tsx
   });
 });
 

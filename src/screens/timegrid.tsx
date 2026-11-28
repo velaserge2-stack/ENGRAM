@@ -66,7 +66,9 @@ export function TimeGrid(p: { days: string[]; items: GridItem[]; today: string; 
       <div class="tg-body" ref={scroller}>
         <div class="tg-hours" aria-hidden="true">{Array.from({ length: 24 }, (_, h) => <span style={{ height: `${HOUR}px` }}>{hm(h * 60)}</span>)}</div>
         {p.days.map((d) => {
-          const mine = timed.filter((x) => x.date === d);
+          // la entrada arrastrada se ve en la columna donde está ahora, no solo en la de origen
+          const dragged = drag && drag.kind !== 'new' ? drag.item : null;
+          const mine = timed.filter((x) => (x === dragged ? drag!.date === d : x.date === d));
           const { lane, n } = lanes(mine);
           return (
             <div class="tg-col" data-col={d} style={{ height: `${24 * HOUR}px` }} role="group" aria-label={d}
@@ -87,6 +89,7 @@ export function TimeGrid(p: { days: string[]; items: GridItem[]; today: string; 
                 if (drag.kind === 'move') setDrag({ ...drag, date, a: Math.max(0, s0 + dm), b: Math.max(0, s0 + dm) + (e0 - s0), moved: drag.moved || Math.abs(dm) >= SNAP || date !== drag.item.date });
                 else setDrag({ ...drag, b: Math.max(s0 + SNAP, e0 + dm), moved: drag.moved || Math.abs(dm) >= SNAP });
               }}
+              onPointerCancel={() => setDrag(null)}
               onPointerUp={() => {
                 if (!drag) return;
                 setDrag(null);
@@ -99,7 +102,6 @@ export function TimeGrid(p: { days: string[]; items: GridItem[]; today: string; 
               {Array.from({ length: 24 }, (_, h) => <i class="tg-line" style={{ top: `${h * HOUR}px` }} />)}
               {mine.map((it) => {
                 const ghost = drag && drag.kind !== 'new' && drag.item === it;
-                if (ghost && drag.date !== d) return null;
                 const a = ghost ? drag.a : minOf(it.start);
                 const b = ghost ? drag.b : a + Math.round((it.end - it.start) / 60000);
                 const L = lane.get(it)!;

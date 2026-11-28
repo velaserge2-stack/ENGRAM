@@ -133,8 +133,12 @@ export function parseLog(text: string): { entries: LogEntry[]; bad: number } {
       // exactamente una de: calificación 1–4 u operación conocida
       const ok = typeof e.id === 'string' && Number.isFinite(e.ts) && e.ts >= 0 && e.ts < MAX_TS
         && (e.rating === undefined ? typeof e.op === 'string' && OPS.has(e.op) : [1, 2, 3, 4].includes(e.rating) && e.op === undefined);
-      if (ok) entries.push(e);
-      else bad++;
+      if (ok) {
+        // campos informativos con un tipo raro (p. ej. "ms":"abc") se descartan: no entran en FSRS y no deben dar NaN
+        for (const k of ['ms', 'due_before', 'ivl', 'state'] as const) if (e[k] !== undefined && !Number.isFinite(e[k])) delete e[k];
+        if (e.ref !== undefined && typeof e.ref !== 'string' && !Number.isFinite(e.ref)) delete e.ref;
+        entries.push(e);
+      } else bad++;
     } catch {
       bad++;
     }

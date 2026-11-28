@@ -99,14 +99,19 @@ export function MoveDecksSheet(p: { items: MoveItems; onClose: () => void; onDon
   const here = (f: string) => p.items.decks.every((d) => d.folder === f) && p.items.folders.every((x) => (x.includes('/') ? x.slice(0, x.lastIndexOf('/')) : '') === f);
   const submit = async (to: string) => {
     setBusy(true);
-    if (creating !== null && creating.trim()) {
-      const path = await createDeck(app.vault, creating.trim(), to);
-      const name = parseDeck(await readTextOr(app.vault, path, '')).data.deck as string;
-      to = to ? `${to}/${name}` : name;
+    try {
+      if (creating !== null && creating.trim()) {
+        const path = await createDeck(app.vault, creating.trim(), to);
+        const name = (parseDeck(await readTextOr(app.vault, path, '')).data.deck as string | undefined) || creating.trim();
+        to = to ? `${to}/${name}` : name;
+      }
+      setCreating(null);
+      await mover.go(p.items, to);
+    } catch (e) {
+      app.toast(t('move.fallo', { message: errMsg(e) }));
+    } finally {
+      setBusy(false);
     }
-    setCreating(null);
-    await mover.go(p.items, to);
-    setBusy(false);
   };
   return (
     <>

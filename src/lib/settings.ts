@@ -165,6 +165,8 @@ export function mergeSettings(raw: unknown): Settings {
   if (!raw || typeof raw !== 'object') return d;
   const r = raw as Record<string, unknown>;
   const out = { ...d } as Record<string, unknown>;
+  // claves desconocidas (de otra versión): se conservan para no perderlas al guardar
+  for (const k of Object.keys(r)) if (!Object.hasOwn(d, k) && k !== '__proto__') out[k] = r[k];
   for (const k of Object.keys(d) as (keyof Settings)[]) {
     const v = r[k];
     if (v === undefined) continue;

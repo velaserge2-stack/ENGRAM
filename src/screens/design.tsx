@@ -29,7 +29,7 @@ export function Design() {
   const [sw, setSw] = useState(true);
   const [seg, setSeg] = useState('a');
   useEffect(() => {
-    app.previewBg(TEST_BGS.find((b) => b[0] === bg)![1], mode);
+    app.previewBg((TEST_BGS.find((b) => b[0] === bg) ?? TEST_BGS[0]!)[1], mode);
   }, [bg, mode]);
   useEffect(() => () => app.previewBg(null), []);
   return (

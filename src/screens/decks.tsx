@@ -69,6 +69,9 @@ export function DeckPanel(props: { title?: string; select?: { keys: Set<string>;
     onMenu: (n, el) => setMenu({ n, el }),
     onDrop: (n, dest) => { const full = n.deck ? n.deck.full : n.key; if (dest !== full && !dest.startsWith(full + '/')) void mover.go(n.deck ? { decks: [n.deck], folders: [] } : { decks: [], folders: [n.key] }, dest); },
   });
+  const [pendingFile, setPendingFile] = useState<File | null>(null);
+  const [AnkiSheet, setAnkiSheet] = useState<null | typeof import('../io/apkgexport/sheet').ExportAnkiSheet>(null);
+  const openExport = () => void import('../io/apkgexport/sheet').then((m) => setAnkiSheet(() => m.ExportAnkiSheet), () => app.toast(t('share.error')));
   const drag = pd.drag ? { ...pd.drag, n: pd.drag.item } : null;
   if (!col) return <section class="glass panel" aria-busy="true"><p class="t2">{t('decks.cargando_mazos')}</p></section>;
   const now = Date.now();
@@ -107,7 +110,7 @@ export function DeckPanel(props: { title?: string; select?: { keys: Set<string>;
                   {open ? '－' : '＋'}
                 </button>
               )}
-              <a href={n.deck ? href('estudiar', ...n.deck.path.split('/')) : href('estudiar', ...studyKey.split('/').filter(Boolean), '')} onClick={(e) => e.stopPropagation()}>{n.label}</a>
+              <a href={n.deck ? href('estudiar', ...n.deck.path.split('/')) : href('estudiar', ...studyKey.split('/').filter(Boolean), '')} onClick={(e) => e.stopPropagation()} data-user-content>{n.label}</a>
               {isSel && n.deck && (
                 <button type="button" class="btn icon small ghost" aria-label={t('decks.opciones_de_label', { label: n.label })} onClick={(e) => (e.stopPropagation(), setOpts(n.deck))}>
                   <Settings2 size={18} />
@@ -165,9 +168,6 @@ export function DeckPanel(props: { title?: string; select?: { keys: Set<string>;
     const zip = await buildZip(files, APP_VERSION);
     setPendingFile(new File([zip as BlobPart], `${d.name}.zip`, { type: 'application/zip' }));
   };
-  const [pendingFile, setPendingFile] = useState<File | null>(null);
-  const [AnkiSheet, setAnkiSheet] = useState<null | typeof import('../io/apkgexport/sheet').ExportAnkiSheet>(null);
-  const openExport = () => void import('../io/apkgexport/sheet').then((m) => setAnkiSheet(() => m.ExportAnkiSheet), () => app.toast(t('share.error')));
 
   return (
     <section class="glass panel" aria-label={t('decks.mazos')}>
@@ -252,7 +252,7 @@ export function DeckOptions(props: { deck: Deck; onClose: () => void }) {
   const d = props.deck;
   const [name, setName] = useState(d.name);
   const [emoji, setEmoji] = useState(typeof d.data.emoji === 'string' ? d.data.emoji : '');
-  const [npd, setNpd] = useState(d.newPerDay ?? app.settings.newPerDay);
+  const [npd, setNpd] = useState(d.newPerDay === null ? '' : String(d.newPerDay)); // vacío = usar el general (sin override en el archivo)
   const [lang, setLang] = useState(typeof d.data.lang === 'string' ? d.data.lang : '');
   const [del, setDel] = useState(false);
   const [moving, setMoving] = useState(false);
@@ -260,13 +260,13 @@ export function DeckOptions(props: { deck: Deck; onClose: () => void }) {
     <Sheet title={t('decks.opciones_name', { name: d.name })} onClose={props.onClose}>
       <form class="stack" onSubmit={async (e) => {
         e.preventDefault();
-        await setDeckMeta(app.vault, d.path, { deck: name, emoji: emoji || null, new_per_day: npd, lang: lang || null });
+        await setDeckMeta(app.vault, d.path, { deck: name, emoji: emoji || null, new_per_day: npd.trim() === '' || !Number.isFinite(Number(npd)) ? null : Math.min(999, Math.max(0, Math.round(Number(npd)))), lang: lang || null });
         app.changed();
         props.onClose();
       }}>
         <label class="field">{t('decks.nombre')}<input class="input" value={name} onInput={(e) => setName((e.target as HTMLInputElement).value)} /></label>
         <label class="field">{t('decks.emoji_el_unico_color_de_la')}<input class="input" value={emoji} maxLength={8} onInput={(e) => setEmoji((e.target as HTMLInputElement).value)} placeholder="🫀" /></label>
-        <label class="field">{t('decks.nuevas_por_dia')}<input class="input" type="number" min={0} max={999} value={npd} onInput={(e) => setNpd(Number((e.target as HTMLInputElement).value))} /></label>
+        <label class="field">{t('decks.nuevas_por_dia')}<input class="input" type="number" min={0} max={999} value={npd} placeholder={String(app.settings.newPerDay)} onInput={(e) => setNpd((e.target as HTMLInputElement).value)} /></label>
         <label class="field">{t('decks.idioma_de_lectura_en_voz_alta')}<input class="input" value={lang} onInput={(e) => setLang((e.target as HTMLInputElement).value)} placeholder={t('decks.es_mx_en_us')} /></label>
         <div class="row wrap">
           <button class="btn primary" type="submit">{t('calendar.guardar')}</button>

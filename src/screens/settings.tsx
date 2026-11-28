@@ -25,6 +25,15 @@ import { readTextOr, walk } from '../vault/util';
 import { APP_VERSION } from './backup';
 import { InstallSteps } from './install';
 
+/** Lee un número entero acotado; vacío o inválido conserva el valor actual (y repone el campo). */
+function intIn(e: Event, cur: number, min: number, max: number): number {
+  const el = e.target as HTMLInputElement;
+  const n = Math.round(Number(el.value));
+  const v = el.value.trim() === '' || !Number.isFinite(n) ? cur : Math.min(max, Math.max(min, n));
+  el.value = String(v);
+  return v;
+}
+
 function Slider(p: { label: string; min: number; max: number; step: number; value: number; unit?: string; onInput: (v: number) => void }) {
   return (
     <Row k={p.label} sub={`${p.value}${p.unit ?? ''}`}>
@@ -50,12 +59,14 @@ function AccentPicker() {
   const hex = a.color ? resolveColor(a.color, false) : '#007AFF';
   const dk = a.color ? accentVariant(resolveColor(a.color, true), 'dark') : null;
   const lt = a.color ? accentVariant(resolveColor(a.color, false), 'light') : null;
+  // Área de toque 44 px con margen -4 px: el círculo visible sigue en 36 px y el hueco de la fila no cambia.
+  const hit = { width: '44px', height: '44px', margin: '-4px', padding: '0', border: '0', background: 'none', display: 'grid', placeItems: 'center', flex: 'none' } as const;
   const swatch = (c: string, on: boolean) => ({ width: '36px', height: '36px', borderRadius: '50%', border: 0, background: c, boxShadow: on ? '0 0 0 2px var(--glass-strong), 0 0 0 4px var(--t1)' : 'none' });
   return (
     <>
       <div class="row wrap" style={{ padding: '8px 18px', gap: '10px' }} role="radiogroup" aria-label={tr('settings.color_de_acento')} data-user-content>
-        <button type="button" role="radio" aria-checked={!a.color} aria-label={tr('settings.sin_acento')} onClick={() => set(null)} class="btn small" style={{ minHeight: '36px', boxShadow: !a.color ? '0 0 0 2px var(--t1)' : 'none' }}>{tr('settings.sin_acento')}</button>
-        {COLOR_NAMES.map((c) => <button type="button" role="radio" aria-checked={a.color === c} aria-label={COLOR_LABEL[c]} onClick={() => set(c)} style={swatch(`var(--c-${c}, ${resolveColor(c, false)})`, a.color === c)} />)}
+        <button type="button" role="radio" aria-checked={!a.color} aria-label={tr('settings.sin_acento')} onClick={() => set(null)} class="btn small" style={{ minHeight: '44px', boxShadow: !a.color ? '0 0 0 2px var(--t1)' : 'none' }}>{tr('settings.sin_acento')}</button>
+        {COLOR_NAMES.map((c) => <button type="button" role="radio" aria-checked={a.color === c} aria-label={COLOR_LABEL[c]} onClick={() => set(c)} style={hit}><span style={swatch(`var(--c-${c}, ${resolveColor(c, false)})`, a.color === c)} /></button>)}
       </div>
       <Row k={tr('settings.color_libre')} sub={tr('settings.selector_o_codigo_hex')}>
         <input type="color" aria-label={tr('settings.color_libre')} value={hex} onInput={(e) => set((e.target as HTMLInputElement).value)} data-user-content />
@@ -340,12 +351,12 @@ export function SettingsScreen(props: { focus?: string | null } = {}) {
       <Group id="estudio" summary={sum.estudio} title={tr('settings.estudio_fsrs')} footer={tr('settings.cuatro_botones_calibrados_para_fsrs_la')}>
         <Slider label={tr('settings.retencion_deseada')} min={0.8} max={0.97} step={0.01} value={s.retention} onInput={(v) => u({ retention: Math.round(v * 100) / 100 })} />
         <Row k={tr('settings.carga_estimada')} sub={tr('settings.con_tu_historial_actual')}><span class="v">≈ {Math.round(work[String(s.retention)] ?? 0)}{' '}{tr('settings.repasos_dia')}</span></Row>
-        <Row k={tr('decks.nuevas_por_dia')} sub={tr('settings.por_defecto_cada_mazo_puede_tener')}><input class="input" style={{ width: '90px' }} type="number" min={0} value={s.newPerDay} onChange={(e) => u({ newPerDay: Number((e.target as HTMLInputElement).value) })} /></Row>
-        <Row k={tr('settings.limite_de_repasos_por_dia')}><input class="input" style={{ width: '90px' }} type="number" min={10} value={s.reviewLimit} onChange={(e) => u({ reviewLimit: Number((e.target as HTMLInputElement).value) })} /></Row>
+        <Row k={tr('decks.nuevas_por_dia')} sub={tr('settings.por_defecto_cada_mazo_puede_tener')}><input class="input" style={{ width: '90px' }} type="number" min={0} value={s.newPerDay} onChange={(e) => u({ newPerDay: intIn(e, s.newPerDay, 0, 9999) })} /></Row>
+        <Row k={tr('settings.limite_de_repasos_por_dia')}><input class="input" style={{ width: '90px' }} type="number" min={10} value={s.reviewLimit} onChange={(e) => u({ reviewLimit: intIn(e, s.reviewLimit, 10, 99999) })} /></Row>
         <Row k={tr('settings.pasos_de_aprendizaje')} sub={tr('settings.p_ej_1m_10m')}><input class="input" style={{ width: '130px' }} value={s.learningSteps.join(' ')} onChange={(e) => u({ learningSteps: (e.target as HTMLInputElement).value.split(/\s+/).filter((x) => /^\d+[mhd]$/.test(x)) })} /></Row>
         <Row k={tr('settings.pasos_de_reaprendizaje')}><input class="input" style={{ width: '130px' }} value={s.relearningSteps.join(' ')} onChange={(e) => u({ relearningSteps: (e.target as HTMLInputElement).value.split(/\s+/).filter((x) => /^\d+[mhd]$/.test(x)) })} /></Row>
-        <Row k={tr('settings.sanguijuela_tras')} sub={tr('settings.lapsos')}><input class="input" style={{ width: '90px' }} type="number" min={3} value={s.leechThreshold} onChange={(e) => u({ leechThreshold: Number((e.target as HTMLInputElement).value) })} /></Row>
-        <Row k={tr('settings.modo_recuperacion_si_hay_mas_de')} sub={tr('settings.vencidas_se_repasan_primero_las_mas')}><input class="input" style={{ width: '90px' }} type="number" min={20} value={s.recoveryThreshold} onChange={(e) => u({ recoveryThreshold: Number((e.target as HTMLInputElement).value) })} /></Row>
+        <Row k={tr('settings.sanguijuela_tras')} sub={tr('settings.lapsos')}><input class="input" style={{ width: '90px' }} type="number" min={3} value={s.leechThreshold} onChange={(e) => u({ leechThreshold: intIn(e, s.leechThreshold, 3, 99) })} /></Row>
+        <Row k={tr('settings.modo_recuperacion_si_hay_mas_de')} sub={tr('settings.vencidas_se_repasan_primero_las_mas')}><input class="input" style={{ width: '90px' }} type="number" min={20} value={s.recoveryThreshold} onChange={(e) => u({ recoveryThreshold: intIn(e, s.recoveryThreshold, 20, 99999) })} /></Row>
         <Row k={tr('settings.sugerir_boton_por_tiempo_de_respuesta')} sub={tr('settings.solo_lo_resalta_nunca_califica_por')}><Switch label={tr('settings.sugerir_por_tiempo')} checked={s.suggestByTime} onChange={(v) => u({ suggestByTime: v })} /></Row>
         <Row k={tr('settings.el_dia_empieza_a_las')} sub={tr('settings.zona_horaria_timezone', { timeZone: s.timeZone })}>
           <select aria-label={tr('settings.hora_de_inicio_del_dia')} value={s.dayStartHour} onChange={(e) => u({ dayStartHour: Number((e.target as HTMLSelectElement).value) })}>
@@ -379,10 +390,10 @@ export function SettingsScreen(props: { focus?: string | null } = {}) {
       </Group>
 
       <Group id="pomodoro" summary={sum.pomodoro} title={tr('today.pomodoro')}>
-        <Row k={tr('settings.trabajo_min')}><input class="input" style={{ width: '80px' }} type="number" min={1} value={s.pomo.work} onChange={(e) => u({ pomo: { ...s.pomo, work: Number((e.target as HTMLInputElement).value) } })} /></Row>
-        <Row k={tr('settings.descanso_min')}><input class="input" style={{ width: '80px' }} type="number" min={1} value={s.pomo.short} onChange={(e) => u({ pomo: { ...s.pomo, short: Number((e.target as HTMLInputElement).value) } })} /></Row>
-        <Row k={tr('settings.descanso_largo_min')}><input class="input" style={{ width: '80px' }} type="number" min={1} value={s.pomo.long} onChange={(e) => u({ pomo: { ...s.pomo, long: Number((e.target as HTMLInputElement).value) } })} /></Row>
-        <Row k={tr('settings.descanso_largo_cada')} sub={tr('settings.ciclos')}><input class="input" style={{ width: '80px' }} type="number" min={2} value={s.pomo.every} onChange={(e) => u({ pomo: { ...s.pomo, every: Number((e.target as HTMLInputElement).value) } })} /></Row>
+        <Row k={tr('settings.trabajo_min')}><input class="input" style={{ width: '80px' }} type="number" min={1} value={s.pomo.work} onChange={(e) => u({ pomo: { ...s.pomo, work: intIn(e, s.pomo.work, 1, 180) } })} /></Row>
+        <Row k={tr('settings.descanso_min')}><input class="input" style={{ width: '80px' }} type="number" min={1} value={s.pomo.short} onChange={(e) => u({ pomo: { ...s.pomo, short: intIn(e, s.pomo.short, 1, 60) } })} /></Row>
+        <Row k={tr('settings.descanso_largo_min')}><input class="input" style={{ width: '80px' }} type="number" min={1} value={s.pomo.long} onChange={(e) => u({ pomo: { ...s.pomo, long: intIn(e, s.pomo.long, 1, 120) } })} /></Row>
+        <Row k={tr('settings.descanso_largo_cada')} sub={tr('settings.ciclos')}><input class="input" style={{ width: '80px' }} type="number" min={2} value={s.pomo.every} onChange={(e) => u({ pomo: { ...s.pomo, every: intIn(e, s.pomo.every, 2, 12) } })} /></Row>
         <Row k={tr('settings.sonido_al_terminar')} sub={tr('settings.solo_tras_tocar_iniciar_safari_exige')}><Switch label={tr('settings.sonido')} checked={s.pomo.sound} onChange={(v) => u({ pomo: { ...s.pomo, sound: v } })} /></Row>
       </Group>
 

@@ -7,6 +7,8 @@ import { loadSettings, SETTINGS_PATH } from '../lib/settings';
 import { go, useApp } from '../state';
 import { Segmented, Sheet } from '../ui/kit';
 
+// claves literales (el test de i18n las busca por texto)
+const causa = (code: string) => code === 'new-format' ? t('import.causa_new_format') : code === 'empty' ? t('import.causa_empty') : code === 'invalid' ? t('import.causa_invalid') : code === 'too-big' ? t('import.causa_too_big') : code === 'too-many' ? t('import.causa_too_many') : code === 'worker' ? t('import.causa_worker') : code === 'nothing' ? t('import.causa_nada') : t('import.causa_corrupt');
 const STATUS = (): Record<PlanItem['status'], string> => ({ new: t('import.st_new'), same: t('import.st_same'), conflict: t('import.ya_existe') });
 const KIND = (): Record<PlanItem['kind'], string> => ({ deck: t('import.k_deck'), note: t('import.k_note'), media: t('import.k_media'), doc: t('import.k_doc'), app: t('import.k_app'), other: t('import.k_other') });
 
@@ -58,7 +60,11 @@ export function ImportSheet(props: { onClose: () => void }) {
     let last: [number, number] = [0, 0], frame = 0;
     try {
       const res = await applyPlan(app.vault, plan, (i) => overrides[i.path] ?? policy, { signal: ac.signal, onProgress: (d, n) => { last = [d, n]; frame ||= requestAnimationFrame(() => { frame = 0; setProgress(last); }); } });
-      if (withLog && log.length) app.toast(t('import.p_repasos_de_historial_importados', { p: await mergeLog(app.vault, log) }));
+      // si el historial falla, los archivos ya se escribieron: se avisa, pero la importación sigue (UI al día y «Deshacer»)
+      if (withLog && log.length) {
+        try { app.toast(t('import.p_repasos_de_historial_importados', { p: await mergeLog(app.vault, log) })); }
+        catch (e) { app.toast(t('app.error_de_almacenamiento', { e: errMsg(e) })); }
+      }
       // Si llegaron ajustes (restaurar respaldo), adoptarlos en vez de sobrescribirlos con los de memoria
       if (res.written.includes(SETTINGS_PATH)) app.replaceSettings({ ...(await loadSettings(app.vault)), welcomeDone: true });
       app.changed();
@@ -91,6 +97,7 @@ export function ImportSheet(props: { onClose: () => void }) {
         <div style={{ display: 'grid', gap: '12px' }}>
           <p>
             <b>{done.written.length}</b>{' '}{t('import.archivos_importados_n_omitidos', { n: done.skipped.length })}</p>
+          {!!done.failed?.length && <p role="status"><b>{t('import.medios_omitidos', { n: done.failed.length })}</b>{' '}<span data-user-content style={{ wordBreak: 'break-all' }}>{done.failed.slice(0, 5).join(', ')}{done.failed.length > 5 ? '…' : ''}</span></p>}
           <div class="row wrap">
             {done.written.some((w) => w.startsWith('decks/')) && <button type="button" class="btn primary" onClick={() => { props.onClose(); go('mazos'); }}><Layers size={18} aria-hidden="true" />{' '}{t('import.ver_mazos')}</button>}
             <button type="button" class={`btn${done.written.some((w) => w.startsWith('decks/')) ? '' : ' primary'}`} onClick={props.onClose}>{t('import.listo')}</button>
@@ -120,7 +127,7 @@ export function ImportSheet(props: { onClose: () => void }) {
             <div class="stack-s">
               <b>{t('import.sin_tarjetas_titulo')}</b>
               {(failures.length ? failures : [{ name: '', code: 'nothing', message: '' }]).slice(0, 3).map((f) => (
-                <p style={{ margin: 0 }}>{f.name && <><b data-user-content>{f.name}</b>{': '}</>}{t(`import.causa_${['new-format', 'empty', 'invalid', 'too-big', 'too-many', 'worker'].includes(f.code) ? f.code.replace('-', '_') : f.code === 'nothing' ? 'nada' : 'corrupt'}`)}</p>
+                <p style={{ margin: 0 }}>{f.name && <><b data-user-content>{f.name}</b>{': '}</>}{causa(f.code)}</p>
               ))}
             </div>
           </div>
@@ -199,8 +206,8 @@ export function ImportSheet(props: { onClose: () => void }) {
           </div>
           <p class="foot" style={{ padding: 0 }}>{t('import.mazos_md_con')}{' '}<code>deck:</code>{t('import.y_paquetes_de_anki_apkg_van')}</p>
           <p class="foot" style={{ padding: 0 }}>{t('import.ayuda_anki')}</p>
-          <input ref={fileRef} type="file" multiple hidden onChange={(e) => void take((e.target as HTMLInputElement).files)} />
-          <input ref={dirRef} type="file" multiple hidden {...{ webkitdirectory: '' }} onChange={(e) => void take((e.target as HTMLInputElement).files)} />
+          <input ref={fileRef} type="file" multiple hidden onChange={(e) => { const inp = e.target as HTMLInputElement; const l = [...(inp.files ?? [])]; inp.value = ''; void take(l); }} />
+          <input ref={dirRef} type="file" multiple hidden {...{ webkitdirectory: '' }} onChange={(e) => { const inp = e.target as HTMLInputElement; const l = [...(inp.files ?? [])]; inp.value = ''; void take(l); }} />
         </div>
       )}
     </Sheet>

@@ -58,14 +58,21 @@ function readRRule(v: string): RRuleFields {
   if (cn && +cn[1]! > 0) r.count = +cn[1]!;
   const by = /BYDAY=([A-Z,]+)/.exec(v);
   if (by) r.byday = by[1]!.split(',').filter((d) => (WEEKDAYS as readonly string[]).includes(d));
-  const u = /UNTIL=(\d{4})(\d{2})(\d{2})/.exec(v);
-  if (u) r.until = `${u[1]}-${u[2]}-${u[3]}`;
+  const u = /UNTIL=(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})Z)?/.exec(v);
+  // `T235959Z` es el formato heredado (fin del día en UTC): la fecha se conserva tal cual
+  if (u) r.until = u[4] && `${u[4]}${u[5]}${u[6]}` !== '235959' ? localKey(Date.UTC(+u[1]!, +u[2]! - 1, +u[3]!, +u[4], +u[5]!, +u[6]!)) : `${u[1]}-${u[2]}-${u[3]}`;
   return r;
+}
+
+/** Fin del día local `AAAA-MM-DD` expresado en UTC (`AAAAMMDDTHHMMSSZ`): así UNTIL coincide con `occurrences()`, que cuenta por día local. */
+function untilUtc(day: string): string {
+  const [y, m, d] = day.split('-').map(Number) as [number, number, number];
+  return utc(new Date(y, m - 1, d, 23, 59, 59).getTime());
 }
 
 /** RRULE que escribe Engrama a partir de lo que entiende. */
 function genRRule(r: RRuleFields, b: Pick<StudyBlock, 'allDay' | 'floating'>): string {
-  return `FREQ=${r.rrule}${r.interval && r.interval > 1 ? `;INTERVAL=${r.interval}` : ''}${r.count ? `;COUNT=${r.count}` : ''}${r.rrule === 'WEEKLY' && r.byday?.length ? `;BYDAY=${r.byday.join(',')}` : ''}${r.until ? `;UNTIL=${r.until.replace(/-/g, '')}${b.allDay ? '' : b.floating ? 'T235959' : 'T235959Z'}` : ''}`;
+  return `FREQ=${r.rrule}${r.interval && r.interval > 1 ? `;INTERVAL=${r.interval}` : ''}${r.count ? `;COUNT=${r.count}` : ''}${r.rrule === 'WEEKLY' && r.byday?.length ? `;BYDAY=${r.byday.join(',')}` : ''}${r.until ? `;UNTIL=${b.allDay ? r.until.replace(/-/g, '') : b.floating ? r.until.replace(/-/g, '') + 'T235959' : untilUtc(r.until)}` : ''}`;
 }
 
 /** Si el bloque trae un RRULE leído y la repetición no se editó, ese mismo (completo); si no, el de Engrama. */
@@ -107,13 +114,21 @@ const dateOnly = (ms: number) => local(ms).slice(0, 8);
 const when = (b: StudyBlock, ms: number) => (b.allDay ? `;VALUE=DATE:${dateOnly(ms)}` : `:${b.floating ? local(ms) : utc(ms)}`);
 
 function fold(line: string): string {
+  // RFC 5545: 75 octetos por línea (la de continuación lleva un espacio); nunca se parte un carácter
+  const enc = new TextEncoder();
   const out: string[] = [];
-  let s = line;
-  while (s.length > 74) {
-    out.push(s.slice(0, 74));
-    s = ' ' + s.slice(74);
+  let cur = '', n = 0;
+  for (const ch of line) {
+    const w = enc.encode(ch).length;
+    if (n + w > 75) {
+      out.push(cur);
+      cur = ' ';
+      n = 1;
+    }
+    cur += ch;
+    n += w;
   }
-  out.push(s);
+  out.push(cur);
   return out.join('\r\n');
 }
 
