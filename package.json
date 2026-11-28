@@ -60,6 +60,7 @@
     "@ai-sdk/google": "4.0.125",
     "@ai-sdk/groq": "4.0.86",
     "@ai-sdk/openai-compatible": "3.0.94",
+    "@oreo-design/avatar": "^0.1.0",
     "ai": "7.0.181",
     "docx": "^9.15.3",
     "dompurify": "^3.4.17",

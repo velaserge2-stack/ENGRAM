@@ -1333,7 +1333,7 @@
  "profile.datos": "Details (all optional)",
  "profile.elegir_foto": "Choose photo",
  "profile.emoji": "Avatar emoji",
- "profile.emoji_sub": "Used when there’s no photo; with neither, your initial is shown.",
+ "profile.emoji_sub": "Used when there’s no photo; with neither, a random avatar is shown.",
  "profile.foto": "Photo",
  "profile.foto_o_emoji": "Photo or emoji",
  "profile.guardar": "Save",

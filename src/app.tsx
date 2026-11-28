@@ -1,5 +1,6 @@
 import { t, deviceLang, getLang, setLang } from './i18n';
 import { perf } from './lib/perf';
+import { ensureAvatar } from './lib/avatargen';
 import { PerfHud } from './ui/perfhud';
 import { Archive, Ellipsis, Inbox, Pause, Play, Plus, RefreshCw, Search, ShieldAlert, TriangleAlert } from 'lucide-preact';
 import { Popover } from './ui/overlay';
@@ -128,6 +129,8 @@ export function App(props: { opened: OpenedVault; initialSettings: Settings; has
     // sesión anterior: guardados que fallaron al cerrar; y memoria por fallo de OPFS (el aviso fijo ya existe: `temporary`)
     // recuperación a media sesión (diario recuperado, descartado o corrupto)
     vault.onRecovery = (r) => toast(r.journalCorrupt ? t('vault.recuperacion_corrupta') : t('vault.recuperacion', { rec: r.recovered.length, desc: r.discarded.length }));
+    // primera apertura: un avatar al azar en el perfil (foto o emoji propios tienen prioridad)
+    ensureAvatar(vault).then((made) => made && setVersion((v) => v + 1), () => {});
     const lost = takePendingSaves();
     if (lost.length) toast(t('vault.pending_save', { paths: lost.map((p) => p.split('/').pop()!.replace(/\.md$/, '')).join(', ') }));
     if (vault.kind === 'memory') toast(t('vault.memory'), { label: t('vault.reintentar'), run: () => location.reload() });
