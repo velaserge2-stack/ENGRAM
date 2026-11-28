@@ -165,9 +165,10 @@ describe('P22 · (4) límites de recursos', () => {
   // HALLAZGO (medio): `readArrow` usa /^--\s+(.*?)\s*(-->|---)/ (parse.ts:69): `.*?` y `\s*` compiten por los mismos
   // espacios → coste cúbico. MAX_LINE subió de 1 000 a 5 500 en esta rama: `[a] --` + 4 000 espacios + `x` tarda ~7 s,
   // 5 000 espacios ~14 s, y se repite en cada render/pulsación (parseDiagram, walk de edit.ts) y al abrir la nota.
-  it('ARREGLADO 4a: `[a] --` + 5 000 espacios + x se analiza en < 50 ms', () => {
+  it('ARREGLADO 4a: `[a] --` + 5 000 espacios + x se analiza en < 250 ms', () => {
+    // la regresión tardaba 7-14 s; 250 ms deja margen para runners lentos (a 50 ms fallaba sin tocar el código)
     const { ms } = time(() => parseDiagram('[a] --' + ' '.repeat(5000) + 'x', 'flujo'));
-    expect(ms).toBeLessThan(50);
+    expect(ms).toBeLessThan(250);
   }, 60000);
 
   // HALLAZGO (leve): pegar una lista de N líneas en flujo/diagrama aplica N `addChild`, cada uno reanaliza todo el
