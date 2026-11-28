@@ -14,6 +14,8 @@ export interface Profile {
   username: string;
   emoji: string;
   photo: string;
+  /** Semilla `forma.paleta.variante` del avatar al azar (src/lib/avatargen.ts); la foto y el emoji tienen prioridad */
+  avatar: string;
   bio: string;
   program: string;
   institution: string;
@@ -22,9 +24,9 @@ export interface Profile {
 }
 
 /** Claves del archivo (en español, como el resto de formatos de Engrama; no se traducen). */
-const KEYS: Record<Exclude<keyof Profile, 'bio'>, string> = { name: 'nombre', username: 'usuario', emoji: 'emoji', photo: 'foto', program: 'carrera', institution: 'institucion', year: 'anio', motto: 'lema' };
+const KEYS: Record<Exclude<keyof Profile, 'bio'>, string> = { name: 'nombre', username: 'usuario', emoji: 'emoji', photo: 'foto', avatar: 'avatar', program: 'carrera', institution: 'institucion', year: 'anio', motto: 'lema' };
 
-export const EMPTY_PROFILE: Profile = { name: '', username: '', emoji: '', photo: '', bio: '', program: '', institution: '', year: '', motto: '' };
+export const EMPTY_PROFILE: Profile = { name: '', username: '', emoji: '', photo: '', avatar: '', bio: '', program: '', institution: '', year: '', motto: '' };
 
 export function parseProfile(text: string): Profile {
   const doc = parseFrontmatter(text);

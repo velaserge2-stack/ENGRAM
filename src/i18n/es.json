@@ -1333,7 +1333,7 @@
  "profile.datos": "Datos (todos opcionales)",
  "profile.elegir_foto": "Elegir foto",
  "profile.emoji": "Emoji de avatar",
- "profile.emoji_sub": "Se usa si no hay foto; sin ninguno se muestra tu inicial.",
+ "profile.emoji_sub": "Se usa si no hay foto; sin ninguno se muestra un avatar al azar.",
  "profile.foto": "Foto",
  "profile.foto_o_emoji": "Foto o emoji",
  "profile.guardar": "Guardar",
