@@ -1,0 +1,1 @@
+Origen: github.com/anthropics/claude-plugins-official (commit 0fbfda5), plugins/code-simplifier/agents/code-simplifier.md. Licencia Apache-2.0.
