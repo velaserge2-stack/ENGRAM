@@ -116,9 +116,9 @@ export function Inbox() {
   const { data } = useAsync(async () => ({ items: await loadItems(app.vault), tree: buildTree(await listNotes(app.vault)).tree }), [app.version, app.notesVersion]);
   const [cur, setCur] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const take = async (list: FileList | null) => {
+  const take = async (list: ArrayLike<File> | null) => {
     if (!list?.length) return;
-    const files = [...list];
+    const files = Array.from(list);
     setBusy(true);
     try {
       const tree = data?.tree ?? buildTree(await listNotes(app.vault)).tree;
@@ -136,7 +136,7 @@ export function Inbox() {
     <>
       <PageTitle title={t('app.bandeja')} sub={t('inbox.todo_lo_que_entra_llega_aqui')}>
         <label class="btn"><Camera size={18} />{' '}{t('inbox.foto')}<input type="file" accept="image/*" capture="environment" hidden multiple onChange={(e) => take((e.target as HTMLInputElement).files)} /></label>
-        <label class="btn primary"><FileUp size={18} />{' '}{t('inbox.anadir_archivos')}<input type="file" hidden multiple accept=".md,.txt,.srt,.docx,.pdf,.mp3,.wav,.m4a,image/*" onChange={(e) => take((e.target as HTMLInputElement).files)} /></label>
+        <label class="btn primary"><FileUp size={18} />{' '}{t('inbox.anadir_archivos')}<input type="file" hidden multiple accept=".md,.txt,.srt,.docx,.pdf,.mp3,.wav,.m4a,image/*" onChange={(e) => { const el = e.target as HTMLInputElement; const l = [...(el.files ?? [])]; el.value = ''; void take(l); }} /></label>
       </PageTitle>
       <div class="drop glass" style={{ marginBottom: '14px' }} onDragOver={(e) => e.preventDefault()} onDrop={(e) => (e.preventDefault(), void take(e.dataTransfer?.files ?? null))}>
         {busy ? t('inbox.procesando') : t('inbox.suelta_aqui_archivos_de_plaud_resumen')}
@@ -147,8 +147,8 @@ export function Inbox() {
         <section class="glass panel stack-s">
           {data.items.map((i) => (
             <div class="row-i">
-              <div class="k"><b>{i.title}</b><small>{i.kind} · {i.files.map((f) => f.name).join(', ')}</small></div>
-              <span class="chip">paso {i.step + 1}/4</span>
+              <div class="k"><b data-user-content>{i.title}</b><small>{kindLabel(i.kind)} · {i.files.map((f) => f.name).join(', ')}</small></div>
+              <span class="chip">{t('inbox.paso', { n: i.step + 1 })}</span>
               <button type="button" class="btn small primary" onClick={() => setCur(i.id)}>{t('inbox.procesar')}</button>
             </div>
           ))}
@@ -156,6 +156,10 @@ export function Inbox() {
       )}
     </>
   );
+}
+
+function kindLabel(k: Item['kind']): string {
+  return k === 'plaud' ? t('inbox.kind_plaud') : k === 'foto' ? t('inbox.foto') : k === 'documento' ? t('notes.documento') : t('notes.nota');
 }
 
 const STEPS = () => ([t('inbox.asignar'), t('inbox.limpiar'), t('inbox.crear_tarjetas'), t('inbox.archivar')]);
@@ -200,7 +204,8 @@ function Process(p: { item: Item; tree: ReturnType<typeof buildTree>['tree']; on
       // solo materia y tema cambian: el resto del frontmatter del borrador queda tal cual
       await app.vault.write(path, rewriteDoc(it.draft, body, { materia: it.materia.trim() || undefined, tema: it.tema.trim() || undefined }));
       moved.length = 0; // la nota ya existe: lo que siga (borrar la carpeta de la bandeja) no deshace nada
-      await app.vault.remove(`inbox/${it.id}`);
+      // la nota ya existe: si la carpeta de la bandeja no se borra, se avisa con su causa pero no se reintenta el archivado (crearía «(2)»)
+      await app.vault.remove(`inbox/${it.id}`).catch((e) => app.toast(t('inbox.w7_carpeta_no_borrada', { e: errMsg(e) })));
       app.changed();
       app.toast(t('inbox.archivado_en_materia_tema_p_s', { materia: it.materia || t('notes.sin_clasificar'), tema: it.tema || '—', p: Math.round((Date.now() - started) / 1000) }));
       p.onDone(true);
@@ -218,15 +223,15 @@ function Process(p: { item: Item; tree: ReturnType<typeof buildTree>['tree']; on
   return (
     <section class="glass strong panel stack">
       <div class="row wrap">
-        <button type="button" class="btn small" onClick={() => p.onDone(false)}>{t('inbox.bandeja')}</button>
+        <button type="button" class="btn small" onClick={() => void save(it).catch(() => undefined).then(() => p.onDone(false))}>{t('inbox.bandeja')}</button>
         <b class="grow">{it.title}</b>
         <div class="seg" role="list" aria-label={t('inbox.pasos')}>{STEPS().map((s, i) => <button type="button" aria-pressed={it.step === i} onClick={() => save({ ...it, step: i })}>{i < it.step ? '✓ ' : `${i + 1}. `}{s}</button>)}</div>
       </div>
       {it.step === 0 && (
         <div class="stack">
-          <label class="field">{t('calendar.titulo')}<input class="input" value={it.title} onInput={(e) => { const v = (e.target as HTMLInputElement).value; setIt((x) => ({ ...x, title: v })); }} /></label>
-          <label class="field">{t('notes.materia_opcional')}<input class="input" list="ib-m" value={it.materia} onInput={(e) => { const v = (e.target as HTMLInputElement).value; setIt((x) => ({ ...x, materia: v })); }} /><datalist id="ib-m">{materias.map((m) => <option value={m} />)}</datalist></label>
-          <label class="field">{t('notes.tema_opcional')}<input class="input" list="ib-t" value={it.tema} onInput={(e) => { const v = (e.target as HTMLInputElement).value; setIt((x) => ({ ...x, tema: v })); }} /><datalist id="ib-t">{temas.map((t) => <option value={t} />)}</datalist></label>
+          <label class="field">{t('calendar.titulo')}<input class="input" value={it.title} onInput={(e) => { const v = (e.target as HTMLInputElement).value; setIt((x) => ({ ...x, title: v })); }} onBlur={() => void save(it)} /></label>
+          <label class="field">{t('notes.materia_opcional')}<input class="input" list="ib-m" value={it.materia} onInput={(e) => { const v = (e.target as HTMLInputElement).value; setIt((x) => ({ ...x, materia: v })); }} onBlur={() => void save(it)} /><datalist id="ib-m">{materias.map((m) => <option value={m} />)}</datalist></label>
+          <label class="field">{t('notes.tema_opcional')}<input class="input" list="ib-t" value={it.tema} onInput={(e) => { const v = (e.target as HTMLInputElement).value; setIt((x) => ({ ...x, tema: v })); }} onBlur={() => void save(it)} /><datalist id="ib-t">{temas.map((t) => <option value={t} />)}</datalist></label>
           {suggestPlace(it.title, p.tree) && <p class="foot">{t('inbox.sugerido_por_nombre_materia_tema', { materia: suggestPlace(it.title, p.tree)!.materia, tema: suggestPlace(it.title, p.tree)!.tema })}</p>}
           <button type="button" class="btn primary" disabled={!it.title.trim()} onClick={() => save({ ...it, step: 1 })}>{t('inbox.siguiente_limpiar')}</button>
         </div>
@@ -251,7 +256,7 @@ function Process(p: { item: Item; tree: ReturnType<typeof buildTree>['tree']; on
       )}
       {it.step === 2 && (
         <div class="stack">
-          <p>{t('inbox.las_tarjetas_guardan_su_origen')}<code>{finalPath}</code>{t('inbox.para_poder_verificarlas')}{' '}{cards ? `${cards} aceptadas.` : ''}</p>
+          <p>{t('inbox.las_tarjetas_guardan_su_origen')}<code>{finalPath}</code>{t('inbox.para_poder_verificarlas')}{' '}{cards ? tn('inbox.n_aceptadas', cards) : ''}</p>
           <div class="row wrap">
             <button type="button" class="btn primary" onClick={() => setPrompt(true)}><Sparkles size={18} />{' '}{t('inbox.copiar_prompt_pegar_respuesta')}</button>
             <button type="button" class="btn" onClick={() => app.openSheet('add')}>{t('inbox.anadir_manualmente')}</button>

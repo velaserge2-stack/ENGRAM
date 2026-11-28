@@ -78,6 +78,7 @@ export function Portal(props: { children: ComponentChildren }) {
 export function Popover(props: { anchor: HTMLElement | null; onClose: () => void; children: ComponentChildren; label: string; role?: string; class?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
+  const [vp, setVp] = useState(0);
   useLayer(props.onClose, { modal: false, el: () => ref.current });
   useLayoutEffect(() => {
     const el = ref.current, a = props.anchor;
@@ -87,7 +88,24 @@ export function Popover(props: { anchor: HTMLElement | null; onClose: () => void
     const below = r.bottom + 6;
     const top = below + h + M <= innerHeight || r.top - h - 6 < M ? Math.min(below, innerHeight - h - M) : r.top - h - 6;
     setPos({ left, top: Math.max(M, top) });
-  }, [props.anchor]);
+  }, [props.anchor, vp]);
+  // foco al abrir y devolución al cerrar (la capa no modal no lo hace)
+  useEffect(() => {
+    const prev = document.activeElement as HTMLElement | null;
+    const el = ref.current;
+    const editable = (n: Element | null) => !!n && (n.matches('textarea,input,[contenteditable]:not([contenteditable="false"])'));
+    // menús de autocompletar: el foco se queda en el campo que escribe
+    if (!editable(prev) && !editable(props.anchor)) (el?.querySelector<HTMLElement>(FOCUSABLE) ?? el)?.focus?.({ preventScroll: true });
+    return () => {
+      const a = document.activeElement;
+      if ((!a || a === document.body || el?.contains(a)) && prev?.isConnected) prev.focus?.();
+    };
+  }, []);
+  useEffect(() => {
+    const bump = () => setVp((n) => n + 1);
+    addEventListener('resize', bump);
+    return () => removeEventListener('resize', bump);
+  }, []);
   useEffect(() => {
     const down = (e: PointerEvent) => { const t = e.target as Node; if (!ref.current?.contains(t) && !props.anchor?.contains(t)) props.onClose(); };
     const opened = performance.now();

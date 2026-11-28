@@ -55,6 +55,7 @@ export function Tray(p: { items: TrayItem[]; onRestore: (id: string) => void; on
   const [menu, setMenu] = useState<TrayItem | null>(null);
   const [more, setMore] = useState(false);
   const press = useRef<{ t: ReturnType<typeof setTimeout>; fired: boolean } | null>(null);
+  useEffect(() => () => { if (press.current) clearTimeout(press.current.t); }, []);
   if (!p.items.length) return null;
   const max = p.max ?? 5;
   const shown = p.items.length > max ? p.items.slice(0, max - 1) : p.items;
@@ -67,6 +68,7 @@ export function Tray(p: { items: TrayItem[]; onRestore: (id: string) => void; on
       data-tip={t('tray.label_minimizadop', { label: it.label, p: it.liveLabel ? `, ${it.liveLabel}` : '' })}
       onPointerDown={() => (press.current = { fired: false, t: setTimeout(() => { press.current!.fired = true; setMenu(it); }, 500) })}
       onPointerUp={() => press.current && clearTimeout(press.current.t)}
+      onPointerCancel={() => press.current && clearTimeout(press.current.t)}
       onPointerLeave={() => press.current && clearTimeout(press.current.t)}
       onContextMenu={(e) => (e.preventDefault(), setMenu(it))}
       onClick={() => { if (press.current?.fired) return; p.onRestore(it.id); }}

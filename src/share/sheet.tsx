@@ -35,7 +35,7 @@ function download(file: File) {
   document.body.append(a);
   a.click();
   a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  setTimeout(() => URL.revokeObjectURL(url), 60_000); // igual que io/share.ts: en iOS lento la descarga tarda
 }
 
 export function ShareSheet(props: { act: Map<string, DayAct>; today: string; profile: Profile; onClose: () => void }) {
@@ -63,7 +63,10 @@ export function ShareSheet(props: { act: Map<string, DayAct>; today: string; pro
   const [tick, setTick] = useState(0);
   const job = useRef(0);
 
+  const dead = useRef(false);
   useEffect(() => () => {
+    dead.current = true;
+    job.current = -1; // el trabajo en curso ya no debe tocar el estado ni crear URLs
     const i = imgs.current;
     for (const m of [i?.bg, i?.avatar, i?.mark]) if (m) m.src = '';
     imgs.current = null;
@@ -71,7 +74,7 @@ export function ShareSheet(props: { act: Map<string, DayAct>; today: string; pro
   useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url]);
 
   const line = [p.program, p.institution].filter((x) => x.trim()).join(' · ') || p.motto.trim();
-  const key = JSON.stringify([sh.format, sh.period, sh.show, sh.neutral, shown, s.bg, s.bgDim, s.bgBlur, s.glass, s.glassMode, sum.from, sum.to, sum.cards, sum.ms, p, tick]);
+  const key = JSON.stringify([sh.format, sh.period, sh.show, sh.neutral, shown, s.bg, s.bgDim, s.bgBlur, s.glass, s.glassMode, sum.from, sum.to, sum.cards, sum.ms, p, tick, resolvedMode(s), s.timeZone]);
   useEffect(() => {
     const id = ++job.current; // un solo trabajo a la vez: el más reciente gana
     setBusy(true);
@@ -81,12 +84,17 @@ export function ShareSheet(props: { act: Map<string, DayAct>; today: string; pro
         if (!imgs.current) {
           const fr = s.bg.kind === 'image' ? normFraming(parseFramings(await readTextOr(app.vault, FRAMING_PATH, '{}'))[s.bg.value]) : undefined;
           const av = p.photo ? await mediaUrl(app.vault, p.photo) : null;
-          imgs.current = {
+          const made = {
             bg: await backgroundImage(s.bg, app.vault),
             avatar: av ? await loadImg(av).catch(() => null) : null,
             mark: await loadImg('./brand/logo-mark.png').catch(() => null),
             framing: fr,
           };
+          if (dead.current) {
+            for (const m of [made.bg, made.avatar, made.mark]) if (m) m.src = '';
+            return;
+          }
+          imgs.current = made;
         }
         if (id !== job.current) return;
         await new Promise((r) => requestAnimationFrame(r));
@@ -106,7 +114,7 @@ export function ShareSheet(props: { act: Map<string, DayAct>; today: string; pro
         setBusy(false);
       } catch (e) {
         console.error(e);
-        if (id === job.current) (setErr(true), setBusy(false));
+        if (id === job.current) (setFile(null), setErr(true), setBusy(false)); // sin archivo viejo que compartir
       }
     }, 220);
     return () => clearTimeout(timer);

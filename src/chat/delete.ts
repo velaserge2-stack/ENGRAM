@@ -40,7 +40,8 @@ export function wantsDelete(text: string): boolean {
 export function named(userText: string, p: Proposal): boolean {
   const u = norm(String(userText ?? '').replace(/\u2019/g, "'"));
   const names = [p.resumen, p.destino.replace(/^.*\//, '').replace(/\.\w+$/, ''), p.op?.fecha ?? ''].map(norm).filter((x) => x.length > 1 && x !== 'estudio');
-  return names.some((x) => u.includes(x));
+  // palabra completa: «Bio» no queda nombrado por «biología»
+  return names.some((x) => new RegExp(`(?<![\\p{L}\\p{N}])${x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'u').test(u));
 }
 
 // ───────── resolver el objetivo (solo contra lo que EXISTE) ─────────

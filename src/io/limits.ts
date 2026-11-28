@@ -14,5 +14,7 @@ export const LIMITS = {
   maxApkgBytes: 4 * 1024 * 1024 * 1024,
   maxApkgEntryBytes: 300 * 1024 * 1024,
   maxApkgTotalBytes: 4 * 1024 * 1024 * 1024,
+  /** Exportar .apkg: medios en memoria (la hoja y el Worker usan el mismo tope). */
+  maxApkgExportBytes: 1.5 * 1024 * 1024 * 1024,
 };
 export type Limits = typeof LIMITS;

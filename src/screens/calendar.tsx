@@ -58,14 +58,20 @@ export function Calendar() {
   const { data } = useAsync(() => loadBlocks(app.vault), [app.version, app.notesVersion]);
   const { data: ex } = useExtra();
   const { data: attempts } = useAsync(() => loadAttempts(app.vault), [app.version, app.notesVersion]);
-  const fc = useMemo(() => (col ? new Map(forecast(col, Date.now(), s.timeZone, s.dayStartHour, 120).map((x) => [x.day, x.n])) : new Map<string, number>()), [col]);
+  const fc = useMemo(() => (col ? new Map(forecast(col, Date.now(), s.timeZone, s.dayStartHour, 120).map((x) => [x.day, x.n])) : new Map<string, number>()), [col, s.timeZone, s.dayStartHour]);
   const act = activity(col?.log ?? [], ex?.extra ?? { pomodoro: [], exams: [] }, s.timeZone, s.dayStartHour);
   const avg = avgDaily(act, today);
   const { data: lidx } = useLinkIndex();
   const label = (u: string) => (lidx ? resolveLink(u, lidx).label : u);
   const saveOwn = async (blocks: StudyBlock[]) => {
-    await app.vault.write(CAL, toICS(blocks, undefined, label));
-    app.changed();
+    try {
+      await app.vault.write(CAL, toICS(blocks, undefined, label));
+      app.changed();
+      return true;
+    } catch (e) {
+      app.toast(tr('app.error_de_almacenamiento', { e: e instanceof Error ? e.message : String(e) }));
+      return false;
+    }
   };
 
   let days: string[];
@@ -74,7 +80,7 @@ export function Calendar() {
     const start = addDays(first, -((weekdayMon(first) + (s.weekStartsMonday ? 0 : 1)) % 7));
     days = Array.from({ length: 42 }, (_, i) => addDays(start, i));
   } else if (view === 'semana') {
-    const start = addDays(anchor, -weekdayMon(anchor));
+    const start = addDays(anchor, -((weekdayMon(anchor) + (s.weekStartsMonday ? 0 : 1)) % 7));
     days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
   } else if (view === 'dia') days = [anchor];
   else days = Array.from({ length: 30 }, (_, i) => addDays(anchor, i));
@@ -114,9 +120,10 @@ export function Calendar() {
       <button type="button" class={`day${d.slice(0, 7) !== anchor.slice(0, 7) && view === 'mes' ? ' out' : ''}${d === today ? ' today' : ''}${d === sel ? ' sel' : ''}`} data-day={d} onClick={() => setSel(d)} aria-label={tr('calendar.d_load_repasos_previstos', { d: d, load: x.load })}>
         <span class="row"><span class="n">{Number(d.slice(8))}</span>{x.cards >= s.streakMin && <span data-tip={tr('calendar.dia_de_racha')}>•</span>}<span class="grow" />{layers.forecast && x.load > 0 && <span class="num t2">{x.load}</span>}</span>
         {layers.forecast && x.load > 0 && <span class={`load${high ? ' high' : ''}`} style={{ width: `${Math.min(100, (x.load / Math.max(1, avg * 2)) * 100)}%` }} aria-hidden="true" />}
-        {x.exams.map((e) => <span class="ev solid">🎯 {e.name}</span>)}
+        {x.exams.map((e) => <span class="ev solid" data-user-content>🎯 {e.name}</span>)}
         {x.blocks.map((o) => (
           <span class={`ev drag${o.b.done.includes(d) ? ' done' : ''}`} onPointerDown={(e) => { e.stopPropagation(); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); setDrag({ uid: o.b.uid, x: e.clientX, y: e.clientY }); }}
+            onPointerCancel={() => setDrag(null)} onLostPointerCapture={() => setDrag(null)}
             onPointerUp={(e) => {
               if (!drag) return;
               const moved = Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 8;
@@ -124,12 +131,12 @@ export function Calendar() {
               setDrag(null);
               if (moved && target?.dataset.day && target.dataset.day !== d) void dropOn(o.b.uid, target.dataset.day);
               else setEdit({ block: o.b, date: d });
-            }}>{o.b.kind && KIND_ICON[o.b.kind]({ size: 11 })} {o.b.allDay ? '' : new Date(o.start).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })} {o.b.title}</span>
+            }} data-user-content>{o.b.kind && KIND_ICON[o.b.kind]({ size: 11 })} {o.b.allDay ? '' : new Date(o.start).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })} {o.b.title}</span>
         ))}
-        {x.imported.map((o) => <span class="ev" style={{ borderStyle: 'dotted' }}>{o.b.title}</span>)}
+        {x.imported.map((o) => <span class="ev" style={{ borderStyle: 'dotted' }} data-user-content>{o.b.title}</span>)}
         {x.sims.map(() => <span class="ev">{tr('calendar.simulacro')}</span>)}
         {x.tasks.map((t) => <span class="ev">☐ {t.text}</span>)}
-        {layers.focus && x.focus > 0 && <span class="foot">{Math.round(x.focus / 60000)} min</span>}
+        {layers.focus && x.focus > 0 && <span class="foot">{Math.round(x.focus / 60000)} {tr('unit.min')}</span>}
       </button>
     );
   };
@@ -139,20 +146,25 @@ export function Calendar() {
 
   const proposePlan = () => {
     if (!ex || !col) return;
-    const exam = ex.exams.find((e) => e.date > today);
+    const exam = ex.exams.filter((e) => e.date > today).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))[0];
     if (!exam) return app.toast(tr('calendar.anade_un_examen_con_fecha_futura'));
     const lastDay = addDays(exam.date, -Math.max(1, exam.finalDays));
     const pending = exam.topics.map((t) => topicStats(col, t, exam.goal, Date.now(), srsParams(s))).filter((t) => !t.complete);
     const span = Math.max(1, daysBetween(today, lastDay));
-    const blocks: StudyBlock[] = pending.map((t, i) => {
-      const day = addDays(today, 1 + Math.floor((i * span) / Math.max(1, pending.length)));
+    const blocks: StudyBlock[] = pending.flatMap((t, i): StudyBlock[] => {
+      const raw = addDays(today, 1 + Math.floor((i * span) / Math.max(1, pending.length)));
+      const lastOk = addDays(exam.date, -1) > today ? addDays(exam.date, -1) : today; // nunca después del examen
+      const day = raw > lastOk ? lastOk : raw;
       const [y, m, dd] = day.split('-').map(Number) as [number, number, number];
       const start = new Date(y, m - 1, dd, 18, 0).getTime();
-      return { uid: `plan-${Date.now()}-${i}@engrama`, start, end: start + 60 * 60_000, title: tr('calendar.estudiar_topic', { topic: t.topic }), subject: exam.name, note: tr('calendar.newleft_nuevas_restantes_dominio_p', { newLeft: t.newLeft, p: Math.round(t.mastery * 100) }), rrule: '', until: '', done: [], alarmMin: 10 };
+      if (start <= Date.now()) return []; // hoy y las 18:00 ya pasaron: no se crea un bloque en el pasado
+      return [{ uid: `plan-${Date.now()}-${i}@engrama`, start, end: start + 60 * 60_000, title: tr('calendar.estudiar_topic', { topic: t.topic }), subject: exam.name, note: tr('calendar.newleft_nuevas_restantes_dominio_p', { newLeft: t.newLeft, p: Math.round(t.mastery * 100) }), rrule: '', until: '', done: [], alarmMin: 10 }];
     });
-    for (let k = addDays(lastDay, 1); k < exam.date; k = addDays(k, 1)) {
+    const firstFinal = addDays(lastDay, 1) > today ? addDays(lastDay, 1) : today; // nunca en días pasados
+    for (let k = firstFinal; k < exam.date; k = addDays(k, 1)) {
       const [y, m, dd] = k.split('-').map(Number) as [number, number, number];
       const start = new Date(y, m - 1, dd, 18, 0).getTime();
+      if (start <= Date.now()) continue; // hoy y las 18:00 ya pasaron
       blocks.push({ uid: `plan-${Date.now()}-f${k}@engrama`, start, end: start + 45 * 60_000, title: tr('calendar.repaso_final_name', { name: exam.name }), subject: exam.name, note: '', rrule: '', until: '', done: [], alarmMin: 10 });
     }
     setPlan(blocks);
@@ -164,7 +176,7 @@ export function Calendar() {
   const apply = async (op: 'edit' | 'delete', uid: string, date: string | null, next: StudyBlock | undefined, scope: Scope) => {
     if (!data) return;
     const list = op === 'delete' ? deleteOccurrence(data.own, uid, date ?? '', date ? scope : 'series') : data.own.some((x) => x.uid === uid) ? (date ? editOccurrence(data.own, uid, date, next!, scope) : data.own.map((x) => (x.uid === uid ? next! : x))) : addEvent(data.own, next!);
-    await saveOwn(list);
+    if (!(await saveOwn(list))) return;
     setAsk(null);
     setEdit(null);
   };
@@ -206,12 +218,12 @@ export function Calendar() {
           <h2 style={{ fontSize: 'var(--t-3)' }}>{new Intl.DateTimeFormat(locale(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(sel + 'T12:00:00Z'))}</h2>
           <div class="kv"><span class="k">{tr('calendar.repasos_previstos')}</span><span class="v">{d.load}</span></div>
           {avg > 0 && d.load > 1.5 * avg && <div class="err">{tr('calendar.dia_con_carga_alta_introduce_menos')}</div>}
-          <div class="kv"><span class="k">{tr('calendar.estudiado')}</span><span class="v">{tr('calendar.cards_tarjetas', { cards: d.cards })}{' '}{Math.round(d.focus / 60000)} min</span></div>
+          <div class="kv"><span class="k">{tr('calendar.estudiado')}</span><span class="v">{tr('calendar.cards_tarjetas', { cards: d.cards })}{' '}{Math.round(d.focus / 60000)} {tr('unit.min')}</span></div>
           {suggestDeck && suggestDeck.n > 0 && <p class="note">{tr('calendar.sugerencia_estudia')}{' '}<b>{suggestDeck.dk.full}</b> {tr('calendar.n_vencen', { n: suggestDeck.n })}</p>}
-          {d.exams.map((e) => <div class="chip solid">🎯 {e.name}</div>)}
+          {d.exams.map((e) => <div class="chip solid" data-user-content>🎯 {e.name}</div>)}
           {[...d.blocks, ...d.imported].map((o) => (
             <div class="inset row" style={{ padding: '8px 10px', borderRadius: 'var(--r-row)' }}>
-              <div class="grow stack-s"><b style={{ textDecoration: o.b.done.includes(sel) ? 'line-through' : 'none' }}>{o.b.kind && KIND_ICON[o.b.kind]({})} {o.b.title}</b><div class="foot">{o.b.kind ? `${kindLabel(o.b.kind)} · ` : ''}{o.b.allDay ? tr('cal.todo_el_dia') : `${new Date(o.start).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}–${new Date(o.end).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}`}{o.b.location ? ` · ${o.b.location}` : ''}{o.b.subject ? ` · ${o.b.subject}` : ''}{o.b.rrule ? ` · ${tr('cal.se_repite')}` : ''}{o.b.readonly ? tr('calendar.importado') : ''}</div>
+              <div class="grow stack-s"><b style={{ textDecoration: o.b.done.includes(sel) ? 'line-through' : 'none' }} data-user-content>{o.b.kind && KIND_ICON[o.b.kind]({})} {o.b.title}</b><div class="foot">{o.b.kind ? `${kindLabel(o.b.kind)} · ` : ''}{o.b.allDay ? tr('cal.todo_el_dia') : `${new Date(o.start).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}–${new Date(o.end).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}`}{o.b.location ? ` · ${o.b.location}` : ''}{o.b.subject ? ` · ${o.b.subject}` : ''}{o.b.rrule ? ` · ${tr('cal.se_repite')}` : ''}{o.b.readonly ? tr('calendar.importado') : ''}</div>
                 <LinkChips links={o.b.links ?? []} idx={lidx} live onRepair={() => setEdit({ block: o.b, date: sel })} /></div>
               {!o.b.readonly && (
                 <>
@@ -228,8 +240,8 @@ export function Calendar() {
             <a class="btn small" href={href('notas', '+diaria', sel)}><NotebookPen size={16} />{' '}{tr('calendar.nota_diaria')}</a>
           </div>
           <div class="row wrap" style={{ marginTop: '8px' }}>
-            <button type="button" class="btn small" onClick={async () => { if (!data) return; await deliver(new File([toICS(data.own)], 'engrama-estudio.ics', { type: 'text/calendar' })); }}><Download size={16} />{' '}{tr('calendar.exportar_ics')}</button>
-            <label class="btn small"><Upload size={16} />{' '}{tr('calendar.importar_ics')}<input type="file" hidden accept=".ics,text/calendar" onChange={async (e) => { const f = (e.target as HTMLInputElement).files?.[0]; if (!f) return; const t = await f.text(); const n = fromICS(t, f.name).length; let dest = `calendar/${f.name.replace(/[^\w.-]+/g, '_')}`; if (dest === 'calendar/estudio.ics') dest = 'calendar/estudio-importado.ics'; for (let k = 2; await app.vault.exists(dest); k++) dest = withSuffix(dest.replace(/ \(\d+\)(?=\.[^.]*$|$)/, ''), k); await app.vault.write(dest, t); app.changed(); app.toast(tr('calendar.eventos_importados', { n })); }} /></label>
+            <button type="button" class="btn small" onClick={async () => { if (!data) return; try { await deliver(new File([toICS(data.own, undefined, label)], 'engrama-estudio.ics', { type: 'text/calendar' })); } catch (e) { app.toast(tr('app.error_de_almacenamiento', { e: e instanceof Error ? e.message : String(e) })); } }}><Download size={16} />{' '}{tr('calendar.exportar_ics')}</button>
+            <label class="btn small"><Upload size={16} />{' '}{tr('calendar.importar_ics')}<input type="file" hidden accept=".ics,text/calendar" onChange={async (e) => { const inp = e.target as HTMLInputElement; const f = inp.files?.[0]; inp.value = ''; if (!f) return; try { const t = await f.text(); const n = fromICS(t, f.name).length; let dest = `calendar/${f.name.replace(/[^\w.-]+/g, '_')}`; if (dest === 'calendar/estudio.ics') dest = 'calendar/estudio-importado.ics'; for (let k = 2; await app.vault.exists(dest); k++) dest = withSuffix(dest.replace(/ \(\d+\)(?=\.[^.]*$|$)/, ''), k); await app.vault.write(dest, t); app.changed(); app.toast(tr('calendar.eventos_importados', { n })); } catch (err) { app.toast(tr('app.error_de_almacenamiento', { e: err instanceof Error ? err.message : String(err) })); } }} /></label>
           </div>
           <p class="foot">{tr('calendar.una_web_no_puede_escribir_en')}</p>
         </section>

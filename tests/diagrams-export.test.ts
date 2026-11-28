@@ -33,7 +33,7 @@ describe('exportar diagrama a SVG', () => {
   });
   it('dimensiones y colores fijos claros', () => {
     const { d, l, svg } = flow('[A] --> [B]');
-    const s = svgSize(l);
+    const s = svgSize(buildScene(d, l));
     expect(svg).toContain(`width="${s.width}" height="${s.height}"`);
     expect(svg).toContain('fill="#ffffff"');
     expect(svg).not.toMatch(/var\(|currentColor/);

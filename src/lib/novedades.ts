@@ -17,8 +17,10 @@ const clean = (v: unknown): string[] =>
 export function parseNovedades(j: unknown, lang: string): Novedades | null {
   const o = j as Record<string, unknown> | null;
   if (!o || typeof o !== 'object' || typeof o.id !== 'string' || !o.id || o.id.length > 40) return null;
-  const l = (o[lang] ?? o.es) as { mejoro?: unknown; nuevo?: unknown } | undefined;
-  const mejoro = clean(l?.mejoro), nuevo = clean(l?.nuevo);
+  const pick = (x: unknown) => x as { mejoro?: unknown; nuevo?: unknown } | undefined;
+  let l = pick(o[lang]);
+  let mejoro = clean(l?.mejoro), nuevo = clean(l?.nuevo);
+  if (!mejoro.length && !nuevo.length) { l = pick(o.es); mejoro = clean(l?.mejoro); nuevo = clean(l?.nuevo); }
   return mejoro.length || nuevo.length ? { id: o.id, mejoro, nuevo } : null;
 }
 

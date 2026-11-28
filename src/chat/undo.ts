@@ -33,7 +33,9 @@ export async function tracked(vault: VaultAdapter, fn: (write: Writer) => Promis
     group.push({ path, before, after: text });
   };
   try { await fn(write); } catch (e) {
-    await undo(vault, group).catch(() => undefined);
+    // si el rollback también falla, la bóveda puede haber quedado a medias: se dice con claridad (con las rutas escritas)
+    const paths = [...new Set(group.map((x) => x.path))].join(', ');
+    try { await undo(vault, group); } catch (r) { throw new Error(`rollback: ${paths} · ${String((r as Error)?.message ?? r)}`.slice(0, 300)); }
     throw e;
   }
   return group;

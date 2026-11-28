@@ -7,6 +7,7 @@ import { normalizeAnswer } from '../cards/parse';
 import type { Collection } from '../data/collection';
 import { plainText } from '../md/render';
 import { newState, State } from '../srs/engine';
+import { dayKey } from './days';
 
 export interface Row {
   cid: string;
@@ -20,6 +21,8 @@ export interface Row {
   stability: number;
   difficulty: number;
   suspended: boolean;
+  /** día (AAAA-MM-DD) hasta el que está enterrada */
+  buried?: string;
   tags: string[];
 }
 
@@ -44,7 +47,7 @@ function cmp(spec: string, v: number): boolean {
 
 const norm = (s: string) => normalizeAnswer(s);
 
-export function compile(q: string, leech = 8): Pred {
+export function compile(q: string, leech = 8, tz = Intl.DateTimeFormat().resolvedOptions().timeZone, dayStartHour = 4): Pred {
   const preds: Pred[] = [];
   for (let t of tokens(q)) {
     const neg = t.startsWith('-') && t.length > 1;
@@ -56,24 +59,27 @@ export function compile(q: string, leech = 8): Pred {
       const val = m[2]!.replace(/^"|"$/g, '');
       const nv = norm(val);
       switch (key) {
-        case 'tag': p = (r) => r.tags.some((x) => norm(x) === nv || norm(x).startsWith(nv + ' ')); break;
+        case 'tag': p = (r) => r.tags.some((x) => norm(x) === nv || norm(x).startsWith(nv + ' ') || norm(x).startsWith(nv + '/')); break;
         case 'deck': p = (r) => norm(r.deck).startsWith(nv) || norm(r.deck).includes(' ' + nv) || norm(r.deck).includes(nv); break;
-        case 'due': p = (r, now) => r.state !== State.New && cmp(val, (r.due - now) / 86_400_000); break;
+        case 'due': p = (r, now) => r.state !== State.New && cmp(val, /^=?-?\d+$/.test(val) ? Math.floor((r.due - now) / 86_400_000) : (r.due - now) / 86_400_000); break;
         case 'lapses': p = (r) => cmp(val, r.lapses); break;
         case 'reps': p = (r) => cmp(val, r.reps); break;
         case 'type': p = (r) => r.type === val; break;
         case 'id': p = (r) => r.cid === val || r.cid.startsWith(val + ':'); break;
         case 'origen': p = (r) => r.tags.includes(`origen/${val}`); break;
-        case 'is':
-          p = {
-            new: (r: Row) => r.state === State.New,
-            learn: (r: Row) => r.state === State.Learning || r.state === State.Relearning,
-            review: (r: Row) => r.state === State.Review,
-            due: (r: Row, now: number) => r.state !== State.New && r.due <= now,
-            suspended: (r: Row) => r.suspended,
-            leech: (r: Row) => r.lapses >= leech,
-          }[val] ?? (() => false);
+        case 'is': {
+          const IS = new Map<string, Pred>([
+            ['new', (r) => r.state === State.New],
+            ['learn', (r) => r.state === State.Learning || r.state === State.Relearning],
+            ['review', (r) => r.state === State.Review],
+            ['due', (r, now) => r.state !== State.New && !r.suspended && r.due <= now],
+            ['suspended', (r) => r.suspended],
+            ['leech', (r) => r.lapses >= leech],
+            ['buried', (r, now) => !!r.buried && r.buried >= dayKey(now, tz, dayStartHour)],
+          ]);
+          p = IS.get(val) ?? (() => false);
           break;
+        }
         default: p = (r) => norm(r.front).includes(norm(t));
       }
     } else {
@@ -101,13 +107,14 @@ export function rows(col: Collection): Row[] {
       stability: st.card.stability,
       difficulty: st.card.difficulty,
       suspended: st.suspended,
+      buried: st.buried ?? undefined,
       tags: [...deck.tags, ...(ref.note.origin === 'ia' ? ['origen/ia'] : [])],
     });
   }
   return out;
 }
 
-export function search(col: Collection, q: string, now = Date.now(), leech = 8): Row[] {
-  const p = compile(q, leech);
+export function search(col: Collection, q: string, now = Date.now(), leech = 8, tz?: string, dayStartHour?: number): Row[] {
+  const p = compile(q, leech, tz, dayStartHour);
   return rows(col).filter((r) => p(r, now));
 }

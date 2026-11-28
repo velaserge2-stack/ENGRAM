@@ -25,6 +25,9 @@ export function ExportSheet(props: { doc: DiagramDoc; src: string; onClose: () =
   const [tab, setTab] = useState<'img' | 'pdf'>('img');
   const [o, setO] = useState<PdfOpts>({ page: 'ajustar', fit: 'una', margin: 12, title: props.title ?? '', date: false });
   const [pdf, setPdf] = useState<PdfPrep>(null);
+  // el PDF no se reconstruye en cada tecla del título: se espera a que se deje de teclear
+  const [pt, setPt] = useState(o.title);
+  useEffect(() => { const id = setTimeout(() => setPt(o.title), 400); return () => clearTimeout(id); }, [o.title]);
   const svg = useMemo(() => diagramToSvg(doc, undefined, undefined, { backdrop: props.backdrop }), [doc, props.backdrop]);
   const svgFile = useMemo(() => new File([svg], 'diagrama.svg', { type: 'image/svg+xml' }), [svg]);
   const [png, setPng] = useState<File | null>(null);
@@ -46,21 +49,23 @@ export function ExportSheet(props: { doc: DiagramDoc; src: string; onClose: () =
     let live = true;
     setPdf(null);
     (async () => {
-      const { exportPdf, PdfExportError } = await import('./export-pdf');
+      let mod: typeof import('./export-pdf') | null = null;
       try {
+        mod = await import('./export-pdf'); // si el módulo no carga (sin red) también se avisa, no se queda «preparando»
+        const { exportPdf } = mod;
         const { layout, measured } = exportLayout(doc, {});
         const r = await exportPdf(doc, layout, measured, {
-          page: o.page, fit: o.fit, margin: o.margin, backdrop: props.backdrop, title: o.title.trim() || undefined, date: o.date ? new Date().toLocaleDateString() : undefined,
+          page: o.page, fit: o.fit, margin: o.margin, backdrop: props.backdrop, title: pt.trim() || undefined, date: o.date ? new Date().toLocaleDateString() : undefined,
         });
-        const name = (o.title.trim() || props.title || 'diagrama').replace(/[\\/:*?"<>|]+/g, '-').slice(0, 80);
+        const name = (pt.trim() || props.title || 'diagrama').replace(/[\\/:*?"<>|]+/g, '-').slice(0, 80);
         if (live) setPdf({ file: new File([r.blob], `${name}.pdf`, { type: 'application/pdf' }), pages: r.pages, mode: r.mode });
       } catch (e) {
-        const code = e instanceof PdfExportError && (e.code === 'paginas' || e.code === 'tamano') ? e.code : 'fallo';
+        const code = mod && e instanceof mod.PdfExportError && (e.code === 'paginas' || e.code === 'tamano') ? e.code : 'fallo';
         if (live) setPdf({ error: code });
       }
     })();
     return () => { live = false; };
-  }, [tab, doc, props.backdrop, o.page, o.fit, o.margin, o.title, o.date]);
+  }, [tab, doc, props.backdrop, o.page, o.fit, o.margin, pt, o.date]);
 
   const deliver = (file: File | null) => {
     if (!file) return;
@@ -114,7 +119,7 @@ export function ExportSheet(props: { doc: DiagramDoc; src: string; onClose: () =
               {ready?.mode === 'raster' && <p role="status">{t('diag.pdf_imagen_aviso')}</p>}
               {err && err !== 'fallo' && <p role="alert">{t(`diag.pdf_err_${err}`)}</p>}
             </div>
-            <button type="button" class="btn primary" style={{ minHeight: '44px' }} disabled={!ready} onClick={() => deliver(ready?.file ?? null)}>
+            <button type="button" class="btn primary" style={{ minHeight: '44px' }} disabled={!ready || pt !== o.title} onClick={() => deliver(ready?.file ?? null)}>
               <Download size={18} aria-hidden="true" /> {t('diag.pdf_guardar')}
             </button>
           </div>

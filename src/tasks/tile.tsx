@@ -89,7 +89,7 @@ export function TasksTile(p: { today: string }) {
     const at = rows.findIndex((r) => r === document.activeElement);
     if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && e.altKey) {
       e.preventDefault();
-      const sib = tasks.filter((s) => s.level === x.level);
+      const sib = [...open, ...closed].flat().filter((s) => s.level === x.level); // en el orden mostrado
       const k = sib.findIndex((s) => s.i === x.i) + (e.key === 'ArrowUp' ? -1 : 1);
       const to = sib[k];
       if (!to) return;

@@ -13,13 +13,14 @@ export function DemoFrame(props: { hash: string; lang: string; dark: boolean }) 
   const hashRef = useRef(props.hash);
   hashRef.current = props.hash;
   const [st, setSt] = useState<St>('wait');
-  const [wide, setWide] = useState(() => matchMedia(WIDE).matches);
+  const [wide, setWide] = useState(() => typeof matchMedia === 'function' && matchMedia(WIDE).matches);
   const [s, setS] = useState(1);
   const W = wide ? 1024 : 390;
   const H = wide ? 680 : 740;
   const send = () => fr.current?.contentWindow?.postMessage({ type: 'engrama-demo:go', hash: hashRef.current }, '*');
 
   useEffect(() => {
+    if (typeof matchMedia !== 'function') return;
     const mq = matchMedia(WIDE);
     const on = () => setWide(mq.matches);
     mq.addEventListener('change', on);

@@ -46,7 +46,7 @@ export function ExamCard(props: { exam: Exam; extra: Extra; detailed?: boolean }
   return (
     <section class="glass panel stack-s" aria-label={tr('exams.examen_name', { name: e.name })}>
       <div class="panel-h" style={{ marginBottom: 0 }}>
-        <h2 style={{ fontSize: 'var(--t-3)' }}>{e.name}</h2>
+        <h2 style={{ fontSize: 'var(--t-3)' }} data-user-content>{e.name}</h2>
         <button type="button" class="btn small" onClick={() => app.openSheet('exam', e.path)}>{tr('exams.editar')}</button>
       </div>
       <div class="row" style={{ alignItems: 'baseline' }}>
@@ -64,7 +64,7 @@ export function ExamCard(props: { exam: Exam; extra: Extra; detailed?: boolean }
             <tbody>
               {topics.map((t) => (
                 <tr>
-                  <td>{t.topic}{decksForTopic(col, t.topic).length === 0 && <span class="chip">{tr('exams.sin_mazos')}</span>}</td>
+                  <td data-user-content>{t.topic}{decksForTopic(col, t.topic).length === 0 && <span class="chip">{tr('exams.sin_mazos')}</span>}</td>
                   <td class="num">{t.total}</td><td class="num">{t.newLeft}</td>
                   <td class="num">{Math.round(t.coverage * 100)} %</td><td class="num">{Math.round(t.mastery * 100)} %</td>
                   <td>{t.complete ? tr('exams.completo') : tr('exams.pendiente')}</td>
@@ -72,7 +72,7 @@ export function ExamCard(props: { exam: Exam; extra: Extra; detailed?: boolean }
               ))}
             </tbody>
           </table>
-          <div class="kv"><span class="k">{tr('exams.retencion_proyectada_el_dia_del_examen')}</span><span class="v">{proj === null ? '—' : `${Math.round(proj * 100)} %`} {proj !== null && (proj >= e.goal ? '✓' : '⚠')} meta {Math.round(e.goal * 100)} %</span></div>
+          <div class="kv"><span class="k">{tr('exams.retencion_proyectada_el_dia_del_examen')}</span><span class="v">{proj === null ? '—' : `${Math.round(proj * 100)} %`} {proj !== null && (proj >= e.goal ? '✓' : '⚠')} {tr('exams.meta_pct', { p: Math.round(e.goal * 100) })}</span></div>
           <div class="kv"><span class="k">{tr('exams.carga_futura_maxima')}</span><span class="v">{tr('exams.peak_repasos_dia', { peak: peak })}{' '}{avg > 0 && peak > 1.5 * avg ? tr('exams.supera_1_5_tu_promedio_p', { p: Math.round(avg) }) : ''}</span></div>
           {p.status !== 'pasado' && p.status !== 'terminado' && <button type="button" class="btn" onClick={() => setAdjust(true)}>{tr('exams.ajustar_plan')}</button>}
         </>

@@ -24,6 +24,7 @@ export function usePressDrag<T>(o: { onMenu: (item: T, el: HTMLElement) => void;
     const el = e.currentTarget as HTMLElement;
     const p = { x: e.clientX, y: e.clientY, armed: false, dragging: false };
     clearTimeout(timer.current);
+    eat.current = false;
     timer.current = setTimeout(() => { p.armed = true; armed = true; }, 450);
     const over = (x: number, y: number) => ((document.elementFromPoint(x, y) as HTMLElement | null)?.closest('[data-drop]') as HTMLElement | null)?.dataset.drop ?? null;
     const move = (ev: PointerEvent) => {
@@ -39,7 +40,7 @@ export function usePressDrag<T>(o: { onMenu: (item: T, el: HTMLElement) => void;
       removeEventListener('pointerup', up);
       removeEventListener('pointercancel', up);
       removeEventListener('touchmove', touch);
-      if (p.dragging || p.armed) { eat.current = true; setTimeout(() => { eat.current = false; }, 0); }
+      if (p.dragging || p.armed) { eat.current = true; setTimeout(() => { eat.current = false; }, 400); }
       if (p.dragging) {
         setDrag(null);
         const dest = ev.type === 'pointerup' ? over(ev.clientX, ev.clientY) : null;

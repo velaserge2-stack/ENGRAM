@@ -33,14 +33,16 @@ function usePad(onButton: (i: number, name: string) => void, enabled: boolean) {
     let raf = 0;
     const prev = new Map<number, boolean[]>();
     const loop = () => {
+      let any = false;
       for (const g of navigator.getGamepads()) {
         if (!g) continue;
+        any = true;
         const was = prev.get(g.index) ?? [];
         const now = g.buttons.map((b) => b.pressed || b.value > 0.5);
         now.forEach((p, i) => p && !was[i] && cb.current(i, PAD_NAMES[i] ?? `#${i}`));
         prev.set(g.index, now);
       }
-      raf = requestAnimationFrame(loop);
+      raf = any ? requestAnimationFrame(loop) : 0; // sin mandos se detiene; gamepadconnected lo reanuda
     };
     const start = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); };
     addEventListener('gamepadconnected', start);

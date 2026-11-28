@@ -25,7 +25,10 @@ const DUE = /\s*📅\s*(\d{4}-\d{2}-\d{2})\s*$/;
 
 export function parseTasks(text: string): Task[] {
   const out: Task[] = [];
+  let fence = false; // las líneas `- [ ]` dentro de un bloque de código no son tareas
   text.split(/\r?\n/).forEach((l, line) => {
+    if (/^\s*(```|~~~)/.test(l)) { fence = !fence; return; }
+    if (fence) return;
     const m = RE.exec(line ? l : l.replace(/^\uFEFF/, ''));
     if (!m) return;
     const body = m[4] ?? '';
@@ -90,12 +93,13 @@ export function removeTask(text: string, i: number): string {
   return ls.join('\n');
 }
 
-/** Borra las hechas (una hecha se lleva sus subtareas; una subtarea hecha se va sola). */
+/** Borra las hechas (una hecha se lleva sus subtareas hechas; las pendientes se conservan y suben de nivel; una subtarea hecha se va sola). */
 export function clearDone(text: string): string {
   const ts = parseTasks(text);
   const drop = new Set<number>();
-  for (const t of ts) if (t.done && !drop.has(t.line)) for (const g of group(ts, t.i)) drop.add(g.line);
-  return lines(text).filter((_, n) => !drop.has(n)).join('\n');
+  const lift = new Set<number>();
+  for (const t of ts) if (t.done && !drop.has(t.line)) for (const g of group(ts, t.i)) { if (g.level === 1 && !g.done && t.level === 0) lift.add(g.line); else drop.add(g.line); }
+  return lines(text).map((l, n) => (lift.has(n) ? l.replace(/^(\uFEFF?)(?:\t| {2,4})/, '$1') : l)).filter((_, n) => !drop.has(n)).join('\n');
 }
 
 /**

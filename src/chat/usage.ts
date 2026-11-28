@@ -33,12 +33,12 @@ export function dayOf(now: number, p?: ProviderId): string {
 }
 
 /** Cuenta una petición; reinicia día y minuto al cambiar. */
-export function record(u: Usage, id: string, tokens: number, now: number, prov?: ProviderId): Usage {
+export function record(u: Usage, id: string, tokens: number, now: number, prov?: ProviderId, reqs = 1): Usage {
   const day = dayOf(now, prov), t = Math.floor(now / 60_000);
   const p = u.perKey[id];
   const d = p && p.day === day ? p : { day, req: 0, tok: 0, min: { t, req: 0, tok: 0 } };
   const m = d.min.t === t ? d.min : { t, req: 0, tok: 0 };
-  return { ...u, perKey: { ...u.perKey, [id]: { day, req: d.req + 1, tok: d.tok + tokens, min: { t, req: m.req + 1, tok: m.tok + tokens } } } };
+  return { ...u, perKey: { ...u.perKey, [id]: { day, req: d.req + reqs, tok: d.tok + tokens, min: { t, req: m.req + reqs, tok: m.tok + tokens } } } };
 }
 
 export function setAcct(u: Usage, id: string, a: Acct | null): Usage {

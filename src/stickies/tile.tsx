@@ -44,7 +44,8 @@ export function StickiesTile() {
   const all = sortStickies(items ?? []);
   const live = all.filter((s) => !s.archived);
   const archived = all.filter((s) => s.archived);
-  const list = (showArchived ? archived : live).slice(0, limit);
+  const full = showArchived ? archived : live; // reordenar renumera la lista entera (las ocultas no saltan a la zona visible)
+  const list = full.slice(0, limit);
 
   const save = (s: Sticky) => {
     noteStore.set(app.vault, s.path, serializeSticky(s));
@@ -88,14 +89,14 @@ export function StickiesTile() {
     if (over !== drag.over) setDrag({ ...drag, over });
   };
   const endDrag = () => {
-    if (drag && drag.from !== drag.over && list[drag.from]!.pinned === list[drag.over]!.pinned) for (const s of reorder(list, drag.from, drag.over)) save(s);
+    if (drag && drag.from !== drag.over && list[drag.from]!.pinned === list[drag.over]!.pinned) for (const s of reorder(full, drag.from, drag.over)) save(s);
     setDrag(null);
   };
   const keyMove = (e: KeyboardEvent, i: number) => {
     if (!e.altKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
     e.preventDefault();
     const j = i + (e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1);
-    if (list[j] && list[j]!.pinned === list[i]!.pinned) for (const s of reorder(list, i, j)) save(s);
+    if (list[j] && list[j]!.pinned === list[i]!.pinned) for (const s of reorder(full, i, j)) save(s);
   };
 
   const cur = menu ? all.find((s) => s.path === menu.path) : null;

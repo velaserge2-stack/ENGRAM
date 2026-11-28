@@ -29,17 +29,19 @@ export async function trashBank(vault: VaultAdapter, b: { path: string; name: st
   return e;
 }
 
-export async function listBankTrash(vault: VaultAdapter): Promise<BankTrashEntry[]> {
+async function scanTrash(vault: VaultAdapter, orphans: boolean): Promise<BankTrashEntry[]> {
   const out: BankTrashEntry[] = [];
   for (const f of await walk(vault, BANK_TRASH)) {
     if (!f.path.endsWith('/meta.json')) continue;
     try {
       const e = JSON.parse(await readTextOr(vault, f.path, '')) as BankTrashEntry;
-      if (await vault.exists(fileOf(e))) out.push(e);
+      if ((await vault.exists(fileOf(e))) !== orphans) out.push(e);
     } catch { /* meta dañado: se deja estar */ }
   }
   return out.sort((a, b) => b.deletedAt - a.deletedAt);
 }
+
+export const listBankTrash = (vault: VaultAdapter) => scanTrash(vault, false);
 
 /** Ruta libre para restaurar: la original, o «Nombre (restaurado).md», «(restaurado 2)»… Nunca sobrescribe. */
 async function freeBankPath(vault: VaultAdapter, path: string): Promise<string> {
@@ -69,6 +71,7 @@ export async function purgeBank(vault: VaultAdapter, e: BankTrashEntry): Promise
 export async function autoPurgeBanks(vault: VaultAdapter, days: number, now = Date.now()): Promise<number> {
   if (!days) return 0;
   let n = 0;
-  for (const e of await listBankTrash(vault)) if (now - e.deletedAt > days * DAY) (await purgeBank(vault, e), n++);
+  // también los metas huérfanos (el movimiento falló tras escribir meta.json): solo se borra la carpeta de la papelera
+  for (const e of [...(await listBankTrash(vault)), ...(await scanTrash(vault, true))]) if (now - e.deletedAt > days * DAY) (await purgeBank(vault, e), n++);
   return n;
 }

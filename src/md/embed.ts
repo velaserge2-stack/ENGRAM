@@ -45,11 +45,33 @@ export const IMG_EXT = /\.(png|jpe?g|gif|webp|svg|heic|heif|avif|bmp)$/i;
 /** Embeds de imagen de un texto, en orden (para ubicar el n-ésimo y reescribirlo). */
 const EMBED_RE = /!\[\[([^\]\n]+)\]\]/g;
 
+/** Tramos [ini, fin) de código (bloques cercados y `spans`): un `![[x.png]]` ahí es texto, no una imagen. */
+function codeRanges(text: string): [number, number][] {
+  const out: [number, number][] = [];
+  let masked = '';
+  let pos = 0;
+  let open: { ch: string; len: number; at: number } | null = null;
+  for (const line of text.split('\n')) {
+    const f = /^[ \t]{0,3}(`{3,}|~{3,})/.exec(line);
+    let blank = !!open;
+    if (open) {
+      if (f && f[1]![0] === open.ch && f[1]!.length >= open.len && !line.slice(f[0].length).trim()) (out.push([open.at, pos + line.length]), (open = null));
+    } else if (f) (open = { ch: f[1]![0]!, len: f[1]!.length, at: pos }), (blank = true);
+    masked += (blank ? line.replace(/[^\n]/g, ' ') : line) + '\n';
+    pos += line.length + 1;
+  }
+  if (open) out.push([open.at, text.length]);
+  for (const m of masked.matchAll(/(`+)(?!`)[\s\S]*?[^`]\1(?!`)/g)) out.push([m.index!, m.index! + m[0].length]);
+  return out;
+}
+const inRanges = (r: [number, number][], at: number) => r.some(([a, b]) => at >= a && at < b);
+
 /** Reescribe el n-ésimo embed de imagen de `text` con `fn`; devuelve el texto igual si no existe. */
 export function rewriteImageEmbed(text: string, n: number, fn: (e: Embed) => Embed): string {
   let k = -1;
-  return text.replace(EMBED_RE, (all, inner: string) => {
-    if (!IMG_EXT.test(inner.split('|')[0]!.trim())) return all;
+  const code = codeRanges(text);
+  return text.replace(EMBED_RE, (all, inner: string, at: number) => {
+    if (!IMG_EXT.test(inner.split('|')[0]!.trim()) || inRanges(code, at)) return all;
     if (++k !== n) return all;
     return `![[${serializeEmbed(fn(parseEmbed(inner)))}]]`;
   });
@@ -58,7 +80,8 @@ export function rewriteImageEmbed(text: string, n: number, fn: (e: Embed) => Emb
 /** El n-ésimo embed de imagen de un bloque, ya interpretado. */
 export function nthImageEmbed(text: string, n: number): Embed | null {
   let k = -1;
-  for (const m of text.matchAll(EMBED_RE)) if (IMG_EXT.test(m[1]!.split('|')[0]!.trim()) && ++k === n) return parseEmbed(m[1]!);
+  const code = codeRanges(text);
+  for (const m of text.matchAll(EMBED_RE)) if (IMG_EXT.test(m[1]!.split('|')[0]!.trim()) && !inRanges(code, m.index!) && ++k === n) return parseEmbed(m[1]!);
   return null;
 }
 
@@ -72,8 +95,9 @@ const PLAIN = (s: string) => !!s.trim() && !/^\s*(#{1,6}\s|```|\||>|[-*+]\s|\d+[
 export function textBeside(blocks: string[], b: number, n: number): { blocks: string[]; edit: number } | null {
   let raw = '';
   let k = -1;
-  const without = blocks[b]!.replace(EMBED_RE, (all, inner: string) => {
-    if (!IMG_EXT.test(inner.split('|')[0]!.trim()) || ++k !== n) return all;
+  const code = codeRanges(blocks[b]!);
+  const without = blocks[b]!.replace(EMBED_RE, (all, inner: string, at: number) => {
+    if (!IMG_EXT.test(inner.split('|')[0]!.trim()) || inRanges(code, at) || ++k !== n) return all;
     raw = all;
     return '\u0000';
   });
@@ -93,5 +117,6 @@ export function textBeside(blocks: string[], b: number, n: number): { blocks: st
 /** Quita el n-ésimo embed de imagen (y el espacio que lo seguía); el archivo de media/ no se toca. */
 export function removeImageEmbed(text: string, n: number): string {
   let k = -1;
-  return text.replace(/!\[\[([^\]\n]+)\]\][ \t]?/g, (all, inner: string) => (IMG_EXT.test(inner.split('|')[0]!.trim()) && ++k === n ? '' : all));
+  const code = codeRanges(text);
+  return text.replace(/!\[\[([^\]\n]+)\]\][ \t]?/g, (all, inner: string, at: number) => (IMG_EXT.test(inner.split('|')[0]!.trim()) && !inRanges(code, at) && ++k === n ? '' : all));
 }

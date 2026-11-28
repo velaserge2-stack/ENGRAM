@@ -311,7 +311,13 @@ export function BackgroundLayer(props: { bg: Background; blur: number; dim: numb
   const [url, setUrl] = useState<string | null>(null);
   const { bg } = props;
   useEffect(() => {
-    if (bg.kind === 'image') void mediaUrl(props.vault, bg.value).then(setUrl);
+    if (bg.kind === 'image') {
+      let alive = true;
+      const path = bg.value;
+      setUrl(null);
+      void acquireMediaUrl(props.vault, path).then((u) => (alive ? setUrl(u) : void releaseMediaUrl(path)));
+      return () => { alive = false; releaseMediaUrl(path); };
+    }
     if (bg.kind !== 'builtin') return;
     const draw = () => {
       const c = ref.current;
@@ -324,7 +330,7 @@ export function BackgroundLayer(props: { bg: Background; blur: number; dim: numb
     draw();
     addEventListener('resize', draw);
     return () => removeEventListener('resize', draw);
-  }, [bg.kind, bg.value]);
+  }, [bg.kind, bg.value, props.vault]);
   const style = { '--bg-blur': `${props.blur}px`, '--bg-scale': props.blur ? '1.08' : '1' };
   const veil = props.dim < 0 ? `rgba(0,0,0,${-props.dim / 100})` : props.dim > 0 ? `rgba(255,255,255,${props.dim / 100})` : 'transparent';
   return (

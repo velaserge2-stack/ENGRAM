@@ -22,10 +22,17 @@ export interface Extra {
   exams: { ts: number; ms: number }[];
 }
 
+/** Repasos con nota que no fueron deshechos (un `undo` deja la línea original). */
+export function realReviews(log: LogEntry[]): LogEntry[] {
+  const undone = new Set<string>();
+  for (const e of log) if (e.op === 'undo') undone.add(`${e.id}@${e.ref}`);
+  return log.filter((e) => e.rating && !undone.has(`${e.id}@${e.ts}`));
+}
+
 export function activity(log: LogEntry[], extra: Extra, tz: string, h: number): Map<string, DayAct> {
   const m = new Map<string, DayAct>();
   const get = (k: string) => m.get(k) ?? (m.set(k, { cards: 0, ms: 0, focusMs: 0, examMs: 0 }), m.get(k)!);
-  for (const e of log) if (e.rating) {
+  for (const e of realReviews(log)) {
     const a = get(dayKey(e.ts, tz, h));
     a.cards++;
     a.ms += Math.min(60_000, e.ms ?? 0);
@@ -42,7 +49,7 @@ export function studyMs(a: DayAct | undefined): number {
 }
 
 export function todayProgress(log: LogEntry[], today: string, tz: string, h: number) {
-  const t = log.filter((e) => e.rating && dayKey(e.ts, tz, h) === today);
+  const t = realReviews(log).filter((e) => dayKey(e.ts, tz, h) === today);
   const ms = t.reduce((n, e) => n + Math.min(60_000, e.ms ?? 0), 0);
   const ok = t.filter((e) => e.rating! > 1).length;
   return {
@@ -55,7 +62,7 @@ export function todayProgress(log: LogEntry[], today: string, tz: string, h: num
 }
 
 export function doneToday(col: Collection, today: string, tz: string, h: number) {
-  const t = col.log.filter((e) => e.rating && dayKey(e.ts, tz, h) === today);
+  const t = realReviews(col.log).filter((e) => dayKey(e.ts, tz, h) === today);
   const matured = new Set<string>();
   for (const e of t) if (e.state === State.Review && (e.ivl ?? 0) < MATURE && (col.states.get(e.id)?.card.scheduled_days ?? 0) >= MATURE) matured.add(e.id);
   return {
@@ -83,19 +90,19 @@ export function pending(col: Collection, now: number, lim: StudyLimits, log: Log
     const due = st.card.due.getTime();
     if (due >= end && due < end + DAY) tomorrow++;
   }
-  const recent = log.filter((e) => e.rating && e.ts > now - 30 * DAY);
+  const recent = realReviews(log).filter((e) => e.ms != null && e.ts > now - 30 * DAY);
   const avgMs = recent.length ? recent.reduce((s, e) => s + Math.min(60_000, e.ms ?? 0), 0) / recent.length : 10_000;
   return { new: n, learning: l, due: d, total: n + l + d, tomorrow, estMin: Math.round(((n + l + d) * avgMs) / 60_000) };
 }
 
 /** Retención real: Bien/Fácil sobre repasos de tarjetas maduras (ivl ≥ 21 d), últimos 30 días. */
 export function trueRetention(log: LogEntry[], now: number): { value: number | null; n: number } {
-  const m = log.filter((e) => e.rating && e.state === State.Review && (e.ivl ?? 0) >= MATURE && e.ts > now - 30 * DAY);
+  const m = realReviews(log).filter((e) => e.state === State.Review && (e.ivl ?? 0) >= MATURE && e.ts > now - 30 * DAY);
   return { value: m.length ? m.filter((e) => e.rating! > 1).length / m.length : null, n: m.length };
 }
 
 export function accuracy(log: LogEntry[], now: number): { value: number | null; n: number } {
-  const m = log.filter((e) => e.rating && e.ts > now - 30 * DAY);
+  const m = realReviews(log).filter((e) => e.ts > now - 30 * DAY);
   return { value: m.length ? m.filter((e) => e.rating! > 1).length / m.length : null, n: m.length };
 }
 
@@ -122,7 +129,7 @@ export function efficiency(act: Map<string, DayAct>, today: string): { value: nu
 
 /** % de las nuevas introducidas en 30 días que ya están en repaso. */
 export function newLearned(col: Collection, now: number): { value: number | null; n: number } {
-  const ids = new Set(col.log.filter((e) => e.rating && e.state === State.New && e.ts > now - 30 * DAY).map((e) => e.id));
+  const ids = new Set(realReviews(col.log).filter((e) => e.state === State.New && e.ts > now - 30 * DAY).map((e) => e.id));
   if (!ids.size) return { value: null, n: 0 };
   let ok = 0;
   for (const id of ids) if (col.states.get(id)?.card.state === State.Review) ok++;

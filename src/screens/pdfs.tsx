@@ -6,7 +6,7 @@ import { fileOf, openPdfFile } from '../pdf/open';
 import { listPdfs, pdfLink, progress, updatePdfMeta } from '../pdf/library';
 import { useApp, useAsync } from '../state';
 import { acquireMediaUrl, releaseMediaUrl } from '../ui/background';
-import { Bar, Empty, PageTitle } from '../ui/kit';
+import { Bar, Empty, PageTitle, Sheet } from '../ui/kit';
 import { checksum } from '../vault/util';
 import { PdfViewer } from './pdf';
 
@@ -104,6 +104,14 @@ function Library() {
   const [tag, setTag] = useState('');
   const [over, setOver] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const [tagEdit, setTagEdit] = useState<{ path: string; v: string } | null>(null); // hoja en vez de prompt() (bloquea en iPad)
+  const saveTags = async () => {
+    if (!tagEdit) return;
+    const { path, v } = tagEdit;
+    setTagEdit(null);
+    await updatePdfMeta(app.vault, path, { tags: v.split(',').map((s) => s.trim().replace(/^#/, '')).filter(Boolean) });
+    app.changed();
+  };
   // Prompt 11: se escribe por trozos (nunca el archivo entero en memoria), con progreso y Cancelar
   const [job, setJob] = useState<{ name: string; done: number; total: number; i: number; n: number; ac: AbortController } | null>(null);
   const take = async (files: FileList | File[] | null) => {
@@ -162,7 +170,7 @@ function Library() {
           </div>
           <div class="pdf-grid">
             {list.map((x) => (
-              <div class="pdf-card glass">
+              <div class="pdf-card glass" key={x.path}>
                 <a class="pdf-cover" href={pdfLink(x.path)} aria-label={t('pdfs.abrir_x', { name: x.name })}><Thumb path={x.path} size={x.size} /></a>
                 <div class="stack-s" style={{ padding: '8px 10px 10px', minWidth: 0 }}>
                   <a href={pdfLink(x.path)} class="ellipsis" style={{ fontWeight: 600, textDecoration: 'none' }} data-user-content>{x.name}</a>
@@ -170,7 +178,7 @@ function Library() {
                   <Bar value={progress(x.meta)} label={t('pdfs.progreso_x', { name: x.name })} />
                   <div class="row wrap" style={{ gap: '4px' }}>
                     {(x.meta.tags ?? []).map((g) => <span class="chip">#{g}</span>)}
-                    <button type="button" class="btn icon small ghost" aria-label={t('pdfs.etiquetas_x', { name: x.name })} onClick={async () => { const v = prompt(t('pdfs.etiquetas_prompt'), (x.meta.tags ?? []).join(', ')); if (v === null) return; await updatePdfMeta(app.vault, x.path, { tags: v.split(',').map((s) => s.trim().replace(/^#/, '')).filter(Boolean) }); app.changed(); }}><Tags size={14} /></button>
+                    <button type="button" class="btn icon small ghost" aria-label={t('pdfs.etiquetas_x', { name: x.name })} onClick={() => setTagEdit({ path: x.path, v: (x.meta.tags ?? []).join(', ') })}><Tags size={14} /></button>
                   </div>
                 </div>
               </div>
@@ -179,6 +187,14 @@ function Library() {
         </>
       )}
       <p class="foot">{t('pdfs.nota')}</p>
+      {tagEdit && (
+        <Sheet title={t('pdfs.etiquetas_prompt')} onClose={() => setTagEdit(null)}>
+          <form class="stack" onSubmit={(e) => (e.preventDefault(), void saveTags())}>
+            <input class="input wide" autoFocus value={tagEdit.v} aria-label={t('pdfs.etiquetas_prompt')} onInput={(e) => setTagEdit({ ...tagEdit, v: (e.target as HTMLInputElement).value })} data-user-content />
+            <button type="submit" class="btn primary">{t('calendar.guardar')}</button>
+          </form>
+        </Sheet>
+      )}
     </div>
   );
 }

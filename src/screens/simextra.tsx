@@ -51,7 +51,7 @@ export function ComparePanel(p: { a: Att; all: Att[] }) {
         </select>
       </label>
       <div class="kv"><span class="k">{tr('examen2.cmp_puntaje')}</span><span class="v">{pct(c.pctA)} → {pct(c.pctB)} ({sgn(c.delta)})</span></div>
-      <div class="kv"><span class="k">{tr('examen2.cmp_tiempo')}</span><span class="v">{Math.round(c.minA)} → {Math.round(c.minB)} min</span></div>
+      <div class="kv"><span class="k">{tr('examen2.cmp_tiempo')}</span><span class="v">{Math.round(c.minA)} → {Math.round(c.minB)} {tr('unit.min')}</span></div>
       <h3>{tr('examen2.cmp_temas')}</h3>
       {c.topics.map((t) => <div><div class="kv"><span class="k" data-user-content>{t.topic}</span><span class="v">{pct(t.pctA)} → {pct(t.pctB)} ({sgn(t.delta)})</span></div><Bar value={t.pctB} label={`${t.topic}: ${pct(t.pctB)}`} /></div>)}
       <h3>{tr('examen2.cmp_mejoro')}</h3>
@@ -117,7 +117,7 @@ export function ReviewSheet(p: { b: BankRef; onClose: () => void }) {
     app.toast(tr('examen2.rev_aceptada'));
     await next(items!.slice(1).map((x) => ({ q: x.q, errors: validateGenerated(x.q, [...bank, cur.q]) })));
   };
-  const upd = (patch: Partial<Question>) => setItems(items!.map((x, i) => (i ? x : editPending(x, patch, bank))));
+  const upd = (patch: Partial<Question>) => (setChk([false, false, false]), setItems(items!.map((x, i) => (i ? x : editPending(x, patch, bank, items!.slice(1).map((o) => o.q))))));
   const ok = !!cur && !cur.errors.length && chk.every(Boolean);
   const fld = (label: string, value: string, set: (v: string) => void) => <label class="field">{label}<input class="input" value={value} onInput={(e) => set((e.target as HTMLInputElement).value)} /></label>;
   return (

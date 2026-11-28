@@ -1,6 +1,6 @@
 import { t } from '../i18n';
 import { ArrowDown, ArrowUp, Copy, ImagePlus, Plus, Save, Trash2, X } from 'lucide-preact';
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import { safeName } from '../data/ops';
 import { saveImage } from '../notes/images';
 import { bankToDraft, type Draft, type DraftQ, draftToBank, emptyQ, MAX_OPTIONS, move, validate } from '../sim/draft';
@@ -25,6 +25,8 @@ export function ExamEditor(props: { path: string | null; onDone: () => void }) {
   }, [props.path]);
   const draft = d ?? loaded;
   const [tried, setTried] = useState(false);
+  const latest = useRef<Draft | null | undefined>(null); // borrador vigente: lo tecleado mientras se guarda una imagen no se pisa
+  latest.current = draft;
   if (!draft) return <p class="t2">{t('deck.cargando')}</p>;
   const v = validate(draft);
   const bad = v.exam.length > 0 || v.perQ.some((p) => p.length);
@@ -71,7 +73,7 @@ export function ExamEditor(props: { path: string | null; onDone: () => void }) {
           {i > 0 && draft.qs[i - 1]!.case && q.case !== draft.qs[i - 1]!.case && <button type="button" class="link note" style={{ justifySelf: 'start' }} onClick={() => setQ(i, { case: draft.qs[i - 1]!.case })}>{t('examedit.mismo_caso')}</button>}
           <label class="field">{t('examedit.enunciado')}<textarea class="input" rows={2} value={q.text} onInput={(e) => setQ(i, { text: (e.target as HTMLTextAreaElement).value })} data-user-content /></label>
           <label class="btn small" style={{ justifySelf: 'start' }}><ImagePlus size={16} />{' '}{t('examedit.anadir_imagen')}
-            <input type="file" accept="image/*" hidden onChange={async (e) => { const f = (e.target as HTMLInputElement).files?.[0]; if (!f) return; const name = await saveImage(app.vault, f, f.name); setQ(i, { text: `${q.text.trim()} ![[${name}]]`.trim() }); }} />
+            <input type="file" accept="image/*" hidden onChange={async (e) => { const f = (e.target as HTMLInputElement).files?.[0]; if (!f) return; const name = await saveImage(app.vault, f, f.name); const dd = latest.current; if (dd) setD({ ...dd, qs: dd.qs.map((x, k) => (k === i ? { ...x, text: `${x.text.trim()} ![[${name}]]`.trim() } : x)) }); }} />
           </label>
           <fieldset class="stack-s" style={{ border: 0, padding: 0, margin: 0 }}>
             <legend class="note t2">{t('examedit.opciones_marca')}</legend>
@@ -86,7 +88,7 @@ export function ExamEditor(props: { path: string | null; onDone: () => void }) {
             <button type="button" class="btn small" style={{ justifySelf: 'start' }} disabled={q.options.length >= MAX_OPTIONS} onClick={() => setQ(i, { options: [...q.options, { text: '', correct: false }] })}><Plus size={14} />{' '}{t('examedit.anadir_opcion')}</button>
           </fieldset>
           <label class="field">{t('examedit.explicacion')}<textarea class="input" rows={2} value={q.explanation} onInput={(e) => setQ(i, { explanation: (e.target as HTMLTextAreaElement).value })} data-user-content /></label>
-          <label class="field">{t('examedit.tema')}<input class="input wide" value={q.topic} placeholder="Cardiología/IAM" onInput={(e) => setQ(i, { topic: (e.target as HTMLInputElement).value })} data-user-content /></label>
+          <label class="field">{t('examedit.tema')}<input class="input wide" value={q.topic} placeholder={t('examedit.tema_ejemplo')} onInput={(e) => setQ(i, { topic: (e.target as HTMLInputElement).value })} data-user-content /></label>
           {tried && v.perQ[i]!.map((p) => <div class="err">⚠ {p}</div>)}
         </section>
       ))}

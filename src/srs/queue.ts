@@ -28,7 +28,7 @@ export function dayEnd(now: number, tz: string, dayStartHour: number): number {
   let t = now;
   while (dayKey(t, tz, dayStartHour) === today) t += 15 * 60_000;
   let lo = t - 15 * 60_000;
-  while (t - lo > 60_000) {
+  while (t - lo > 1) { // al milisegundo: tarjetas que vencen justo tras el corte no cuentan como «hoy»
     const mid = Math.floor((lo + t) / 2);
     if (dayKey(mid, tz, dayStartHour) === today) lo = mid;
     else t = mid;

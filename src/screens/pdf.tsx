@@ -33,6 +33,8 @@ const MAX_PIXELS = 16_000_000;
 type PDFDoc = Awaited<ReturnType<Awaited<ReturnType<typeof pdfjs>>['getDocument']>['promise']>;
 type Act = { type: 'ink'; page: number } | { type: 'mark' | 'note'; page: number; id: string; item?: unknown };
 const MARK_COLOR = '#ffd60a';
+/** Helvetica estándar solo codifica Latin-1: lo demás (emoji, flechas, CJK) se cambia por «?» en vez de romper la exportación. */
+const winAnsi = (s: string) => s.replace(/[^\u0020-\u007e\u00a0-\u00ff\n]/gu, '?').replace(/\n/g, ' ');
 
 export function PdfViewer(props: { path: string; page?: number }) {
   const app = useApp();
@@ -70,6 +72,13 @@ export function PdfViewer(props: { path: string; page?: number }) {
   const hist = useRef(new Map<number, History>());
   const acts = useRef<{ undo: Act[]; redo: Act[] }>({ undo: [], redo: [] });
   const saveT = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const pendingSave = useRef<{ path: string; json: string } | null>(null);
+  /** Escribe ya lo pendiente (también al salir antes de los 400 ms: no se pierde lo recién anotado). */
+  const flushSave = () => {
+    const p = pendingSave.current;
+    pendingSave.current = null;
+    if (p) void app.vault.write(p.path, p.json);
+  };
   const [, bump] = useState(0);
   // Prompt 11 · Fase 3: virtualización (alturas, ventana, cola de render, presupuesto de píxeles)
   const heights = useRef<Heights | null>(null);
@@ -118,10 +127,17 @@ export function PdfViewer(props: { path: string; page?: number }) {
         setErr(errMsg(e));
       }
     })();
-    const ro = new ResizeObserver(([e]) => setWidth(Math.max(240, e!.contentRect.width - 24)));
-    if (box.current) ro.observe(box.current);
-    return () => { gone = true; ro.disconnect(); void opened?.destroy(); clearTimeout(saveT.current); clearTimeout(aspectT.current); cancelAnimationFrame(scrollRaf.current); };
+    return () => { gone = true; void opened?.destroy(); flushSave(); clearTimeout(saveT.current); clearTimeout(aspectT.current); cancelAnimationFrame(scrollRaf.current); };
   }, [props.path]);
+  // el contenedor solo existe cuando hay documento: se observa entonces (no en el primer efecto)
+  useEffect(() => {
+    const el = box.current;
+    if (!doc || !el) return;
+    setWidth(Math.max(240, el.clientWidth - 24));
+    const ro = new ResizeObserver(() => { const w = Math.max(240, el.clientWidth - 24); setWidth((o) => (Math.abs(o - w) < 16 ? o : w)); });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [!!doc]);
   useEffect(() => { if (doc && props.page) setTimeout(() => goTo(props.page!), 300); }, [doc, props.page]);
   // última página vista (para volver ahí)
   useEffect(() => {
@@ -182,7 +198,8 @@ export function PdfViewer(props: { path: string; page?: number }) {
   const persist = (a: Annots) => {
     setAnn(a);
     clearTimeout(saveT.current);
-    saveT.current = setTimeout(() => void app.vault.write(annotsPath(props.path), JSON.stringify({ ...a, pdf: fp.current })), 400);
+    pendingSave.current = { path: annotsPath(props.path), json: JSON.stringify({ ...a, pdf: fp.current }) };
+    saveT.current = setTimeout(flushSave, 400);
   };
   const pageOf = (n: number): PageAnn => ann.pages[n] ?? emptyPage();
   const setPage = (n: number, pa: PageAnn) => persist({ ...ann, pages: { ...ann.pages, [n]: pa } });
@@ -246,7 +263,7 @@ export function PdfViewer(props: { path: string; page?: number }) {
       for (const s of a.ink.strokes) { const mx = markerExport(s); pg.drawSvgPath(svgPath(outline(s, W)), { x: 0, y: H, color: hex(s.color), opacity: mx ? mx.opacity : 1, ...(mx ? { blendMode: BlendMode.Multiply } : {}), borderWidth: 0 }); }
       for (const n of a.notes) {
         pg.drawRectangle({ x: n.x * W, y: H - n.y * H - 14, width: 14, height: 14, color: hex('#ffd60a') });
-        pg.drawText(n.text.slice(0, 200), { x: n.x * W + 18, y: H - n.y * H - 11, size: 8, font, color: rgb(0.1, 0.1, 0.1), maxWidth: Math.max(80, W * 0.4) });
+        pg.drawText(winAnsi(n.text.slice(0, 200)), { x: n.x * W + 18, y: H - n.y * H - 11, size: 8, font, color: rgb(0.1, 0.1, 0.1), maxWidth: Math.max(80, W * 0.4) });
       }
     });
     const out = await pdf.save();
@@ -303,7 +320,7 @@ export function PdfViewer(props: { path: string; page?: number }) {
         <button type="button" class="btn icon small" aria-label={tr('pdf.resaltados_n', { n: allMarks.length })} aria-pressed={side === 'marks'} onClick={() => setSide(side === 'marks' ? null : 'marks')}><BookOpen size={16} /></button>
         <button type="button" class={`btn small${annotate ? ' primary' : ''}`} aria-pressed={annotate} onClick={() => (setAnnotate(!annotate), setSel(null), setSticky(false))}><PencilLine size={16} />{' '}{tr('pdf.anotar')}</button>
         <AskButton icon ctx={{ kind: 'pdf', ref: props.path, page: cur }} />
-        <button type="button" class="btn icon small" aria-label={tr('pdf.exportar_anotado')} onClick={() => void exportPdf()}><Download size={16} /></button>
+        <button type="button" class="btn icon small" aria-label={tr('pdf.exportar_anotado')} onClick={() => void exportPdf().catch((e) => app.toast(errMsg(e)))}><Download size={16} /></button>
         <button type="button" class="btn icon small" aria-label={tr('pdf.exportar_resumen')} onClick={() => void exportMd()}><Quote size={16} /></button>
         {sel && !annotate && (
           <>

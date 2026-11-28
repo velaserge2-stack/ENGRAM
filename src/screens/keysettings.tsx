@@ -7,6 +7,8 @@ import { actionLabel, keymap, useKeymap } from '../ui/keys';
 import { Group, Row, Switch } from '../ui/kit';
 
 const SCOPES: Scope[] = ['global', 'study', 'sim', 'ink', 'editor', 'chat'];
+// claves literales (el test de i18n las busca por texto)
+const SCOPE_LABEL = (): Record<Scope, string> => ({ global: t('keys.scope_global'), study: t('keys.scope_study'), sim: t('keys.scope_sim'), ink: t('keys.scope_ink'), editor: t('keys.scope_editor'), chat: t('keys.scope_chat') });
 
 /**
  * Ajustes → Atajos (Prompt 5 · E): reasignar teclas (también las de un clicker o pedal, que
@@ -75,7 +77,7 @@ export function KeySettings() {
       <Row k={<><Gamepad2 size={16} aria-hidden="true" /> {t('keys.mando')}</>} sub={pads.length ? pads.join(' · ') : t('keys.sin_mando')} />
       {SCOPES.map((s) => (
         <>
-          <h3 class="group-h">{t(`keys.scope_${s}`)}</h3>
+          <h3 class="group-h">{SCOPE_LABEL()[s]}</h3>
           {ACTIONS.filter((a) => a.scope === s).map((a) => {
             const keys = keysOf(cfg, a.id), pad = padOf(cfg, a.id);
             const custom = !!cfg.keys[a.id] || !!cfg.pad[a.id];

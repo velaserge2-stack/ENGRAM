@@ -56,7 +56,7 @@ describe('Tareas (Prompt 19 · 2): formato Markdown', () => {
 
   it('borrar una tarea se lleva sus subtareas; borrar completadas', () => {
     expect(parseTasks(removeTask(DOC, 1)).map((t) => t.text)).toEqual(['Leer cap. 3', 'Pedir libro', 'otra con asterisco']);
-    expect(parseTasks(clearDone(DOC)).map((t) => t.text)).toEqual(['Leer cap. 3', 'Pedir libro']);
+    expect(parseTasks(clearDone(DOC)).map((t) => t.text)).toEqual(['Leer cap. 3', 'subtarea A', 'Pedir libro']); // la subtarea pendiente se conserva (#33)
     expect(clearDone(DOC)).toContain('Notas libres arriba.');
     expect(clearDone(clearDone(DOC))).toBe(clearDone(DOC)); // idempotente
   });

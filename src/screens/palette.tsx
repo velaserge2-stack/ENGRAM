@@ -1,4 +1,4 @@
-import { t as tr } from '../i18n';
+import { t as tr, tn } from '../i18n';
 import MiniSearch from 'minisearch';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { normalizeAnswer } from '../cards/parse';
@@ -49,20 +49,20 @@ export function Palette(props: { mode: string | null; onClose: () => void }) {
     { id: 'c-addons', kind: tr('palette.k_cmd'), title: tr('addons.add_ons'), run: close(() => go('ajustes', 'addons')) },
     { id: 'c-design', kind: tr('palette.k_cmd'), title: tr('palette.pagina_de_diseno_design'), run: close(() => go('design')) },
     ...TABS.map((t) => ({ id: 'g-' + t.id, kind: tr('palette.ir_a'), title: t.label, run: close(() => go(t.id)) })),
-    { id: 'g-aj', kind: 'Ir a', title: tr('app.ajustes'), run: close(() => go('ajustes')) },
+    { id: 'g-aj', kind: tr('palette.ir_a'), title: tr('app.ajustes'), run: close(() => go('ajustes')) },
   ];
   const items = useMemo<Item[]>(() => {
     const nq = normalizeAnswer(q);
     const out: Item[] = [];
     if (props.mode !== 'archivos') out.push(...commands.filter((c) => !nq || normalizeAnswer(c.title).includes(nq)));
-    for (const d of app.col?.decks ?? []) if (!nq || normalizeAnswer(d.full).includes(nq)) out.push({ id: d.path, kind: tr('palette.k_deck'), title: d.full, sub: `${d.cards.length} tarjetas`, run: close(() => go('mazos', ...d.path.split('/'))) });
+    for (const d of app.col?.decks ?? []) if (!nq || normalizeAnswer(d.full).includes(nq)) out.push({ id: d.path, kind: tr('palette.k_deck'), title: d.full, sub: tn('plural.cards', d.cards.length), run: close(() => go('mazos', ...d.path.split('/'))) });
     if (notes) {
       const hits = nq ? notes.ms.search(q).slice(0, 20).map((h) => h.id as string) : notes.docs.slice(0, 15).map((d) => d.id);
       for (const id of hits) out.push({ id, kind: tr('palette.k_note'), title: id.split('/').pop()!.replace(/\.md$/, ''), sub: id.split('/').slice(1, -1).join(' › '), run: close(() => (location.hash = href('notas', ...id.split('/').slice(1)))) });
     }
-    if (nq.length >= 3 && app.col && props.mode !== 'archivos') for (const r of searchCards(app.col, q).slice(0, 15)) out.push({ id: r.cid, kind: tr('palette.k_card'), title: r.front.slice(0, 90), sub: r.deck, run: close(() => go('explorar', `id:${r.cid}`)) });
+    if (nq.length >= 3 && app.col && props.mode !== 'archivos') for (const r of searchCards(app.col, q, Date.now(), app.settings.leechThreshold, app.settings.timeZone, app.settings.dayStartHour).slice(0, 15)) out.push({ id: r.cid, kind: tr('palette.k_card'), title: r.front.slice(0, 90), sub: r.deck, run: close(() => go('explorar', `id:${r.cid}`)) });
     return out.slice(0, 60);
-  }, [q, notes, app.col]);
+  }, [q, notes, app.col, app.pomo.state.running, app.settings]);
   const pick = Math.min(i, Math.max(0, items.length - 1));
   return (
     <Sheet title={props.mode === 'archivos' ? tr('palette.cambio_rapido') : tr('palette.buscar_y_comandos')} onClose={props.onClose}>

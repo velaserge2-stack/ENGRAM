@@ -43,7 +43,7 @@ export function readableOn(bg: string): '#FFFFFF' | '#000000' {
 }
 
 export function resolveColor(name: string | null | undefined, dark: boolean): string {
-  if (name && name in PALETTE) return PALETTE[name as ColorName][dark ? 1 : 0];
+  if (name && Object.hasOwn(PALETTE, name)) return PALETTE[name as ColorName][dark ? 1 : 0];
   if (name && /^#[0-9a-f]{6}$/i.test(name)) return name;
   return PALETTE.azul[dark ? 1 : 0];
 }

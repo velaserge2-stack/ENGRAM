@@ -1,4 +1,4 @@
-import { locale, t } from '../i18n';
+import { locale, t, tn } from '../i18n';
 import { ArrowDownUp, FolderOutput, Pencil } from 'lucide-preact';
 import { useMemo, useState } from 'preact/hooks';
 import { stateOp } from '../data/ops';
@@ -28,22 +28,26 @@ export function Explorar(props: { q?: string }) {
   const [moving, setMoving] = useState(false);
   const res = useMemo(() => {
     if (!col) return [];
-    const r = search(col, q, Date.now(), app.settings.leechThreshold);
+    const r = search(col, q, Date.now(), app.settings.leechThreshold, app.settings.timeZone, app.settings.dayStartHour);
     return r.sort((a, b) => {
       const x = a[sort.k] as string | number;
       const y = b[sort.k] as string | number;
       return (typeof x === 'string' ? x.localeCompare(y as string, 'es') : x - (y as number)) * sort.dir;
     });
-  }, [col, q, sort, app.tick]);
+  }, [col, q, sort, app.tick, app.settings.timeZone, app.settings.dayStartHour, app.settings.leechThreshold]);
   if (!col) return <p class="t2">{t('deck.cargando')}</p>;
+  // solo cuenta lo que se ve: al cambiar la consulta, la selección vieja no actúa sobre tarjetas ocultas
+  const shown = res.slice(0, 400);
+  const shownSet = new Set(shown.map((r) => r.cid));
+  const chosen = [...sel].filter((cid) => shownSet.has(cid));
   const th = (k: Key, label: string) => (
-    <th scope="col"><button type="button" class="link" style={{ minHeight: '32px', textDecoration: sort.k === k ? 'underline' : 'none' }} onClick={() => setSort({ k, dir: sort.k === k ? (-sort.dir as 1 | -1) : 1 })} aria-sort={sort.k === k ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}>{label}{sort.k === k && <ArrowDownUp size={12} />}</button></th>
+    <th scope="col"><button type="button" class="link" style={{ minHeight: '44px', textDecoration: sort.k === k ? 'underline' : 'none' }} onClick={() => setSort({ k, dir: sort.k === k ? (-sort.dir as 1 | -1) : 1 })} aria-sort={sort.k === k ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}>{label}{sort.k === k && <ArrowDownUp size={12} />}</button></th>
   );
   const batch = async (op: 'suspend' | 'unsuspend' | 'forget') => {
-    if (op === 'forget' && !confirm(t('explorar.reiniciar_size_tarjetas_vuelven_a_ser', { size: sel.size }))) return;
-    await stateOp(app.vault, col, [...sel], op, srsParams(app.settings));
+    if (op === 'forget' && !confirm(t('explorar.reiniciar_size_tarjetas_vuelven_a_ser', { size: chosen.length }))) return;
+    await stateOp(app.vault, col, chosen, op, srsParams(app.settings));
     app.refresh();
-    app.toast(t('explorar.size_tarjetas_actualizadas', { size: sel.size }));
+    app.toast(t('explorar.size_tarjetas_actualizadas', { size: chosen.length }));
     setSel(new Set());
   };
   const c = cur ? col.byCid.get(cur) : null;
@@ -51,8 +55,8 @@ export function Explorar(props: { q?: string }) {
   const row = (r: Row) => (
     <tr key={r.cid} class={cur === r.cid ? 'warn' : ''} onClick={() => setCur(r.cid)} style={{ cursor: 'pointer' }}>
       <td><input type="checkbox" aria-label={t('explorar.seleccionar')} checked={sel.has(r.cid)} onClick={(e) => e.stopPropagation()} onChange={(e) => setSel((s) => { const n = new Set(s); (e.target as HTMLInputElement).checked ? n.add(r.cid) : n.delete(r.cid); return n; })} /></td>
-      <td style={{ maxWidth: '320px' }} class="ellipsis">{r.suspended ? '⏸ ' : ''}{r.front}</td>
-      <td class="ellipsis">{r.deck}</td>
+      <td style={{ maxWidth: '320px' }} class="ellipsis" data-user-content>{r.suspended ? '⏸ ' : ''}{r.front}</td>
+      <td class="ellipsis" data-user-content>{r.deck}</td>
       <td>{STATE()[r.state]}</td>
       <td class="num">{r.state === 0 ? '—' : new Date(r.due).toLocaleDateString(locale(), { day: 'numeric', month: 'short' })}</td>
       <td class="num">{r.lapses}</td>
@@ -68,20 +72,20 @@ export function Explorar(props: { q?: string }) {
           <div class="row wrap">
             {['is:due', 'is:new', 'is:leech', 'is:suspended', 'due:<7', 'origen:ia'].map((x) => <button type="button" class="btn small" onClick={() => setQ(x)}>{x}</button>)}
           </div>
-          {sel.size > 0 && (
+          {chosen.length > 0 && (
             <div class="row wrap">
-              <b>{sel.size} seleccionadas</b>
+              <b>{tn('explorar.seleccionadas', chosen.length)}</b>
               <button type="button" class="btn small" onClick={() => batch('suspend')}>{t('decks.suspender')}</button>
               <button type="button" class="btn small" onClick={() => batch('unsuspend')}>{t('explorar.reactivar')}</button>
               <button type="button" class="btn small" onClick={() => setMoving(true)}><FolderOutput size={14} />{' '}{t('move.mover_a_mazo_btn')}</button>
               <button type="button" class="btn small danger" onClick={() => batch('forget')}>{t('explorar.reiniciar')}</button>
             </div>
           )}
-          {moving && col && <MoveCardsSheet cids={[...sel]} onClose={() => setMoving(false)} onDone={() => setSel(new Set())} />}
+          {moving && col && <MoveCardsSheet cids={chosen} onClose={() => setMoving(false)} onDone={() => setSel(new Set())} />}
           <div style={{ overflowX: 'auto' }}>
             <table class="tbl">
-              <thead><tr><th><input type="checkbox" aria-label={t('explorar.seleccionar_todas')} onChange={(e) => setSel((e.target as HTMLInputElement).checked ? new Set(res.map((r) => r.cid)) : new Set())} /></th>{th('front', t('explorar.tarjeta'))}{th('deck', t('deck.mazo'))}<th>{t('exams.estado')}</th>{th('due', t('explorar.vence'))}{th('lapses', t('explorar.lapsos'))}{th('stability', 'S')}</tr></thead>
-              <tbody>{res.slice(0, 400).map(row)}</tbody>
+              <thead><tr><th><input type="checkbox" aria-label={t('explorar.seleccionar_todas')} checked={shown.length > 0 && chosen.length === shown.length} onChange={(e) => setSel((e.target as HTMLInputElement).checked ? new Set(shown.map((r) => r.cid)) : new Set())} /></th>{th('front', t('explorar.tarjeta'))}{th('deck', t('deck.mazo'))}<th>{t('exams.estado')}</th>{th('due', t('explorar.vence'))}{th('lapses', t('explorar.lapsos'))}{th('stability', 'S')}</tr></thead>
+              <tbody>{shown.map(row)}</tbody>
             </table>
             {res.length > 400 && <p class="foot">{t('explorar.mostrando_400_de_n_afina_la', { n: res.length })}</p>}
           </div>
@@ -89,7 +93,7 @@ export function Explorar(props: { q?: string }) {
         <section class="glass strong panel stack-s" aria-label={t('deck.vista_previa')}>
           {c ? (
             <>
-              <div class="row"><b class="grow">{c.deck.full}</b><button type="button" class="btn small" onClick={() => setEdit(true)}><Pencil size={14} />{' '}{t('exams.editar')}</button></div>
+              <div class="row"><b class="grow" data-user-content>{c.deck.full}</b><button type="button" class="btn small" onClick={() => setEdit(true)}><Pencil size={14} />{' '}{t('exams.editar')}</button></div>
               {c.ref.note.type === 'cloze' ? <Html html={renderCloze(c.ref.note.front, c.ref.ord, true)} /> : <NotePreview note={c.ref.note} />}
               {c.ref.note.back && c.ref.note.type !== 'cloze' && <Html class="t2" html={renderMarkdown('')} />}
               <h3 style={{ fontSize: 'var(--t-body)' }}>{t('explorar.historial')}</h3>

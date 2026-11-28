@@ -38,9 +38,10 @@ export function ProfileScreen() {
   const hours = [...act.values()].reduce((n, a) => n + studyMs(a), 0) / 3_600_000;
   const set = (k: keyof Profile, v: string) => setDraft({ ...p, [k]: v });
   const uerr = usernameError(normUsername(p.username));
-  const write = async (next: Profile) => {
+  /** `keepDraft`: guardar solo la foto sin tocar lo tecleado (el borrador conserva sus cambios y «Cancelar» sigue funcionando). */
+  const write = async (next: Profile, keepDraft = false) => {
     await app.vault.write(PROFILE_PATH, serializeProfile({ ...next, username: normUsername(next.username) }, await readTextOr(app.vault, PROFILE_PATH, '')));
-    setDraft(null);
+    setDraft((d) => (keepDraft && d ? { ...d, photo: next.photo } : null));
     app.changed();
   };
   const removePhoto = async (path: string) => { if (path && (await app.vault.exists(path))) await app.vault.remove(path); };
@@ -86,14 +87,14 @@ export function ProfileScreen() {
               try {
                 const old = saved.photo;
                 const path = await savePhoto(app.vault, f);
-                await write({ ...p, photo: path });
+                await write({ ...saved, photo: path }, true);
                 if (old && old !== path) await removePhoto(old);
               } catch {
                 app.toast(t('settings.no_se_pudo_leer_imagen'));
               }
             }} />
           </label>
-          {p.photo && <button type="button" class="btn small icon" aria-label={t('profile.quitar_foto')} onClick={async () => { const old = p.photo; await write({ ...p, photo: '' }); await removePhoto(old); }}><Trash2 size={16} /></button>}
+          {p.photo && <button type="button" class="btn small icon" aria-label={t('profile.quitar_foto')} onClick={async () => { const old = p.photo; await write({ ...saved, photo: '' }, true); await removePhoto(old); }}><Trash2 size={16} /></button>}
         </Row>
         <Row k={t('profile.emoji')} sub={t('profile.emoji_sub')}>
           <input class="input" style={{ width: '90px', textAlign: 'center' }} maxLength={8} value={p.emoji} placeholder="🩺" aria-label={t('profile.emoji')} onInput={(e) => set('emoji', (e.target as HTMLInputElement).value)} data-user-content />

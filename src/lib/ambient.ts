@@ -149,6 +149,9 @@ function mediaSession(title = t('addons.n_ambient')) {
 }
 
 let levelsNow: Levels = {};
+let fadeTimer: ReturnType<typeof setTimeout> | ReturnType<typeof setInterval> | undefined;
+/** Cancela un desvanecido en curso (temporizador o intervalo) para que no apague una reproducción nueva. */
+function cancelFade() { clearTimeout(fadeTimer as ReturnType<typeof setTimeout>); clearInterval(fadeTimer as ReturnType<typeof setInterval>); fadeTimer = undefined; }
 export const ambient = {
   get playing() { return playing; },
   get mode() { return mode; },
@@ -157,6 +160,8 @@ export const ambient = {
   /** Llamar SOLO desde un toque del usuario (Safari exige el gesto para el audio). */
   play(levels: Levels, background: boolean) {
     audioSession();
+    cancelFade();
+    if (bg) bg.volume = target();
     levelsNow = levels;
     mode = background ? 'background' : 'live';
     playing = true;
@@ -164,7 +169,7 @@ export const ambient = {
     if (mode === 'live') {
       bg?.pause();
       const c = ensureCtx();
-      if (!c) return;
+      if (!c) { playing = false; emit(); return; }
       void c.resume().catch((e) => { playing = false; emit(); failed('ambient', e); });
       master!.gain.cancelScheduledValues(c.currentTime);
       master!.gain.setValueAtTime(target(), c.currentTime);
@@ -185,6 +190,7 @@ export const ambient = {
     else applyBackground(levels);
   },
   stop() {
+    cancelFade();
     playing = false;
     paused = false;
     if (ctx) applyLive({});
@@ -216,11 +222,14 @@ export const ambient = {
       master.gain.cancelScheduledValues(ctx.currentTime);
       master.gain.setValueAtTime(master.gain.value, ctx.currentTime);
       master.gain.linearRampToValueAtTime(0, ctx.currentTime + ms / 1000);
-      setTimeout(() => ambient.stop(), ms + 50);
+      cancelFade();
+      fadeTimer = setTimeout(() => ambient.stop(), ms + 50);
     } else if (bg) {
       // iOS ignora `volume` en <audio>: allí solo se detiene al final
       const a = bg, v0 = a.volume, t0 = Date.now();
+      cancelFade();
       const iv = setInterval(() => { const k = 1 - (Date.now() - t0) / ms; if (k <= 0) { clearInterval(iv); ambient.stop(); a.volume = v0; } else a.volume = Math.max(0, v0 * k); }, 100);
+      fadeTimer = iv;
     }
   },
   /** Atenuar (tarjeta con audio o voz) o silenciar (descanso del pomodoro). */
@@ -268,6 +277,13 @@ let mVolume = 1;
 let ducked = false;
 let silent: string | null = null;
 const musicFailed = (e: unknown) => { if ((e as { name?: string } | null)?.name === 'AbortError') return; mListeners.forEach((f) => f()); failed('music', e); };
+let musicFade: ReturnType<typeof setInterval> | undefined;
+function cancelMusicFade() {
+  if (musicFade === undefined) return;
+  clearInterval(musicFade);
+  musicFade = undefined;
+  if (music) music.volume = (ducked ? 0.3 : 1) * mVolume;
+}
 export const player = {
   get current() { return queue[idx] ?? null; },
   /** Progreso de la pista (s) para el mini reproductor. */
@@ -288,6 +304,7 @@ export const player = {
   subscribe(f: () => void) { mListeners.add(f); return () => mListeners.delete(f); },
   /** Desde un toque: `urls` ya resueltas (blob:) para cada pista. */
   play(list: { path: string; url: string; title: string }[], start = 0, opts: { shuffle: boolean; loop: boolean }) {
+    cancelMusicFade();
     queue = list;
     shuffle = opts.shuffle;
     loopAll = opts.loop;
@@ -304,6 +321,7 @@ export const player = {
   },
   next() {
     if (!queue.length || !music) return;
+    cancelMusicFade();
     if (shuffle) idx = Math.floor(Math.random() * queue.length);
     else if (idx + 1 < queue.length) idx++;
     else if (loopAll) idx = 0;
@@ -313,13 +331,14 @@ export const player = {
     mediaSession(queue[idx]!.title);
     mListeners.forEach((f) => f());
   },
-  prev() { if (music && queue.length) { idx = (idx - 1 + queue.length) % queue.length; music.src = queue[idx]!.url; void music.play().catch(musicFailed); mediaSession(queue[idx]!.title); mListeners.forEach((f) => f()); } },
-  pause() { music?.pause(); mListeners.forEach((f) => f()); },
+  prev() { if (music && queue.length) { cancelMusicFade(); idx = (idx - 1 + queue.length) % queue.length; music.src = queue[idx]!.url; void music.play().catch(musicFailed); mediaSession(queue[idx]!.title); mListeners.forEach((f) => f()); } },
+  pause() { cancelMusicFade(); music?.pause(); mListeners.forEach((f) => f()); },
   resume() { audioSession(); void music?.play().catch(musicFailed); },
   fadeOut(ms = 5000) {
     if (!music || music.paused) return;
+    cancelMusicFade();
     const a = music, v0 = a.volume, t0 = Date.now();
-    const iv = setInterval(() => { const k = 1 - (Date.now() - t0) / ms; if (k <= 0) { clearInterval(iv); a.pause(); a.volume = v0; mListeners.forEach((f) => f()); } else a.volume = Math.max(0, v0 * k); }, 100);
+    musicFade = setInterval(() => { const k = 1 - (Date.now() - t0) / ms; if (k <= 0) { cancelMusicFade(); a.pause(); a.volume = v0; mListeners.forEach((f) => f()); } else a.volume = Math.max(0, v0 * k); }, 100);
   },
   setDuck(on: boolean) { ducked = on; if (music) music.volume = (on ? 0.3 : 1) * mVolume; },
   setVolume(v: number) { mVolume = v; if (music) music.volume = (ducked ? 0.3 : 1) * mVolume; },

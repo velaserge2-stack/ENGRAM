@@ -16,9 +16,17 @@ const key = (shape: Shape, text: string) => `${shape}\u0000${text}`;
 // Los enlaces [[nota]] van tal cual; del resto se escapa `\` y el cierre de la forma.
 function esc(shape: Shape, text: string): string {
   const c = WRAP[shape][2];
-  return text.split(/(\[\[.*?\]\])/).map((p, i) => (i % 2 ? p : p.replace(/\\/g, '\\\\').split(c).join('\\' + c))).join('');
+  const s = text.split(/(\[\[.*?\]\])/).map((p, i) => (i % 2 ? p : p.replace(/\\/g, '\\\\').split(c).join('\\' + c))).join('');
+  return shape === 'rect' && s.startsWith('/') ? '\\' + s : s; // `[/x/]` se leería como entrada/salida
 }
 const render = (shape: Shape, text: string) => WRAP[shape][0] + esc(shape, text) + WRAP[shape][1];
+/** Nodo escrito para TEXTO NUEVO del usuario: null si al leerlo de vuelta no daría la misma forma y texto. */
+export function renderNode(shape: Shape, text: string): string | null {
+  if (!text || text.length > MAX_TEXT) return null;
+  const tok = render(shape, text);
+  const r = readNode(tok, 0);
+  return r && r.shape === shape && r.text === text && r.end === tok.length ? tok : null;
+}
 const mapaLine = (depth: number, text: string) => (depth ? ' '.repeat(2 * (depth - 1)) + '- ' : '') + text;
 // Texto + sufijos de una línea de mapa, sin sangría ni viñeta.
 const mapaCore = (raw: string, depth: number) => {
@@ -132,7 +140,7 @@ const view = (doc: DiagramDoc) => (doc.lines.length ? doc.lines.map((l) => l.raw
 // Añadir al final, antes de la línea vacía que deja un salto de línea final.
 const append = (L: string[], line: string) => { L.splice(L.length > 1 && L[L.length - 1] === '' ? L.length - 1 : L.length, 0, line); };
 
-function subtreeEnd(doc: DiagramDoc, n: DiagramNode): number {
+export function subtreeEnd(doc: DiagramDoc, n: DiagramNode): number {
   let end = n.line;
   for (let k = doc.nodes.indexOf(n) + 1; k < doc.nodes.length && doc.nodes[k]!.depth > n.depth; k++) end = doc.nodes[k]!.line;
   return end;
@@ -256,9 +264,8 @@ function plan(doc: DiagramDoc, e: Edit): string[] | null {
         L.splice(subtreeEnd(doc, ref) + 1, 0, mapaLine(depth, t + g));
         return L;
       }
-      const t = clean(e.text);
-      if (!t || t.length > MAX_TEXT) return null;
-      const tok = render(e.shape ?? 'rect', t);
+      const tok = renderNode(e.shape ?? 'rect', clean(e.text));
+      if (!tok) return null;
       const parents = e.op === 'addChild' ? [ref] : [...new Set(doc.edges.filter((d) => d.to === ref.id && d.from !== ref.id && d.arrow === 'to').map((d) => d.from))].map((id) => byId.get(id)!);
       const it = e.attrs && nodeItems(e.attrs);
       if (e.attrs && !it) return null;
@@ -280,9 +287,8 @@ function plan(doc: DiagramDoc, e: Edit): string[] | null {
         L[n.line] = mapaLine(n.depth, t + core.slice(stripSuffixes(core).rest.length));
         return L;
       }
-      const t = clean(e.text);
-      if (!t || t.length > MAX_TEXT) return null;
-      const tok = render(n.shape, t);
+      const tok = renderNode(n.shape, clean(e.text));
+      if (!tok) return null;
       for (const { i, sc } of uses(n)) {
         let body = sc.body;
         for (const k of [...sc.toks].reverse()) if (matches(k.t, n)) body = body.slice(0, k.s) + tok + body.slice(k.e);

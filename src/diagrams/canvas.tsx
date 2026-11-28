@@ -20,7 +20,7 @@ import {
 } from './inline';
 import { Handles, nodeMin, sizeEdit } from './handles';
 import type { Backdrop, DiagramKind, DiagramNode, Edit } from './types';
-import { MAX_TEXT } from './types';
+import { MAX_NODES, MAX_TEXT } from './types';
 import './diagram.css';
 
 export type DiagramSelection = { type: 'node' | 'edge'; id: string } | null;
@@ -94,6 +94,8 @@ export function DiagramCanvas({ text, kind, onEdit, onEdits, control, onSelect, 
   textRef.current = text;
   const [inlKey, setInlKey] = useState(0); // sube al abrir un editor: enfocar y seleccionar todo una vez
   const [say, setSay] = useState('');
+  const [warn, setWarn] = useState('');
+  useEffect(() => { if (!warn) return; const id = setTimeout(() => setWarn(''), 6000); return () => clearTimeout(id); }, [warn]);
   const area = useRef<HTMLTextAreaElement>(null);
   const composing = useRef(false);
   const lastTap = useRef<(Tap & { target: string }) | null>(null);
@@ -148,9 +150,23 @@ export function DiagramCanvas({ text, kind, onEdit, onEdits, control, onSelect, 
     apply(fitView(L.bounds, w, h, PAD));
   };
 
-  useLayoutEffect(() => {
-    if (!fitted.current && layout && layout.pos.size) { fitted.current = true; fit(); } else apply(view.current);
-  }, [layout]);
+  // El ajuste inicial espera a que el tablero tenga tamaño (pestaña o panel oculto): si no, lo repite el ResizeObserver.
+  const hasBoard = !!layout;
+  const fitOnce = () => {
+    if (fitted.current || !model.current.layout?.pos.size) return false;
+    const { w, h } = size();
+    fit(); // sin tamaño aún deja la vista inicial (k=1 en el margen) y no da el ajuste por hecho
+    fitted.current = w > 0 && h > 0;
+    return fitted.current;
+  };
+  useLayoutEffect(() => { if (!fitOnce()) apply(view.current); }, [layout]);
+  useEffect(() => {
+    const el = board.current;
+    if (!el || fitted.current || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => { if (fitOnce()) ro.disconnect(); });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [hasBoard]);
 
   // Rueda: no pasiva para que no desplace la nota mientras el puntero está sobre el lienzo.
   useEffect(() => {
@@ -166,7 +182,7 @@ export function DiagramCanvas({ text, kind, onEdit, onEdits, control, onSelect, 
     el.addEventListener('wheel', on, { passive: false });
     for (const g of ['gesturestart', 'gesturechange', 'gestureend']) el.addEventListener(g, no);
     return () => { el.removeEventListener('wheel', on); for (const g of ['gesturestart', 'gesturechange', 'gestureend']) el.removeEventListener(g, no); };
-  }, []);
+  }, [hasBoard]); // el tablero no existe mientras `layout` es null: se engancha cuando aparece
 
   const local = (e: PointerEvent): Pt => ({ x: e.clientX - rect.current.left, y: e.clientY - rect.current.top });
   const nodeEl = (id: string) => stage.current?.querySelector<HTMLElement>(`[data-id="${id}"]`) ?? null;
@@ -189,6 +205,18 @@ export function DiagramCanvas({ text, kind, onEdit, onEdits, control, onSelect, 
     const e = model.current.doc.edges.find((x) => x.id === l.key);
     const a = boxOf(l.from), c = boxOf(l.to);
     return e && a && c ? edgeGeo(e, a, shapeOf(l.from), c, shapeOf(l.to)) : null;
+  };
+
+  // Trazos de las flechas tal como se pintan (edgeGeometry), no los de nodos ficticios del acomodo: para acertar al tocar.
+  const paintedPaths = (): Map<string, string> => {
+    const out = new Map<string, string>();
+    const cur = model.current;
+    if (!cur.layout || cur.doc.kind === 'mapa') return out;
+    for (const e of cur.doc.edges) {
+      const g = flowGeo({ key: e.id, from: e.from, to: e.to } as Link, (id) => cur.layout!.pos.get(id));
+      if (g) out.set(e.id, g.d);
+    }
+    return out;
   };
 
   // Devuelve al DOM lo que dice el acomodo (fin o cancelación de un arrastre).
@@ -257,7 +285,7 @@ export function DiagramCanvas({ text, kind, onEdit, onEdits, control, onSelect, 
         const at = labelAt.current.get(e.id);
         return at && Math.abs(at.x - w.x) <= 40 / v.k + 20 && Math.abs(at.y - w.y) <= 22 / v.k;
       });
-      const eid = lab?.id ?? edgeAt(hitEl) ?? hitEdge(L.paths, w, TOUCH_R / v.k);
+      const eid = lab?.id ?? edgeAt(hitEl) ?? hitEdge(paintedPaths(), w, TOUCH_R / v.k);
       if (eid) return startLabel(eid);
       return startNew('free', undefined, w);
     }
@@ -265,13 +293,20 @@ export function DiagramCanvas({ text, kind, onEdit, onEdits, control, onSelect, 
     if (cur) startNew('child', cur);
   };
   /** Cierra el editor. ok = confirmar (UNA edición o nada); then = encadenar un hijo del nodo confirmado. */
-  const finish = (ok: boolean, then?: 'child') => {
+  const finish = (ok: boolean, then?: 'child', hold = false) => {
     const cur = inlRef.current;
     if (!cur) return;
+    let c = ok ? commitInline(textRef.current, kind, cur) : null;
+    // texto que no se puede guardar: se avisa; con Intro/Tab el editor sigue abierto con lo tecleado,
+    // al tocar fuera o perder el foco se descarta (cancelación) para no dejar atrapado al usuario
+    if (c?.invalid && cur.text.length <= MAX_TEXT) {
+      setWarn(t(cur.mode === 'new' && model.current.doc.nodes.length >= MAX_NODES ? 'diag.tope_nodos' : 'diag.texto_invalido'));
+      if (hold) return;
+      c = null;
+    }
     setInl(null);
     const origin = cur.mode === 'new' ? cur.parent ?? cur.after ?? null : cur.mode === 'edit' ? cur.id : null;
-    if (!ok) { chain.current = origin; focusNext.current = origin ?? '@board'; return; }
-    const c = commitInline(textRef.current, kind, cur);
+    if (!c) { chain.current = origin; focusNext.current = origin ?? '@board'; return; }
     if (!c.edits.length) {
       if (cur.text.length > MAX_TEXT) setSay(t('diag.texto_largo', { n: MAX_TEXT }));
       else if (cur.mode === 'edit' && then) { chain.current = cur.id; startNew('child', cur.id); return; }
@@ -307,9 +342,9 @@ export function DiagramCanvas({ text, kind, onEdit, onEdits, control, onSelect, 
   const onAreaKey = (e: KeyboardEvent) => {
     e.stopPropagation(); // ni el lienzo ni el editor ven las teclas del cuadro
     if (e.isComposing || composing.current || e.keyCode === 229) return; // IME: Intro elige la conversión
-    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); finish(true); }
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); finish(true, undefined, true); }
     else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
-    else if (e.key === 'Tab') { e.preventDefault(); const cur = inlRef.current; finish(true, e.shiftKey || cur?.mode === 'label' ? undefined : 'child'); }
+    else if (e.key === 'Tab') { e.preventDefault(); const cur = inlRef.current; finish(true, e.shiftKey || cur?.mode === 'label' ? undefined : 'child', true); }
   };
   const onAreaInput = (e: Event) => {
     const cur = inlRef.current;
@@ -424,7 +459,7 @@ export function DiagramCanvas({ text, kind, onEdit, onEdits, control, onSelect, 
     }
     const nid = hitNode(L.pos, w);
     // la flecha pintada (curva de edgeGeometry) manda: su trazo de 44 px dice qué flecha es; si no, el cálculo
-    const eid = nid || isMap ? null : edgeAt(e.target) ?? hitEdge(L.paths, w, TOUCH_R / v.k);
+    const eid = nid || isMap ? null : edgeAt(e.target) ?? hitEdge(paintedPaths(), w, TOUCH_R / v.k);
     const target: Target = nid ? { kind: 'node', id: nid } : eid ? { kind: 'edge', id: eid } : { kind: 'bg' };
     g.current = { t: 'press', pid: e.pointerId, start: p, v0: v, target };
   };
@@ -666,7 +701,7 @@ export function DiagramCanvas({ text, kind, onEdit, onEdits, control, onSelect, 
   const labels: JSX.Element[] = [];
   const byId = new Map(doc.nodes.map((n) => [n.id, n]));
   if (isMap) {
-    for (const [id, d] of layout.paths) paths.push(<path key={id} data-path={id} class="diag-edge diag-w2" d={d} />);
+    for (const [id, d] of layout.paths) paths.push(<path key={id} data-path={id} class={'diag-edge diag-w' + Math.min(2, Math.max(1, 3 - (byId.get(id)?.depth ?? 1)))} d={d} />);
   } else {
     for (const e of doc.edges) {
       const a = layout.pos.get(e.from), c = layout.pos.get(e.to);
@@ -747,6 +782,7 @@ export function DiagramCanvas({ text, kind, onEdit, onEdits, control, onSelect, 
       </div>
       {tools}
       <div class="sr-only" role="status" aria-live="polite">{say}</div>
+      {warn && <p class="diag-warn glass" role="alert" style={{ position: 'absolute', left: '8px', bottom: '8px', right: '8px', margin: '0', padding: '8px 12px', borderRadius: '12px' }}>{warn}</p>}
     </div>
   );
 }

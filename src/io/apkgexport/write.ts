@@ -31,7 +31,7 @@ export class ApkgExportError extends Error {
     super(code);
   }
 }
-const MAX_TOTAL = Math.min(LIMITS.maxApkgTotalBytes, 1.5 * 2 ** 30);
+const MAX_TOTAL = LIMITS.maxApkgExportBytes;
 /** Inicio del día (UTC) en segundos: `crt` de la colección; base de `due` de repaso. */
 export const crtOf = (now: number) => Math.floor(now / 86_400_000) * 86_400;
 
@@ -92,7 +92,15 @@ export async function buildApkg(o: BuildOpts): Promise<{ bytes: Uint8Array; stat
   const now = o.now ?? Date.now(), mod = Math.floor(now / 1000), crt = crtOf(now);
   // Anki ya tiene «Default» (id 1) y los nombres de mazo no distinguen mayúsculas: un mazo así se funde con el 1
   const didOf = (name: string, id: number) => (name.toLowerCase() === 'default' ? 1 : id);
-  const notes: { n: AnkiNote; did: number }[] = o.decks.flatMap((d) => d.notes.map((n) => ({ n, did: didOf(d.deckName, d.deckId) })));
+  // dos mazos con el mismo nombre (sin distinguir mayúsculas; p. ej. «A:B» y «A-B» saneados) no comparten clave: «A-B (2)»
+  const seenName = new Set<string>();
+  const names = o.decks.map((d) => {
+    let nm = d.deckName;
+    for (let k = 2; seenName.has(nm.toLowerCase()); k++) nm = `${d.deckName} (${k})`;
+    seenName.add(nm.toLowerCase());
+    return nm;
+  });
+  const notes: { n: AnkiNote; did: number }[] = o.decks.flatMap((d, i) => d.notes.map((n) => ({ n, did: didOf(names[i]!, d.deckId) })));
   if (notes.length > LIMITS.maxApkgNotes) throw new ApkgExportError('apkg_export_too_big');
   const stats: BuildStats = { decks: o.decks.length, notes: notes.length, cards: 0, media: 0, revlog: o.revlog?.length ?? 0, converted: {}, skipped: 0, missingMedia: 0 };
   for (const d of o.decks) {
@@ -102,7 +110,7 @@ export async function buildApkg(o: BuildOpts): Promise<{ bytes: Uint8Array; stat
 
   // mazos: Default (1), los exportados y sus padres («A» de «A::B»)
   const decks: Record<string, unknown> = { 1: deckJson(1, 'Default', mod) };
-  const byName = new Map(o.decks.map((d) => [d.deckName, didOf(d.deckName, d.deckId)]));
+  const byName = new Map(o.decks.map((d, i) => [names[i]!, didOf(names[i]!, d.deckId)]));
   const ids = new Set([1, ...byName.values()]);
   for (const name of [...byName.keys()]) {
     const parts = name.split('::');
@@ -120,7 +128,7 @@ export async function buildApkg(o: BuildOpts): Promise<{ bytes: Uint8Array; stat
     db.exec(SCHEMA);
     db.run('BEGIN');
     const insNote = db.prepare('INSERT INTO notes VALUES (?,?,?,?,-1,?,?,?,?,0,\'\')');
-    const insCard = db.prepare('INSERT INTO cards VALUES (?,?,?,?,?,-1,?,?,?,?,?,?,?,0,0,0,0,\'\')');
+    const insCard = db.prepare('INSERT INTO cards VALUES (?,?,?,?,?,-1,?,?,?,?,?,?,?,?,0,0,0,\'\')');
     const insRev = db.prepare('INSERT INTO revlog VALUES (?,?,-1,?,?,?,?,?,?)');
     try {
       let pos = 0;
@@ -129,7 +137,8 @@ export async function buildApkg(o: BuildOpts): Promise<{ bytes: Uint8Array; stat
         insNote.run([n.id, n.guid, MODELS[n.model].id, mod, n.tags.length ? ` ${n.tags.join(' ')} ` : '', n.fields.join('\x1f'), n.sfld, n.csum]);
         for (const c of n.cards) {
           const s = o.sched?.get(c.id) ?? { type: 0, queue: 0, due: ++pos, ivl: 0, factor: 0, reps: 0, lapses: 0 };
-          insCard.run([c.id, n.id, did, c.ord, mod, s.type, s.queue, s.due, s.ivl, s.factor, s.reps, s.lapses]);
+          // `left` de Anki = pasos que faltan + 1000 × los de hoy: en (re)aprendizaje, un paso pendiente (1001); si no, 0
+          insCard.run([c.id, n.id, did, c.ord, mod, s.type, s.queue, s.due, s.ivl, s.factor, s.reps, s.lapses, s.type === 1 || s.type === 3 ? 1001 : 0]);
           stats.cards++;
         }
         if ((i + 1) % 250 === 0) {

@@ -195,7 +195,9 @@ export default function Conversation(p: { size: 'compact' | 'large'; phone: bool
     const a = [...msgs].reverse().find((m) => m.role === 'assistant' && m.text);
     if (!a || a.id === readN.current || msgs[msgs.length - 1]?.role === 'error') return;
     readN.current = a.id;
-    if (!speak(a.text, (done) => { if (done && oralRef.current) dictate.start(); }, (c) => { setOral(false); app.toast(voiceErr(c)); })) { setOral(false); app.toast(voiceErr()); }
+    // hablar y dictar exigen un toque (Safari/iOS): el modo oral entrega el turno al usuario en vez de leer solo
+    setOral(false);
+    app.toast(t('asist2.oral_toca'));
   }, [oral, st.busy, msgs.length]);
   useEffect(() => () => { stopSpeak(); }, []);
   const ms = useMascotState(foc || has || dictOn);
@@ -227,7 +229,7 @@ export default function Conversation(p: { size: 'compact' | 'large'; phone: bool
             <h2>{MASCOT_NAME}</h2>
             {st.alias && <span class="foot ellipsis" data-user-content>{t('chat.p_clave_usada', { alias: st.alias })}</span>}
           </div>
-          <button type="button" class="btn icon ghost" aria-label={t('chat.p_nueva')} onClick={() => { clear(); forgetProposals(); input.current?.focus(); }}><SquarePen size={18} aria-hidden="true" /></button>
+          <button type="button" class="btn icon ghost" aria-label={t('chat.p_nueva')} onClick={() => { stop(); stopOral(); clear(); forgetProposals(); input.current?.focus(); }}><SquarePen size={18} aria-hidden="true" /></button>
           {!p.phone && (
             <button type="button" class="btn icon ghost" aria-label={p.size === 'large' ? t('chat.p_compacto') : t('chat.p_grande')} aria-pressed={p.size === 'large'} onClick={p.onSize}>
               {p.size === 'large' ? <Minimize2 size={18} aria-hidden="true" /> : <Maximize2 size={18} aria-hidden="true" />}
@@ -240,7 +242,7 @@ export default function Conversation(p: { size: 'compact' | 'large'; phone: bool
           <select class="input" aria-label={t('asist2.rol')} value={prefs.role} onChange={(e) => setPrefs({ role: (e.currentTarget as HTMLSelectElement).value as RoleId })}>{ROLE_IDS.map((r) => <option value={r}>{t(`asist2.rol_${r}`)}</option>)}</select>
           <select class="input" aria-label={t('asist2.nivel')} value={prefs.level} onChange={(e) => setPrefs({ level: (e.currentTarget as HTMLSelectElement).value as Level })}>{LEVELS.map((l) => <option value={l}>{t(`asist2.nivel_${l || 'auto'}`)}</option>)}</select>
           <button type="button" class="btn small" aria-pressed={prefs.socratic} onClick={() => setPrefs({ socratic: !prefs.socratic })}>{t('asist2.socratico')}</button>
-          {speechSupported() && dictationSupported() && <button type="button" class={`btn small${oral ? ' primary' : ''}`} aria-pressed={oral} onClick={() => { if (oral) stopOral(); else { setOral(true); dictate.start(); } }}><AudioLines size={16} aria-hidden="true" /> {oral ? t('asist2.oral_parar') : t('asist2.oral')}</button>}
+          {speechSupported() && dictationSupported() && <button type="button" class={`btn small${oral ? ' primary' : ''}`} aria-pressed={oral} disabled={st.busy && !oral} onClick={() => { if (oral) stopOral(); else { readN.current = [...msgs].reverse().find((m) => m.role === 'assistant' && m.text)?.id ?? 0; setOral(true); dictate.start(); } }}><AudioLines size={16} aria-hidden="true" /> {oral ? t('asist2.oral_parar') : t('asist2.oral')}</button>}
         </div>
         {p.ctx && <div class="chat-ctx"><span class="chip" data-user-content>{t('asist2.contexto', { x: ctxLabel(p.ctx, app.col) })}<button type="button" class="chip-x" aria-label={t('asist2.quitar_ctx')} onClick={() => p.onCtx?.(null)}><X size={14} aria-hidden="true" /></button></span></div>}
         <div ref={log} class="chat-log" role="log" aria-live="polite" aria-relevant="additions text" aria-busy={st.busy} aria-label={t('chat.p_conv')} tabIndex={0}

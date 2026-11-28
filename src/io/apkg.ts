@@ -6,6 +6,7 @@ import { t } from '../i18n';
  */
 import { unzipSync, strFromU8 } from 'fflate';
 import { Decompress } from 'fzstd';
+import { escapeMarkers } from './mdsafe';
 import { stringifyFrontmatter } from '../lib/frontmatter';
 import { LIMITS } from './limits';
 import { readEntry, readZipIndex, ZipIndexError, type ZipEntry, type ZipRef } from './zipindex';
@@ -38,10 +39,32 @@ export interface ApkgResult {
 
 
 /** Nombre seguro para `media/` y para `![[…]]`: sin separadores, `|`, `[`, `]`, `#`, `^` ni punto inicial. */
-export const safeMediaName = (name: string) => String(name).replace(/[\\/:*?"<>|[\]#^]+/g, '_').replace(/^\.+/, '_').slice(0, 120);
+/** Como antes: ≤ 120 caracteres; solo si aun así excede el tope codificado se recorta por bytes (conservando la extensión). */
+const cap = (n: string) => {
+  const h = Array.from(n).slice(0, 120).join(''); // por puntos de código: sin sustitutos sueltos
+  return enc(h) <= MAX_ENC ? h : clipName(n);
+};
+export const safeMediaName = (name: string) => cap(String(name).replace(/[\\/:*?"<>|[\]#^]+/g, '_').replace(/^\.+/, '_'));
 
-/** Línea que el parser de mazos leería como marca (inicio de tarjeta, respuesta o título que corta el bloque). */
-const MARKER = /^(?:(?:QR|Q|T|LO|L|MC|MATCH|ORD|A|Explicación)::|(?:Cloze|IO):|#{1,6}\s)/;
+/** Recorta por longitud codificada (el nombre en disco es %XX por carácter no ASCII; tope 255), conservando la extensión. Deja margen para « (n)» y «.md». */
+const MAX_ENC = 200;
+const enc = (s: string) => encodeURIComponent(s).length;
+function cut(s: string, max: number): string {
+  let out = '', n = 0;
+  for (const ch of s) {
+    const k = enc(ch);
+    if (n + k > max) break;
+    out += ch;
+    n += k;
+  }
+  return out;
+}
+export function clipName(name: string, max = MAX_ENC): string {
+  if (enc(name) <= max) return name;
+  const dot = name.lastIndexOf('.');
+  const ext = dot > 0 && enc(name.slice(dot)) <= 16 ? name.slice(dot) : '';
+  return cut(name.slice(0, name.length - ext.length), max - enc(ext)) + ext;
+}
 
 /**
  * HTML de un campo de Anki → Markdown sencillo. `media`: nombre original → nombre guardado.
@@ -50,9 +73,16 @@ const MARKER = /^(?:(?:QR|Q|T|LO|L|MC|MATCH|ORD|A|Explicación)::|(?:Cloze|IO):|
  * columna 0; Markdown ignora ese espacio) o `\#`; y `<!-- … -->` no se convierte en metadato.
  */
 export function fieldToMd(html: string, media: Map<string, string> | Set<string>): string {
-  const ref = (s: string) => `![[${(media instanceof Map ? media.get(s) : undefined) ?? safeMediaName(s)}]]`;
-  return html
-    .replace(/<img[^>]*src="([^"]+)"[^>]*>/gi, (_, s: string) => ref(s))
+  const ref = (s: string) => {
+    // el src puede venir con entidades HTML o %XX: se prueba tal cual y decodificado
+    let dec = s.replace(/&amp;/g, '&');
+    try { dec = decodeURIComponent(dec); } catch { /* % suelto: se queda */ }
+    const hit = [s, dec].find((c) => (media instanceof Map ? media.has(c) : media.has(safeMediaName(c))));
+    const key = hit ?? s;
+    return `![[${(media instanceof Map ? media.get(key) : undefined) ?? safeMediaName(key)}]]`;
+  };
+  return escapeMarkers(html
+    .replace(/<img\b[^>]*?\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))[^>]*>/gi, (_, a?: string, b?: string, c?: string) => ref((a ?? b ?? c ?? '').trim()))
     .replace(/\[sound:([^\]]+)\]/g, (_, s: string) => ref(s))
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<\/(div|p|li)>/gi, '\n')
@@ -63,10 +93,7 @@ export function fieldToMd(html: string, media: Map<string, string> | Set<string>
     .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&#x27;|&apos;/gi, "'").replace(/&amp;/g, '&')
     .replace(/<!--/g, '&lt;!--')
     .replace(/\n\s*\n+/g, '\n')
-    .trim()
-    .split('\n')
-    .map((l) => (MARKER.test(l) ? (l.startsWith('#') ? `\\${l}` : ` ${l}`) : l))
-    .join('\n');
+    .trim());
 }
 
 /** Error con causa conocida (la hoja de importación muestra causa y paso siguiente). */
@@ -393,8 +420,8 @@ function convertFiles(files: Record<string, Uint8Array>, mediaSrc: MediaSrc, SQL
     const paths = new Set<string>();
     for (const [name, d] of byDeck) {
       // segmentos válidos para la bóveda: sin «.»/«..» ni punto inicial, ≤ 120 caracteres, ≤ 12 niveles
-      let parts = name.split(/::|\x1f/).map((x) => x.replace(/[\\/:*?"<>|#^[\]]+/g, ' ').replace(/^\.+/, '_').trim().slice(0, 120).trim() || t('deck.mazo'));
-      if (parts.length > 12) parts = [...parts.slice(0, 11), parts.slice(11).join(' · ').slice(0, 120)];
+      let parts = name.split(/::|\x1f/).map((x) => cap(x.replace(/[\\/:*?"<>|#^[\]]+/g, ' ').replace(/^\.+/, '_').trim()).trim() || t('deck.mazo'));
+      if (parts.length > 12) parts = [...parts.slice(0, 11), cap(parts.slice(11).join(' · '))];
       // dos mazos que se sanean igual («A:B» y «A B») no comparten archivo: «A B (2)»
       const base = parts[parts.length - 1]!;
       for (let n = 2; paths.has(`decks/${parts.join('/')}.md`.toLowerCase()); n++) parts[parts.length - 1] = `${base} (${n})`;

@@ -88,9 +88,11 @@ export function usePhone(): boolean {
 export function Sheet(props: { title: string; onClose: () => void; children: ComponentChildren; actions?: ComponentChildren; wide?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   useLayer(props.onClose, { modal: true, el: () => ref.current });
+  const downOnScrim = useRef(false); // cerrar solo si el toque también empezó en el velo (no al soltar una selección fuera)
   return (
     <Portal>
-      <div class="scrim" onClick={(e) => e.target === e.currentTarget && props.onClose()}>
+      <div class="scrim" onPointerDown={(e) => (downOnScrim.current = e.target === e.currentTarget)}
+        onClick={(e) => { const ok = downOnScrim.current; downOnScrim.current = false; if (ok && e.target === e.currentTarget) props.onClose(); }}>
         <div class={`sheet glass strong${props.wide ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-label={props.title} tabIndex={-1} ref={ref}>
           <div class="grabber" aria-hidden="true" />
           <div class="sheet-h">

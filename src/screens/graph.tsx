@@ -10,10 +10,10 @@ export function Graph(p: { notes: NoteMeta[]; idx: LinkIndex; texts: Map<string,
     const c = ref.current!;
     const ctx = c.getContext('2d')!;
     const dpr = Math.min(2, devicePixelRatio || 1);
-    const W = c.clientWidth;
-    const H = c.clientHeight;
-    c.width = W * dpr;
-    c.height = H * dpr;
+    let W = c.clientWidth;
+    let H = c.clientHeight;
+    const size = () => { W = c.clientWidth; H = c.clientHeight; c.width = W * dpr; c.height = H * dpr; };
+    size();
     let edges: [string, string][] = [];
     for (const [to, froms] of p.idx.backlinks) for (const f of froms) edges.push([f, to]);
     let ids = p.notes.map((n) => n.path);
@@ -54,16 +54,26 @@ export function Graph(p: { notes: NoteMeta[]; idx: LinkIndex; texts: Map<string,
         ctx.fillText(id.split('/').pop()!.replace(/\.md$/, '').slice(0, 24), n.x + 7, n.y + 4);
       }
     };
-    const loop = () => { if (iter++ < 300) step(); draw(); raf = requestAnimationFrame(loop); };
-    loop();
+    // solo se redibuja mientras corre la física o cuando el usuario mueve la vista (sin bucle eterno: batería)
+    const loop = () => { raf = 0; if (iter < 300) { iter++; step(); } draw(); if (iter < 300) schedule(); };
+    const schedule = () => { if (!raf) raf = requestAnimationFrame(loop); };
+    schedule();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { if (c.clientWidth !== W || c.clientHeight !== H) { size(); schedule(); } }) : null;
+    ro?.observe(c);
     // zoom/paneo con Pointer Events (dos dedos) y rueda
     const pts = new Map<number, { x: number; y: number }>();
     let last: { d: number; cx: number; cy: number } | null = null;
-    const down = (e: PointerEvent) => { c.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.offsetX, y: e.offsetY }); };
+    let moved = false; // hubo paneo, pinza o más de un dedo: soltar no abre una nota
+    const origin = new Map<number, { x: number; y: number }>();
+    const down = (e: PointerEvent) => { if (pts.size === 0) moved = false; c.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.offsetX, y: e.offsetY }); origin.set(e.pointerId, { x: e.offsetX, y: e.offsetY }); if (pts.size > 1) moved = true; };
+    const drop = (e: PointerEvent) => { pts.delete(e.pointerId); origin.delete(e.pointerId); last = null; };
     const move = (e: PointerEvent) => {
       if (!pts.has(e.pointerId)) return;
       const prev = pts.get(e.pointerId)!;
       pts.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
+      const o = origin.get(e.pointerId);
+      if (o && Math.hypot(e.offsetX - o.x, e.offsetY - o.y) > 6) moved = true;
+      schedule();
       if (pts.size === 1) { ox += e.offsetX - prev.x; oy += e.offsetY - prev.y; }
       else {
         const [a, b] = [...pts.values()];
@@ -75,16 +85,15 @@ export function Graph(p: { notes: NoteMeta[]; idx: LinkIndex; texts: Map<string,
     };
     const up = (e: PointerEvent) => {
       const start = pts.get(e.pointerId);
-      pts.delete(e.pointerId);
-      last = null;
-      if (start && pts.size === 0) {
+      drop(e);
+      if (start && pts.size === 0 && !moved) {
         const x = (e.offsetX - ox) / scale, y = (e.offsetY - oy) / scale;
         for (const [id, n] of pos) if (Math.hypot(n.x - x, n.y - y) < 9) location.hash = href('notas', ...id.split('/').slice(1));
       }
     };
-    const wheel = (e: WheelEvent) => { e.preventDefault(); const k = Math.exp(-e.deltaY / 400); ox = e.offsetX - (e.offsetX - ox) * k; oy = e.offsetY - (e.offsetY - oy) * k; scale *= k; };
-    c.addEventListener('pointerdown', down); c.addEventListener('pointermove', move); c.addEventListener('pointerup', up); c.addEventListener('wheel', wheel, { passive: false });
-    return () => { cancelAnimationFrame(raf); c.removeEventListener('pointerdown', down); c.removeEventListener('pointermove', move); c.removeEventListener('pointerup', up); c.removeEventListener('wheel', wheel); };
-  }, [p.notes, p.focus]);
+    const wheel = (e: WheelEvent) => { e.preventDefault(); const k = Math.exp(-e.deltaY / 400); ox = e.offsetX - (e.offsetX - ox) * k; oy = e.offsetY - (e.offsetY - oy) * k; scale *= k; schedule(); };
+    c.addEventListener('pointerdown', down); c.addEventListener('pointermove', move); c.addEventListener('pointerup', up); c.addEventListener('pointercancel', drop); c.addEventListener('lostpointercapture', drop); c.addEventListener('wheel', wheel, { passive: false });
+    return () => { cancelAnimationFrame(raf); ro?.disconnect(); c.removeEventListener('pointercancel', drop); c.removeEventListener('lostpointercapture', drop); c.removeEventListener('pointerdown', down); c.removeEventListener('pointermove', move); c.removeEventListener('pointerup', up); c.removeEventListener('wheel', wheel); };
+  }, [p.notes, p.idx, p.focus]);
   return <canvas ref={ref} style={{ width: '100%', height: p.focus ? '240px' : '420px', touchAction: 'none', display: 'block' }} role="img" aria-label={t('graph.grafo_de_enlaces_entre_notas')} />;
 }

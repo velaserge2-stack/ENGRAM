@@ -126,10 +126,12 @@ export function App(props: { opened: OpenedVault; initialSettings: Settings; has
     // autoguardado de notas y mazos (también el del temporizador): aviso una vez por archivo hasta que vuelva a guardar
     onNoteSaveFailed((path, e) => toast(t('app.no_se_guardo_nota', { name: path.split('/').pop()!.replace(/\.md$/, ''), e: storageErrorText(e) })));
     // sesión anterior: guardados que fallaron al cerrar; y memoria por fallo de OPFS (el aviso fijo ya existe: `temporary`)
+    // recuperación a media sesión (diario recuperado, descartado o corrupto)
+    vault.onRecovery = (r) => toast(r.journalCorrupt ? t('vault.recuperacion_corrupta') : t('vault.recuperacion', { rec: r.recovered.length, desc: r.discarded.length }));
     const lost = takePendingSaves();
     if (lost.length) toast(t('vault.pending_save', { paths: lost.map((p) => p.split('/').pop()!.replace(/\.md$/, '')).join(', ') }));
     if (vault.kind === 'memory') toast(t('vault.memory'), { label: t('vault.reintentar'), run: () => location.reload() });
-    return () => (removeEventListener('unhandledrejection', onRejection), onNoteSaveFailed(() => {}));
+    return () => (removeEventListener('unhandledrejection', onRejection), onNoteSaveFailed(() => {}), (vault.onRecovery = undefined));
   }, []);
   useEffect(() => {
     recheckLater();
@@ -358,7 +360,7 @@ function TopBar(props: { tab: string }) {
   const p = app.pomo;
   const profile = useProfile();
   const [moreAt, setMoreAt] = useState<HTMLElement | null>(null);
-  const rem = p.state.running && p.state.endAt ? p.state.endAt - p.now : p.state.remaining;
+  const rem = p.state.running && p.state.endAt ? Math.max(0, p.state.endAt - p.now) : p.state.remaining;
   const mm = `${String(Math.floor(Math.ceil(rem / 1000) / 60)).padStart(2, '0')}:${String(Math.ceil(rem / 1000) % 60).padStart(2, '0')}`;
   return (
     <header class="topbar no-print">

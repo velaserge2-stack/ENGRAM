@@ -137,16 +137,24 @@ export async function gather(incoming: IncomingFile[], opts: GatherOptions = {})
     }
   };
   for (const f of incoming) {
+    // un nombre largo no ASCII hace lanzar a normalizePath: se avisa y se sigue con el resto
+    let ext: string;
+    try {
+      ext = extname(f.name);
+    } catch {
+      warnings.push(t('import.rel_ruta_no_permitida_omitido', { rel: f.name }));
+      continue;
+    }
     // Paquete de Anki: se lee por trozos (el archivo no se carga entero ni se limita a maxFileBytes)
     if (f.file && opts.apkgFile) {
-      const e0 = extname(f.name);
+      const e0 = ext;
       if (e0 === 'apkg' || e0 === 'colpkg' || ((e0 === 'zip' || e0 === '') && (await ankiFile(f.file)))) {
         await addApkg(f.name, () => opts.apkgFile!(f.file!, f.name), f.file);
         continue;
       }
     }
     // Prompt 11: binario grande suelto → sin leerlo (se escribe por trozos al aplicar)
-    if (f.file && f.file.size >= STREAM_FROM && STREAMABLE.test(extname(f.name))) {
+    if (f.file && f.file.size >= STREAM_FROM && STREAMABLE.test(ext)) {
       let rel = f.relativePath || f.name;
       if (stripRoot && f.relativePath) rel = f.relativePath.split('/').slice(1).join('/');
       if (/(^|\/)(\.DS_Store|\.obsidian|\.trash)(\/|$)/.test(rel)) continue;
@@ -157,12 +165,18 @@ export async function gather(incoming: IncomingFile[], opts: GatherOptions = {})
       }
       continue;
     }
-    const data = await f.bytes();
-    if (data.length > LIMITS.maxFileBytes) {
+    // un respaldo (.zip) puede pasar de maxFileBytes (su total lo limita parseZip); lo demás, no
+    const isZipLike = ext === 'zip' || (ext === '' && !!f.file && new Uint8Array(await f.file.slice(0, 4).arrayBuffer()).join() === '80,75,3,4');
+    const maxBytes = isZipLike ? LIMITS.maxTotalBytes : LIMITS.maxFileBytes;
+    if (f.file && f.file.size > maxBytes) {
       warnings.push(t('import.name_demasiado_grande_omitido', { name: f.name }));
       continue;
     }
-    const ext = extname(f.name);
+    const data = await f.bytes();
+    if (data.length > maxBytes) {
+      warnings.push(t('import.name_demasiado_grande_omitido', { name: f.name }));
+      continue;
+    }
     // un paquete de Anki se reconoce por su contenido aunque llegue como .zip (Archivos, descargas)
     if (ext === 'apkg' || ext === 'colpkg' || ((ext === 'zip' || ext === '') && isAnkiZip(data))) {
       if (!opts.apkg) {
@@ -230,7 +244,11 @@ export async function buildPlan(vault: VaultAdapter, files: VaultFile[]): Promis
         // primero el tamaño (lo sabe el descriptor): solo si coincide se descomprime para comparar la suma
         const cur = vault.hash ? await vault.hash(f.path) : null;
         const known = (await f.exactSize?.()) ?? null;
-        status = cur && (known === null || cur.size === known) && cur.hash === (await blobChecksum(await f.lazy())) ? 'same' : 'conflict';
+        try {
+          status = cur && (known === null || cur.size === known) && cur.hash === (await blobChecksum(await f.lazy())) ? 'same' : 'conflict';
+        } catch {
+          status = 'conflict'; // medio ilegible: al aplicar se omitirá con aviso
+        }
       } else if (f.blob) {
         // grande: tamaño y suma por trozos (sin leer ninguno de los dos entero)
         const cur = vault.hash ? await vault.hash(f.path) : null;
@@ -248,6 +266,8 @@ export interface ApplyResult {
   skipped: string[];
   /** Contenido previo de cada ruta escrita (null = no existía), para deshacer. */
   previous: Map<string, Uint8Array | null>;
+  /** Medios ilegibles (dañados) que se omitieron al aplicar; el resto sí se importó. */
+  failed?: string[];
 }
 
 export function applyPlan(
@@ -257,10 +277,31 @@ export function applyPlan(
   opts?: BatchOptions,
 ): Promise<ApplyResult> {
   // toda la importación en un solo diario; Cancelar antes del diario no cambia nada
-  return batch(vault, (tx) => applyPlanIn(tx, plan, resolve), opts);
+  return batch(vault, (tx) => applyPlanIn(tx, plan, resolve), opts).then(dropBroken(vault));
 }
+
+/** Medios perezosos cuya carga se hizo al confirmar el lote (ver `applyPlanIn`). */
+const lazyOf = new WeakMap<ApplyResult, { target: string; item: string; added: boolean; failed: () => boolean }[]>();
+/** Los que fallaron quedaron como archivo vacío: se retira (o se restaura lo previo) y se avisa en `failed`. */
+const dropBroken = (vault: VaultAdapter) => async (res: ApplyResult): Promise<ApplyResult> => {
+  const bad = (lazyOf.get(res) ?? []).filter((l) => l.failed());
+  if (!bad.length) return res;
+  await batch(vault, async (tx) => {
+    for (const l of bad) {
+      const prev = res.previous.get(l.target);
+      if (prev === null || prev === undefined) await tx.remove(l.target);
+      else await tx.write(l.target, prev);
+    }
+  });
+  for (const l of bad) {
+    res.written.splice(res.written.indexOf(l.target), 1);
+    res.failed!.push(l.item);
+    if (l.added) res.previous.delete(l.target);
+  }
+  return res;
+};
 async function applyPlanIn(vault: VaultAdapter, plan: PlanItem[], resolve: (item: PlanItem) => Resolution): Promise<ApplyResult> {
-  const res: ApplyResult = { written: [], skipped: [], previous: new Map() };
+  const res: ApplyResult = { written: [], skipped: [], previous: new Map(), failed: [] };
   for (const item of plan) {
     if (item.status === 'same') {
       res.skipped.push(item.path);
@@ -280,14 +321,40 @@ async function applyPlanIn(vault: VaultAdapter, plan: PlanItem[], resolve: (item
       }
     }
     // `new` = no existía al planear (buildPlan ya lo comprobó): sin otra consulta al disco
-    res.previous.set(target, target === item.path && item.status === 'new' ? null : (await vault.exists(target)) ? await vault.read(target) : null);
+    // si la ruta se escribe dos veces, lo previo es lo de antes de la primera
+    const added = !res.previous.has(target);
+    if (added) res.previous.set(target, target === item.path && item.status === 'new' ? null : (await vault.exists(target)) ? await vault.read(target) : null);
     const sv = vault as VaultAdapter & { writeStream?: (p: string, b: Blob) => Promise<void>; writeLazy?: (p: string, size: number, load: () => Promise<Blob>) => Promise<void> };
     if (item.lazy) {
-      if (sv.writeLazy) await sv.writeLazy(target, item.size ?? 0, item.lazy);
+      // un medio dañado (deflate roto, bomba) no cancela toda la importación: la carga falla en el commit del
+      // lote, así que aquí se devuelve vacío y `applyPlan` retira ese archivo vacío al terminar; se avisa.
+      let loadFailed = false;
+      const load = async () => {
+        try {
+          return await item.lazy!();
+        } catch (e) {
+          // el tope total sí aborta la importación; un medio dañado solo se omite
+          if ((e as { code?: string }).code === 'too-big') throw e;
+          loadFailed = true;
+          // sin escribir nada nuevo: si ya existía, el lote deja el contenido previo intacto
+          const prev = res.previous.get(target);
+          return prev ? new Blob([prev as BlobPart]) : new Blob([]);
+        }
+      };
+      if (sv.writeLazy) await sv.writeLazy(target, item.size ?? 0, load);
       else {
-        const b = await item.lazy();
-        if (sv.writeStream) await sv.writeStream(target, b);
-        else await vault.write(target, new Uint8Array(await b.arrayBuffer()));
+        const b = await load();
+        if (!loadFailed) {
+          if (sv.writeStream) await sv.writeStream(target, b);
+          else await vault.write(target, new Uint8Array(await b.arrayBuffer()));
+        }
+      }
+      // con `Batch.writeLazy` la carga ocurre después (al confirmar): se anota el destino para revisarlo
+      if (sv.writeLazy) (lazyOf.get(res) ?? lazyOf.set(res, []).get(res)!).push({ target, item: item.path, added, failed: () => loadFailed });
+      else if (loadFailed) {
+        if (added) res.previous.delete(target);
+        res.failed!.push(item.path);
+        continue;
       }
     } else if (item.blob && sv.writeStream) await sv.writeStream(target, item.blob);
     else await vault.write(target, item.blob ? new Uint8Array(await item.blob.arrayBuffer()) : item.data);
@@ -342,6 +409,12 @@ function runApkg(msg: { bytes?: Uint8Array; file?: Blob; history: boolean; name:
       else fail(e.data.error ?? t('import.error_del_worker'), e.data.code ?? 'corrupt');
     };
     w.onerror = (e) => (w.terminate(), fail(e.message || t('import.error_del_worker'), 'worker'));
-    w.postMessage(msg);
+    w.onmessageerror = () => (w.terminate(), fail(t('import.error_del_worker'), 'worker'));
+    try {
+      w.postMessage(msg);
+    } catch (e) {
+      w.terminate();
+      fail(errMsg(e) || t('import.error_del_worker'), 'worker');
+    }
   });
 }

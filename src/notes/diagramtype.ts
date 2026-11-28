@@ -14,10 +14,13 @@ export function diagramKindOf(text: string): NoteKind {
 
 /** Cuerpo inicial (gramática, sin fence) para un diagrama nuevo. */
 export function newDiagramText(kind: DiagramKind, title: string): string {
-  const t = title.replace(/[\r\n]+/g, ' ').replace(/[\]\)}]/g, '').trim() || 'Diagrama';
+  // El título entra en la gramática: sin cierres de forma, sin `{}` (un sufijo `{x=1}` se leería como atributo), sin `\` final
+  // (escaparía el cierre) y, en un mapa (raíz), sin `#` ni `-` iniciales (comentario / viñeta).
+  let t = title.replace(/[\r\n]+/g, ' ').replace(/[\]\)}]/g, '');
+  t = (kind === 'mapa' ? t.replace(/[{}]/g, '').replace(/^[\s#-]+/, '') : t.trim().replace(/\\+$/, '')).trim() || 'Diagrama';
   if (kind === 'mapa') return `${t}\n- Idea 1\n- Idea 2\n`;
   if (kind === 'flujo') return '(Inicio) --> [Paso] --> (Fin)\n';
-  return `[${t}] --> [Idea]\n`;
+  return `[${t.startsWith('/') ? '\\' + t : t}] --> [Idea]\n`; // `[/x/]` se leería como entrada/salida
 }
 
 /** Nota nueva de diagrama completa: `tipo:` solo aquí (nunca se reescribe una nota existente). */

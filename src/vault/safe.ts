@@ -142,6 +142,8 @@ export class SafeVault implements VaultAdapter {
   private stuck = false;
   /** Temporales que cita el diario pendiente (los únicos que `recover` conserva si queda atascado). */
   private keep = new Set<string>();
+  /** Se llama con el informe cuando una recuperación ocurre a media sesión (no al arrancar: ahí lo devuelve `recover`). */
+  onRecovery?: (r: RecoveryReport) => void;
   constructor(readonly raw: VaultAdapter) {}
 
   get kind() {
@@ -158,7 +160,9 @@ export class SafeVault implements VaultAdapter {
 
   private async settle() {
     if (!this.stuck) return;
-    await this.replay();
+    const r = await this.replay();
+    // recuperación a media sesión: se informa (la interfaz se suscribe aquí; antes el informe se perdía)
+    if (r.recovered.length || r.discarded.length || r.journalCorrupt) try { this.onRecovery?.(r); } catch { /* el aviso no debe romper la escritura */ }
     if (this.stuck) throw new VaultError('Una escritura anterior quedó a medias y no se pudo completar; no se escribe nada más hasta recuperarla', 'io', JOURNAL_PATH);
   }
 
@@ -218,7 +222,12 @@ export class SafeVault implements VaultAdapter {
       await this.raw.write(JOURNAL_PATH, JSON.stringify({ v: 1, entries: [j] }));
       if (perf.on) perf.inc('journal');
       // si el movimiento falla, el temporal sigue completo: el reintento o `settle` lo vuelven a mover
-      await this.apply(async () => (await this.raw.exists(tmp) ? this.raw.move(tmp, p) : undefined));
+      // (un reintento tras un movimiento ya hecho: el temporal no está, pero el destino debe tener lo escrito)
+      await this.apply(async () => {
+        if (await this.raw.exists(tmp)) return this.raw.move(tmp, p);
+        const s = (await this.raw.exists(p)) ? await this.sum(p) : null;
+        if (s?.size !== r.size || s.hash !== r.hash) throw new VaultError(`El temporal de ${p} desapareció antes de moverlo`, 'io', p);
+      });
       await this.raw.remove(JOURNAL_PATH);
     });
   }
@@ -246,6 +255,12 @@ export class SafeVault implements VaultAdapter {
     return this.serial(async () => {
       if (a === b) return; // mover sobre sí mismo: escribir y borrar `a` lo perdería
       const st = await this.raw.stat(a);
+      if (st?.kind === 'file' && fold(a) === fold(b)) {
+        // solo cambian mayúsculas: en un disco sin distinción `b` ES `a`; se renombra por un temporal (`via`) en un lote
+        const tx = new Batch(this.raw);
+        await tx.move(a, b);
+        return this.commitBatch(tx);
+      }
       if (st?.kind !== 'file') return this.raw.move(a, b); // directorios: el backend copia y luego borra
       const bytes = await this.raw.read(a);
       await this.commit({ op: 'move', path: b, from: a }, bytes, async () => {
@@ -267,8 +282,26 @@ export class SafeVault implements VaultAdapter {
     const tx = new Batch(this.raw);
     const r = await fn(tx);
     if (opts.signal?.aborted) throw aborted();
-    if (tx.size) await this.serial(() => this.commitBatch(tx, opts));
+    if (tx.size) {
+      await this.serial(async () => {
+        await this.verifySeen(tx);
+        await this.commitBatch(tx, opts);
+      });
+    }
     return r;
+  }
+
+  /**
+   * `fn` corre fuera del bloqueo (otra operación puede escribir mientras tanto). Antes de confirmar, dentro
+   * del bloqueo, lo leído del disco que el lote va a pisar o mover debe seguir igual; si no, se aborta sin
+   * escribir nada (confirmar texto viejo perdería lo que escribió la otra operación).
+   */
+  private async verifySeen(tx: Batch) {
+    for (const [p, was] of tx.seen) {
+      if (!tx.st.has(p)) continue;
+      const now = await this.sum(p).catch(() => null);
+      if (!now || now.size !== was.size || now.hash !== was.hash) throw new VaultError(`${p} cambió mientras se preparaba la operación; no se cambió nada, inténtalo de nuevo`, 'io', p);
+    }
   }
 
   private async commitBatch(tx: Batch, opts: BatchOptions = {}) {

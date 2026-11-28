@@ -183,7 +183,7 @@ function FocusStats() {
   return (
     <div class="stack-s" style={{ marginTop: '8px' }}>
       {rows.length ? rows.map(([k, m]) => (
-        <div class="kv"><span class="k">{k}</span><span class="v">{Math.round(m)} min</span></div>
+        <div class="kv"><span class="k">{k}</span><span class="v">{Math.round(m)} {tr('unit.min')}</span></div>
       )) : <p class="foot center">{tr('pomodoro.aun_no_hay_sesiones_registradas')}</p>}
     </div>
   );

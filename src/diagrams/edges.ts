@@ -52,7 +52,11 @@ export function edgeGeometry(from: Box, to: Box, route: Route, opts: { width: nu
   const vert = sepY >= sepX;
   // Anclas S (origen) y E (destino) con hueco, y normales salientes ns (en S) y ne (en E).
   let S: P, E: P, ns: P, ne: P;
-  if (route === 'recta') {
+  const self = dx === 0 && dy === 0 && from.w === to.w && from.h === to.h; // de un nodo a sí mismo: bucle por su lado derecho
+  if (self) {
+    ns = unit({ x: 0, y: 0 }, { x: from.w / 2, y: -from.h / 4 }); ne = { x: ns.x, y: -ns.y };
+    S = add(border(from, ns), ns, gap); E = add(border(to, ne), ne, gap);
+  } else if (route === 'recta') {
     const u = unit(from, to);
     ns = u; ne = { x: -u.x, y: -u.y };
     S = add(border(from, u), u, gap); E = add(border(to, ne), ne, gap);
@@ -68,10 +72,10 @@ export function edgeGeometry(from: Box, to: Box, route: Route, opts: { width: nu
   const B = hasHead ? add(E, ne, L) : E;          // base de la punta final: la línea termina aquí
   const A = hasTail ? add(S, ns, L) : S;          // base de la punta inicial
   let d: string, labelAt: P;
-  if (route === 'recta') {
+  if (route === 'recta' && !self) {
     d = `M ${pt(A)} L ${pt(B)}`; labelAt = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
-  } else if (route === 'curva') {
-    const k = Math.max(20, Math.hypot(B.x - A.x, B.y - A.y) * 0.4);
+  } else if (route === 'curva' || self) {
+    const k = self ? 36 : Math.max(20, Math.hypot(B.x - A.x, B.y - A.y) * 0.4);
     const c1 = add(A, ns, k), c2 = add(B, ne, k);
     d = `M ${pt(A)} C ${pt(c1)} ${pt(c2)} ${pt(B)}`;
     labelAt = { x: (A.x + 3 * c1.x + 3 * c2.x + B.x) / 8, y: (A.y + 3 * c1.y + 3 * c2.y + B.y) / 8 };

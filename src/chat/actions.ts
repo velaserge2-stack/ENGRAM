@@ -4,6 +4,7 @@
 import { ambient } from '../lib/ambient';
 import type { SoundId } from '../lib/noise';
 import { parseFrontmatter } from '../lib/frontmatter';
+import { noteStore } from '../notes/store';
 import { go, type AppCtx } from '../state';
 import { parseSticky, serializeSticky, STICKY_DIR } from '../stickies/model';
 import { addTask, moveTask, parseTasks, TASKS_PATH, toggleTask } from '../tasks/parse';
@@ -49,9 +50,13 @@ export const newStickyText = (o: Extract<StickyOp, { op: 'new' }>, order: number
 /** Escribe (solo desde `applyProposal`, tras «Aceptar»). `dest` ya viene validado por `safeDest`. */
 export async function writeAct(vault: VaultAdapter, dest: string, a: Act, content: string, w: (p: string, t: string) => Promise<void>): Promise<void> {
   if (a.k === 'tarea') {
+    await noteStore.flush(TASKS_PATH); // el mosaico mantiene Tareas.md vivo con guardado diferido: se escribe lo pendiente antes de leer
     const next = applyTask(await readTextOr(vault, TASKS_PATH, ''), a.op);
     if (next === null) throw new Error('gone');
     await w(TASKS_PATH, next);
+    await noteStore.refresh(vault, TASKS_PATH); // el documento vivo recoge lo escrito (si no, su siguiente guardado lo pisaría)
+    // si el usuario tecleó en el mosaico mientras se escribía, `refresh` no recarga y su guardado diferido pisará la tarea: se avisa
+    if (noteStore.pending(TASKS_PATH)) throw new Error('changed');
   } else if (a.k === 'sticky' && a.op.op === 'new') {
     if (await vault.exists(dest)) throw new Error('exists'); // nunca se sobrescribe
     await w(dest, content);

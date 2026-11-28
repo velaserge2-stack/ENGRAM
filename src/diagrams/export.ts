@@ -3,10 +3,11 @@
 // pantalla); aristas = `edgeGeometry`. Sin recortes «…». El texto se escapa siempre: sin HTML, sin <script>, sin href.
 import { edgeGeometry } from './edges';
 import { layoutLayered, layoutTree } from './layout';
-import { measureDoc, type Measured } from './measure';
+import { measureDoc, measureNode, pieces, plainText, type Measured } from './measure';
 import { inkOn, PALETTE_DARK, PALETTE_LIGHT } from './palette';
 import type { Backdrop, DiagramDoc, Dir, EdgeEnd, Layout, Shape } from './types';
 
+const MIN_H = 44; // alto mínimo pintado (igual que la pantalla: MIN de view.tsx)
 const PAD = 24, GRID = 24, GRID_MAX = 20000, PAD_X = 12, LABEL_FS = 12;
 const FS = { s: 13, m: 15, l: 18 } as const;
 export const SVG_FONT = "'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif";
@@ -29,8 +30,9 @@ export interface Scene {
 export interface ExportOpts { backdrop?: Backdrop; dir?: Dir; mode?: 'horizontal' | 'radial' }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-const clean = (s: string) => s.replace(/[\u0000-\u001f\u007f]/g, ' ');
-const plain = (s: string) => clean(s.replace(/\*\*|\*|\[\[|\]\]/g, ''));
+// Fuera controles y todo lo que XML 1.0 no admite (sustitutos sueltos, U+FFFE/FFFF): el SVG siempre es XML válido.
+const clean = (s: string) => s.replace(/[\u0000-\u001f\u007f\ufffe\uffff]/g, ' ').replace(/[\ud800-\udbff][\udc00-\udfff]|[\ud800-\udfff]/g, (m) => (m.length === 2 ? m : ' '));
+const plain = (s: string) => clean(plainText(s));
 const num = (n: number) => (Number.isFinite(n) ? Math.round(n * 100) / 100 : 0);
 
 /** Acomodo con los tamaños medidos: lo mismo que pinta la pantalla. */
@@ -43,11 +45,9 @@ export function exportLayout(doc: DiagramDoc, o: ExportOpts = {}): { layout: Lay
 
 /** Estilo de todo el nodo: `**texto**` = negrita, `*texto*` = cursiva (mezclas = normal). */
 function styleOf(text: string): TextStyle {
-  const t = text.replace(/\[\[|\]\]/g, '').trim();
-  if (/^\*\*\*[^*]+\*\*\*$/.test(t)) return 'bi';
-  if (/^\*\*[^*]+\*\*$/.test(t)) return 'b';
-  if (/^\*[^*]+\*$/.test(t)) return 'i';
-  return '';
+  const ps = pieces(text.trim());
+  const st = ps[0]?.st ?? '';
+  return ps.every((p) => p.st === st) ? st : '';
 }
 
 /** Contorno de la forma como `d` de SVG en coordenadas absolutas (solo M, L, C, Z: también lo lee pdf-lib). */
@@ -62,6 +62,36 @@ export function shapePath(shape: Shape, x: number, y: number, w: number, h: numb
     + ` L ${P(x, y + r)} C ${P(x, y + c)} ${P(x + c, y)} ${P(x + r, y)} Z`;
 }
 
+type Rect = { x: number; y: number; w: number; h: number };
+const unionBox = (a: Rect, b: Rect): Rect => {
+  const x0 = Math.min(a.x, b.x), y0 = Math.min(a.y, b.y);
+  return { x: x0, y: y0, w: Math.max(a.x + a.w, b.x + b.w) - x0, h: Math.max(a.y + a.h, b.y + b.h) - y0 };
+};
+type Ext = { x0: number; y0: number; x1: number; y1: number };
+const emptyExt = (): Ext => ({ x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity });
+const addPt = (e: Ext, x: number, y: number) => { if (x < e.x0) e.x0 = x; if (x > e.x1) e.x1 = x; if (y < e.y0) e.y0 = y; if (y > e.y1) e.y1 = y; };
+/** Extensión real de un `d` (M, L, C, Q, Z absolutos): las curvas se muestrean (no cuentan sus puntos de control). */
+function pathExt(d: string, e: Ext): void {
+  const tk = d.match(/[MLCQZ]|-?\d+(?:\.\d+)?/g) ?? [];
+  let cmd = '', cx = 0, cy = 0;
+  for (let i = 0; i < tk.length;) {
+    if (/[MLCQZ]/.test(tk[i]!)) { cmd = tk[i++]!; continue; }
+    const v = (j: number) => Number(tk[i + j]);
+    const n = cmd === 'C' ? 6 : cmd === 'Q' ? 4 : 2;
+    if (i + n > tk.length) break;
+    if (cmd === 'C' || cmd === 'Q') {
+      const p = cmd === 'C' ? [cx, cy, v(0), v(1), v(2), v(3), v(4), v(5)] : [cx, cy, v(0), v(1), v(2), v(3)];
+      for (let k = 1; k <= 16; k++) {
+        const t = k / 16, u = 1 - t;
+        if (cmd === 'C') addPt(e, u * u * u * p[0]! + 3 * u * u * t * p[2]! + 3 * u * t * t * p[4]! + t * t * t * p[6]!, u * u * u * p[1]! + 3 * u * u * t * p[3]! + 3 * u * t * t * p[5]! + t * t * t * p[7]!);
+        else addPt(e, u * u * p[0]! + 2 * u * t * p[2]! + t * t * p[4]!, u * u * p[1]! + 2 * u * t * p[3]! + t * t * p[5]!);
+      }
+    } else addPt(e, v(0), v(1));
+    cx = v(n - 2); cy = v(n - 1);
+    i += n;
+  }
+}
+
 /** Escena de exportación: geometría y colores concretos, independiente del destino (SVG, PNG, PDF). */
 export function buildScene(doc: DiagramDoc, layout: Layout, measured?: Map<string, Measured>, backdrop: Backdrop = 'claro'): Scene {
   const ms = measured ?? measureDoc(doc);
@@ -73,13 +103,14 @@ export function buildScene(doc: DiagramDoc, layout: Layout, measured?: Map<strin
   const isMap = doc.kind === 'mapa';
   const byId = new Map(doc.nodes.map((n) => [n.id, n]));
   const nodes: SceneNode[] = [], edges: SceneEdge[] = [];
+  const lrects: { x: number; y: number; w: number; h: number }[] = [];
 
   for (const n of doc.nodes) {
     const p = layout.pos.get(n.id);
     if (!p) continue;
     const m = ms.get(n.id);
     const shape: Shape = isMap ? 'rect' : n.shape;
-    const w = p.w, h = p.h, x = p.x - w / 2, y = p.y - h / 2;
+    const w = p.w, h = Math.max(MIN_H, p.h), x = p.x - w / 2, y = p.y - h / 2;
     const hex = n.color ? pal[n.color - 1] : undefined;
     const root = isMap && n.depth <= 0 && !hex;
     const fill = hex ?? (root ? C.root : shape === 'note' ? null : C.fill);
@@ -93,34 +124,47 @@ export function buildScene(doc: DiagramDoc, layout: Layout, measured?: Map<strin
     });
   }
 
-  const boxOf = (id: string) => { const p = layout.pos.get(id); const n = byId.get(id); return p && { ...p, shape: isMap ? 'rect' as Shape : n?.shape }; };
+  const boxOf = (id: string) => { const p = layout.pos.get(id); const n = byId.get(id); return p && { ...p, h: Math.max(MIN_H, p.h), shape: isMap ? 'rect' as Shape : n?.shape }; };
   const ebox = (a: { x: number; y: number; w: number; h: number }, b: typeof a) => {
     const x0 = Math.min(a.x - a.w / 2, b.x - b.w / 2), y0 = Math.min(a.y - a.h / 2, b.y - b.h / 2);
     return { x: x0 - 40, y: y0 - 40, w: Math.max(a.x + a.w / 2, b.x + b.w / 2) - x0 + 80, h: Math.max(a.y + a.h / 2, b.y + b.h / 2) - y0 + 80 };
   };
   if (isMap) {
-    for (const n of doc.nodes) {
-      const a = n.parent ? boxOf(n.parent) : undefined, b = boxOf(n.id);
-      if (!a || !b) continue;
-      const width = n.depth <= 1 ? 2 : 1.5;
-      edges.push({ d: edgeGeometry(a, b, 'curva', { width, ends: 'sin' }).d, color: C.ink, width, box: ebox(a, b) });
+    for (const n of doc.nodes) { // el mismo trazo que pinta la pantalla (`layout.paths`), con su grosor (view.tsx: .diag-w1/.diag-w2)
+      const a = n.parent ? boxOf(n.parent) : undefined, b = boxOf(n.id), d = layout.paths.get(n.id);
+      if (!a || !b || !d) continue;
+      const width = n.depth <= 1 ? 2 : 1;
+      edges.push({ d, color: C.ink, width, box: ebox(a, b) });
     }
   } else {
     for (const e of doc.edges) {
       const a = boxOf(e.from), b = boxOf(e.to);
       if (!a || !b) continue;
-      const width = e.w ?? 1.5;
+      const width = e.w ?? 2; // igual que la pantalla (EdgeG)
       const ends: EdgeEnd = e.fin ?? (e.arrow === 'none' ? 'sin' : e.arrow === 'both' ? 'ambos' : 'flecha');
       const g = edgeGeometry(a, b, e.route ?? 'curva', { width, ends });
       const label = e.label ? plain(e.label).trim() : '';
+      const lw = label ? measureNode({ text: label, shape: 'rect', fontSize: LABEL_FS, maxW: 100000 }).w + 4 : 0; // cota del ancho del rótulo
+      const lr = { x: g.labelAt.x - lw / 2, y: g.labelAt.y - LABEL_FS, w: lw, h: 2 * LABEL_FS };
+      if (label) lrects.push(lr);
       edges.push({
         d: g.d, ...(g.head ? { head: g.head.d } : {}), ...(g.tail ? { tail: g.tail.d } : {}),
-        color: e.color ? pal[e.color - 1]! : C.ink, width, ...(e.dash ? { dash: [6, 4] } : {}),
-        ...(label ? { label, labelAt: g.labelAt } : {}), box: ebox(a, b),
+        color: e.color ? pal[e.color - 1]! : C.ink, width, ...(e.dash ? { dash: [width * 3, width * 2] } : {}),
+        ...(label ? { label, labelAt: g.labelAt } : {}),
+        box: label ? unionBox(ebox(a, b), lr) : ebox(a, b),
       });
     }
   }
-  const b = layout.bounds;
+  // Límites = lo que realmente se pinta (nodos con su alto mínimo, curvas muestreadas, puntas y rótulos) + margen.
+  const X = emptyExt();
+  for (const n of nodes) { addPt(X, n.x, n.y); addPt(X, n.x + n.w, n.y + n.h); }
+  for (const e of edges) {
+    pathExt(e.d, X);
+    if (e.head) pathExt(e.head, X);
+    if (e.tail) pathExt(e.tail, X);
+  }
+  for (const r of lrects) { addPt(X, r.x, r.y); addPt(X, r.x + r.w, r.y + r.h); }
+  const b = X.x0 > X.x1 ? layout.bounds : { x: X.x0, y: X.y0, w: X.x1 - X.x0, h: X.y1 - X.y0 };
   return {
     bounds: { x: b.x - PAD, y: b.y - PAD, w: Math.max(1, b.w + PAD * 2), h: Math.max(1, b.h + PAD * 2) },
     bg: C.bg, gridColor: C.grid, labelInk: C.text, nodes, edges,
@@ -176,10 +220,10 @@ export function sceneToSvg(sc: Scene, view = sc.bounds, size?: { width: number; 
 
 export interface SvgSize { width: number; height: number }
 
-/** Tamaño del SVG que producirá `diagramToSvg` (límites del acomodo + margen). */
-export function svgSize(layout: Layout): SvgSize {
-  const b = layout.bounds;
-  return { width: Math.max(1, Math.ceil(b.w + PAD * 2)), height: Math.max(1, Math.ceil(b.h + PAD * 2)) };
+/** Tamaño del SVG que producirá `sceneToSvg` (límites reales de lo pintado + margen). */
+export function svgSize(sc: Scene): SvgSize {
+  const b = sc.bounds;
+  return { width: Math.max(1, Math.ceil(b.w)), height: Math.max(1, Math.ceil(b.h)) };
 }
 
 /** SVG autocontenido. Sin `layout`/`measured` los calcula con `exportLayout` (lo mismo que la pantalla). */

@@ -8,7 +8,7 @@ import { CURRENCY, PLANS, PRICE_PERIOD } from './plans';
 
 const K = (k: string) => t(`bienvenida.${k}`);
 const P = (k: string) => K(k).split('|');
-const go = (id: string) => document.getElementById(`bv-${id}`)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+const go = (id: string) => document.getElementById(`bv-${id}`)?.scrollIntoView({ behavior: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
 /** Enlace interno de desplazamiento: sin cambiar el hash. */
 function Go(p: { to: string; class?: string; children: preact.ComponentChildren }) {
   return <a class={p.class} href="#/bienvenida" onClick={(e) => { e.preventDefault(); go(p.to); }}>{p.children}</a>;

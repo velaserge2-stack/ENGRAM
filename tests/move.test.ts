@@ -148,3 +148,57 @@ describe('mover carpetas', () => {
     expect(await readTextOr(v, 'decks/B.md', '')).not.toContain('^mv001');
   });
 });
+
+import { noteStore } from '../src/notes/store';
+describe('mover tarjetas con el editor abierto', () => {
+  it('lo tecleado durante el lote no se pisa', async () => {
+    const { v, col, t } = await setup();
+    const src = 'decks/Cardiología.md';
+    await noteStore.load(v, src);
+    await noteStore.load(v, 'decks/Urgencias.md');
+    const orig = v.write.bind(v);
+    let typed = false;
+    (v as unknown as { write: typeof v.write }).write = (async (...a: Parameters<typeof v.write>) => {
+      if (!typed) { typed = true; noteStore.set(v, src, noteStore.peek(src)! + '\nTECLEADO\n'); }
+      return orig(...a);
+    }) as typeof v.write;
+    const urg = col.decks.find((d) => d.full === 'Urgencias')!;
+    await moveCards(v, col, ['c0'], urg);
+    await noteStore.flush(src);
+    const text = noteStore.peek(src)!;
+    expect(text).toContain('TECLEADO');
+    expect(text).not.toContain('^c0');
+    expect(noteStore.peek('decks/Urgencias.md')).toContain('^c0');
+    expect(typed).toBe(true);
+    void t;
+  });
+  it('lo tecleado en origen Y destino durante el lote se conserva; el bloque queda una sola vez', async () => {
+    const { v, col } = await setup();
+    const src = 'decks/Cardiología.md', dst = 'decks/Urgencias.md';
+    await noteStore.load(v, src);
+    await noteStore.load(v, dst);
+    for (const p of [src, dst]) noteStore.set(v, p, await readTextOr(v, p, '')); // el almacén conserva el texto de la prueba anterior
+    // se teclea DENTRO del lote (la escritura del diario/lote va al backend crudo, no a `v.write`)
+    const raw = (v as unknown as { raw: MemoryBackend }).raw;
+    const orig = raw.write.bind(raw);
+    let typed = false;
+    raw.write = (async (...a: Parameters<typeof raw.write>) => {
+      if (!typed && a[0] !== '.app/journal.json' && !String(a[0]).includes('journal')) {
+        typed = true;
+        noteStore.set(v, src, noteStore.peek(src)! + '\nTECLEADO_ORIGEN\n');
+        noteStore.set(v, dst, noteStore.peek(dst)! + '\nTECLEADO_DESTINO\n');
+      }
+      return orig(...a);
+    }) as typeof raw.write;
+    const r = await moveCards(v, col, ['c0'], col.decks.find((d) => d.full === 'Urgencias')!);
+    expect(r.moved).toBe(1);
+    await noteStore.flush(src);
+    await noteStore.flush(dst);
+    expect(typed).toBe(true);
+    const s = noteStore.peek(src)!, d = noteStore.peek(dst)!;
+    expect(s).toContain('TECLEADO_ORIGEN');
+    expect(s).not.toContain('^c0');
+    expect(d).toContain('TECLEADO_DESTINO');
+    expect(d.split('^c0').length - 1).toBe(1);
+  });
+});

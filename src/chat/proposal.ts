@@ -11,9 +11,10 @@ import { noteStore } from '../notes/store';
 import { clampMinutes, finalize, parseBankMarkdown, serializeBank, type Question } from '../sim/parse';
 import type { VaultAdapter } from '../vault/types';
 import { readTextOr } from '../vault/util';
+import { TASKS_PATH } from '../tasks/parse';
 import { type Act, stickyPathOk, writeAct, writes } from './actions';
 import { applyDelete, fingerprint, safeDeleteDest } from './delete';
-import { diffLines, hasCut } from './diff';
+import { cutAviso, diffLines } from './diff';
 import { checkExamEdit, checkNoteFile, one } from './make';
 import { tracked, undo, type Entry } from './undo';
 
@@ -210,7 +211,7 @@ export function revalidate(p: Proposal, edit: { contenido?: string; evento?: Par
     else if (d.startsWith('exams/')) { const x = checkExamEdit(c, env?.col ?? null, env?.today ?? '0000-00-00'); if (isBad(x)) v = x; }
     if (v) return v;
     const items = diffLines(p.antes ?? '', c);
-    return { ...p, contenido: c, items, aviso: hasCut(items) ? 'asist2.aviso_linea_larga' : undefined };
+    return { ...p, contenido: c, items, aviso: cutAviso(items) };
   }
   if (p.tipo === 'accion') return p; // sin «Editar»
   if (p.tipo === 'nota' || p.tipo === 'diagrama') {
@@ -317,9 +318,13 @@ export function undoProposal(vault: VaultAdapter, id: number): Promise<{ emptied
   return serial(async () => {
     const g = groups.get(id), rs = restorers.get(id);
     if (!g) return { emptied: [] };
-    if (rs) { await rs(); restorers.delete(id); groups.delete(id); return { emptied: [] }; }
+    if (rs) { await rs(); restorers.delete(id); groups.delete(id); inflight.delete(id); return { emptied: [] }; }
+    const tasks = g.some((e) => e.path === TASKS_PATH);
+    if (tasks) await noteStore.flush(TASKS_PATH);
     const r = await undo(vault, g);
     groups.delete(id);
+    inflight.delete(id); // un nuevo «Aceptar» del mismo id vuelve a escribir
+    if (tasks) await noteStore.refresh(vault, TASKS_PATH);
     return r;
   });
 }

@@ -15,6 +15,7 @@ import { MoveCardsSheet } from './move';
 import { OcclusionEditor } from './occlusion';
 import { useLinkedEvents } from '../ui/links';
 import { CalendarDays } from 'lucide-preact';
+import { decodeText } from '../vault/util';
 
 /** Indicador de próximos eventos del calendario vinculados a este mazo. */
 function DeckEvents(p: { path: string }) {
@@ -57,15 +58,15 @@ export function NotePreview(props: { note: Note }) {
   const cards = cardsOf(n);
   return (
     <div class="inset" style={{ borderRadius: 'var(--r-row)', padding: '10px 12px' }}>
-      <div class="row foot"><span class="chip">{TYPES().find((t) => t[0] === n.type)?.[1]}</span>{n.id && <span class="t3">^{n.id}</span>}<span class="grow" />{cards.length > 1 && <span>{cards.length} tarjetas</span>}{n.origin === 'ia' && <span class="chip">IA</span>}</div>
+      <div class="row foot"><span class="chip">{TYPES().find((t) => t[0] === n.type)?.[1]}</span>{n.id && <span class="t3">^{n.id}</span>}<span class="grow" />{cards.length > 1 && <span>{tn('plural.cards', cards.length)}</span>}{n.origin === 'ia' && <span class="chip">{tr('deck.ia')}</span>}</div>
       {n.errors.map((e) => <div class="err" style={{ marginTop: '6px' }}>⚠ {e}</div>)}
-      <div style={{ marginTop: '6px' }}>
+      <div style={{ marginTop: '6px' }} data-user-content>
         {n.type === 'cloze' ? <Html html={renderCloze(n.front, -1, true)} /> : <Html html={renderMarkdown(n.front)} />}
         {n.back && <Html class="t2" html={renderMarkdown(n.back)} />}
         {n.items.length > 0 && <ol style={{ margin: '4px 0', paddingLeft: '1.3em' }}>{n.items.map((i) => <li><Html tag="span" html={renderInline(i)} /></li>)}</ol>}
         {n.options.length > 0 && <ul style={{ margin: '4px 0', paddingLeft: '1.3em' }}>{n.options.map((o) => <li style={{ fontWeight: o.correct ? 700 : 400 }}>{o.correct ? '✓ ' : ''}{o.text}</li>)}</ul>}
         {n.pairs.length > 0 && <ul style={{ margin: '4px 0', paddingLeft: '1.3em' }}>{n.pairs.map(([a, b]) => <li>{a} → {b}</li>)}</ul>}
-        {n.type === 'io' && <p class="foot">{n.image} · {n.rects.length} zonas</p>}
+        {n.type === 'io' && <p class="foot">{n.image} · {tn('plural.zones', n.rects.length)}</p>}
       </div>
     </div>
   );
@@ -140,7 +141,8 @@ export function CardForm(props: { onAdd: (block: string) => Promise<void>; initi
 export function AddCardSheet(props: { deckPath: string | null; onClose: () => void }) {
   const app = useApp();
   const decks = app.col?.decks ?? [];
-  const [deck, setDeck] = useState(props.deckPath ?? app.col?.decks[0]?.path ?? '');
+  const [picked, setDeck] = useState<string | null>(props.deckPath);
+  const deck = picked ?? decks[0]?.path ?? ''; // la colección puede cargar después de abrir la hoja
   const [added, setAdded] = useState(0);
   return (
     <Sheet title={tr('app.anadir_tarjeta')} onClose={() => (added && app.changed(), props.onClose())} wide>
@@ -233,7 +235,9 @@ export function DeckEditor(props: { path: string; onGear?: () => void }) {
 }
 
 /** Importar CSV/TSV con asistente de mapeo y vista previa renderizada con errores marcados. */
+const CSV_MAX = 5 * 1024 * 1024;
 function CsvImport(props: { onClose: () => void; onAdd: (blocks: string[]) => Promise<void> }) {
+  const app = useApp();
   const [rows, setRows] = useState<string[][] | null>(null);
   const [m, setM] = useState(guessMapping([]));
   const cols = rows?.[0]?.map((h, i) => [i, m.header ? h : tr('deck.columna_p', { p: i + 1 })] as const) ?? [];
@@ -249,7 +253,20 @@ function CsvImport(props: { onClose: () => void; onAdd: (blocks: string[]) => Pr
   return (
     <Sheet title={tr('deck.importar_csv_tsv')} onClose={props.onClose} wide>
       <div class="stack">
-        <input type="file" accept=".csv,.tsv,.txt,text/csv" onChange={async (e) => { const f = (e.target as HTMLInputElement).files?.[0]; if (!f) return; const r = parseCSV(await f.text()); setRows(r); setM(guessMapping(r)); }} />
+        <input type="file" accept=".csv,.tsv,.txt,text/csv" onChange={async (e) => {
+          const inp = e.target as HTMLInputElement;
+          const f = inp.files?.[0];
+          inp.value = '';
+          if (!f) return;
+          if (f.size > CSV_MAX) return app.toast(tr('deck.csv_muy_grande', { mb: 5 }));
+          // UTF-8 estricto; si no lo es (CSV de Excel en Latin-1) se lee como windows-1252 en vez de sembrar U+FFFD
+          const bytes = new Uint8Array(await f.arrayBuffer());
+          let text: string;
+          try { text = decodeText(bytes, true); } catch { text = new TextDecoder('windows-1252').decode(bytes); }
+          const r = parseCSV(text);
+          setRows(r);
+          setM(guessMapping(r));
+        }} />
         {rows && (
           <>
             <div class="row wrap">{sel('front', tr('deck.pregunta'))}{sel('back', tr('deck.respuesta'), true)}{sel('type', tr('deck.tipo'), true)}{sel('tags', tr('deck.etiquetas'), true)}{sel('image', tr('deck.imagen'), true)}

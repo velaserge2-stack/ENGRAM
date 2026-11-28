@@ -96,7 +96,12 @@ async function fromOriginal(vault: VaultAdapter, path: string, k: string): Promi
 /** URL para mostrar una imagen de la bóveda (miniatura o el original pequeño). Llamar a `releaseThumb` al dejar de usarla. */
 export function mediaThumbUrl(vault: VaultAdapter, path: string): Promise<Shown | null> {
   let e = live.get(path);
-  if (!e) live.set(path, (e = { p: build(vault, path), n: 0 }));
+  if (!e) {
+    const ne: { p: Promise<Shown | null>; n: number; t?: ReturnType<typeof setTimeout> } = (e = { p: build(vault, path), n: 0 });
+    live.set(path, ne);
+    // una entrada rechazada no se queda en la caché: el siguiente intento vuelve a construirla
+    ne.p.catch(() => { if (live.get(path) === ne) live.delete(path); });
+  }
   perf.c['thumb:live'] = live.size; // URL de imágenes vivas (memoria)
   clearTimeout(e.t);
   e.n++;
@@ -107,7 +112,7 @@ export function releaseThumb(path: string) {
   const e = live.get(path);
   if (!e || --e.n > 0) return;
   // margen: al reescribir una nota el mismo bloque vuelve a pedirla enseguida
-  e.t = setTimeout(() => { live.delete(path); perf.c['thumb:live'] = live.size; void e.p.then((r) => r && URL.revokeObjectURL(r.url)); }, 20_000);
+  e.t = setTimeout(() => { live.delete(path); perf.c['thumb:live'] = live.size; void e.p.then((r) => r && URL.revokeObjectURL(r.url), () => {}); }, 20_000);
 }
 
 /** Vaciar la caché (Ajustes → Almacenamiento): solo miniaturas; los originales no se tocan. */

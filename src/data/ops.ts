@@ -38,9 +38,13 @@ export async function appendCard(vault: VaultAdapter, deckPath: string, block: s
 }
 
 export async function setDeckMeta(vault: VaultAdapter, deckPath: string, patch: Record<string, string | number | string[] | null>): Promise<void> {
-  const text = await readTextOr(vault, deckPath, '');
+  // como `appendCard`: si el mazo está abierto en un editor, el cambio va sobre ese documento (si no, su guardado lo deshace)
+  const open = noteStore.peek(deckPath);
+  const text = open ?? (await readTextOr(vault, deckPath, ''));
   // solo las claves que cambian (setKeys): lo que el parser no entiende no se pierde
-  await vault.write(deckPath, setKeys(text, Object.fromEntries(Object.entries(patch).map(([k, v]) => [k, v === null || v === '' ? undefined : v]))));
+  const next = setKeys(text, Object.fromEntries(Object.entries(patch).map(([k, v]) => [k, v === null || v === '' ? undefined : v])));
+  if (open !== null) (noteStore.set(vault, deckPath, next), await noteStore.flush(deckPath));
+  else await vault.write(deckPath, next);
 }
 
 /** Operación de estado (suspender, enterrar, olvidar) sobre varias tarjetas: se agrega al historial. */

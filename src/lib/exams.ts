@@ -15,6 +15,7 @@ import { fsrs, State } from 'ts-fsrs';
 import type { Collection, Deck } from '../data/collection';
 import { type SrsParams, scheduler } from '../srs/engine';
 import { addDays, dayKey, daysBetween } from './days';
+import { realReviews } from './stats';
 import { headOf, parseFrontmatter, rewriteDoc, stringifyFrontmatter } from './frontmatter';
 
 export interface Exam {
@@ -155,8 +156,7 @@ export function fmtDate(key: string): string {
 export function newPerDayMap(col: Collection, cids: Set<string>, tz: string, h: number): { map: Map<string, number>; first: string | null } {
   const map = new Map<string, number>();
   let first: string | null = null;
-  for (const e of col.log) {
-    if (!e.rating) continue;
+  for (const e of realReviews(col.log)) {
     const k = dayKey(e.ts, tz, h);
     if (!first || k < first) first = k;
     if (e.state === State.New && cids.has(e.id)) map.set(k, (map.get(k) ?? 0) + 1);

@@ -23,30 +23,34 @@ export interface PdfText {
 export async function pdfText(bytes: Uint8Array, maxPages = Infinity): Promise<PdfText> {
   const lib = await pdfjs();
   const task = lib.getDocument({ data: bytes.slice() });
-  const doc = await task.promise;
   const pages: PdfText['pages'] = [];
-  for (let i = 1; i <= Math.min(doc.numPages, maxPages); i++) {
-    const page = await doc.getPage(i);
-    const tc = await page.getTextContent();
-    const rows = new Map<number, { x: number; s: string; size: number }[]>();
-    for (const it of tc.items as { str: string; transform: number[]; height: number }[]) {
-      if (!('str' in it) || !it.str) continue;
-      const y = Math.round(it.transform[5]! / 2) * 2;
-      const size = Math.round(Math.hypot(it.transform[0]!, it.transform[1]!));
-      (rows.get(y) ?? rows.set(y, []).get(y)!).push({ x: it.transform[4]!, s: it.str, size });
+  try {
+    const doc = await task.promise;
+    for (let i = 1; i <= Math.min(doc.numPages, maxPages); i++) {
+      const page = await doc.getPage(i);
+      const tc = await page.getTextContent();
+      const rows = new Map<number, { x: number; s: string; size: number }[]>();
+      for (const it of tc.items as { str: string; transform: number[]; height: number }[]) {
+        if (!('str' in it) || !it.str) continue;
+        const y = Math.round(it.transform[5]! / 2) * 2;
+        const size = Math.round(Math.hypot(it.transform[0]!, it.transform[1]!));
+        (rows.get(y) ?? rows.set(y, []).get(y)!).push({ x: it.transform[4]!, s: it.str, size });
+      }
+      const lines = [...rows.entries()].sort((a, b) => b[0] - a[0]).map(([, r]) => {
+        r.sort((a, b) => a.x - b.x);
+        return { text: r.map((x) => x.s).join(' ').replace(/\s+/g, ' ').trim(), size: Math.max(...r.map((x) => x.size)) };
+      }).filter((l) => l.text);
+      pages.push({ lines });
+      page.cleanup();
     }
-    const lines = [...rows.entries()].sort((a, b) => b[0] - a[0]).map(([, r]) => {
-      r.sort((a, b) => a.x - b.x);
-      return { text: r.map((x) => x.s).join(' ').replace(/\s+/g, ' ').trim(), size: Math.max(...r.map((x) => x.size)) };
-    }).filter((l) => l.text);
-    pages.push({ lines });
-    page.cleanup();
+  } finally {
+    await task.destroy().catch(() => {}); // un error en getPage/getTextContent no deja el worker de pdfjs
   }
-  await task.destroy();
   return { pages };
 }
 
 export async function docxToHtml(bytes: Uint8Array): Promise<{ html: string; images: { name: string; data: Uint8Array; type: string }[] }> {
+  if (bytes.length > MAX_DOC_BYTES) throw new Error(tr('extract.archivo_demasiado_grande'));
   const mammoth = (await import('mammoth')).default;
   const images: { name: string; data: Uint8Array; type: string }[] = [];
   const res = await mammoth.convertToHtml({ arrayBuffer: bytes.slice().buffer as ArrayBuffer }, {

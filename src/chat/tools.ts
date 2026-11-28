@@ -94,11 +94,14 @@ const dayOf = (ms: number) => { const d = new Date(ms); return `${d.getFullYear(
 const isDay = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 const str = { type: 'string' } as const;
 
+const lanes = new WeakMap<object, Promise<void>>();
 /** Cada herramienta de lectura gasta del mismo tope por turno (4 × histTokens caracteres): al agotarse, devuelve un aviso en vez de datos. */
 export function capped<I, O>(run: (i: I) => Promise<O>, used: { n: number }, ctx: ToolCtx): (i: I) => Promise<O | { aviso: string; fragmentos: never[]; mensaje: string; tope: true }> {
-  return async (i) => {
+  // herramientas en paralelo: se encolan, porque comparten `used` y `ctx.sources` (se leen antes y se tocan después del await)
+  return (i) => { const r = (lanes.get(used) ?? Promise.resolve()).then(() => body(i)); lanes.set(used, r.then(() => undefined, () => undefined)); return r; };
+  async function body(i: I): Promise<O | { aviso: string; fragmentos: never[]; mensaje: string; tope: true }> {
     const cap = toolCap(budget()), left = cap - used.n;
-    if (left <= 200) return { aviso: AVISO, fragmentos: [], mensaje: 'Tope de lectura de este turno alcanzado: responde con lo que ya leíste.', tope: true };
+    if (left <= 200) return { aviso: AVISO, fragmentos: [], mensaje: 'Tope de lectura de este turno alcanzado: responde con lo que ya leíste.', tope: true as const };
     const before = ctx.sources.length;
     const out = await run(i), r = out as unknown as { fuente?: Source; fragmentos?: { texto?: string; fuente?: Source }[]; truncado?: boolean };
     if (Array.isArray(r?.fragmentos)) {
@@ -113,7 +116,7 @@ export function capped<I, O>(run: (i: I) => Promise<O>, used: { n: number }, ctx
     }
     used.n += JSON.stringify(r).length;
     return out;
-  };
+  }
 }
 
 export function makeTools(ctx: ToolCtx): ToolSet {

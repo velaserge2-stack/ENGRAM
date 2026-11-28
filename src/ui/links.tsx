@@ -1,7 +1,7 @@
 import { locale, t, t as tr2 } from '../i18n'; // tr2: dentro de .map((t) => …) `t` es el destino
 /** Vínculos del calendario: selector, chips, datos vivos e «Iniciar bloque» (Mejora 1 · §2). */
 import { BookOpen, FileText, Folder, Hash, Unlink } from 'lucide-preact';
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import { normalizeAnswer } from '../cards/parse';
 import { localDay } from '../lib/days';
 import { buildLinkIndex, ensureFileId, type LinkIndex, type LinkKind, type LinkTarget, makeUri, type Resolved, resolveLink, studyFilter } from '../lib/links';
@@ -58,7 +58,7 @@ export function LinkChips(p: { links: string[]; idx: LinkIndex | null | undefine
                 {ICON[r.kind]} {r.label}{data ? <b>: {data}</b> : null}
               </button>
             ) : (
-              <span class="chip" style={{ borderStyle: 'dashed', minHeight: '32px' }}><Unlink size={14} />{' '}{t('links.label_enlace_roto', { label: r.label })}{p.onRepair && <button type="button" class="link" style={{ minHeight: '28px' }} onClick={() => p.onRepair!(u)}>{t('links.reparar')}</button>}
+              <span class="chip" style={{ borderStyle: 'dashed', minHeight: '32px' }}><Unlink size={14} />{' '}{t('links.label_enlace_roto', { label: r.label })}{p.onRepair && <button type="button" class="link" style={{ minHeight: '44px' }} onClick={() => p.onRepair!(u)}>{t('links.reparar')}</button>}
               </span>
             )}
             {p.onRemove && <button type="button" class="btn icon small ghost" aria-label={t('links.quitar_vinculo_label', { label: r.label })} onClick={() => p.onRemove!(u)}>✕</button>}
@@ -77,7 +77,11 @@ export function LinkPicker(p: { idx: LinkIndex; onPick: (uri: string) => void; o
   const nq = normalizeAnswer(q);
   const items: LinkTarget[] = tab === 'decks' ? [...p.idx.decks, ...p.idx.topics, ...p.idx.tags] : p.idx.notes;
   const shown = items.filter((t) => !nq || normalizeAnswer(`${t.name} ${t.path}`).includes(nq)).slice(0, 80);
+  const busy = useRef(false);
   const pick = async (t: LinkTarget) => {
+    if (busy.current) return; // pick es asíncrono: un segundo toque no repite el vínculo
+    busy.current = true;
+    try {
     let key = t.path;
     if (t.kind === 'topic') key = t.name;
     if (t.kind === 'tag') key = t.path.slice(4);
@@ -86,6 +90,7 @@ export function LinkPicker(p: { idx: LinkIndex; onPick: (uri: string) => void; o
       key = await ensureFileId(app.vault, t.path, taken);
     }
     p.onPick(makeUri(t.kind, key));
+    } finally { busy.current = false; }
   };
   return (
     <Sheet title={t('calendar.vincular')} onClose={p.onClose}>

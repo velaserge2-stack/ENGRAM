@@ -107,18 +107,40 @@ export function Simulacros(props: { route: string[] }) {
 }
 
 /** Confirmación pequeña (hoja por overlay) con Cancelar / acción. */
-function ConfirmSheet(p: { title: string; body: ComponentChildren; ok: string; onOk: () => void; onClose: () => void }) {
+function ConfirmSheet(p: { title: string; body: ComponentChildren; ok: string; onOk: () => void; onClose: () => void; noTrash?: boolean }) {
   return (
     <Sheet title={p.title} onClose={p.onClose}>
       <div class="stack">
         {typeof p.body === 'string' ? <p>{p.body}</p> : p.body}
         <div class="row wrap" style={{ justifyContent: 'flex-end' }}>
           <button type="button" class="btn" onClick={p.onClose}>{tr('settings.cancelar')}</button>
-          <button type="button" class="btn danger" onClick={p.onOk}><Trash2 size={16} />{' '}{p.ok}</button>
+          <button type="button" class="btn danger" onClick={p.onOk}>{!p.noTrash && <><Trash2 size={16} />{' '}</>}{p.ok}</button>
         </div>
       </div>
     </Sheet>
   );
+}
+
+/** Lee el intento en curso; un archivo dañado cuenta como «no hay». */
+function parseCurrent(text: string): Attempt | null {
+  try {
+    return JSON.parse(text || 'null') as Attempt | null;
+  } catch {
+    return null;
+  }
+}
+
+/** Antes de sobrescribir `exam-current.json` con un intento nuevo: si hay uno sin terminar, pide confirmación. */
+function useReplaceGuard() {
+  const app = useApp();
+  const [pend, setPend] = useState<(() => Promise<void>) | null>(null);
+  const guard = async (fn: () => Promise<void>) => {
+    const cur = parseCurrent(await readTextOr(app.vault, CURRENT, 'null'));
+    if (cur && !cur.finishedAt) setPend(() => fn);
+    else await fn();
+  };
+  const sheet = pend && <ConfirmSheet title={tr('simulacros.reemplazar_titulo')} body={tr('simulacros.reemplazar_cuerpo')} ok={tr('simulacros.reemplazar_ok')} noTrash onOk={() => { const f = pend; setPend(null); f().catch((e) => app.toast(errMsg(e))); }} onClose={() => setPend(null)} />;
+  return { guard, sheet };
 }
 
 /**
@@ -203,7 +225,7 @@ async function pendingCounts(vault: ReturnType<typeof useApp>['vault']): Promise
 function SimHome() {
   const simGo = useSimGo();
   const app = useApp();
-  const { data } = useAsync(async () => ({ banks: await loadBanks(app.vault), attempts: await loadAttempts(app.vault), current: JSON.parse((await readTextOr(app.vault, CURRENT, 'null')) || 'null') as Attempt | null, pending: await pendingCounts(app.vault) }), [app.version, app.notesVersion]);
+  const { data } = useAsync(async () => ({ banks: await loadBanks(app.vault), attempts: await loadAttempts(app.vault), current: parseCurrent(await readTextOr(app.vault, CURRENT, 'null')), pending: await pendingCounts(app.vault) }), [app.version, app.notesVersion]);
   const [create, setCreate] = useState(false);
   const [all, setAll] = useState(false);
   const [discard, setDiscard] = useState(false);
@@ -212,14 +234,16 @@ function SimHome() {
   const [ai, setAi] = useState<BankRef | null>(null);
   const [rev, setRev] = useState<BankRef | null>(null);
   const due = data ? dueFailed(data.banks.flatMap((b) => b.bank.questions.filter((q) => !q.problems.length).map((q) => ({ bank: b.path, q }))), data.attempts, Date.now()) : [];
-  const repeatDue = async () => {
+  const rg = useReplaceGuard();
+  const repeatDue = () => rg.guard(async () => {
     const seed = String(Date.now());
     const at: Attempt = { id: Date.now().toString(36), title: tr('examen2.falladas_titulo'), banks: [...new Set(due.map((x) => x.bank))], mode: 'errors', kind: 'normal', qs: due.map((x) => ({ ...x, order: shuffle(x.q.options.map((o) => o.key), seed + x.q.id) })), answers: {}, checked: [], marked: [], startedAt: Date.now(), endAt: null, perQ: {}, cur: 0, penalty: 0, pass: 0.6 };
     await app.vault.write(CURRENT, JSON.stringify(at));
     simGo('hacer');
-  };
+  });
   return (
     <>
+      {rg.sheet}
       <PageTitle title={tr('calendar.simulacros')} sub={tr('simulacros.examenes_de_practica_con_cronometro_no')}>
         <a class="btn" href="#/simulacros/nuevo"><Plus size={18} />{' '}{tr('examedit.nuevo_examen')}</a>
         <a class="btn" href="#/simulacros/importar"><FileUp size={18} />{' '}{tr('simulacros.importar_examen')}</a>
@@ -298,7 +322,8 @@ function CreateSim(props: { banks: { path: string; bank: Bank }[]; attempts: Att
   if (filter === 'failed') chosen = chosen.filter((x) => pastResult(seen, x.q) === true);
   if (filter === 'unseen') chosen = chosen.filter((x) => pastResult(seen, x.q) === undefined);
   const cfg = simConfig({ n, minutes, penalty, pass }, chosen.length);
-  const start = async () => {
+  const rg = useReplaceGuard();
+  const start = () => rg.guard(async () => {
     const { n, minutes, penalty, pass } = cfg; // valores acotados (un campo vacío o negativo no llega al intento)
     const seed = String(Date.now());
     const picked = kind === 'normal' ? (shuf ? shuffle(chosen, seed) : chosen).slice(0, n) : pickExam(kind, chosen, n, props.attempts, seed);
@@ -310,10 +335,11 @@ function CreateSim(props: { banks: { path: string; bank: Bank }[]; attempts: Att
     };
     await app.vault.write(CURRENT, JSON.stringify(at));
     simGo('hacer');
-  };
+  });
   return (
     <Sheet title={tr('palette.crear_simulacro')} onClose={props.onClose}>
       <div class="stack">
+        {rg.sheet}
         <fieldset class="field" style={{ border: 0, padding: 0 }}><legend>{tr('simulacros.bancos')}</legend>
           <div class="row wrap">{props.banks.map((b) => <button type="button" class={`btn small${sel.includes(b.path) ? ' primary' : ''}`} aria-pressed={sel.includes(b.path)} onClick={() => setSel(sel.includes(b.path) ? sel.filter((x) => x !== b.path) : [...sel, b.path])}>{b.bank.name}</button>)}</div>
         </fieldset>
@@ -345,7 +371,7 @@ function Runner() {
   const [shownAt, setShownAt] = useState(Date.now());
   const [confirmEnd, setConfirmEnd] = useState(false);
   useEffect(() => {
-    void readTextOr(app.vault, CURRENT, 'null').then((t) => setAt(JSON.parse(t || 'null') as Attempt | null));
+    void readTextOr(app.vault, CURRENT, 'null').then((t) => { const c = parseCurrent(t); setAt(c?.finishedAt ? null : c); }).catch(() => setAt(null));
     app.focus(true);
     return () => app.focus(false);
   }, []);
@@ -364,10 +390,23 @@ function Runner() {
     setAt(next);
     await app.vault.write(CURRENT, JSON.stringify(next));
   };
+  const finishing = useRef(false);
   const finish = async (a: Attempt) => {
+    if (finishing.current) return; // el tick del reloj y el botón no añaden dos veces el mismo intento
+    finishing.current = true;
     const done: Attempt = { ...a, finishedAt: Date.now(), elapsedMs: Math.min(Date.now(), a.endAt ?? Date.now()) - a.startedAt };
+    try {
     await appendLines(app.vault, ATTEMPTS, [JSON.stringify(done)]);
-    await app.vault.remove(CURRENT);
+    } catch (e) {
+      finishing.current = false; // si falló al añadir, se puede reintentar
+      app.toast(errMsg(e));
+      return;
+    }
+    // ya añadido: la guarda queda cerrada; un fallo al quitar el borrador se avisa una sola vez
+    try { await app.vault.remove(CURRENT); } catch (e) {
+      app.toast(errMsg(e));
+      try { await app.vault.write(CURRENT, JSON.stringify(done)); } catch { /* el aviso ya salió */ } // con finishedAt cuenta como terminado
+    }
     app.changed();
     simGo('resultado', done.id);
   };
@@ -491,11 +530,12 @@ function Results(props: { id: string }) {
     app.changed();
     app.toast(tr('simulacros.n_tarjetas_creadas_en_path', { n: failed.length, path: path }));
   };
-  const retry = async () => {
+  const rg = useReplaceGuard();
+  const retry = () => rg.guard(async () => {
     const at: Attempt = { ...a, id: Date.now().toString(36), qs: failed, answers: {}, checked: [], marked: [], startedAt: Date.now(), endAt: a.endAt && !a.real ? Date.now() + Math.max(5, failed.length * 1.5) * 60_000 : null, finishedAt: undefined, elapsedMs: undefined, perQ: {}, cur: 0, mode: a.mode === 'sim' && !a.real ? 'sim' : 'errors', real: undefined };
     await app.vault.write(CURRENT, JSON.stringify(at));
     simGo('hacer');
-  };
+  });
   const per = a.elapsedMs && qs.length ? Math.round(a.elapsedMs / 1000 / qs.length) : 0;
   return (
     <>
@@ -505,13 +545,14 @@ function Results(props: { id: string }) {
         <button type="button" class="btn" onClick={() => del.ask(a.id)}><Trash2 size={18} />{' '}{tr('simulacros.borrar_este_intento')}</button>
       </PageTitle>
       {del.sheet}
+      {rg.sheet}
       <Segmented label={tr('examen2.vista')} value={view} onChange={setView} options={[['sum', tr('examen2.vista_resumen')], ['dis', tr('examen2.vista_distractores')], ['cmp', tr('examen2.vista_comparar')]]} />
       {view === 'dis' && <DistractorPanel a={a} all={data} />}
       {view === 'cmp' && <ComparePanel a={a} all={data} />}
       {view === 'sum' && <>
       <div class="grid cards3">
         <section class="glass panel center stack-s"><div class="big">{Math.round(sc.pct * 100)}<small>%</small></div><p class="t2">{tr('simulacros.points_de_n_puntos', { points: sc.points, n: qs.length })}{' '}{sc.passed ? tr('simulacros.aprobado_2') : tr('simulacros.no_aprobado')} {tr('simulacros.umbral', { n: Math.round(a.pass * 100) })}</p></section>
-        <section class="glass panel stack-s"><div class="kv"><span class="k">{tr('simulacros.correctas')}</span><span class="v">{sc.correct}</span></div><div class="kv"><span class="k">{tr('simulacros.incorrectas')}</span><span class="v">{sc.wrong}</span></div><div class="kv"><span class="k">{tr('simulacros.en_blanco')}</span><span class="v">{sc.blank}</span></div><div class="kv"><span class="k">{tr('simulacros.tiempo_total')}</span><span class="v">{Math.round((a.elapsedMs ?? 0) / 60000)} min</span></div><div class="kv"><span class="k">{tr('simulacros.por_pregunta')}</span><span class="v">{per} s</span></div></section>
+        <section class="glass panel stack-s"><div class="kv"><span class="k">{tr('simulacros.correctas')}</span><span class="v">{sc.correct}</span></div><div class="kv"><span class="k">{tr('simulacros.incorrectas')}</span><span class="v">{sc.wrong}</span></div><div class="kv"><span class="k">{tr('simulacros.en_blanco')}</span><span class="v">{sc.blank}</span></div><div class="kv"><span class="k">{tr('simulacros.tiempo_total')}</span><span class="v">{Math.round((a.elapsedMs ?? 0) / 60000)} {tr('unit.min')}</span></div><div class="kv"><span class="k">{tr('simulacros.por_pregunta')}</span><span class="v">{per} {tr('unit.s')}</span></div></section>
         <section class="glass panel stack-s"><h3>{tr('simulacros.intentos_anteriores')}</h3>{prev.length ? prev.map((p) => { const s2 = score(p.qs.map((x) => x.q), p.answers, p.penalty, p.pass); return <div class="kv"><span class="k">{new Date(p.startedAt).toLocaleDateString(locale())}</span><span class="v">{Math.round(s2.pct * 100)} %</span></div>; }) : <p class="t2">{tr('simulacros.es_el_primero')}</p>}</section>
       </div>
       <section class="glass panel stack-s" style={{ marginTop: '16px' }}>
@@ -569,7 +610,9 @@ function ImportBank() {
   const upd = (i: number, patch: Partial<Question>) => setQs((arr) => arr!.map((q, k) => (k === i ? finalize({ ...q, ...patch }) : q)));
   const save = async () => {
     if (!qs) return;
-    const path = `exams-bank/${safeName(name || 'Banco')}.md`;
+    const base = safeName(name || 'Banco');
+    let path = `exams-bank/${base}.md`;
+    for (let i = 2; await app.vault.exists(path); i++) path = `exams-bank/${base} (${i}).md`; // no pisar un banco existente
     await app.vault.write(path, serializeBank({ name: name || tr('simulacros.banco'), minutes: clampMinutes(minutes), shuffle: true, questions: qs }));
     app.changed();
     app.toast(tr('simulacros.banco_guardado_las_dudosas_quedan_como'));

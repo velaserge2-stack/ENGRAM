@@ -111,11 +111,13 @@ export function Spaces(props: { route: string[] }) {
     if (props.route[0] === 'abrir' && props.route[1]) {
       const [path, frag] = routeFilePath(props.route).split('#');
       const type: PType = /\.pdf$/i.test(path!) ? 'pdf' : /\.docx$/i.test(path!) ? 'docx' : /\.(csv|tsv)$/i.test(path!) ? 'hoja' : /\.(png|jpe?g|webp|gif)$/i.test(path!) ? 'imagen' : 'nota';
-      const base = sp ?? spaces[0] ?? { id: 'general', name: 'General', emoji: '🗂️', mode: 'tiles' as const, panels: [], sizes: [], view: { x: 0, y: 0, k: 1 } };
+      const base = sp ?? spaces[0] ?? { id: 'general', name: tr('spaces.general'), emoji: '🗂️', mode: 'tiles' as const, panels: [], sizes: [], view: { x: 0, y: 0, k: 1 } };
       const at = base.mode === 'canvas' ? place(base, 640, 560, live.focus) : { x: 40, y: 40, w: 640, h: 560 };
       const panel: Panel = { id: uid(), type, arg: frag ? `${path}#${frag}` : path!, ...at, z: base.panels.length + 1 };
       live.reveal = panel.id;
-      const panels = base.mode === 'canvas' ? [...base.panels, panel] : [...base.panels.slice(-2), panel];
+      // mosaico: caben 3; los demás visibles pasan a la bandeja (como en Dock.add), los minimizados se conservan
+      const keep = new Set(visible(base).slice(-2).map((x) => x.id));
+      const panels = base.mode === 'canvas' ? [...base.panels, panel] : [...base.panels.map((x) => (!x.min && !keep.has(x.id) && MINIMIZABLE.includes(x.type) ? { ...x, min: true } : x)).filter((x) => x.min || keep.has(x.id)), panel];
       const s = { ...base, panels, sizes: initialSizes(panels) };
       save(s);
       location.replace(href('espacios', s.id));
@@ -145,7 +147,7 @@ export function Spaces(props: { route: string[] }) {
               {!ph && <Segmented label={tr('deck.modo')} value={sp.mode} onChange={(m) => save({ ...sp, mode: m })} options={[['tiles', tr('spaces.mosaico')], ['canvas', tr('spaces.lienzo')]]} />}
               <button type="button" class="btn small" disabled={!visible(sp).length} onClick={() => minimizeAll(sp, save)}>{tr('spaces.minimizar_todos')}</button>
               <button type="button" class="btn small" disabled={!sp.panels.some((x) => x.min)} onClick={() => restoreAll(sp, save)}>{tr('spaces.restaurar_todos')}</button>
-              <button type="button" class="btn small" onClick={async () => { if (!confirm(tr('spaces.confirm_eliminar', { name: sp.name }))) return; await app.vault.remove(`${DIR}/${sp.id}.json`); app.changed(); go('espacios'); }}>{tr('calendar.eliminar')}</button>
+              <button type="button" class="btn small" onClick={async () => { if (!confirm(tr('spaces.confirm_eliminar', { name: sp.name }))) return; clearTimeout(saveT.current.get(sp.id)); saveT.current.delete(sp.id); await app.vault.remove(`${DIR}/${sp.id}.json`); app.changed(); go('espacios'); }}>{tr('calendar.eliminar')}</button>
             </div>
             {sp.mode === 'tiles' || ph ? <Tiles sp={sp} save={save} ph={ph} /> : <CanvasView sp={sp} save={save} />}
             <Dock sp={sp} save={save} ph={ph} />
@@ -250,7 +252,7 @@ function restoreAll(sp: Space, save: (s: Space) => void) {
   const order = [...new Set([...(sp.tray ?? []), ...sp.panels.filter((x) => x.min).map((x) => x.id)])].filter((id) => sp.panels.some((x) => x.id === id && x.min));
   if (!order.length) return;
   const room = sp.mode === 'tiles' ? Math.max(0, 3 - visible(sp).length) : order.length;
-  const back = new Set(order.slice(-room));
+  const back = new Set(room ? order.slice(-room) : []); // slice(-0) devolvería todos
   back.forEach((id) => restored.add(id));
   const next = { ...sp, panels: sp.panels.map((x) => (back.has(x.id) ? { ...x, min: false } : x)), tray: order.filter((id) => !back.has(id)) };
   save({ ...next, sizes: initialSizes(visible(next).slice(0, 3)) });
@@ -259,7 +261,10 @@ function restoreAll(sp: Space, save: (s: Space) => void) {
 /** Lee el simulacro en curso (para el cuadrito: tiempo restante). */
 function useSimLeft(active: boolean): string | null {
   const app = useApp();
-  const { data: cur } = useAsync(async () => (active ? (JSON.parse((await readTextOr(app.vault, SIM_CURRENT, 'null')) || 'null') as { endAt: number | null; finishedAt?: number } | null) : null), [app.version, app.notesVersion, active]);
+  const { data: cur } = useAsync(async () => {
+    if (!active) return null;
+    try { return JSON.parse((await readTextOr(app.vault, SIM_CURRENT, 'null')) || 'null') as { endAt: number | null; finishedAt?: number } | null; } catch { return null; } // archivo dañado: sin cuadrito
+  }, [app.version, app.notesVersion, active]);
   const [now, setNow] = useState(Date.now());
   const running = !!cur?.endAt && !cur.finishedAt && cur.endAt > now;
   useEffect(() => {
@@ -590,7 +595,7 @@ function CanvasView(p: { sp: Space; save: (s: Space) => void }) {
   };
   return (
     <div ref={wrap} class="canvas-wrap glass flat"
-      onPointerDown={(e) => { if ((e.target as HTMLElement).closest('.win, .minimap, .minimap-toggle')) return; try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* puntero ya liberado */ } pts.current.set(e.pointerId, { x: e.clientX, y: e.clientY }); }}
+      onPointerDown={(e) => { if ((e.target as HTMLElement).closest('.win, .minimap, .minimap-toggle, .canvas-tools')) return; try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* puntero ya liberado */ } pts.current.set(e.pointerId, { x: e.clientX, y: e.clientY }); }}
       onPointerMove={(e) => {
         const m = pts.current;
         if (!m.has(e.pointerId)) return;
@@ -611,7 +616,7 @@ function CanvasView(p: { sp: Space; save: (s: Space) => void }) {
       <div ref={plane} class="canvas-plane" style={{ transform: `translate(${v.x}px, ${v.y}px) scale(${v.k})` }}>
         {visible(p.sp).map((pn) => <Window key={pn.id} panel={pn} api={api} free asleep={!awake.has(pn.id)} lite={lite} focused={focus === pn.id} />)}
       </div>
-      <div class="row" style={{ position: 'absolute', left: '12px', bottom: '12px' }}>
+      <div class="row canvas-tools" style={{ position: 'absolute', left: '12px', bottom: '12px' }}>
         <button type="button" class="btn small glass" onClick={fit}><Scan size={16} />{' '}{tr('spaces.ajustar_al_contenido')}</button>
         <span ref={chip} class="chip">{Math.round(v.k * 100)} %</span>
       </div>
@@ -709,7 +714,11 @@ function FilePicker(p: { exts: string[]; dir: string; onPick: (path: string) => 
         const f = (e.target as HTMLInputElement).files?.[0];
         if (!f) return;
         if (/\.(png|jpe?g|webp|heic)$/i.test(f.name)) return p.onPick(`media/${await saveImage(app.vault, f, f.name)}`);
-        const path = `${p.dir}/${f.name.replace(/[\\/]/g, '_')}`;
+        const safe = f.name.replace(/[\\/]/g, '_');
+        const dot = safe.lastIndexOf('.');
+        const [stem, ext] = dot > 0 ? [safe.slice(0, dot), safe.slice(dot)] : [safe, ''];
+        let path = `${p.dir}/${safe}`;
+        for (let n = 2; await app.vault.exists(path); n++) path = `${p.dir}/${stem} (${n})${ext}`; // no pisar un archivo existente
         await app.vault.write(path, new Uint8Array(await f.arrayBuffer()));
         app.changed();
         p.onPick(path);

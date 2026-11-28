@@ -92,6 +92,13 @@ export function TooltipLayer() {
   // un toque suelto (sin pulsación larga) no debe dejar el clic «tragado»
   useEffect(() => { if (!cur) swallow.current = false; }, [cur]);
 
+  // si el elemento se desmonta con el puntero encima, el tooltip no se queda
+  useEffect(() => {
+    if (!cur) return;
+    const id = setInterval(() => { if (!cur.el.isConnected) setCur(null); }, 300);
+    return () => clearInterval(id);
+  }, [cur]);
+
   useLayoutEffect(() => {
     if (!cur || !box.current) return setPos(null);
     if (!cur.el.isConnected) return setCur(null);

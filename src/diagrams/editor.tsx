@@ -8,7 +8,7 @@ import type { ComponentType } from 'preact';
 import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Download, FileText, LayoutGrid, ListPlus, Eye, Redo2, Undo2 } from 'lucide-preact';
 import { DiagramCanvas, type CanvasControl, type DiagramSelection } from './canvas';
-import { layoutLayered, layoutTree } from './layout';
+import { layoutLayered, layoutTree, type SizeMap } from './layout';
 import { parseDiagram, readBackdrop } from './parse';
 import { History } from './history';
 import { blockPageZoom, fillHeight } from './gestures';
@@ -36,7 +36,8 @@ export interface EditorProps {
 /** «Ordenar»: acomodo automático sin posiciones fijadas, escrito como `move` por nodo. */
 export function orderEdits(doc: DiagramDoc): Edit[] {
   const bare: DiagramDoc = { ...doc, nodes: doc.nodes.map((n) => { const c = { ...n }; delete c.x; delete c.y; return c; }) };
-  const L = doc.kind === 'mapa' ? layoutTree(bare) : layoutLayered(bare, 'TB');
+  const sizes: SizeMap = new Map([...measureDoc(bare)].map(([id, m]) => [id, { w: m.w, h: m.h }])); // medidas reales, como la pantalla
+  const L = doc.kind === 'mapa' ? layoutTree(bare, 'horizontal', sizes) : layoutLayered(bare, 'TB', sizes);
   const out: Edit[] = [];
   for (const n of doc.nodes) {
     const b = L.pos.get(n.id);

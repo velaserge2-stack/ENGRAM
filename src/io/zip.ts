@@ -118,15 +118,21 @@ export async function zipVault(vault: VaultAdapter, appVersion: string, now = ne
   };
   let next = read(0);
   let done = 0;
-  for (let b = 0; b < batches.length && !fail; b++) {
-    const datas = await next!;
-    next = read(b + 1);
-    for (let k = 0; k < datas.length; k++) {
-      add(stats[batches[b]![k]!]!.path, datas[k]!, ALREADY_COMPRESSED.test(stats[batches[b]![k]!]!.path));
-      onProgress?.(++done, stats.length);
+  try {
+    for (let b = 0; b < batches.length && !fail; b++) {
+      const datas = await next!;
+      next = read(b + 1);
+      for (let k = 0; k < datas.length; k++) {
+        add(stats[batches[b]![k]!]!.path, datas[k]!, ALREADY_COMPRESSED.test(stats[batches[b]![k]!]!.path));
+        onProgress?.(++done, stats.length);
+      }
     }
+  } catch (e) {
+    z.terminate(); // no se llama a end(): se sueltan los workers de deflate
+    throw e;
+  } finally {
+    await next?.catch(() => {}); // si se cortó por un error, la lectura pendiente no queda sin atender
   }
-  await next?.catch(() => {}); // si se cortó por un error, la lectura pendiente no queda sin atender
   z.end();
   await ended;
   if (fail) throw fail;
@@ -180,6 +186,7 @@ export async function parseZip(bytes: Uint8Array, limits: Limits = LIMITS): Prom
 
   let manifest: Manifest | null = null;
   const files: VaultFile[] = [];
+  const seenPaths = new Set<string>();
   for (const [name, data] of Object.entries(unzipped)) {
     let path: string;
     try {
@@ -189,6 +196,8 @@ export async function parseZip(bytes: Uint8Array, limits: Limits = LIMITS): Prom
       continue;
     }
     if (!path) continue;
+    if (seenPaths.has(path)) warnings.push(t('zip.name_ruta_repetida_gana_la_ultima', { name: name }));
+    seenPaths.add(path);
     if (path.split('/').length > limits.maxDepth) {
       warnings.push(t('zip.name_demasiado_profundo_omitido', { name: name }));
       continue;
@@ -218,7 +227,7 @@ export async function parseZip(bytes: Uint8Array, limits: Limits = LIMITS): Prom
   }
   // diario, temporales y cachés nunca se importan (el arranque de SafeVault los ejecutaría)
   for (let i = files.length - 1; i >= 0; i--) if (!isExportable(files[i]!.path)) files.splice(i, 1);
-  if (manifest && manifest.counts.files !== files.length) {
+  if (manifest && manifest.counts?.files !== undefined && manifest.counts.files !== files.length) {
     warnings.push(t('zip.el_manifiesto_indica_files_archivos_y', { files: manifest.counts.files, n: files.length }));
   }
   return { manifest, files, warnings };

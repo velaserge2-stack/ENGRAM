@@ -190,7 +190,7 @@ export function renderInline(text: string): string {
 
 /** Cloze: oculta el número `n` (con pista) y muestra el resto; `reveal` lo resalta. */
 function clozeText(text: string, n: number, reveal: boolean): string {
-  return text.replace(/\{\{c(\d+)::(.*?)(?:::(.*?))?\}\}/g, (_, num: string, ans: string, hint?: string) => {
+  return text.replace(/\{\{c(\d+)::((?:(?!\{\{)[\s\S])*?)(?:::((?:(?!\{\{)[\s\S])*?))?\}\}/g, (_, num: string, ans: string, hint?: string) => {
     if (Number(num) !== n && n !== -1) return ans;
     return reveal ? `⟦c⟧${ans}⟦/c⟧` : `⟦h⟧${hint ? hint : '…'}⟦/h⟧`;
   });
@@ -198,15 +198,17 @@ function clozeText(text: string, n: number, reveal: boolean): string {
 
 export function renderCloze(text: string, n: number, reveal: boolean): string {
   const html = renderMarkdown(clozeText(text, n, reveal));
-  return html
-    .replace(/⟦c⟧/g, '<span class="cloze">').replace(/⟦\/c⟧/g, '</span>')
-    .replace(/⟦h⟧/g, '<span class="cloze hidden">[').replace(/⟦\/h⟧/g, ']</span>');
+  // los marcadores se sustituyen solo en texto: dentro de una etiqueta (alt, title…) se quitan, sin abrir atributos
+  return html.replace(/<(?:[^>"]|"[^"]*")*>|⟦(\/?)([ch])⟧/g, (m: string, close?: string, k?: string) => {
+    if (!k) return m.replace(/⟦\/?[ch]⟧/g, '');
+    return k === 'c' ? (close ? '</span>' : '<span class="cloze">') : close ? ']</span>' : '<span class="cloze hidden">[';
+  });
 }
 
 /** Texto plano (para voz, búsqueda y comparar). */
 export function plainText(text: string): string {
   return text
-    .replace(/\{\{c\d+::(.*?)(?:::.*?)?\}\}/g, '$1')
+    .replace(/\{\{c\d+::((?:(?!\{\{)[\s\S])*?)(?:::(?:(?!\{\{)[\s\S])*?)?\}\}/g, '$1')
     .replace(/\[([^\]]+)\]\{(?:\.[a-z]+\s*)+\}/g, '$1')
     .replace(/\+\+(\S[^+\n]*?)\+\+/g, '$1')
     .replace(/\s*\{\.(centro|der|justificado)\}\s*$/gm, '')

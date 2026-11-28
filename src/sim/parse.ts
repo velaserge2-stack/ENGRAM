@@ -66,7 +66,16 @@ const CASE_RE = /^\s*Caso\s*::?\s*(.*)$/i;
 const KEY_RE = /^\s*Clave\s*:\s*(.+)$/i;
 
 function letters(s: string): string[] {
-  return [...new Set((s.toUpperCase().match(/\b[A-F]\b/g) ?? []))];
+  // sin paréntesis explicativos; mayúsculas aisladas, o solo letras sueltas («a, c» / «a y c») si todo va en minúscula
+  const t = s.replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').trim();
+  // la letra inicial solo vale si lo que sigue no es otra lista de letras («a - c», «A. y C.»)
+  const lead = /^\s*(?:la\s+)?([a-f])\s*[).\-](?!(?:\s|y\b|[a-f]\b|[,;.&+/)-])+$)/i.exec(t)?.[1];
+  if (lead) return [lead.toUpperCase()];
+  const up = t.match(/\b[A-F]\b/g);
+  if (up) return [...new Set(up)];
+  if (/^[a-f](?:[\s,;&+/-]+(?:y\s+)?[a-f])*\.?$/i.test(t)) return [...new Set(t.toUpperCase().match(/\b[A-F]\b/g) ?? [])];
+  const first = /^\s*(?:la\s+)?([a-f])\b/i.exec(t)?.[1];
+  return first ? [first.toUpperCase()] : [];
 }
 
 export function finalize(q: Omit<Question, 'id' | 'problems'> & { problems?: string[] }): Question {

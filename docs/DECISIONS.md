@@ -958,3 +958,7 @@ Plan y estados en `docs/diagramas/PLAN-22.md` y `docs/diagramas/estado-p22-*.md`
 ## Voz del chat (rama `voz-chat`)
 - `SpeechRecognition` no es fiable en iOS: WebKit 225298 (no disponible en web apps añadidas a la pantalla de inicio), falla en silencio con `continuous`, y solo arranca con un gesto real (`pointerup`/clic; `pointerdown` no cuenta). Decisión: `dictationMode` elige `system` (campo enfocado + dictado del teclado, sin red ni permisos) en iOS/iPadOS standalone o sin API, y `speech` solo en pestaña con la API; si no llega resultado en ~6 s o hay error, se cae a `system`.
 - «Leer»: `speak()` síncrono en el toque; sin voz local del idioma se habla con `lang` y SIN `utterance.voice` (voz del sistema, igual que las tarjetas de estudio); nunca se elige explícitamente una voz remota (privacidad). La lista de voces carga tarde en iOS: se reevalúa por trozo.
+
+## Revisión de la auditoría (decisiones aceptadas)
+- Aceptado (revisión): quitar `#pN` de la fuente de una tarjeta al borrar un párrafo no se revierte al deshacer en la nota (el mazo ya perdió `#p2`); la cobertura vuelve a emparejar por contenido (`src/notes/sources.ts`).
+- Aceptado (revisión): al mover una nota con «Reemplazar», el historial de la reemplazada queda en `.app/history/<destino>/` y se mezcla con el de la movida (apartarlo a la papelera se revirtió: ni restaurar ni purgar conocen esa ruta).
