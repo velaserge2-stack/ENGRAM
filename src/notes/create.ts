@@ -2,7 +2,9 @@
 import { type Frontmatter, parseFrontmatter, stringifyFrontmatter } from '../lib/frontmatter';
 import type { VaultAdapter } from '../vault/types';
 import { type DiagramKind, newDiagramNote } from './diagramtype';
-import { newNoteText, notePath } from './model';
+import { batch } from '../vault/safe';
+import { walk } from '../vault/util';
+import { FOLDER_MARK, listFolders, listNotes, newNoteText, notePath, reservedFolderName, safeSegment } from './model';
 
 export interface NewNote {
   materia: string;
@@ -43,4 +45,26 @@ export async function createNote(vault: VaultAdapter, n: NewNote, now = new Date
   const { path, text } = await planNote((p) => vault.exists(p), n, now);
   await vault.write(path, text);
   return path;
+}
+
+/** Crea una carpeta (materia o, con `tema`, subcarpeta) sin notas: un `.carpeta` vacío. Errores: `vacio`, `reservado`, `existe`. */
+export async function createFolder(vault: VaultAdapter, materia: string, tema = ''): Promise<string> {
+  const m = safeSegment(materia), tm = safeSegment(tema);
+  if (!m || (tema.trim() && !tm)) throw new Error('vacio');
+  if (reservedFolderName(m) || reservedFolderName(tm)) throw new Error('reservado');
+  const key = (m + (tm ? `/${tm}` : '')).toLowerCase();
+  const have = [...(await listFolders(vault)), ...(await listNotes(vault)).filter((n) => n.structured).map((n) => (n.tema ? `${n.materia}/${n.tema}` : n.materia))];
+  if (have.some((f) => f.toLowerCase() === key || (!tm && f.toLowerCase().startsWith(key + '/')))) throw new Error('existe');
+  const path = `notes/${m}${tm ? `/${tm}` : ''}`;
+  await vault.write(`${path}/${FOLDER_MARK}`, '');
+  return path;
+}
+
+/** Borra una carpeta que solo tiene marcadores (nunca notas: si hay otro archivo, falla sin tocar nada). */
+export async function removeEmptyFolder(vault: VaultAdapter, folder: string): Promise<void> {
+  const dir = `notes/${folder}`;
+  const files = await walk(vault, dir);
+  if (files.some((f) => !f.path.endsWith(`/${FOLDER_MARK}`))) throw new Error('no vacia');
+  await batch(vault, async (tx) => { for (const f of files) await tx.remove(f.path); });
+  for (const d of [...new Set(files.map((f) => f.path.slice(0, f.path.lastIndexOf('/'))))].sort((a, b) => b.length - a.length)) await vault.remove(d).catch(() => {});
 }

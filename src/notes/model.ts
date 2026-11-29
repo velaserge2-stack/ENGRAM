@@ -9,10 +9,13 @@ import { t } from '../i18n';
 import { levenshtein, normalizeAnswer, parseDeck } from '../cards/parse';
 import { parseFrontmatter, stringifyFrontmatter, type Frontmatter } from '../lib/frontmatter';
 import { basename, dirname } from '../vault/paths';
+import { batch } from '../vault/safe';
 import type { VaultAdapter } from '../vault/types';
 import { readTextOr, walk } from '../vault/util';
 
 export const DAILY = 'Diario';
+/** Archivo vacío que mantiene viva una carpeta sin notas: `notes/<Materia>[/<Tema>]/.carpeta`. */
+export const FOLDER_MARK = '.carpeta';
 const HISTORY = '.app/history';
 const TRASH = '.app/trash';
 
@@ -59,14 +62,36 @@ export async function listNotes(vault: VaultAdapter): Promise<NoteMeta[]> {
   return (await walk(vault, 'notes')).filter((f) => f.path.endsWith('.md')).map((f) => noteMeta(f.path));
 }
 
+/** Carpetas vacías (materia `M` o tema `M/T`) a partir de los archivos de `notes/`. */
+export function foldersFrom(files: { path: string }[]): string[] {
+  const m = `/${FOLDER_MARK}`;
+  return files.filter((f) => f.path.startsWith('notes/') && f.path.endsWith(m)).map((f) => f.path.slice(6, -m.length)).filter(Boolean).sort((a, b) => a.localeCompare(b, 'es'));
+}
+
+export async function listFolders(vault: VaultAdapter): Promise<string[]> {
+  return foldersFrom(await walk(vault, 'notes'));
+}
+
+/** Nombres que no se pueden usar para una carpeta: el Diario y las etiquetas «Sin clasificar»/«Sin tema». */
+export function reservedFolderName(name: string): boolean {
+  const n = name.trim().toLowerCase();
+  return [DAILY, t('notes.sin_clasificar'), t('notes.sin_tema'), 'Sin clasificar', 'Sin tema'].some((r) => r.toLowerCase() === n);
+}
+
 export interface Tree {
   materia: string;
   temas: { tema: string; notes: NoteMeta[] }[];
 }
 
-export function buildTree(notes: NoteMeta[], extraMaterias: string[] = []): { tree: Tree[]; loose: NoteMeta[]; daily: NoteMeta[] } {
+/** `extra`: carpetas sin notas, `Materia` o `Materia/Tema` (de `listFolders`). */
+export function buildTree(notes: NoteMeta[], extra: string[] = []): { tree: Tree[]; loose: NoteMeta[]; daily: NoteMeta[] } {
   const m = new Map<string, Map<string, NoteMeta[]>>();
-  for (const x of extraMaterias) m.set(x, new Map());
+  for (const x of extra) {
+    const [mat, tem] = x.split('/');
+    if (!mat || mat === DAILY) continue;
+    const tm = m.get(mat) ?? m.set(mat, new Map()).get(mat)!;
+    if (tem && !tm.has(tem)) tm.set(tem, []);
+  }
   const loose: NoteMeta[] = [];
   const daily: NoteMeta[] = [];
   for (const n of notes) {
@@ -193,6 +218,16 @@ export async function trash(vault: VaultAdapter, path: string, now = Date.now())
   return to;
 }
 
+/** Varias notas a la papelera, todo o nada: si alguna no existe no se mueve ninguna (y el lote lo deshace si falla a medias). */
+export async function trashMany(vault: VaultAdapter, paths: string[], now = Date.now()): Promise<{ stored: string; path: string }[]> {
+  for (const p of paths) if (!(await vault.exists(p))) throw new Error(`No existe: ${p}`);
+  return batch(vault, async (tx) => {
+    const out: { stored: string; path: string }[] = [];
+    for (const path of paths) out.push({ stored: await trash(tx, path, now), path });
+    return out;
+  });
+}
+
 export async function trashList(vault: VaultAdapter): Promise<{ ts: number; path: string; stored: string }[]> {
   const out: { ts: number; path: string; stored: string }[] = [];
   for (const f of await walk(vault, TRASH)) {
@@ -210,6 +245,16 @@ export async function purge(vault: VaultAdapter, stored: string): Promise<void> 
     if ((await vault.list(d).catch(() => [])).length) break;
     await vault.remove(d).catch(() => {});
   }
+}
+
+/** Vacía la papelera: intenta todas y, si alguna falla, relanza al final con cuántas. */
+export async function purgeAll(vault: VaultAdapter): Promise<number> {
+  const all = await trashList(vault);
+  let failed = 0;
+  let last: unknown;
+  for (const e of all) await purge(vault, e.stored).catch((err) => { failed++; last = err; });
+  if (failed) throw new Error(`${failed}/${all.length}: ${last instanceof Error ? last.message : String(last)}`);
+  return all.length;
 }
 
 export async function restore(vault: VaultAdapter, stored: string, path: string): Promise<string> {

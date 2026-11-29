@@ -2818,5 +2818,19 @@
  "examedit.tema_ejemplo": "Cardiología/IAM",
  "stats.eficiencia_vs": "{a} s frente a {b} s",
  "spaces.general": "General",
- "diag.tope_nodos": "Se alcanzó el máximo de nodos del diagrama: no se puede añadir otro."
+ "diag.tope_nodos": "Se alcanzó el máximo de nodos del diagrama: no se puede añadir otro.",
+ "notes.borrar_n": "Borrar ({n})",
+ "notes.confirm_borrar_n": "¿Enviar {n} nota(s) a la papelera? Podrás restaurarlas desde la papelera.",
+ "notes.a_papelera.one": "{n} nota a la papelera",
+ "notes.a_papelera.other": "{n} notas a la papelera",
+ "notes.vaciar_papelera": "Vaciar papelera",
+ "notes.confirm_vaciar": "¿Eliminar definitivamente {n} nota(s) de la papelera? No se puede deshacer.",
+ "notemove.raiz": "Sin carpeta (raíz)",
+ "notes.nueva_carpeta": "Nueva carpeta",
+ "notes.nueva_subcarpeta": "Nueva subcarpeta",
+ "notes.nombre_carpeta": "Nombre de la carpeta",
+ "notes.carpeta_existe": "Ya existe una carpeta con ese nombre.",
+ "notes.carpeta_reservada": "Ese nombre está reservado.",
+ "notes.borrar_carpeta": "Borrar carpeta vacía",
+ "notes.carpeta_creada": "Carpeta creada"
 }

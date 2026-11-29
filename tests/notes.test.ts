@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildPrompt, buildTree, classNoteFromPlaud, coverage, fillTemplate, glossarySuggestions, noteMeta, outline, parseAiResponse, plaudGroupKey, plaudKind, replaceAll, restore, snapshot, srtToText, suggestPlace, trash, trashList, unlinkedMentions, versions, wikilinks } from '../src/notes/model';
+import { buildPrompt, buildTree, classNoteFromPlaud, coverage, fillTemplate, glossarySuggestions, noteMeta, outline, parseAiResponse, plaudGroupKey, plaudKind, replaceAll, restore, snapshot, srtToText, suggestPlace, trash, trashList, trashMany, unlinkedMentions, versions, wikilinks } from '../src/notes/model';
 import { parseFrontmatter } from '../src/lib/frontmatter';
 import { MemoryBackend } from '../src/vault/memory';
 import { readText } from '../src/vault/util';
@@ -36,6 +36,24 @@ describe('historial y papelera', () => {
     expect((await trashList(v))[0]).toMatchObject({ ts: 5, path: 'notes/a.md' });
     expect(await restore(v, stored, 'notes/a.md')).toBe('notes/a.md');
     expect(await readText(v, 'notes/a.md')).toBe('uno');
+  });
+});
+
+describe('varias notas a la papelera', () => {
+  it('todas de una vez y restaurables; todo o nada si una no existe', async () => {
+    const { SafeVault } = await import('../src/vault/safe');
+    const v = new SafeVault(new MemoryBackend());
+    await v.write('notes/a.md', 'A');
+    await v.write('notes/X/b.md', 'B');
+    await expect(trashMany(v, ['notes/a.md', 'notes/nada.md'], 7)).rejects.toThrow();
+    expect(await v.exists('notes/a.md')).toBe(true);
+    const done = await trashMany(v, ['notes/a.md', 'notes/X/b.md'], 7);
+    expect(await v.exists('notes/a.md')).toBe(false);
+    expect(await v.exists('notes/X/b.md')).toBe(false);
+    expect((await trashList(v)).length).toBe(2);
+    for (const d of done) await restore(v, d.stored, d.path);
+    expect(await readText(v, 'notes/X/b.md')).toBe('B');
+    expect(await readText(v, 'notes/a.md')).toBe('A');
   });
 });
 

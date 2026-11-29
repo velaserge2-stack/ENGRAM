@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { purge, trash, trashList } from '../src/notes/model';
+import { purge, purgeAll, trash, trashList } from '../src/notes/model';
 import { MemoryBackend } from '../src/vault/memory';
 
 describe('papelera de notas: eliminar definitivamente', () => {
@@ -22,5 +22,17 @@ describe('papelera de notas: eliminar definitivamente', () => {
     await v.write('notes/A.md', new TextEncoder().encode('a'));
     await expect(purge(v, 'notes/A.md')).rejects.toThrow();
     expect(await v.exists('notes/A.md')).toBe(true);
+  });
+
+  it('vaciar la papelera: no queda ningún archivo ni carpeta', async () => {
+    const v = new MemoryBackend();
+    await v.write('notes/Cardio/A.md', new TextEncoder().encode('a'));
+    await v.write('notes/B.md', new TextEncoder().encode('b'));
+    await trash(v, 'notes/Cardio/A.md', 1000);
+    await trash(v, 'notes/B.md', 2000);
+    expect(await purgeAll(v)).toBe(2);
+    expect(await trashList(v)).toEqual([]);
+    expect(await v.exists('.app/trash/1000')).toBe(false);
+    expect(await v.exists('.app/trash/2000')).toBe(false);
   });
 });
