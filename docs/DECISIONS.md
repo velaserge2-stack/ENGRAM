@@ -962,3 +962,6 @@ Plan y estados en `docs/diagramas/PLAN-22.md` y `docs/diagramas/estado-p22-*.md`
 ## Revisión de la auditoría (decisiones aceptadas)
 - Aceptado (revisión): quitar `#pN` de la fuente de una tarjeta al borrar un párrafo no se revierte al deshacer en la nota (el mazo ya perdió `#p2`); la cobertura vuelve a emparejar por contenido (`src/notes/sources.ts`).
 - Aceptado (revisión): al mover una nota con «Reemplazar», el historial de la reemplazada queda en `.app/history/<destino>/` y se mezcla con el de la movida (apartarlo a la papelera se revirtió: ni restaurar ni purgar conocen esa ruta).
+- Hermanas en aprendizaje: `nextCard` no las filtra (aprendizaje vencido y learn-ahead tienen prioridad, como Anki); solo repaso y nuevas omiten hermanas.
+
+- Huella del PDF (`fingerprint()`, anotaciones): heurística (tamaño + primeros 256 KB + últimos 64 KB); no detecta cambios solo en el centro. No se cambia: invalidaría las anotaciones ya guardadas (`samePdf`).

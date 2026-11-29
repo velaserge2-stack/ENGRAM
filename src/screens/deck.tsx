@@ -263,7 +263,9 @@ function CsvImport(props: { onClose: () => void; onAdd: (blocks: string[]) => Pr
           const bytes = new Uint8Array(await f.arrayBuffer());
           let text: string;
           try { text = decodeText(bytes, true); } catch { text = new TextDecoder('windows-1252').decode(bytes); }
-          const r = parseCSV(text);
+          const bad: { unterminated?: number } = {};
+          const r = parseCSV(text, bad);
+          if (bad.unterminated) return app.toast(tr('deck.csv_comilla_sin_cerrar', { n: bad.unterminated }));
           setRows(r);
           setM(guessMapping(r));
         }} />

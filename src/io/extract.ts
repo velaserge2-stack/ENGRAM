@@ -19,14 +19,14 @@ export interface PdfText {
   pages: { lines: { text: string; size: number }[] }[];
 }
 
-/** Texto por página, agrupado en líneas por coordenada Y (con tamaño de fuente para detectar títulos). */
-export async function pdfText(bytes: Uint8Array, maxPages = Infinity): Promise<PdfText> {
+/** Texto de las páginas `from`..`to` (inclusive, desde 1; `pages[i]` es la página `from + i`), en líneas por coordenada Y (con tamaño de fuente para detectar títulos). */
+export async function pdfText(bytes: Uint8Array, from = 1, to = Infinity): Promise<PdfText> {
   const lib = await pdfjs();
   const task = lib.getDocument({ data: bytes.slice() });
   const pages: PdfText['pages'] = [];
   try {
     const doc = await task.promise;
-    for (let i = 1; i <= Math.min(doc.numPages, maxPages); i++) {
+    for (let i = Math.max(1, from); i <= Math.min(doc.numPages, to); i++) {
       const page = await doc.getPage(i);
       const tc = await page.getTextContent();
       const rows = new Map<number, { x: number; s: string; size: number }[]>();

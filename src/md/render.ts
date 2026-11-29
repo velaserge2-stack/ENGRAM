@@ -7,6 +7,7 @@ import DOMPurify from 'dompurify';
 import MarkdownIt from 'markdown-it';
 import type { StateCore, StateInline } from 'markdown-it';
 import { IMG_EXT, parseEmbed } from './embed';
+import { replaceNotAfter } from '../lib/nolookbehind';
 
 type MD = InstanceType<typeof MarkdownIt>;
 
@@ -207,7 +208,7 @@ export function renderCloze(text: string, n: number, reveal: boolean): string {
 
 /** Texto plano (para voz, búsqueda y comparar). */
 export function plainText(text: string): string {
-  return text
+  const t = text
     .replace(/\{\{c\d+::((?:(?!\{\{)[\s\S])*?)(?:::(?:(?!\{\{)[\s\S])*?)?\}\}/g, '$1')
     .replace(/\[([^\]]+)\]\{(?:\.[a-z]+\s*)+\}/g, '$1')
     .replace(/\+\+(\S[^+\n]*?)\+\+/g, '$1')
@@ -216,7 +217,8 @@ export function plainText(text: string): string {
     .replace(/^[ \t]*(?:#{1,6}|>+|\*)[ \t]+/gm, '')
     .replace(/(\*{1,3})(\S(?:[^*\n]*\S)?)\1/g, '$2')
     .replace(/==(\S[^=\n]*?)==/g, '$1')
-    .replace(/(?<![\p{L}\p{N}_])_+(\S[^_\n]*?)_+(?![\p{L}\p{N}_])/gu, '$1')
+    ;
+  return replaceNotAfter(t, /_+(\S[^_\n]*?)_+(?![\p{L}\p{N}_])/gu, /[\p{L}\p{N}_]/u, (m) => m[1]!)
     .replace(/`/g, '')
     .replace(/\s+/g, ' ')
     .trim();

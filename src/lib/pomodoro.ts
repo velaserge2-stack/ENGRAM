@@ -98,12 +98,15 @@ export function fmt(ms: number): string {
   return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
 }
 
+/** ts finito entre 2000 y 2200 (ms): un `1e400` (Infinity) o un valor absurdo descarta solo su línea. */
+export const okTs = (n: unknown): n is number => typeof n === 'number' && n >= Date.UTC(2000, 0, 1) && n < Date.UTC(2200, 0, 1);
+
 export function parseSessions(text: string): PomoSession[] {
   const out: PomoSession[] = [];
   for (const l of text.split('\n')) {
     try {
       const s = JSON.parse(l) as PomoSession;
-      if (typeof s.ts === 'number' && typeof s.minutes === 'number') out.push(s);
+      if (okTs(s.ts) && Number.isFinite(s.minutes) && s.minutes >= 0 && s.minutes < 1e5) out.push(s);
     } catch {
       /* línea vacía o dañada */
     }

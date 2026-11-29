@@ -6,6 +6,8 @@
  * Solo se tocan las líneas de tareas; lo demás (títulos, notas, frontmatter) queda igual. La fecha usa
  * la misma sintaxis que el plan de Notas Pro (`📅 AAAA-MM-DD`) para que interoperen.
  */
+import { fenceStep } from '../notes/fence';
+
 export const TASKS_PATH = 'notes/Tareas.md';
 
 export interface Task {
@@ -25,9 +27,11 @@ const DUE = /\s*📅\s*(\d{4}-\d{2}-\d{2})\s*$/;
 
 export function parseTasks(text: string): Task[] {
   const out: Task[] = [];
-  let fence = false; // las líneas `- [ ]` dentro de un bloque de código no son tareas
+  let fence = ''; // las líneas `- [ ]` dentro de un bloque de código no son tareas
   text.split(/\r?\n/).forEach((l, line) => {
-    if (/^\s*(```|~~~)/.test(l)) { fence = !fence; return; }
+    const f = fenceStep(fence, l, true); // sangría libre: el fence puede ir dentro de un ítem
+    fence = f.fence;
+    if (f.isFence) return;
     if (fence) return;
     const m = RE.exec(line ? l : l.replace(/^\uFEFF/, ''));
     if (!m) return;

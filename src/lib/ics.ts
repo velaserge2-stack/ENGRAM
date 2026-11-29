@@ -276,9 +276,43 @@ export function fromICS(text: string, source = ''): StudyBlock[] {
 
 const localKey = (ms: number) => { const d = new Date(ms); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; };
 
+type Extras = { mdays?: number[]; wdays?: [number, number][]; setpos?: number[]; months?: number[] };
+
+/** BYMONTHDAY/BYDAY (con ordinal)/BYSETPOS/BYMONTH del RRULE leído, solo si la repetición no se editó; `'bad'` = parámetros que no se soportan. */
+function ruleExtras(b: StudyBlock): Extras | 'bad' | undefined {
+  const raw = b.rruleRaw;
+  if (!raw || genRRule(readRRule(raw), b) !== genRRule(b, b)) return undefined;
+  const o: Extras = {};
+  const ints = (v: string, lo: number, hi: number) => { const a = v.split(',').map((q) => (/^[+-]?\d+$/.test(q) ? +q : NaN)); return a.every((n) => n !== 0 && Math.abs(n) >= lo && Math.abs(n) <= hi) ? a : null; };
+  for (const part of raw.split(';')) {
+    const [k, v = ''] = part.split('=') as [string, string?];
+    const key = k.trim().toUpperCase();
+    // BYHOUR/BYMINUTE/BYSECOND solo cambian la hora, no los días: se ignoran (la hora sigue siendo la de DTSTART)
+    if (['FREQ', 'INTERVAL', 'COUNT', 'UNTIL', 'WKST', 'BYHOUR', 'BYMINUTE', 'BYSECOND', ''].includes(key)) continue;
+    if (key === 'BYMONTHDAY') { const a = ints(v, 1, 31); if (!a) return 'bad'; o.mdays = a; }
+    else if (key === 'BYSETPOS') { const a = ints(v, 1, 366); if (!a) return 'bad'; o.setpos = a; }
+    else if (key === 'BYMONTH') { const a = ints(v, 1, 12); if (!a || a.some((n) => n < 0)) return 'bad'; o.months = a; }
+    else if (key === 'BYDAY') {
+      const w: [number, number][] = [];
+      for (const q of v.split(',')) {
+        const m = /^([+-]?\d{1,2})?(MO|TU|WE|TH|FR|SA|SU)$/.exec(q.trim().toUpperCase());
+        if (!m || (m[1] && (+m[1] === 0 || Math.abs(+m[1]) > 5))) return 'bad';
+        w.push([m[1] ? +m[1] : 0, WEEKDAYS.indexOf(m[2] as (typeof WEEKDAYS)[number])]);
+      }
+      o.wdays = w;
+    } else return 'bad';
+  }
+  const f = b.rrule;
+  if (f === 'WEEKLY') return Object.keys(o).some((k) => k !== 'wdays') || o.wdays?.some(([n]) => n) ? 'bad' : undefined; // semanal: lo lee `byday`
+  if (f === 'DAILY') return o.mdays || o.setpos || o.months || o.wdays?.some(([n]) => n) ? 'bad' : o;
+  if (o.setpos && !o.mdays && !o.wdays) return 'bad';
+  if (f === 'YEARLY' && o.wdays && !o.months && !o.mdays) return 'bad'; // BYDAY anual (ordinal del año): fuera
+  return o;
+}
+
 /**
  * Ocurrencias de un bloque entre dos días (AAAA-MM-DD, inclusivo), en hora local:
- * DAILY, WEEKLY (con BYDAY), MONTHLY (mismo día del mes; los meses sin ese día se saltan),
+ * DAILY (con BYDAY), WEEKLY (con BYDAY), MONTHLY y YEARLY (BYMONTHDAY, BYDAY con ordinal, BYSETPOS, BYMONTH; sin ellos, el día de inicio y los meses sin ese día se saltan),
  * UNTIL y EXDATE. La hora se conserva en hora local (cambios de horario incluidos).
  */
 export function occurrences(b: StudyBlock, from: string, to: string, dayOf: (ms: number) => string): { date: string; start: number; end: number }[] {
@@ -300,26 +334,54 @@ export function occurrences(b: StudyBlock, from: string, to: string, dayOf: (ms:
   // días entre el inicio y `from` (en días de calendario, sin horario de verano): se salta hasta ahí
   const [fy, fm, fd] = from.split('-').map(Number) as [number, number, number];
   const gapDays = Math.floor((Date.UTC(fy, fm - 1, fd) - Date.UTC(d0.getFullYear(), d0.getMonth(), d0.getDate())) / 864e5);
+  const x = ruleExtras(b);
+  if (x === 'bad') return first >= from && first <= to && !ex.has(first) ? [{ date: first, start: b.start, end: b.end }] : []; // no se inventan ocurrencias
   if (b.rrule === 'MONTHLY' || b.rrule === 'YEARLY') {
-    const step = (b.rrule === 'YEARLY' ? 12 : 1) * iv;
-    const gapMonths = (fy - d0.getFullYear()) * 12 + (fm - 1 - d0.getMonth());
-    const i0 = b.count ? 0 : Math.max(0, Math.floor((gapMonths - 1) / step));
+    const yearly = b.rrule === 'YEARLY';
+    const y0 = d0.getFullYear(), m0 = d0.getMonth();
+    const gap = yearly ? fy - y0 : (fy - y0) * 12 + (fm - 1 - m0);
+    const i0 = b.count ? 0 : Math.max(0, Math.floor((gap - 1) / iv));
     for (let i = i0; i < i0 + 1200; i++) {
-      const t = at(d0.getFullYear(), d0.getMonth() + i * step, d0.getDate());
-      if (new Date(t).getDate() !== d0.getDate()) continue; // p. ej. 31 en un mes de 30, 29 de febrero
-      if (stop(dayOf(t))) break;
-      push(t);
+      const ps = yearly ? new Date(y0 + i * iv, 0, 1) : new Date(y0, m0 + i * iv, 1); // inicio del periodo
+      const py = ps.getFullYear();
+      if (`${py}-${p2(ps.getMonth() + 1)}-01` > to || (!!b.until && `${py}-${p2(ps.getMonth() + 1)}-01` > b.until)) break;
+      const months = yearly ? (x?.months ?? (x?.mdays || x?.wdays ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] : [m0 + 1])) : (!x?.months || x.months.includes(ps.getMonth() + 1) ? [ps.getMonth() + 1] : []);
+      let cand: [number, number][] = [];
+      for (const mo of [...months].sort((a, c) => a - c)) {
+        const dim = new Date(py, mo, 0).getDate();
+        let ds: number[] | null = null;
+        if (x?.mdays) ds = x.mdays.map((v) => (v > 0 ? v : dim + 1 + v)).filter((v) => v >= 1 && v <= dim);
+        if (x?.wdays) {
+          const w = new Set<number>();
+          for (const [n, wd] of x.wdays) {
+            const all = Array.from({ length: dim }, (_, k) => k + 1).filter((v) => (new Date(py, mo - 1, v).getDay() + 6) % 7 === wd);
+            const v = n === 0 ? all : [n > 0 ? all[n - 1] : all[all.length + n]];
+            for (const q of v) if (q) w.add(q);
+          }
+          ds = ds ? ds.filter((v) => w.has(v)) : [...w];
+        }
+        if (!ds) ds = [d0.getDate()];
+        for (const v of [...new Set(ds)].sort((a, c) => a - c)) if (v <= dim) cand.push([mo, v]);
+      }
+      if (x?.setpos) cand = [...new Set(x.setpos.map((k) => cand[k > 0 ? k - 1 : cand.length + k]).filter((q): q is [number, number] => !!q))].sort((a, c) => a[0] - c[0] || a[1] - c[1]);
+      for (const [mo, v] of cand) {
+        const t = at(py, mo - 1, v);
+        if (dayOf(t) < first) continue;
+        if (stop(dayOf(t))) return out;
+        push(t);
+      }
     }
     return out;
   }
-  const days = b.rrule === 'WEEKLY' && b.byday?.length ? new Set(b.byday.map((x) => WEEKDAYS.indexOf(x as (typeof WEEKDAYS)[number]))) : null;
-  const step = days ? 1 : (b.rrule === 'DAILY' ? 1 : 7) * iv;
+  const weekly = b.rrule === 'WEEKLY';
+  const days = weekly && b.byday?.length ? new Set(b.byday.map((q) => WEEKDAYS.indexOf(q as (typeof WEEKDAYS)[number]))) : !weekly && x?.wdays ? new Set(x.wdays.map(([, w]) => w)) : null;
+  const step = weekly && days ? 1 : (b.rrule === 'DAILY' ? 1 : 7) * iv;
   const wd0 = (d0.getDay() + 6) % 7; // semana desde el lunes (WKST=MO)
   const i0 = b.count ? 0 : Math.max(0, Math.floor((gapDays - 7) / step));
   for (let i = i0; i < i0 + 6000; i++) {
     const t = at(d0.getFullYear(), d0.getMonth(), d0.getDate() + i * step);
     if (stop(dayOf(t))) break;
-    if (days && (!days.has((new Date(t).getDay() + 6) % 7) || Math.floor((i + wd0) / 7) % iv !== 0)) continue;
+    if (days && (!days.has((new Date(t).getDay() + 6) % 7) || (weekly && Math.floor((i + wd0) / 7) % iv !== 0))) continue;
     push(t);
   }
   return out;

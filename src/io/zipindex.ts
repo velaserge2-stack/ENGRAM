@@ -17,6 +17,8 @@ export interface ZipRef {
   usize: number;
   /** 0 = sin comprimir, 8 = deflate. */
   method: number;
+  /** CRC32 de la cabecera central (siempre está ahí, aunque la local use descriptor). */
+  crc: number;
 }
 export interface ZipEntry extends ZipRef { name: string; flags: number }
 
@@ -24,6 +26,14 @@ const MAX_ENTRIES = 1_000_000;
 const MAX_DIR_BYTES = 256 * 1024 * 1024;
 const u8 = async (b: Blob) => new Uint8Array(await b.arrayBuffer());
 const u64 = (v: DataView, o: number) => v.getUint32(o, true) + v.getUint32(o + 4, true) * 2 ** 32;
+
+const CRC_T = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+/** CRC32 (IEEE) acumulable: `crc32(b, previo)`. */
+export function crc32(b: Uint8Array, c = 0): number {
+  c = ~c;
+  for (let i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]!) & 255]! ^ (c >>> 8);
+  return ~c >>> 0;
+}
 
 export async function readZipIndex(blob: Blob, maxEntries = MAX_ENTRIES): Promise<ZipEntry[]> {
   const size = blob.size;
@@ -58,6 +68,7 @@ export async function readZipIndex(blob: Blob, maxEntries = MAX_ENTRIES): Promis
   for (let i = 0; i < count || (i < maxEntries && p + 4 <= d.length && v.getUint32(p, true) === 0x02014b50); i++) {
     if (p + 46 > d.length || v.getUint32(p, true) !== 0x02014b50) throw new ZipIndexError('corrupt', 'entrada ilegible');
     const flags = v.getUint16(p + 8, true), method = v.getUint16(p + 10, true);
+    const crc = v.getUint32(p + 16, true);
     let csize = v.getUint32(p + 20, true), usize = v.getUint32(p + 24, true), offset = v.getUint32(p + 42, true);
     const n = v.getUint16(p + 28, true), x = v.getUint16(p + 30, true), c = v.getUint16(p + 32, true);
     if (p + 46 + n + x + c > d.length) throw new ZipIndexError('corrupt', 'entrada truncada');
@@ -79,7 +90,7 @@ export async function readZipIndex(blob: Blob, maxEntries = MAX_ENTRIES): Promis
       }
     }
     if (offset + csize > size) throw new ZipIndexError('corrupt', `${name}: fuera de rango`);
-    out.push({ name, method, csize, usize, offset, flags });
+    out.push({ name, method, csize, usize, offset, flags, crc });
     p += 46 + n + x + c;
   }
   return out;
@@ -100,11 +111,10 @@ export async function readEntry(blob: Blob, e: ZipEntry): Promise<Uint8Array> {
   if (e.flags & 1) throw new ZipIndexError('corrupt', 'cifrado');
   const at = await dataStart(blob, e);
   const raw = await u8(blob.slice(at, at + e.csize));
-  if (e.method === 0) return raw;
-  if (e.method !== 8) throw new ZipIndexError('corrupt', `método ${e.method}`);
+  if (e.method !== 0 && e.method !== 8) throw new ZipIndexError('corrupt', `método ${e.method}`);
   try {
-    const o = inflateSync(raw, { out: new Uint8Array(e.usize) });
-    if (o.length !== e.usize) throw new Error('usize');
+    const o = e.method === 0 ? raw : inflateSync(raw, { out: new Uint8Array(e.usize) });
+    if (o.length !== e.usize || crc32(o) !== e.crc) throw new Error('usize/crc');
     return o;
   } catch { throw new ZipIndexError('corrupt', `${e.name}: datos dañados`); }
 }

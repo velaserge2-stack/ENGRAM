@@ -151,7 +151,8 @@ export function buildQueue(col: Collection, filter: string | null, now: number, 
 /**
  * Siguiente tarjeta: aprendizaje vencido → repaso/nueva intercaladas (1 nueva cada 4
  * repasos) → aprendizaje que vence pronto (≤ 20 min, como Anki "learn ahead").
- * Omite hermanas de notas ya vistas en la sesión.
+ * Omite hermanas ya vistas solo en repaso y nuevas: el aprendizaje vencido y el
+ * learn-ahead NO filtran hermanas (los pasos de aprendizaje tienen prioridad, como en Anki).
  */
 export function nextCard(col: Collection, q: Queue, seenNotes: Set<string>, done: Set<string>, now: number, reviewedCount: number): string | null {
   const ok = (cid: string) => !done.has(cid);

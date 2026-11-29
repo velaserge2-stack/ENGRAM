@@ -1,7 +1,8 @@
 import { escapeMarkers } from './mdsafe';
 
 /** CSV/TSV mínimo con comillas (RFC 4180). Detecta el separador por la primera línea. */
-export function parseCSV(text: string): string[][] {
+/** `info.unterminated` = fila (1 = primera) donde se abrió una comilla que nunca se cerró (los datos tras ella son dudosos). */
+export function parseCSV(text: string, info?: { unterminated?: number }): string[][] {
   const src = text.replace(/^﻿/, '');
   const first = src.split('\n', 1)[0] ?? '';
   const head = first.replace(/"[^"]*"/g, ''); // las comillas no cuentan al elegir el separador
@@ -9,14 +10,14 @@ export function parseCSV(text: string): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let cell = '';
-  let q = false;
+  let q = false, qRow = 0;
   for (let i = 0; i < src.length; i++) {
     const c = src[i]!;
     if (q) {
       if (c === '"' && src[i + 1] === '"') (cell += '"'), i++;
       else if (c === '"') q = false;
       else cell += c;
-    } else if (c === '"' && cell === '') q = true;
+    } else if (c === '"' && cell === '') (q = true), (qRow = rows.length + 1);
     else if (c === sep) (row.push(cell), (cell = ''));
     else if (c === '\n' || c === '\r') {
       if (c === '\r' && src[i + 1] === '\n') i++;
@@ -26,6 +27,7 @@ export function parseCSV(text: string): string[][] {
       cell = '';
     } else cell += c;
   }
+  if (q && info) info.unterminated = qRow;
   row.push(cell);
   if (row.some((x) => x.trim())) rows.push(row);
   return rows;

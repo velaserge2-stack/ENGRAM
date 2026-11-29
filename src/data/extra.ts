@@ -1,6 +1,6 @@
 /** Datos auxiliares para estadísticas: sesiones de pomodoro, intentos de simulacro y exámenes. */
 import { type Exam, parseExam } from '../lib/exams';
-import { parseSessions } from '../lib/pomodoro';
+import { okTs, parseSessions } from '../lib/pomodoro';
 import type { Extra } from '../lib/stats';
 import { useApp, useAsync } from '../state';
 import type { VaultAdapter } from '../vault/types';
@@ -50,7 +50,7 @@ export async function loadExtra(vault: VaultAdapter): Promise<Extra> {
   for (const l of (await readTextOr(vault, ATTEMPTS, '')).split('\n')) {
     try {
       const a = JSON.parse(l) as { finishedAt?: number; startedAt?: number; elapsedMs?: number };
-      if (a.finishedAt) exams.push({ ts: a.finishedAt, ms: typeof a.elapsedMs === 'number' && a.elapsedMs > 0 ? Math.min(a.elapsedMs, 6 * 3600_000) : 0 });
+      if (okTs(a.finishedAt)) exams.push({ ts: a.finishedAt, ms: typeof a.elapsedMs === 'number' && Number.isFinite(a.elapsedMs) && a.elapsedMs > 0 ? Math.min(a.elapsedMs, 6 * 3600_000) : 0 });
     } catch {
       /* línea vacía */
     }

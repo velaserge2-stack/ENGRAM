@@ -146,8 +146,11 @@ export function parseText(text: string): Question[] {
     if ((m = OPT_RE.exec(line)) && mode !== 'exp') {
       let t = m[2]!.trim();
       const k = m[1]!.toUpperCase();
-      if (/(?<!\*)\s*\*$/.test(t)) {
-        t = t.replace(/(?<!\*)\s*\*$/, '');
+      // `*` final (con espacios antes) que no sigue a otro `*`
+      const star = /\s*\*$/.exec(t);
+      const cut = star && (t[star.index - 1] === '*' ? star.index + 1 : star.index);
+      if (cut !== null && cut < t.length) {
+        t = t.slice(0, cut);
         if (!cur.answer.includes(k)) cur.answer.push(k);
       }
       cur.options.push({ key: k, text: t });

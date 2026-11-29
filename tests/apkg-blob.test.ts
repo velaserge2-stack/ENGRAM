@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { ApkgError, convertApkg, convertApkgBlob, type SqlJs } from '../src/io/apkg';
 import { applyPlan, buildPlan, gather } from '../src/io/import';
 import { mediaBlob } from '../src/io/zipblob';
-import { readEntry, readZipIndex, ZipIndexError } from '../src/io/zipindex';
+import { crc32, readEntry, readZipIndex, ZipIndexError } from '../src/io/zipindex';
 import { MemoryBackend } from '../src/vault/memory';
 import { SafeVault } from '../src/vault/safe';
 
@@ -39,7 +39,7 @@ describe('directorio central', () => {
     const u64 = (n: number) => [...u32(n % 2 ** 32), ...u32(Math.floor(n / 2 ** 32))];
     const local = [...u32(0x04034b50), ...u16(45), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(data.length), ...u32(data.length), ...u16(1), ...u16(0), ...name, ...data];
     const extra = [...u16(1), ...u16(24), ...u64(data.length), ...u64(data.length), ...u64(0)];
-    const cen = [...u32(0x02014b50), ...u16(45), ...u16(45), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(0xffffffff), ...u32(0xffffffff), ...u16(1), ...u16(extra.length), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(0xffffffff), ...name, ...extra];
+    const cen = [...u32(0x02014b50), ...u16(45), ...u16(45), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(crc32(data)), ...u32(0xffffffff), ...u32(0xffffffff), ...u16(1), ...u16(extra.length), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(0xffffffff), ...name, ...extra];
     const z64At = local.length + cen.length;
     const z64 = [...u32(0x06064b50), ...u64(44), ...u16(45), ...u16(45), ...u32(0), ...u32(0), ...u64(1), ...u64(1), ...u64(cen.length), ...u64(local.length)];
     const loc = [...u32(0x07064b50), ...u32(0), ...u64(z64At), ...u32(1)];

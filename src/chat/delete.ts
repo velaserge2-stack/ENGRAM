@@ -12,6 +12,7 @@ import { parseBankMarkdown } from '../sim/parse';
 import type { VaultAdapter } from '../vault/types';
 import { readTextOr, walk } from '../vault/util';
 import type { Entry } from './undo';
+import { matchesNotAfter } from '../lib/nolookbehind';
 import type { Bad, Proposal } from './proposal';
 
 export type Objetivo = 'nota' | 'mazo' | 'banco' | 'evento';
@@ -41,7 +42,7 @@ export function named(userText: string, p: Proposal): boolean {
   const u = norm(String(userText ?? '').replace(/\u2019/g, "'"));
   const names = [p.resumen, p.destino.replace(/^.*\//, '').replace(/\.\w+$/, ''), p.op?.fecha ?? ''].map(norm).filter((x) => x.length > 1 && x !== 'estudio');
   // palabra completa: «Bio» no queda nombrado por «biología»
-  return names.some((x) => new RegExp(`(?<![\\p{L}\\p{N}])${x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'u').test(u));
+  return names.some((x) => matchesNotAfter(u, new RegExp(`${x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'u'), /[\p{L}\p{N}]/u).length > 0);
 }
 
 // ───────── resolver el objetivo (solo contra lo que EXISTE) ─────────

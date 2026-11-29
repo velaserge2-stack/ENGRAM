@@ -30,13 +30,16 @@ export function kindOf(path: string): Kind {
   return 'other';
 }
 
+/** Tope de bytes donde se busca el cierre del frontmatter. */
+const FM_SCAN = 65536;
+
 /** Ubica un archivo suelto (sin estructura de bóveda) en su carpeta. */
 export function placeLoose(relPath: string, data: Uint8Array): string {
   const p = normalizePath(relPath);
   if (VAULT_ROOTS.some((r) => p.startsWith(r))) return p;
   const ext = extname(p);
   if (ext === 'md' || ext === 'markdown') {
-    const fm = parseFrontmatter(decodeText(data.subarray(0, 4096)));
+    const fm = parseFrontmatter(decodeText(data.subarray(0, FM_SCAN)));
     const name = p.replace(/\.(markdown|md)$/i, '.md');
     return (fm.data.deck ? 'decks/' : 'notes/') + name;
   }
@@ -302,6 +305,7 @@ const dropBroken = (vault: VaultAdapter) => async (res: ApplyResult): Promise<Ap
 };
 async function applyPlanIn(vault: VaultAdapter, plan: PlanItem[], resolve: (item: PlanItem) => Resolution): Promise<ApplyResult> {
   const res: ApplyResult = { written: [], skipped: [], previous: new Map(), failed: [] };
+  const lowWritten = new Set<string>();
   for (const item of plan) {
     if (item.status === 'same') {
       res.skipped.push(item.path);
@@ -320,6 +324,13 @@ async function applyPlanIn(vault: VaultAdapter, plan: PlanItem[], resolve: (item
         target = withSuffix(item.path, n);
       }
     }
+    // shortcut: mayúsculas distintas solo chocan en discos que no las distinguen; se pregunta al disco al escribir (no se renombra de forma preventiva)
+    if (item.status === 'new' && !res.written.includes(target) && lowWritten.has(target.toLowerCase()) && (await vault.exists(target))) {
+      let n = 2;
+      while (await vault.exists(withSuffix(item.path, n))) n++;
+      target = withSuffix(item.path, n);
+    }
+    lowWritten.add(target.toLowerCase());
     // `new` = no existía al planear (buildPlan ya lo comprobó): sin otra consulta al disco
     // si la ruta se escribe dos veces, lo previo es lo de antes de la primera
     const added = !res.previous.has(target);

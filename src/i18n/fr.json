@@ -2832,5 +2832,10 @@
  "notes.carpeta_existe": "Un dossier de ce nom existe déjà.",
  "notes.carpeta_reservada": "Ce nom est réservé.",
  "notes.borrar_carpeta": "Supprimer le dossier vide",
- "notes.carpeta_creada": "Dossier créé"
+ "notes.carpeta_creada": "Dossier créé",
+ "deck.csv_comilla_sin_cerrar": "Le CSV contient un guillemet non fermé à la ligne {n} ; rien n'a été importé. Vérifiez le fichier.",
+ "draw.ilegible": "Ce dessin est illisible ; le fichier d'origine reste intact et les modifications ne seront pas enregistrées.",
+ "draw.parcial": "Des traits endommagés ont été ignorés ; l'original est conservé dans un fichier .bak.",
+ "pdf.anot_ilegible": "Les annotations de ce PDF sont illisibles ; le fichier d'origine reste intact et les modifications ne seront pas enregistrées.",
+ "pdf.anot_parcial": "Des annotations endommagées ont été ignorées ; l'original est conservé dans un fichier .bak."
 }

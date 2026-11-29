@@ -80,3 +80,12 @@ describe('Tareas (Prompt 19 · 2): formato Markdown', () => {
     expect(isOverdue({ ...t, done: true }, '2027-01-01')).toBe(false);
   });
 });
+
+describe('fences sangrados (ítem de lista)', () => {
+  it('con tab o 4 espacios, sus líneas no son tareas', () => {
+    const t = (s: string) => parseTasks(s).map((x) => x.text);
+    expect(t('- [ ] a\n\t```\n\t- [ ] dentro\n\t```\n- [ ] b')).toEqual(['a', 'b']);
+    expect(t('- [ ] a\n    ```\n    - [ ] dentro\n    ```\n- [ ] b')).toEqual(['a', 'b']);
+    expect(t('- [ ] a\n    ~~~~\n    ~~~\n    - [ ] dentro\n    ~~~~\n- [ ] b')).toEqual(['a', 'b']);
+  });
+});

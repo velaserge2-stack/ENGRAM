@@ -23,7 +23,7 @@ import { listNotes } from '../notes/model';
 import { InkLayer, InkToolbar } from '../ink/InkLayer';
 import { useInkTools } from '../ink/InkSurface';
 import { History, type InkDoc, isFreeMarker, markerExport, outline, svgPath } from '../ink/model';
-import { type Annots, annotsPath, type CharBox, emptyPage, fingerprintFile, fromLegacy, legacyPath, type Mark, type MarkKind, marksToMarkdown, type PageAnn, markLineColor, parseAnnots, samePdf, snapToText } from '../pdf/annots';
+import { type Annots, annotsPath, type CharBox, emptyPage, fingerprintFile, fromLegacy, legacyPath, type Mark, type MarkKind, marksToMarkdown, type PageAnn, markLineColor, annotsIssue, parseAnnots, samePdf, snapToText } from '../pdf/annots';
 import { pdfLink, updatePdfMeta } from '../pdf/library';
 import { fileOf, openPdfFile } from '../pdf/open';
 import { fitPixels, Heights, PAGE_GAP, RenderQueue, visibleRange } from '../pdf/virtual';
@@ -69,6 +69,7 @@ export function PdfViewer(props: { path: string; page?: number }) {
   const [exporting, setExporting] = useState<File | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const fp = useRef<{ size: number; hash: string } | null>(null);
+  const lockSave = useRef(false); // `.annots.json` ilegible: no se guarda encima
   const hist = useRef(new Map<number, History>());
   const acts = useRef<{ undo: Act[]; redo: Act[] }>({ undo: [], redo: [] });
   const saveT = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -105,7 +106,12 @@ export function PdfViewer(props: { path: string; page?: number }) {
         const d = o.doc as unknown as PDFDoc;
         setDoc(d);
         // anotaciones: el archivo auxiliar o, si no existe, el formato de la fase 9 (se migra al guardar)
-        let a = parseAnnots(await readTextOr(app.vault, annotsPath(props.path), ''));
+        const raw = await readTextOr(app.vault, annotsPath(props.path), '');
+        const bad = annotsIssue(raw);
+        lockSave.current = bad === 'invalid';
+        if (bad === 'partial' && !(await app.vault.write(`${annotsPath(props.path)}.bak`, raw).then(() => true, () => false))) lockSave.current = true; // sin copia del original no se guarda encima
+        if (bad) app.toast(tr(bad === 'partial' && !lockSave.current ? 'pdf.anot_parcial' : 'pdf.anot_ilegible'));
+        let a = parseAnnots(raw);
         if (!Object.keys(a.pages).length) {
           const old = await readTextOr(app.vault, legacyPath(props.path), '');
           if (old) {
@@ -198,8 +204,8 @@ export function PdfViewer(props: { path: string; page?: number }) {
   const persist = (a: Annots) => {
     setAnn(a);
     clearTimeout(saveT.current);
-    pendingSave.current = { path: annotsPath(props.path), json: JSON.stringify({ ...a, pdf: fp.current }) };
-    saveT.current = setTimeout(flushSave, 400);
+    if (!lockSave.current) pendingSave.current = { path: annotsPath(props.path), json: JSON.stringify({ ...a, pdf: fp.current }) };
+    if (!lockSave.current) saveT.current = setTimeout(flushSave, 400);
   };
   const pageOf = (n: number): PageAnn => ann.pages[n] ?? emptyPage();
   const setPage = (n: number, pa: PageAnn) => persist({ ...ann, pages: { ...ann.pages, [n]: pa } });

@@ -1,4 +1,6 @@
 import { t } from '../i18n';
+import { matchesNotAfter, replaceNotAfter, replaceWhere } from '../lib/nolookbehind';
+import { fenceStep } from './fence';
 /**
  * Notas con estructura fija (SPEC §10c): Materia → Tema/Clase → Notas.
  *   notes/<Materia>/<Tema>/<Nota>.md      notas de clase
@@ -133,7 +135,7 @@ export function newNoteText(materia: string, tema: string, title: string, templa
 // ───────── enlaces ─────────
 
 export function wikilinks(text: string): string[] {
-  return [...text.matchAll(/(?<!!)\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]/g)].map((m) => m[1]!.trim());
+  return matchesNotAfter(text, /\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]/g, /!/).map((m) => m[1]!.trim());
 }
 
 export interface LinkIndex {
@@ -166,10 +168,11 @@ export function unlinkedMentions(title: string, path: string, texts: Map<string,
 
 export function outline(text: string): { level: number; text: string; line: number }[] {
   const out: { level: number; text: string; line: number }[] = [];
-  let fence = false;
+  let fence = '';
   text.split('\n').forEach((l, i) => {
-    if (/^```/.test(l)) fence = !fence;
-    const m = !fence && /^(#{1,6})\s+(.*)$/.exec(l);
+    const f = fenceStep(fence, l);
+    fence = f.fence;
+    const m = !fence && !f.isFence && /^(#{1,6})\s+(.*)$/.exec(l);
     if (m) out.push({ level: m[1]!.length, text: m[2]!, line: i });
   });
   return out;
@@ -342,10 +345,8 @@ export function plaudKind(name: string, text = ''): PlaudKind {
 
 /** Clave de agrupación: mismo nombre base sin sufijos de tipo ni extensión. */
 export function plaudGroupKey(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/\.[a-z0-9]+$/, '')
-    .replace(/[\s_-]*[([]?(?<![\p{L}\p{N}])(summary|resumen|transcript(ion)?|transcripci[oó]n|mind ?map|mapa ?mental|notes?|audio)(?![\p{L}\p{N}])[)\]]?[\s_-]*/gu, ' ')
+  // el borde de palabra por la izquierda solo cuenta si la coincidencia empieza en la palabra (sin lookbehind: Safari < 16.4)
+  return replaceWhere(name.toLowerCase().replace(/\.[a-z0-9]+$/, ''), /[\s_-]*[([]?(summary|resumen|transcript(ion)?|transcripci[oó]n|mind ?map|mapa ?mental|notes?|audio)(?![\p{L}\p{N}])[)\]]?[\s_-]*/gu, (m, p) => /^[\s_([-]/.test(m[0]) || !/[\p{L}\p{N}]/u.test(p), () => ' ')
     .replace(/[\s_-]+/g, ' ')
     .trim();
 }
@@ -411,9 +412,10 @@ export function glossarySuggestions(text: string, glossary: string[]): { wrong: 
 
 export function replaceAll(text: string, from: string, to: string, wholeWord = true): { text: string; n: number } {
   if (!from) return { text, n: 0 };
-  const re = new RegExp(wholeWord ? `(?<![\\p{L}\\p{N}])${from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])` : from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gu');
+  const re = new RegExp(wholeWord ? `${from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])` : from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gu');
   let n = 0;
-  return { text: text.replace(re, () => (n++, to)), n };
+  const hit = () => (n++, to);
+  return { text: wholeWord ? replaceNotAfter(text, re, /[\p{L}\p{N}]/u, hit) : text.replace(re, hit), n };
 }
 
 /** Sugiere materia y tema por nombre/fecha comparando con la estructura existente. */

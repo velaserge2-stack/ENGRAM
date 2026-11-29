@@ -7,7 +7,7 @@ import { readTextOr } from '../vault/util';
 import type { VaultAdapter } from '../vault/types';
 import { InkLayer, InkToolbar, paintInk } from './InkLayer';
 import { useInkTools } from './InkSurface';
-import { History, type InkDoc, inkHeight, parseInk } from './model';
+import { History, type InkDoc, inkHeight, inkIssue, parseInk } from './model';
 
 /**
  * Notas manuscritas (Prompt 5 · D). Un dibujo vive en `media/dibujo-<id>.ink.json` (trazos
@@ -19,6 +19,9 @@ export const DRAW_RE = /^!\[\[(dibujo-[\w-]+)\.png\]\]$/;
 export type Paper = 'liso' | 'rayado' | 'cuadricula' | 'puntos';
 export interface Drawing extends InkDoc { h: number; paper?: Paper; pages?: number }
 export const PAGE_H = Math.SQRT2; // proporción A4 (alto / ancho)
+export const MAX_PAGES = 50; // tope del cuaderno (el botón «+ página» también lo respeta)
+const PARSE_MAX_PAGES = 10_000; // solo descarta valores absurdos: nunca recorta un cuaderno guardado
+const MAX_PX = 16_000_000; // área máxima de un lienzo (límite práctico de Safari)
 const jsonPath = (id: string) => `media/${id}.ink.json`;
 const pngPath = (id: string) => `media/${id}.png`;
 
@@ -27,7 +30,7 @@ export function parseDrawing(text: string): Drawing {
   let extra: Partial<Drawing> = {};
   try { extra = JSON.parse(text) as Partial<Drawing>; } catch { /* vacío */ }
   const paper = (['liso', 'rayado', 'cuadricula', 'puntos'] as const).includes(extra.paper as Paper) ? extra.paper : undefined;
-  return { ...ink, h: typeof extra.h === 'number' && extra.h > 0 ? extra.h : 0.4, ...(paper ? { paper } : {}), ...(extra.pages ? { pages: Math.max(1, Math.round(extra.pages)) } : {}) };
+  return { ...ink, h: typeof extra.h === 'number' && extra.h > 0 ? extra.h : 0.4, ...(paper ? { paper } : {}), ...(Number.isFinite(extra.pages) && extra.pages! > 0 ? { pages: Math.min(PARSE_MAX_PAGES, Math.max(1, Math.round(extra.pages!))) } : {}) };
 }
 
 /** Alto (en anchos): el cuaderno por páginas; el bloque crece hacia abajo con lo escrito. */
@@ -63,6 +66,7 @@ function paintPaper(ctx: CanvasRenderingContext2D, d: Drawing, W: number, H: num
 
 /** PNG del dibujo (fondo blanco, papel y tinta) para vistas previas y exportar. */
 async function renderPng(d: Drawing, W = 1000): Promise<Uint8Array> {
+  W = Math.min(W, Math.floor(Math.sqrt(MAX_PX / Math.max(1, drawingHeight(d))))); // lienzo acotado en área
   const H = Math.max(40, Math.round(drawingHeight(d) * W));
   const c = document.createElement('canvas');
   c.width = W;
@@ -87,20 +91,26 @@ export function DrawingBlock(p: { id: string }) {
   const [zoom, setZoom] = useState(1);
   const [tools, setTools] = useInkTools();
   const [open, setOpen] = useState(false);
+  const locked = useRef(false); // archivo ilegible: no se guarda encima
   const hist = useMemo(() => new History({ v: 1, strokes: [] }), [p.id]);
   const saveT = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const latest = useRef<Drawing | null>(null);
   const [, bump] = useState(0);
   const resize = useRef<{ y: number; h: number } | null>(null);
   useEffect(() => {
-    void readTextOr(app.vault, jsonPath(p.id), '').then((t) => { const x = parseDrawing(t); hist.doc = x; latest.current = x; setD(x); }, () => { /* lectura fallida: se queda en «Cargando» (sin escribir encima del dibujo guardado) */ });
+    void readTextOr(app.vault, jsonPath(p.id), '').then(async (txt) => {
+      const bad = inkIssue(txt);
+      locked.current = bad === 'invalid';
+      if (bad === 'partial' && !(await app.vault.write(`${jsonPath(p.id)}.bak`, txt).then(() => true, () => false))) locked.current = true; // sin copia del original no se guarda encima
+      if (bad) app.toast(t(bad === 'partial' && !locked.current ? 'draw.parcial' : 'draw.ilegible'));
+      const x = parseDrawing(txt); hist.doc = x; latest.current = x; setD(x); }, () => { /* lectura fallida: se queda en «Cargando» (sin escribir encima del dibujo guardado) */ });
     const ro = new ResizeObserver(([e]) => setW(Math.max(200, Math.round(e!.contentRect.width))));
     if (host.current) ro.observe(host.current);
     return () => { ro.disconnect(); if (saveT.current) (clearTimeout(saveT.current), void flush()); };
   }, [p.id]);
   const flush = async () => {
     const x = latest.current;
-    if (!x) return;
+    if (!x || locked.current) return;
     await app.vault.write(jsonPath(p.id), JSON.stringify(x));
     await app.vault.write(pngPath(p.id), await renderPng(x));
     forgetMediaUrl(pngPath(p.id));
@@ -111,6 +121,7 @@ export function DrawingBlock(p: { id: string }) {
     clearTimeout(saveT.current);
     saveT.current = setTimeout(() => ((saveT.current = undefined), void flush()), 700);
   };
+  if (d && locked.current) return <div class="drawing-block" ref={host}><p class="t2 note">{t('draw.ilegible')}</p></div>;
   if (!d) return <div class="drawing-block" ref={host}><p class="t2 note">{t('deck.cargando')}</p></div>;
   const W = Math.round(w * zoom);
   const H = Math.round(drawingHeight(d) * W);
@@ -121,7 +132,7 @@ export function DrawingBlock(p: { id: string }) {
           extra={<>
             {d.paper && <>
               <select aria-label={t('draw.papel')} value={d.paper} onChange={(e) => update({ ...d, paper: (e.target as HTMLSelectElement).value as Paper })}>{(['liso', 'rayado', 'cuadricula', 'puntos'] as const).map((x) => <option value={x}>{t(`draw.p_${x}`)}</option>)}</select>
-              <button type="button" class="btn small" onClick={() => update({ ...d, pages: (d.pages ?? 1) + 1 })}><Plus size={14} />{' '}{t('draw.pagina')}</button>
+              <button type="button" class="btn small" disabled={(d.pages ?? 1) >= MAX_PAGES} onClick={() => update({ ...d, pages: (d.pages ?? 1) + 1 })}><Plus size={14} />{' '}{t('draw.pagina')}</button>
               <button type="button" class="btn icon small" aria-label={t('pdf.alejar')} onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))}><Minus size={14} /></button>
               <button type="button" class="btn icon small" aria-label={t('pdf.acercar')} onClick={() => setZoom((z) => Math.min(3, z + 0.25))}><Plus size={14} /></button>
             </>}

@@ -42,7 +42,7 @@ function PdfScreen(p: { path: string; page?: number }) {
  * por rangos (nunca el PDF entero).
  */
 let thumbQ: Promise<unknown> = Promise.resolve();
-const thumbKey = (path: string, size: number) => `${THUMBS}/${checksum(new TextEncoder().encode(path + size))}.jpg`;
+const thumbKey = (path: string, size: number, mtime = 0) => `${THUMBS}/${checksum(new TextEncoder().encode(`${path}${size}:${mtime}`))}.jpg`;
 async function renderThumb(vault: ReturnType<typeof useApp>['vault'], path: string, file: Blob): Promise<Blob | null> {
   const { doc, destroy } = await openPdfFile(file);
   try {
@@ -55,7 +55,7 @@ async function renderThumb(vault: ReturnType<typeof useApp>['vault'], path: stri
     pg.cleanup();
     const blob = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/jpeg', 0.75));
     c.width = c.height = 0; // Safari libera la memoria del lienzo solo así
-    if (blob) await vault.write(thumbKey(path, file.size), new Uint8Array(await blob.arrayBuffer()));
+    if (blob) await vault.write(thumbKey(path, file.size, (await vault.stat(path))?.mtime), new Uint8Array(await blob.arrayBuffer()));
     return blob;
   } finally {
     await destroy();
@@ -68,7 +68,7 @@ function thumbFromFile(vault: ReturnType<typeof useApp>['vault'], path: string, 
   return job;
 }
 
-function Thumb(p: { path: string; size: number }) {
+function Thumb(p: { path: string; size: number; mtime: number }) {
   const app = useApp();
   const ref = useRef<HTMLSpanElement>(null);
   const [url, setUrl] = useState<string | null>(null);
@@ -78,7 +78,7 @@ function Thumb(p: { path: string; size: number }) {
       if (!e!.isIntersecting) return;
       io.disconnect();
       void (async () => {
-        const key = thumbKey(p.path, p.size);
+        const key = thumbKey(p.path, p.size, p.mtime);
         if (await app.vault.exists(key)) {
           // préstamo (no fijada): se devuelve al desmontar y la URL se libera si nadie más la usa
           const u = await acquireMediaUrl(app.vault, key, 'image/jpeg');
@@ -92,7 +92,7 @@ function Thumb(p: { path: string; size: number }) {
     }, { rootMargin: '200px' });
     if (ref.current) io.observe(ref.current);
     return () => { alive = false; io.disconnect(); if (own) URL.revokeObjectURL(own); if (loaned) releaseMediaUrl(loaned); };
-  }, [p.path, p.size]);
+  }, [p.path, p.size, p.mtime]);
   return <span ref={ref} class="pdf-thumb-slot">{url ? <img src={url} alt="" loading="lazy" /> : <FileText size={36} aria-hidden="true" />}</span>;
 }
 
@@ -171,7 +171,7 @@ function Library() {
           <div class="pdf-grid">
             {list.map((x) => (
               <div class="pdf-card glass" key={x.path}>
-                <a class="pdf-cover" href={pdfLink(x.path)} aria-label={t('pdfs.abrir_x', { name: x.name })}><Thumb path={x.path} size={x.size} /></a>
+                <a class="pdf-cover" href={pdfLink(x.path)} aria-label={t('pdfs.abrir_x', { name: x.name })}><Thumb path={x.path} size={x.size} mtime={x.mtime} /></a>
                 <div class="stack-s" style={{ padding: '8px 10px 10px', minWidth: 0 }}>
                   <a href={pdfLink(x.path)} class="ellipsis" style={{ fontWeight: 600, textDecoration: 'none' }} data-user-content>{x.name}</a>
                   <span class="foot ellipsis">{x.folder || 'docs'}{x.meta.pages ? ` · ${t('pdfs.pag_de', { a: x.meta.last ?? 1, b: x.meta.pages })}` : ''}</span>
