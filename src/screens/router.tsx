@@ -19,7 +19,7 @@ const Spaces = lazy(() => import('./spaces').then((m) => ({ default: m.Spaces })
 const Inbox = lazy(() => import('./inbox').then((m) => ({ default: m.Inbox })));
 const PdfsScreen = lazy(() => import('./pdfs').then((m) => ({ default: m.Pdfs })));
 const Profile = lazy(() => import('./profile').then((m) => ({ default: m.ProfileScreen })));
-const Design = lazy(() => import('./design').then((m) => ({ default: m.Design })));
+const Design = /* @__PURE__ */ lazy(() => import('./design').then((m) => ({ default: m.Design })));
 
 /** Ruta no disponible: vuelve a Hoy (sin dejar la entrada en el historial). */
 function GoHome() {
@@ -47,7 +47,7 @@ export function Screen(props: { route: string[] }) {
     case 'addons': el = <SettingsScreen focus="addons" />; break; // enlaces antiguos
     case 'perfil': el = <Profile />; break;
     case 'pdfs': el = <PdfsScreen route={rest} />; break;
-    case 'design': el = <Design key={location.hash} />; break;
+    case 'design': el = __DEBUG_ROUTES__ ? <Design key={location.hash} /> : <GoHome />; break;
     default: el = <Today />;
   }
   return <Suspense fallback={<p class="t2">{t('deck.cargando')}</p>}>{el}</Suspense>;

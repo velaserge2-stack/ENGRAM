@@ -43,7 +43,9 @@ function serviceWorker(): Plugin {
 export default defineConfig({
   // Rutas relativas: funciona en una subcarpeta (GitHub Pages) sin reconfigurar
   base: './',
-  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
+  // ENGRAMA_PROD=1 (build de lanzamiento): sin #/design ni ?perf. Sin ella (e2e, dev) siguen activos.
+  define: { __APP_VERSION__: JSON.stringify(pkg.version), __DEBUG_ROUTES__: String(process.env.ENGRAMA_PROD !== '1') },
+  esbuild: { drop: ['debugger'], legalComments: 'none', ...(process.env.ENGRAMA_PROD === '1' ? { pure: ['console.log', 'console.debug'] } : {}) },
   worker: { format: 'es' },
   build: {
     target: 'safari15',

@@ -4,7 +4,7 @@
  * En WebKit no hay `performance.memory`: estos contadores son el sustituto.
  */
 export const perf = {
-  on: typeof location !== 'undefined' && /[?&]perf\b/.test(location.search + location.hash),
+  on: __DEBUG_ROUTES__ && typeof location !== 'undefined' && /[?&]perf\b/.test(location.search + location.hash),
   c: {} as Record<string, number>,
   inc(k: string, n = 1) { perf.c[k] = (perf.c[k] ?? 0) + n; },
   reset() { perf.c = {}; },
