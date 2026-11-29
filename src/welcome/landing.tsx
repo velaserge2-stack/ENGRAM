@@ -220,6 +220,11 @@ export function Landing(c: Chrome) {
             <div><h4>{K('foot_prod')}</h4><Go to="funciones">{K('nav_funciones')}</Go><Go to="como">{K('nav_como')}</Go><Go to="ia">{K('nav_asistente')}</Go><Go to="precios">{K('nav_precios')}</Go></div>
             <div><h4>{K('foot_rec')}</h4><Go to="migrar">{K('foot_mig')}</Go><Go to="preguntas">{K('nav_preguntas')}</Go><a href="#/bienvenida/instalar">{K('login')}</a></div>
           </div>
+          <nav class="bv-legal" aria-label={K('foot_legal')} style={{ display: 'flex', flexWrap: 'wrap', gap: '0 18px', margin: '18px 0 0' }}>
+            {([['legal/aviso-legal.html', 'leg_aviso'], ['legal/privacidad.html', 'leg_priv'], ['legal/terminos.html', 'leg_terms'], ['legal/cookies.html', 'leg_cookies'], ['legal/contacto.html', 'leg_contact']] as [string, string][]).map(([href, k]) => (
+              <a key={href} href={href} style={{ display: 'inline-flex', alignItems: 'center', minHeight: '44px', color: 'var(--t2)', fontSize: '14px' }}>{K(k)}</a>
+            ))}
+          </nav>
           <div class="bv-bot"><span class="bv-small">{K('fn_beta')}</span><span class="tools"><LangSeg {...c} /><ThemeSeg {...c} /></span></div>
         </footer>
       </div></section>

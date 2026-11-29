@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Cookies y almacenamiento local · Engrama</title>
+<style>
+:root{--fg:#1d1d1f;--mut:#56565c;--bg:#f5f5f7;--card:#fff;--warn:#fff4d6;--warnfg:#4a3500}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--fg:#f2f2f2;--mut:#b5b5bb;--bg:#000006;--card:#15151c;--warn:#3a2f10;--warnfg:#ffe9a8}}
+:root[data-theme="dark"]{--fg:#f2f2f2;--mut:#b5b5bb;--bg:#000006;--card:#15151c;--warn:#3a2f10;--warnfg:#ffe9a8}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Helvetica Neue",Helvetica,Arial,sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:26px;margin:12px 0 8px}
+h2{font-size:19px;margin:28px 0 8px}
+p,li{color:var(--fg)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px;border-bottom:.5px solid var(--mut)}
+.aviso{background:var(--warn);color:var(--warnfg);border-radius:12px;padding:12px 14px;font-weight:600}
+.pend{background:var(--card);padding:0 4px;border-radius:4px;font-weight:600}
+a{color:var(--fg)}
+nav a{display:inline-flex;align-items:center;min-height:44px;margin-right:14px}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="../index.html">Engrama</a><a href="aviso-legal.html">Aviso legal</a><a href="privacidad.html">Privacidad</a><a href="terminos.html">Términos</a><a href="contacto.html">Contacto</a></nav>
+<p class="aviso">BORRADOR PARA REVISIÓN DE UN ABOGADO. Este texto no ha sido validado por una persona con licencia. No usar como versión final hasta su revisión.</p>
+
+<h1>Cookies y almacenamiento local</h1>
+<p>Última actualización: <span class="pend">[[PENDIENTE: fecha]]</span></p>
+
+<h2>1. Cookies</h2>
+<p>Engrama no usa cookies. No usa cookies de seguimiento, de analítica ni de publicidad, ni píxeles de terceros. Por eso no muestra un aviso de consentimiento de cookies.</p>
+<p>Si en el futuro se añade analítica o cualquier almacenamiento que no sea necesario para el funcionamiento, este aviso se actualizará y se pedirá tu consentimiento antes de activarlo.</p>
+
+<h2>2. Almacenamiento local que sí usa la Aplicación</h2>
+<p>Para funcionar, la Aplicación guarda información en tu navegador o en tu dispositivo. Todo queda en tu dispositivo.</p>
+<table>
+<tr><th>Qué</th><th>Dónde</th><th>Para qué</th></tr>
+<tr><td>Tus archivos (notas, tarjetas, historial de repasos, imágenes, PDF)</td><td>La carpeta que elijas, o el almacenamiento privado del navegador (OPFS)</td><td>Son tus datos; la Aplicación los lee y escribe</td></tr>
+<tr><td>Caché reconstruible (índices, textos y miniaturas)</td><td>IndexedDB</td><td>Acelerar la Aplicación; se puede reconstruir a partir de tus archivos</td></tr>
+<tr><td>Ajustes y preferencias de la interfaz</td><td>localStorage</td><td>Recordar tu configuración, por ejemplo idioma, tema o sesión</td></tr>
+<tr><td>Claves de proveedor del Asistente (solo si las guardas)</td><td>localStorage</td><td>Usarlas en las solicitudes que tú inicies. Se guardan sin cifrado adicional por la Aplicación</td></tr>
+<tr><td>Archivos de la Aplicación para uso sin conexión</td><td>Caché del navegador (service worker)</td><td>Abrir la Aplicación sin red</td></tr>
+</table>
+
+<h2>3. Base del uso</h2>
+<p>Este almacenamiento es necesario para que la Aplicación funcione como la diseñamos. No se usa para seguirte ni para perfilarte.</p>
+
+<h2>4. Cómo borrarlo</h2>
+<ul>
+<li>Desde la Aplicación: borra tus claves del Asistente con «Olvidar claves».</li>
+<li>Desde tu navegador: borra los datos del sitio de la Aplicación en la configuración de privacidad de tu navegador.</li>
+<li>Tus archivos en la carpeta que elegiste se borran desde esa carpeta.</li>
+</ul>
+
+<h2>5. Contacto</h2>
+<p>Dudas sobre este aviso: <span class="pend">[[PENDIENTE: correo]]</span>.</p>
+</main>
+</body>
+</html>

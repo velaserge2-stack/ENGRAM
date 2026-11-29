@@ -2769,6 +2769,12 @@
  "bienvenida.foot_prod": "Produit",
  "bienvenida.foot_rec": "Ressources",
  "bienvenida.foot_mig": "Migrer depuis Anki",
+ "bienvenida.foot_legal": "Mentions légales",
+ "bienvenida.leg_aviso": "Mentions légales",
+ "bienvenida.leg_priv": "Confidentialité",
+ "bienvenida.leg_terms": "Conditions",
+ "bienvenida.leg_cookies": "Cookies",
+ "bienvenida.leg_contact": "Contact",
  "bienvenida.crear": "Créer un compte",
  "bienvenida.volver": "Retour à la page",
  "bienvenida.cr_t": "Commence en une minute.",
@@ -2846,5 +2852,6 @@
  "chat.err_cors": "Impossible de se connecter à {proveedor}. Il peut s’agir de la connexion, ou le fournisseur n’autorise pas les appels depuis le navigateur (CORS). Essayez un autre fournisseur.",
  "chat.p_err_cors": "Impossible de se connecter à {proveedor}. Vérifiez votre internet ou essayez un autre fournisseur : il n’autorise peut-être pas les appels depuis le navigateur (CORS).",
  "chat.consola": "Obtenez votre clé sur {dominio}",
- "chat.priv_otros": "🔸 NVIDIA NIM, Mistral, Cerebras, DeepSeek, Together, OpenAI, xAI et TokenRouter (qui transmet au fournisseur du modèle choisi) traitent aussi ce que vous envoyez (y compris le contenu des notes, PDF et paquets que lit l’assistant) sur leurs propres serveurs, selon leur propre politique de données."
+ "chat.priv_otros": "🔸 NVIDIA NIM, Mistral, Cerebras, DeepSeek, Together, OpenAI, xAI et TokenRouter (qui transmet au fournisseur du modèle choisi) traitent aussi ce que vous envoyez (y compris le contenu des notes, PDF et paquets que lit l’assistant) sur leurs propres serveurs, selon leur propre politique de données.",
+ "upload.archivo_no_coincide": "{name} : le contenu ne correspond pas à son type ou est trop volumineux, ignoré"
 }
