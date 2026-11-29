@@ -1,7 +1,7 @@
 // Proveedores del asistente (contrato §3). El SDK solo entra con import() dinámico.
 import type { LanguageModel } from 'ai';
 
-export type ProviderId = 'gemini' | 'groq' | 'openrouter' | 'kimi' | 'nvidia' | 'mistral' | 'cerebras' | 'deepseek' | 'together' | 'openai' | 'xai';
+export type ProviderId = 'gemini' | 'groq' | 'openrouter' | 'kimi' | 'nvidia' | 'mistral' | 'cerebras' | 'deepseek' | 'together' | 'openai' | 'xai' | 'tokenrouter';
 export interface Limits { rpm: number; rpd: number; tpm: number; tpd?: number }
 export interface ProviderInfo { name: string; host: string; model: string; limits: Limits }
 
@@ -23,11 +23,13 @@ export const PROVIDERS: Record<ProviderId, ProviderInfo> = {
   together: { name: 'Together AI', host: 'api.together.xyz', model: 'meta-llama/Llama-3.3-70B-Instruct-Turbo', limits: { rpm: 60, rpd: 5000, tpm: 500_000 } },
   openai: { name: 'OpenAI', host: 'api.openai.com', model: 'gpt-4o-mini', limits: { rpm: 60, rpd: 10_000, tpm: 200_000 } },
   xai: { name: 'xAI (Grok)', host: 'api.x.ai', model: 'grok-3-mini', limits: { rpm: 60, rpd: 5000, tpm: 200_000 } },
+  // 🔸 TokenRouter (solo api.tokenrouter.com; hay otros servicios con nombre parecido que NO se usan): gateway OpenAI-compatible, ids `proveedor/modelo`. Modelo y límites sin verificar.
+  tokenrouter: { name: 'TokenRouter', host: 'api.tokenrouter.com', model: 'deepseek/deepseek-v4-pro', limits: { rpm: 60, rpd: 5000, tpm: 200_000 } },
 };
 /** Base OpenAI-compatible de los proveedores que usan `@ai-sdk/openai-compatible` (todos menos Gemini y Groq). */
 export const BASE: Partial<Record<ProviderId, string>> = {
   openrouter: 'https://openrouter.ai/api/v1', kimi: 'https://api.moonshot.ai/v1', nvidia: 'https://integrate.api.nvidia.com/v1', mistral: 'https://api.mistral.ai/v1',
-  cerebras: 'https://api.cerebras.ai/v1', deepseek: 'https://api.deepseek.com/v1', together: 'https://api.together.xyz/v1', openai: 'https://api.openai.com/v1', xai: 'https://api.x.ai/v1',
+  cerebras: 'https://api.cerebras.ai/v1', deepseek: 'https://api.deepseek.com/v1', together: 'https://api.together.xyz/v1', openai: 'https://api.openai.com/v1', xai: 'https://api.x.ai/v1', tokenrouter: 'https://api.tokenrouter.com/v1',
 };
 
 // ───────── Presupuestos de contexto por proveedor y modo (Ajustes → Asistente → «Contexto») ─────────
@@ -93,6 +95,10 @@ export const BUDGET: Record<ProviderId, Record<CtxMode, Budget>> = {
     amplio: { maxOut: 16_384, steps: 10, histTokens: 48_000, frag: { n: 12, chars: 1500 }, noteChars: 40000, pdf: { files: 4, pages: 120, chars: 1500 }, writeChars: 60_000 },
   },
   xai: {
+    normal: { maxOut: 8192, steps: 6, histTokens: 16_000, frag: { n: 8, chars: 1000 }, noteChars: 12000, pdf: { files: 3, pages: 60, chars: 1000 }, writeChars: 20_000 },
+    amplio: { maxOut: 16_384, steps: 10, histTokens: 48_000, frag: { n: 12, chars: 1500 }, noteChars: 40000, pdf: { files: 4, pages: 120, chars: 1500 }, writeChars: 60_000 },
+  },
+  tokenrouter: {
     normal: { maxOut: 8192, steps: 6, histTokens: 16_000, frag: { n: 8, chars: 1000 }, noteChars: 12000, pdf: { files: 3, pages: 60, chars: 1000 }, writeChars: 20_000 },
     amplio: { maxOut: 16_384, steps: 10, histTokens: 48_000, frag: { n: 12, chars: 1500 }, noteChars: 40000, pdf: { files: 4, pages: 120, chars: 1500 }, writeChars: 60_000 },
   },

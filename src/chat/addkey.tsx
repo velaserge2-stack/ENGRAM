@@ -7,7 +7,7 @@ import { PROVIDERS, type ProviderId } from './providers';
 
 const IDS = Object.keys(PROVIDERS) as ProviderId[];
 /** Dónde se crea la clave (solo texto, sin enlaces). 🔸 Sin verificar. */
-const CONSOLE: Partial<Record<ProviderId, string>> = { nvidia: 'build.nvidia.com', mistral: 'console.mistral.ai', cerebras: 'cloud.cerebras.ai', deepseek: 'platform.deepseek.com', together: 'together.ai', openai: 'platform.openai.com', xai: 'console.x.ai' };
+const CONSOLE: Partial<Record<ProviderId, string>> = { nvidia: 'build.nvidia.com', mistral: 'console.mistral.ai', cerebras: 'cloud.cerebras.ai', deepseek: 'platform.deepseek.com', together: 'together.ai', openai: 'platform.openai.com', xai: 'console.x.ai', tokenrouter: 'tokenrouter.com' };
 
 /** Hoja «Añadir clave» (Ajustes y Modelo y claves). La clave solo va a localStorage vía saveKeys. */
 export function AddKeySheet(p: { onClose: () => void; onAdded: (s: KeyStore) => void }) {
