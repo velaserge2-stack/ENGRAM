@@ -2199,7 +2199,7 @@
  "apkgexport.guardar_de_nuevo": "Guardar de nuevo",
  "apkgexport.leeme": "Este .zip contiene tu paquete de Anki (.apkg) y el historial de repasos (historial-repasos.csv).\nAbre el .apkg en Anki; no abras el .zip directamente.\nEl CSV es solo de consulta: FSRS se calcula en Engrama.\nCreado con Engrama.",
  "addons.n_assistant": "Asistente",
- "chat.addon_desc": "Chat con IA con tu propia clave (11 proveedores: Gemini, Groq, OpenRouter, Kimi, NVIDIA NIM, Mistral, Cerebras, DeepSeek, Together, OpenAI y xAI). Es lo único que usa internet, y solo encendido; las claves se quedan en este dispositivo.",
+ "chat.addon_desc": "Chat con IA con tu propia clave (12 proveedores: Gemini, Groq, OpenRouter, Kimi, NVIDIA NIM, Mistral, Cerebras, DeepSeek, Together, OpenAI, xAI y TokenRouter). Es lo único que usa internet, y solo encendido; las claves se quedan en este dispositivo.",
  "chat.titulo": "Asistente",
  "chat.resumen": "Claves propias, solo en este dispositivo",
  "chat.cargando": "Cargando…",
@@ -2654,7 +2654,7 @@
  "bienvenida.fn13": "examenes|Exámenes y ritmo|Sabes si vas en ritmo, ajustado o atrasado, y puedes ajustar el plan.|meta|n",
  "bienvenida.fn14": "examenes|Simulacros|Practica con tiempo y crea tarjetas de las que fallaste.|con reloj|n",
  "bienvenida.fn15": "examenes|Calendario|Mes, semana y día con horas; arrastras para mover y exportas con alarmas.|mes · semana · día|n",
- "bienvenida.fn16": "asistente|Asistente GREX|Lee tus notas, PDF y mazos y te contesta con citas.|11 proveedores|ab",
+ "bienvenida.fn16": "asistente|Asistente GREX|Lee tus notas, PDF y mazos y te contesta con citas.|12 proveedores|ab",
  "bienvenida.fn17": "asistente|Propone, tú aceptas|Crea tarjetas, exámenes, notas, diagramas y eventos solo si aceptas.|deshacer|ab",
  "bienvenida.fn18": "datos|Respaldo|Respalda y restaura con vista previa, y puedes deshacer una importación.|con vista previa|n",
  "bienvenida.fn19": "datos|Guardado seguro|Si algo se corta al guardar, se recupera. Lo que borras va a la papelera.|papeleras|n",
@@ -2702,7 +2702,7 @@
  "bienvenida.ia_g1": "Tú apruebas antes de que guarde cualquier cosa",
  "bienvenida.ia_g2": "Todo se puede deshacer",
  "bienvenida.ia_g3": "Lee solo lo que necesita de tus notas",
- "bienvenida.ia_g4": "Elige entre 11 proveedores, de Gemini a xAI",
+ "bienvenida.ia_g4": "Elige entre 12 proveedores, de Gemini a TokenRouter",
  "bienvenida.ia_nota": "Apagado por defecto. Sin clave, cero peticiones de red. El costo es del proveedor que elijas; muchos tienen un nivel gratuito con límites.",
  "bienvenida.mig_eye": "Migrar",
  "bienvenida.mig_t": "Trae tus mazos de Anki en un minuto.",
@@ -2759,7 +2759,7 @@
  "bienvenida.faq2": "¿Funciona sin internet?|Sí, 100 % sin conexión una vez instalada. Solo el asistente usa internet, y únicamente si lo enciendes con tu clave.",
  "bienvenida.faq3": "¿Dónde se guardan mis datos?|En tu dispositivo, y son tuyos. Puedes hacer un respaldo cuando quieras y restaurarlo con vista previa. Si algún día activas la sincronización de un plan de pago, se copiarán a tu cuenta; es opcional.",
  "bienvenida.faq4": "¿Qué pasa con mi Anki?|Importas tus mazos con su historial si lo marcas, y también puedes exportarlos, aunque esa salida está en pruebas. No se traen las plantillas ni el estilo de Anki.",
- "bienvenida.faq5": "¿Cuánto cuesta el asistente?|Hoy usas tu propia clave de uno de 11 proveedores (Gemini, Groq, OpenAI, DeepSeek…): el costo es de ese proveedor y muchos tienen nivel gratuito con límites.",
+ "bienvenida.faq5": "¿Cuánto cuesta el asistente?|Hoy usas tu propia clave de uno de 12 proveedores (Gemini, Groq, OpenAI, DeepSeek…): el costo es de ese proveedor y muchos tienen nivel gratuito con límites.",
  "bienvenida.faq6": "¿Funciona en iPhone y Mac?|Está pensada para Safari en iPad y tiene versión para teléfono. También abre en la web. Aún no la probamos en todos los dispositivos reales.",
  "bienvenida.faq7": "¿Es una app de la App Store?|No: la abres en el navegador y la añades a tu pantalla de inicio.",
  "bienvenida.faq8": "¿Cómo funcionará la sincronización y las betas?|Serán opcionales y solo para los planes de pago, que llegarán después. Hoy tus datos viven únicamente en tu dispositivo y no se sube nada. Cuando exista, tú decides si la activas. Con un plan de pago también podrás probar funciones nuevas antes que el resto.",
@@ -2846,5 +2846,5 @@
  "chat.err_cors": "No se pudo conectar con {proveedor}. Puede ser la conexión o que el proveedor no permite llamadas desde el navegador (CORS). Prueba otro proveedor.",
  "chat.p_err_cors": "No se pudo conectar con {proveedor}. Revisa tu internet o prueba otro proveedor: puede que no permita llamadas desde el navegador (CORS).",
  "chat.consola": "Obtén tu clave en {dominio}",
- "chat.priv_otros": "🔸 NVIDIA NIM, Mistral, Cerebras, DeepSeek, Together, OpenAI y xAI también procesan lo que envíes (incluido el contenido de las notas, PDF y mazos que lea el asistente) en sus servidores, con su propia política de datos."
+ "chat.priv_otros": "🔸 NVIDIA NIM, Mistral, Cerebras, DeepSeek, Together, OpenAI, xAI y TokenRouter (que reenvía al proveedor del modelo elegido) también procesan lo que envíes (incluido el contenido de las notas, PDF y mazos que lea el asistente) en sus servidores, con su propia política de datos."
 }

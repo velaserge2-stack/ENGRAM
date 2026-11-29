@@ -6,12 +6,12 @@ import { BASE, BUDGET, loadModel, PROVIDERS, type ProviderId } from '../src/chat
 import { runTurn } from '../src/chat/session';
 import { defaultChat } from '../src/lib/settings';
 
-const NEW = ['nvidia', 'mistral', 'cerebras', 'deepseek', 'together', 'openai', 'xai'] as const;
+const NEW = ['nvidia', 'mistral', 'cerebras', 'deepseek', 'together', 'openai', 'xai', 'tokenrouter'] as const;
 // claves de PRUEBA armadas en ejecución: ningún literal parece una clave real (el escaneo de secretos de GitHub bloquea el push)
 const mk = (pre: string, unit: string, n: number) => pre + unit.repeat(n);
 const KEYS: Record<(typeof NEW)[number], string> = {
   nvidia: mk('nvapi-', 'AbCdEf12', 5), mistral: mk('', 'aB3dE5gH', 4), cerebras: mk('csk-', 'abcdef12', 3),
-  deepseek: mk('sk-', '0123abcd', 4), together: mk('tgp_v1_', 'AbCdEf12', 5), openai: mk('sk-proj-', 'AbCdEf12', 5), xai: mk('xai-', 'AbCdEf12', 5),
+  deepseek: mk('sk-', '0123abcd', 4), together: mk('tgp_v1_', 'AbCdEf12', 5), openai: mk('sk-proj-', 'AbCdEf12', 5), xai: mk('xai-', 'AbCdEf12', 5), tokenrouter: mk('tr-', 'AbCdEf12', 5),
 };
 const store = new Map<string, string>();
 beforeEach(() => {
@@ -87,6 +87,9 @@ describe('sin saldo rota; red solo con mensajes de fetch', () => {
     expect(c('openai', 429, '{"error":{"code":"insufficient_quota"}}').kind).toBe('quota');
     expect(c('openai', 429, '{"error":{"message":"Rate limit reached"}}').kind).toBe('rate');
     expect(c('cerebras', 429, '{"message":"too many requests per day"}').kind).toBe('quota');
+    expect(c('tokenrouter', 402, '{"error":{"message":"Insufficient Balance"}}').kind).toBe('quota');
+    expect(c('tokenrouter', 429, '{"error":{"code":"insufficient_quota"}}').kind).toBe('quota');
+    expect(classify('tokenrouter', new TypeError('Failed to fetch')).kind).toBe('network');
     expect(c('openai', 403).kind).toBe('auth');
     expect(c('groq', 402).kind).toBe('other');
     expect(c('gemini', 429, '{"error":{"message":"x"}}').kind).toBe('rate');

@@ -2199,7 +2199,7 @@
  "apkgexport.guardar_de_nuevo": "Save again",
  "apkgexport.leeme": "This .zip holds your Anki package (.apkg) and your review history (historial-repasos.csv).\nOpen the .apkg in Anki; do not open the .zip directly.\nThe CSV is for reference only: FSRS is computed in Engrama.\nCreated with Engrama.",
  "addons.n_assistant": "Assistant",
- "chat.addon_desc": "AI chat with your own key (11 providers: Gemini, Groq, OpenRouter, Kimi, NVIDIA NIM, Mistral, Cerebras, DeepSeek, Together, OpenAI and xAI). It is the only thing that uses the internet, and only when on; keys stay on this device.",
+ "chat.addon_desc": "AI chat with your own key (12 providers: Gemini, Groq, OpenRouter, Kimi, NVIDIA NIM, Mistral, Cerebras, DeepSeek, Together, OpenAI, xAI and TokenRouter). It is the only thing that uses the internet, and only when on; keys stay on this device.",
  "chat.titulo": "Assistant",
  "chat.resumen": "Your own keys, only on this device",
  "chat.cargando": "Loading…",
@@ -2654,7 +2654,7 @@
  "bienvenida.fn13": "examenes|Exams and pace|Know if you are on pace, tight or behind, and adjust your plan.|goal|n",
  "bienvenida.fn14": "examenes|Mock exams|Practice against the clock and make cards from what you missed.|timed|n",
  "bienvenida.fn15": "examenes|Calendar|Month, week and day with times; drag to move and export with alarms.|month · week · day|n",
- "bienvenida.fn16": "asistente|GREX assistant|Reads your notes, PDFs and decks and answers with citations.|11 providers|ab",
+ "bienvenida.fn16": "asistente|GREX assistant|Reads your notes, PDFs and decks and answers with citations.|12 providers|ab",
  "bienvenida.fn17": "asistente|It suggests, you accept|Creates cards, exams, notes, diagrams and events only if you accept.|undo|ab",
  "bienvenida.fn18": "datos|Backup|Back up and restore with a preview, and undo an import.|with preview|n",
  "bienvenida.fn19": "datos|Safe saving|If something is cut off while saving, it is recovered. What you delete goes to the trash.|trash|n",
@@ -2702,7 +2702,7 @@
  "bienvenida.ia_g1": "You approve before it saves anything",
  "bienvenida.ia_g2": "Everything can be undone",
  "bienvenida.ia_g3": "It reads only what it needs from your notes",
- "bienvenida.ia_g4": "Choose from 11 providers, Gemini to xAI",
+ "bienvenida.ia_g4": "Choose from 12 providers, Gemini to TokenRouter",
  "bienvenida.ia_nota": "Off by default. Without a key, zero network requests. The cost belongs to the provider you choose; many have a free tier with limits.",
  "bienvenida.mig_eye": "Switching",
  "bienvenida.mig_t": "Bring your Anki decks in a minute.",
@@ -2759,7 +2759,7 @@
  "bienvenida.faq2": "Does it work offline?|Yes, fully offline once installed. Only the assistant uses the internet, and only if you turn it on with your key.",
  "bienvenida.faq3": "Where is my data kept?|On your device, and it is yours. You can back up whenever you like and restore with a preview. If you ever turn on sync with a paid plan, they will be copied to your account; it is optional.",
  "bienvenida.faq4": "What about my Anki?|You import your decks with their history if you choose, and you can export too, though export is in testing. Anki templates and styling do not come along.",
- "bienvenida.faq5": "How much does the assistant cost?|Today you use your own key from one of 11 providers (Gemini, Groq, OpenAI, DeepSeek…): the cost is the provider’s, and many have a free tier with limits.",
+ "bienvenida.faq5": "How much does the assistant cost?|Today you use your own key from one of 12 providers (Gemini, Groq, OpenAI, DeepSeek…): the cost is the provider’s, and many have a free tier with limits.",
  "bienvenida.faq6": "Does it work on iPhone and Mac?|It is designed for Safari on iPad and has a phone layout. It also opens on the web. We have not tested it on every real device yet.",
  "bienvenida.faq7": "Is it an App Store app?|No: you open it in the browser and add it to your home screen.",
  "bienvenida.faq8": "How will sync and betas work?|They will be optional and only for paid plans, which come later. Today your data lives only on your device and nothing is uploaded. When it exists, you decide whether to turn it on. With a paid plan you will also be able to try new features before everyone else.",
@@ -2846,5 +2846,5 @@
  "chat.err_cors": "Could not connect to {proveedor}. It may be your connection, or the provider may not allow calls from the browser (CORS). Try another provider.",
  "chat.p_err_cors": "Could not connect to {proveedor}. Check your internet or try another provider: it may not allow calls from the browser (CORS).",
  "chat.consola": "Get your key at {dominio}",
- "chat.priv_otros": "🔸 NVIDIA NIM, Mistral, Cerebras, DeepSeek, Together, OpenAI and xAI also process what you send (including the content of notes, PDFs and decks the assistant reads) on their own servers, under their own data policies."
+ "chat.priv_otros": "🔸 NVIDIA NIM, Mistral, Cerebras, DeepSeek, Together, OpenAI, xAI and TokenRouter (which forwards to the chosen model’s provider) also process what you send (including the content of notes, PDFs and decks the assistant reads) on their own servers, under their own data policies."
 }

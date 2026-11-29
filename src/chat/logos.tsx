@@ -20,7 +20,7 @@ const P: Partial<Record<ProviderId, string[]>> = {
   ],
 };
 
-const MONO: Partial<Record<ProviderId, string>> = { nvidia: 'N', mistral: 'M', cerebras: 'C', deepseek: 'D', together: 'T', openai: 'O', xai: 'X' };
+const MONO: Partial<Record<ProviderId, string>> = { nvidia: 'N', mistral: 'M', cerebras: 'C', deepseek: 'D', together: 'T', openai: 'O', xai: 'X', tokenrouter: 'R' };
 
 /** Logo del LLM del proveedor. Decorativo (`aria-hidden`): quien lo usa pone el nombre en su `aria-label`. */
 export function ProviderLogo(props: { provider: ProviderId; size?: number }) {

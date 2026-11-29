@@ -1,8 +1,8 @@
 {
-  "id": "2026-11-30",
+  "id": "2026-11-30b",
   "es": {
     "nuevo": [
-      "Asistente: NVIDIA NIM, Mistral, Cerebras, DeepSeek, Together, OpenAI y xAI",
+      "Asistente: NVIDIA NIM, TokenRouter, Mistral, OpenAI, xAI y más",
       "Diagramas Mermaid en las notas (bloque ```mermaid)",
       "Notas: borra varias a la vez, vacía la papelera y crea carpetas vacías"
     ],
@@ -14,7 +14,7 @@
   },
   "en": {
     "nuevo": [
-      "Assistant: NVIDIA NIM, Mistral, Cerebras, DeepSeek, Together, OpenAI and xAI",
+      "Assistant: NVIDIA NIM, TokenRouter, Mistral, OpenAI, xAI and more",
       "Mermaid diagrams in notes (```mermaid block)",
       "Notes: delete many at once, empty the trash, create empty folders"
     ],
@@ -26,7 +26,7 @@
   },
   "fr": {
     "nuevo": [
-      "Assistant : NVIDIA NIM, Mistral, Cerebras, DeepSeek, Together, OpenAI et xAI",
+      "Assistant : NVIDIA NIM, TokenRouter, Mistral, OpenAI, xAI et plus",
       "Diagrammes Mermaid dans les notes (bloc ```mermaid)",
       "Notes : supprimer plusieurs à la fois, vider la corbeille, créer des dossiers vides"
     ],
