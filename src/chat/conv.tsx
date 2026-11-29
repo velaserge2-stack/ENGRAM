@@ -124,7 +124,7 @@ function Bubble(p: { m: Msg; onSettings: () => void; onCite: () => void; onRetry
   return (
     <div class="chat-err">
       <CircleAlert size={18} aria-hidden="true" />
-      <b>{k === 'model' ? t('chat.p_err_model', { modelo: m.detail?.model ?? '' }) : t(`chat.p_err_${k}`)}</b>
+      <b>{k === 'model' ? t('chat.p_err_model', { modelo: m.detail?.model ?? '' }) : k === 'network' && m.detail?.provider ? t('chat.p_err_cors', { proveedor: m.detail?.provider ?? '' }) : t(`chat.p_err_${k}`)}</b>
       {m.code === 'empty' && p.onRetry && <button type="button" class="btn" onClick={p.onRetry}>{t('chat.p_reintentar')}</button>}
       {NEEDS_SETTINGS.has(m.code ?? '') && <Settings onClick={p.onSettings} />}
       {m.detail && techLine(m.detail) && <details class="chat-tech"><summary>{t('chat.detalle')}</summary><code>{techLine(m.detail)}</code></details>}

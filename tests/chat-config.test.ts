@@ -33,9 +33,11 @@ describe('Asistente · configuración', () => {
     expect(JSON.parse(j).chat).toEqual(defaultChat());
     expect(j).not.toMatch(/apiKey|"key"|AIza|gsk_|sk-or-/);
   });
-  it('CSP: connect-src con exactamente los cuatro hosts', () => {
+  it('CSP: connect-src con exactamente los hosts de PROVIDERS (ambos sentidos)', () => {
     const csp = /Content-Security-Policy" content="([^"]+)"/.exec(readFileSync('index.html', 'utf8'))![1]!;
-    expect(/connect-src ([^;]+)/.exec(csp)![1]).toBe("'self' https://generativelanguage.googleapis.com https://api.groq.com https://openrouter.ai https://api.moonshot.ai");
+    const src = /connect-src ([^;]+)/.exec(csp)![1]!.split(' ');
+    expect(src[0]).toBe("'self'");
+    expect(src.slice(1).sort()).toEqual(Object.values(PROVIDERS).map((p) => 'https://' + p.host).sort());
   });
   it.skipIf(!existsSync('dist/sw.js'))('dist: el SW no precachea chunks del SDK, y el SDK sí está en dist', () => {
     const sw = readFileSync('dist/sw.js', 'utf8');

@@ -123,7 +123,7 @@ export function KeyView(p: { onBack: () => void; onChange: () => void }) {
         <button type="button" class="gx-qc" disabled={!keys.length} onClick={() => void list()}><List size={14} aria-hidden="true" />{lst?.busy ? t('chat.cancelar_prueba') : t('chat.ver_modelos')}</button>
         <button type="button" class="gx-qc" onClick={() => go('ajustes')}>{t('dock.todos_ajustes')}</button>
       </div>
-      {lst?.err && <p class="gx-kerr" role="status">{lst.err.kind === 'aborted' ? t('chat.err_aborted') : lst.err.kind === 'model' ? t('chat.p_err_model', { modelo: lst.err.detail?.model ?? '' }) : t(`chat.p_err_${lst.err.kind}`)}{lst.err.detail && lst.err.kind !== 'aborted' ? <> <code>{techLine(lst.err.detail)}</code></> : null}</p>}
+      {lst?.err && <p class="gx-kerr" role="status">{lst.err.kind === 'aborted' ? t('chat.err_aborted') : lst.err.kind === 'model' ? t('chat.p_err_model', { modelo: lst.err.detail?.model ?? '' }) : lst.err.kind === 'network' && lst.err.detail?.provider ? t('chat.p_err_cors', { proveedor: lst.err.detail?.provider ?? '' }) : t(`chat.p_err_${lst.err.kind}`)}{lst.err.detail && lst.err.kind !== 'aborted' ? <> <code>{techLine(lst.err.detail)}</code></> : null}</p>}
       <div class="sr-only" role="status" aria-live="polite">{live}</div>
       {adding && <AddKeySheet onClose={() => setAdding(false)} onAdded={(n) => { setStore(n); p.onChange(); }} />}
       {menu && (() => {

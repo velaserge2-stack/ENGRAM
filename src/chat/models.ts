@@ -1,17 +1,13 @@
 // «Ver modelos disponibles»: un GET al listado del proveedor con la clave en cabecera (nunca en la URL).
 import { classify, type Classified } from './errors';
-import type { ProviderId } from './providers';
+import { BASE, PROVIDERS, type ProviderId } from './providers';
 
 export const LIST_MS = 15_000, MAX_PAGES = 5;
-const URLS: Record<ProviderId, string> = {
-  gemini: 'https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',
-  groq: 'https://api.groq.com/openai/v1/models',
-  openrouter: 'https://openrouter.ai/api/v1/models',
-  kimi: 'https://api.moonshot.ai/v1/models',
-};
+// Gemini y Groq tienen su URL; los demás (OpenAI-compatibles): `<base>/models`.
+const urlOf = (p: ProviderId): string => (p === 'gemini' ? 'https://generativelanguage.googleapis.com/v1beta/models?pageSize=200' : p === 'groq' ? 'https://api.groq.com/openai/v1/models' : BASE[p]! + '/models');
 // no son de texto/chat
-const NOT_CHAT = /whisper|guard|tts|playai|orpheus|embed|aqa|imagen|veo|image|live|native-audio|robotics|computer-use|transcri/i;
-const rank = (p: ProviderId, id: string) => (p === 'gemini' ? (/flash/.test(id) ? 0 : 1) : p === 'openrouter' ? (/:free$/.test(id) ? 0 : 1) : p === 'kimi' ? (/kimi-k2/.test(id) ? 0 : 1) : /llama|gpt-oss/.test(id) ? 0 : 1);
+const NOT_CHAT = /dall-e|moderation|rerank|davinci|babbage|whisper|guard|tts|playai|orpheus|embed|aqa|imagen|veo|image|live|native-audio|robotics|computer-use|transcri/i;
+const rank = (p: ProviderId, id: string) => (p === 'gemini' ? (/flash/.test(id) ? 0 : 1) : p === 'openrouter' ? (/:free$/.test(id) ? 0 : 1) : p === 'kimi' ? (/kimi-k2/.test(id) ? 0 : 1) : p === 'groq' ? (/llama|gpt-oss/.test(id) ? 0 : 1) : id === PROVIDERS[p].model ? 0 : 1);
 const sortIds = (p: ProviderId, ids: string[]) => [...new Set(ids)].sort((a, b) => rank(p, a) - rank(p, b) || a.localeCompare(b));
 
 /** Gemini: `{models:[{name:'models/x', supportedGenerationMethods:[…]}], nextPageToken?}`. */
@@ -45,13 +41,13 @@ export async function listModels(p: ProviderId, key: string, signal: AbortSignal
   try {
     let token: string | undefined;
     for (let page = 0; page < MAX_PAGES; page++) {
-      const url = URLS[p] + (token ? '&pageToken=' + encodeURIComponent(token) : '');
+      const url = urlOf(p) + (token ? '&pageToken=' + encodeURIComponent(token) : '');
       const res = await fetchImpl(url, { method: 'GET', signal, headers: p === 'gemini' ? { 'x-goog-api-key': key } : { Authorization: 'Bearer ' + key } });
       const body = await res.text();
       if (!res.ok) return { ok: false, c: classify(p, { statusCode: res.status, responseBody: body.slice(0, 2000), responseHeaders: Object.fromEntries(res.headers.entries()) }, Date.now(), [key]) };
       let j: unknown;
       try { j = JSON.parse(body); } catch { return { ok: false, c: { kind: 'other' } }; }
-      if (p === 'groq' || p === 'kimi') { ids.push(...parseGroq(j).ids); break; }
+      if (p !== 'gemini' && p !== 'openrouter') { ids.push(...parseGroq(j).ids); break; }
       if (p === 'openrouter') { ids.push(...parseOpenRouter(j).ids); break; }
       const r = parseGemini(j);
       ids.push(...r.ids);

@@ -1,6 +1,6 @@
 // Claves propias (contrato §4). Solo localStorage; nunca en .app/, Settings, zip, logs ni errores.
 import { isDemo, mem } from '../demo/state';
-import type { ProviderId } from './providers';
+import { PROVIDERS, type ProviderId } from './providers';
 
 export const KEYS_STORAGE = 'engrama.chat.keys';
 export const MAX_KEYS = 4;
@@ -16,7 +16,7 @@ export const mask = (k: string): string => '••••' + last4(k);
 function isEntry(e: unknown): e is KeyEntry {
   const x = e as KeyEntry;
   return !!x && typeof x.id === 'string' && typeof x.key === 'string' && typeof x.alias === 'string'
-    && ['gemini', 'groq', 'openrouter', 'kimi'].includes(x.provider)
+    && typeof x.provider === 'string' && Object.hasOwn(PROVIDERS, x.provider)
     && ['active', 'exhausted', 'invalid', 'paused'].includes(x.status);
 }
 

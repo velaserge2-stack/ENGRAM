@@ -909,7 +909,7 @@ try {
   await s2.getByRole('button', { name: 'Añadir clave' }).click();
   const provs = await d2.getByLabel('Proveedor').locator('option').allInnerTexts();
   await d2.getByRole('button', { name: 'Cerrar' }).click();
-  check(provs.join() === 'Gemini,Groq,OpenRouter,Kimi', 'selector con los 4 proveedores: ' + provs.join());
+  check(provs.join() === 'Gemini,Groq,OpenRouter,Kimi,NVIDIA NIM,Mistral,Cerebras,DeepSeek,Together AI,OpenAI,xAI (Grok)', 'selector con los 11 proveedores: ' + provs.join());
   check((await s2.innerText()).includes('Hasta 4'), 'texto «Hasta 4»');
   check((await s2.innerText()).includes('OpenRouter reenvía') && (await s2.innerText()).includes('Kimi (Moonshot AI)'), 'avisos de privacidad por proveedor');
   for (const [prov, alias, key] of [['openrouter', 'Cuenta-OR', ORK], ['kimi', 'Cuenta-KM', KMK]]) {
@@ -1049,7 +1049,7 @@ try {
   await sr(null);
 
   // toda la sesión: solo localhost y los 4 hosts del Asistente (incluida la carga del SDK)
-  { const bad = [...hosts].filter((h) => !/^localhost(:\d+)?$/.test(h) && h !== 'generativelanguage.googleapis.com' && h !== 'api.groq.com' && h !== 'openrouter.ai' && h !== 'api.moonshot.ai'); check(bad.length === 0, 'peticiones solo a self y 4 hosts ' + bad.join(',')); }
+  { const bad = [...hosts].filter((h) => !/^localhost(:\d+)?$/.test(h) && !['generativelanguage.googleapis.com', 'api.groq.com', 'openrouter.ai', 'api.moonshot.ai', 'integrate.api.nvidia.com', 'api.mistral.ai', 'api.cerebras.ai', 'api.deepseek.com', 'api.together.xyz', 'api.openai.com', 'api.x.ai'].includes(h)); check(bad.length === 0, 'peticiones solo a self y los hosts de PROVIDERS ' + bad.join(',')); }
 } catch (e) {
   failed++;
   console.error(e);
