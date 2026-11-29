@@ -1,39 +1,39 @@
 {
-  "id": "2026-11-29",
+  "id": "2026-11-29b",
   "es": {
+    "nuevo": [
+      "Diagramas Mermaid en las notas (bloque ```mermaid)",
+      "Avatar al azar para cada usuario nuevo",
+      "Notas: borra varias a la vez, vacía la papelera y crea carpetas vacías"
+    ],
     "mejoro": [
       "Las etiquetas de la barra superior salen debajo y ya no se cortan",
       "Tinta y PDF: un archivo dañado ya no se sobrescribe y se avisa",
-      "Importar CSV y ZIP es más seguro; leer páginas altas de un PDF es más rápido"
-    ],
-    "nuevo": [
-      "Avatar al azar para cada usuario nuevo",
-      "Notas: borra varias a la vez, vacía la papelera y crea carpetas vacías",
-      "Calendario: entiende repeticiones como «primer lunes del mes»"
+      "Importar CSV y ZIP es más seguro; el calendario entiende «primer lunes del mes»"
     ]
   },
   "en": {
+    "nuevo": [
+      "Mermaid diagrams in notes (```mermaid block)",
+      "Random avatar for every new user",
+      "Notes: delete many at once, empty the trash, create empty folders"
+    ],
     "mejoro": [
       "Top-bar labels now show below the bar and are no longer cut off",
       "Ink and PDF: a damaged file is no longer overwritten; you get a warning",
-      "Safer CSV and ZIP imports; faster reading of far pages in big PDFs"
-    ],
-    "nuevo": [
-      "Random avatar for every new user",
-      "Notes: delete many at once, empty the trash, create empty folders",
-      "Calendar: understands repeats like “first Monday of the month”"
+      "Safer CSV and ZIP imports; calendar understands “first Monday of the month”"
     ]
   },
   "fr": {
+    "nuevo": [
+      "Diagrammes Mermaid dans les notes (bloc ```mermaid)",
+      "Avatar aléatoire pour chaque nouvel utilisateur",
+      "Notes : supprimer plusieurs à la fois, vider la corbeille, créer des dossiers vides"
+    ],
     "mejoro": [
       "Les infobulles de la barre du haut s’affichent en dessous, sans être coupées",
       "Encre et PDF : un fichier abîmé n’est plus écrasé et un avis s’affiche",
-      "Imports CSV et ZIP plus sûrs ; lecture plus rapide des pages hautes d’un PDF"
-    ],
-    "nuevo": [
-      "Avatar aléatoire pour chaque nouvel utilisateur",
-      "Notes : supprimer plusieurs à la fois, vider la corbeille, créer des dossiers vides",
-      "Calendrier : comprend « premier lundi du mois » et autres répétitions"
+      "Imports CSV et ZIP plus sûrs ; le calendrier comprend « premier lundi du mois »"
     ]
   }
 }

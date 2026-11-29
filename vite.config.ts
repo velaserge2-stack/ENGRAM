@@ -5,6 +5,8 @@ import { defineConfig, type Plugin } from 'vite';
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
 
 const SDK_RE = /node_modules[\\/](ai|@ai-sdk|zod|eventsource-parser|@standard-schema|@vercel|@workflow)[\\/]/;
+// Mermaid (notas): su paquete y lo que solo él usa se descargan al primer diagrama y el SW los guarda entonces
+const MERMAID_RE = /node_modules[\\/](mermaid|@mermaid-js|dagre-d3-es|d3|d3-[\w-]+|cytoscape[\w-]*|elkjs|khroma|stylis|roughjs|chevrotain[\w-]*|@chevrotain|langium|katex|@iconify|@upsetjs|es-toolkit|ts-dedent|lodash-es|dayjs|marked|delaunator|robust-predicates|internmap|layout-base|cose-base|vscode-[\w-]+|@braintree|uuid|points-on-curve|points-on-path|path-data-parser|hachure-fill|roughjs)[\\/]/;
 
 /**
  * Genera `sw.js` con la lista exacta del "app shell" y una versión derivada
@@ -18,8 +20,9 @@ function serviceWorker(): Plugin {
       const files = Object.keys(bundle).filter((f) => !f.endsWith('.map'));
       // Asistente: los chunks del SDK se descargan al primer uso (el SW los guarda entonces), no en el precache
       const sdk = files.filter((f) => { const c = bundle[f]!; return c.type === 'chunk' && c.moduleIds.some((m) => SDK_RE.test(m)); });
+      const mm = process.env.MMOFF ? [] : files.filter((f) => { const c = bundle[f]!; return c.type === 'chunk' && c.moduleIds.some((m) => MERMAID_RE.test(m)) && c.moduleIds.every((m) => MERMAID_RE.test(m) || /\\0|commonjsHelpers|vite[\\/]preload/.test(m)); });
       const publicFiles = ['manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'icons/favicon-16.png', 'brand/logo-256.png', 'brand/logo-64.png', 'brand/logo-mark.png'];
-      const assets = ['./', ...files.filter((f) => !sdk.includes(f)), ...publicFiles].map((f) => (f === './' ? f : './' + f));
+      const assets = ['./', ...files.filter((f) => !sdk.includes(f) && !mm.includes(f)), ...publicFiles].map((f) => (f === './' ? f : './' + f));
       const hash = createHash('sha256');
       for (const f of files) {
         const c = bundle[f]!;

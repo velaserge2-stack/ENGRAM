@@ -2837,5 +2837,10 @@
  "draw.ilegible": "Ce dessin est illisible ; le fichier d'origine reste intact et les modifications ne seront pas enregistrées.",
  "draw.parcial": "Des traits endommagés ont été ignorés ; l'original est conservé dans un fichier .bak.",
  "pdf.anot_ilegible": "Les annotations de ce PDF sont illisibles ; le fichier d'origine reste intact et les modifications ne seront pas enregistrées.",
- "pdf.anot_parcial": "Des annotations endommagées ont été ignorées ; l'original est conservé dans un fichier .bak."
+ "pdf.anot_parcial": "Des annotations endommagées ont été ignorées ; l'original est conservé dans un fichier .bak.",
+ "diag.mm_alt": "Diagramme Mermaid",
+ "diag.mm_error": "Le diagramme n'a pas pu être dessiné : {msg}",
+ "diag.mm_viejo": "Pour dessiner ce diagramme, il faut une connexion la première fois, ou un Safari plus récent (16.4 ou supérieur). Le code est affiché en attendant.",
+ "diag.mm_grande": "Diagramme trop grand pour être dessiné.",
+ "diag.mm_tiempo": "délai dépassé"
 }

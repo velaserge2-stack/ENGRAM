@@ -260,3 +260,10 @@ html.is-phone .diag-handles { display: none; }
 /* La barra de formato de Markdown (pegajosa bajo la barra superior) no aplica a un diagrama y tapaba la barra del editor. */
 body:has(.diag-editor.diag-fill) .editorbar { display: none; }
 /* ==/UI-D== */
+
+/* ==MM== Mermaid: dibujo sobre papel claro en ambos modos (y al imprimir) */
+.mm-host { margin: 12px 0; max-width: 100%; overflow-x: auto; }
+.mm-img { display: block; max-width: none; height: auto; margin: 0 auto; padding: 12px; background: #fff; border-radius: 12px; box-sizing: border-box; }
+.mm-warn { margin: 6px 0 0; }
+@media print { .mm-host { overflow: visible; } .mm-img { max-width: 100%; break-inside: avoid; } }
+/* ==/MM== */
