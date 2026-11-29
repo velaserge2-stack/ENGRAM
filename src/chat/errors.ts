@@ -78,7 +78,7 @@ function classify0(p: ProviderId, e: unknown, now: number): Classified {
   const st = x.statusCode;
   if (st === undefined) {
     const c = x.cause as Errish | undefined;
-    const NET = /Failed to fetch|Load failed|NetworkError|fetch failed/i; // solo mensajes de fetch conocidos: un TypeError cualquiera no es red
+    const NET = /Failed to fetch|Load failed|NetworkError|fetch failed|network error|network connection was lost/i; // solo mensajes de fetch conocidos: un TypeError cualquiera no es red
     if (c?.name === 'AbortError' || NET.test(String(x.message)) || (c instanceof TypeError && NET.test(String(c.message)))) {
       return { kind: c?.name === 'AbortError' ? 'aborted' : 'network' };
     }

@@ -58,6 +58,10 @@ describe.each(NEW)('%s', (p) => {
 });
 
 describe('fallo de red / CORS', () => {
+  // cortes a mitad de respuesta: Chrome («network error») y Safari («The network connection was lost.»)
+  it.each(['network error', 'The network connection was lost.'])('TypeError «%s» a mitad de respuesta → red', (m) => {
+    expect(classify('deepseek', new TypeError(m)).kind).toBe('network');
+  });
   it.each(['Failed to fetch', 'Load failed', 'NetworkError when attempting to fetch resource.'])('TypeError «%s» → network con el nombre del proveedor', (m) => {
     const c = classify('nvidia', new TypeError(m));
     expect(c.kind).toBe('network');
