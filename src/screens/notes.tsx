@@ -1,6 +1,6 @@
-import { errMsg, locale, t as tr } from '../i18n';
+import { errMsg, locale, t as tr, tn } from '../i18n';
 import { AskButton } from '../chat/ask';
-import { Search, Maximize2, Minimize2, PanelLeft, PanelRight, Bookmark, ClipboardCopy, ClipboardPaste, Code, FilePlus2, FileText, Folder, FolderOutput, History, Import, Link2, ListChecks, ListTree, MoveRight, Share, Sparkles, Star, Trash2 } from 'lucide-preact';
+import { Search, Maximize2, Minimize2, PanelLeft, PanelRight, Bookmark, ClipboardCopy, ClipboardPaste, Code, FilePlus2, FileText, Folder, FolderOutput, FolderPlus, History, Import, Link2, ListChecks, ListTree, MoveRight, Share, Sparkles, Star, Trash2 } from 'lucide-preact';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { normalizeAnswer, parseDeck } from '../cards/parse';
 import { appendCard } from '../data/ops';
@@ -22,14 +22,14 @@ import { useKeyScope } from '../ui/keys';
 import { IMG_EXT, removeImageEmbed } from '../md/embed';
 import { convertForExport, swapToOriginals } from '../notes/thumbs';
 import { nthImageEmbed, rewriteImageEmbed, textBeside } from '../md/embed';
-import { buildPrompt, buildTree, coverage, DAILY, linkIndex, newNoteText, type NoteMeta, noteMeta, notePath, outline, paragraphs, parseAiResponse, readVersion, purge, restore, snapshot, TEMPLATES, trash, trashList, unlinkedMentions, versions, withOrigin } from '../notes/model';
+import { buildPrompt, buildTree, coverage, DAILY, foldersFrom, linkIndex, newNoteText, type NoteMeta, noteMeta, notePath, outline, paragraphs, parseAiResponse, readVersion, purge, purgeAll, restore, snapshot, TEMPLATES, trash, trashList, trashMany, unlinkedMentions, versions, withOrigin } from '../notes/model';
 import { go, href, useApp, useAsync } from '../state';
 import { Empty, PageTitle, Segmented, Sheet } from '../ui/kit';
 import { Html, hydrateAllMedia } from '../ui/md';
 import { readTextOr, walk } from '../vault/util';
 import { noteTexts } from '../notes/textcache';
 import { type DiagramKind, type NoteKind, diagramFence, diagramKindOf, newDiagramText, replaceBlockAt, setFenceAlto } from '../notes/diagramtype';
-import { createNote } from '../notes/create';
+import { createFolder, createNote, removeEmptyFolder } from '../notes/create';
 import { readBackdrop, readHeight } from '../diagrams/parse';
 import type { Backdrop } from '../diagrams/types';
 import { mediaRefs, resolveMedia } from '../data/ops';
@@ -105,7 +105,9 @@ function useNotes() {
   const app = useApp();
   return useAsync(async () => {
     // Prompt 21 · 5: los textos salen de la caché (firma del listado) y solo se lee del disco lo que cambió
-    const files = (await walk(app.vault, 'notes')).filter((f) => f.path.endsWith('.md'));
+    const all = await walk(app.vault, 'notes');
+    const files = all.filter((f) => f.path.endsWith('.md'));
+    const folders = foldersFrom(all); // carpetas vacías (`.carpeta`)
     const notes = files.map((f) => noteMeta(f.path));
     const { idx, texts } = await linkIndex(app.vault, notes, await noteTexts(app.vault, files));
     let bookmarks: string[] = [];
@@ -114,7 +116,7 @@ function useNotes() {
     } catch {
       bookmarks = [];
     }
-    return { notes, idx, texts, bookmarks };
+    return { notes, idx, texts, bookmarks, folders };
   }, [app.version, app.notesVersion]);
 }
 
@@ -200,7 +202,7 @@ export function Notes(props: { route: string[] }) {
         )}
         {resolved ? <NoteEditor key={resolved} path={resolved} data={data} ui={ui} setUi={setUi} overlay={overlay} /> : <NotesHome data={data} onNew={() => setCreating(true)} ui={ui} setUi={setUi} />}
       </div>)}
-      {creating && data && <NewNote notes={data.notes} onClose={() => setCreating(false)} initial={{ kind: first === '+nueva-mapa' ? 'mapa' : first === '+nueva-flujo' ? 'flujo' : first === '+nueva-diagrama' ? 'diagrama' : 'nota' }} />}
+      {creating && data && <NewNote notes={data.notes} folders={data.folders} onClose={() => setCreating(false)} initial={{ kind: first === '+nueva-mapa' ? 'mapa' : first === '+nueva-flujo' ? 'flujo' : first === '+nueva-diagrama' ? 'diagrama' : 'nota' }} />}
     </>
   );
 }
@@ -223,7 +225,7 @@ export function NotePanel(props: { path: string }) {
 /** «＋ Nueva nota» desde un panel: crea la nota de verdad (en la materia y tema elegidos) y la devuelve. */
 export function NewNotePanel(props: { onCreated: (path: string) => void; onClose: () => void }) {
   const { data } = useNotes();
-  return data ? <NewNote notes={data.notes} onClose={props.onClose} onCreated={props.onCreated} /> : null;
+  return data ? <NewNote notes={data.notes} folders={data.folders} onClose={props.onClose} onCreated={props.onCreated} /> : null;
 }
 
 /** Barra de búsqueda siempre visible en Notas (también en teléfono), con filtros. */
@@ -266,6 +268,7 @@ function NoteTree(props: { data: NotesData; current: string | null; onNew: () =>
   const app = useApp();
   const [closed, setClosed] = useState<Set<string>>(new Set());
   const [trashOpen, setTrashOpen] = useState(false);
+  const [newFolder, setNewFolder] = useState<string | null>(null); // '' = materia nueva; otro = subcarpeta de esa materia
   // mover (Prompt 6 · A2): menú contextual, arrastrar y soltar, selección múltiple
   const [picking, setPicking] = useState<Set<string> | null>(null);
   const [moving, setMoving] = useState<NoteItems | null>(null);
@@ -282,13 +285,35 @@ function NoteTree(props: { data: NotesData; current: string | null; onNew: () =>
   });
   const over = (k: string) => (pd.drag && pd.drag.over === k && pd.drag.item !== k ? ' drop-over' : '');
   if (!props.data) return <aside class="glass panel tree"><p class="t2">{tr('deck.cargando')}</p></aside>;
-  const { tree, loose, daily } = buildTree(props.data.notes);
+  const { tree, loose, daily } = buildTree(props.data.notes, props.data.folders);
   const tog = (k: string) => setClosed((s) => { const n = new Set(s); n.has(k) ? n.delete(k) : n.add(k); return n; });
   const link = (n: NoteMeta, lvl: number) => picking ? (
     <label class={`lvl${lvl} pick-row`}><input type="checkbox" class="pick" checked={picking.has(n.path)} onChange={() => setPicking((s) => { const x = new Set(s); x.has(n.path) ? x.delete(n.path) : x.add(n.path); return x; })} /><FileText size={16} /> <span class="ellipsis">{n.title}</span></label>
   ) : (
     <a class={`lvl${lvl}${pd.drag?.item === n.path ? ' dragging' : ''}`} href={href('notas', ...n.path.split('/').slice(1))} aria-current={props.current === n.path ? 'page' : undefined} {...pd.bind(n.path)}><FileText size={16} /> <span class="ellipsis">{n.title}</span></a>
   );
+  const dropFolder = async (f: string) => {
+    try { await removeEmptyFolder(app.vault, f); } catch (e) { app.changed('notes'); return app.toast(errMsg(e)); }
+    app.changed('notes');
+  };
+  const trashPicked = async () => {
+    const paths = [...picking!];
+    if (!paths.length || !confirm(tr('notes.confirm_borrar_n', { n: paths.length }))) return;
+    let done: { stored: string; path: string }[];
+    try { done = await trashMany(app.vault, paths); } catch (e) { app.changed(); return app.toast(errMsg(e)); }
+    for (const p of paths) await noteStore.forget(p);
+    app.changed('notes');
+    setPicking(null);
+    if (props.current && paths.includes(props.current)) go('notas');
+    app.toast(tn('notes.a_papelera', done.length), {
+      label: tr('move.deshacer'),
+      run: async () => {
+        for (const d of done) await restore(app.vault, d.stored, d.path);
+        app.changed('notes');
+        app.toast(tr('move.deshecho'));
+      },
+    });
+  };
   return (
     <aside class="glass panel tree stack-s" aria-label={tr('notes.materias_y_notas')}>
       <div class="row wrap"><b class="grow">{tr('notes.materias')}</b>
@@ -296,10 +321,12 @@ function NoteTree(props: { data: NotesData; current: string | null; onNew: () =>
           <>
             <button type="button" class="btn small" onClick={() => setPicking(null)}>{tr('settings.cancelar')}</button>
             <button type="button" class="btn small primary" disabled={!picking.size} onClick={() => setMoving({ notes: [...picking], folders: [] })}><FolderOutput size={16} />{' '}{tr('move.mover_n', { n: picking.size })}</button>
+            <button type="button" class="btn small danger" disabled={!picking.size} onClick={() => void trashPicked()}><Trash2 size={16} />{' '}{tr('notes.borrar_n', { n: picking.size })}</button>
           </>
         ) : (
           <>
             <button type="button" class="btn small icon" aria-label={tr('notemove.seleccionar_notas')} onClick={() => setPicking(new Set())}><ListChecks size={16} /></button>
+            <button type="button" class="btn small icon" aria-label={tr('notes.nueva_carpeta')} onClick={() => setNewFolder('')}><FolderPlus size={16} /></button>
             <button type="button" class="btn small" onClick={props.onNew}><FilePlus2 size={16} />{' '}{tr('notes.nota')}</button>
           </>
         )}
@@ -309,7 +336,11 @@ function NoteTree(props: { data: NotesData; current: string | null; onNew: () =>
       )}
       {tree.map((m) => (
         <div>
-          <button type="button" class={`ti${over(m.materia)}`} data-drop={m.materia} aria-expanded={!closed.has(m.materia)} onClick={() => tog(m.materia)}><Folder size={16} /> <b>{m.materia}</b></button>
+          <div class="row">
+            <button type="button" class={`ti${over(m.materia)}`} style={{ flex: 1 }} data-drop={m.materia} aria-expanded={!closed.has(m.materia)} onClick={() => tog(m.materia)}><Folder size={16} /> <b>{m.materia}</b></button>
+            {!picking && <button type="button" class="btn small icon" aria-label={tr('notes.nueva_subcarpeta')} onClick={() => setNewFolder(m.materia)}><FolderPlus size={16} /></button>}
+            {!picking && m.temas.every((x) => !x.notes.length) && <button type="button" class="btn small icon" aria-label={tr('notes.borrar_carpeta')} onClick={() => void dropFolder(m.materia)}><Trash2 size={16} /></button>}
+          </div>
           {!closed.has(m.materia) && m.temas.map((t) => t.tema === '' ? (
             // Prompt 12: notas de la materia sin tema (notes/<Materia>/<Título>.md)
             <div>
@@ -329,7 +360,7 @@ function NoteTree(props: { data: NotesData; current: string | null; onNew: () =>
         <a class="lvl1" href={href('notas', '+diaria')}>{tr('notes.hoy')}</a>
         {!closed.has('__diario') && daily.slice(0, 14).map((n) => link(n, 1))}
       </div>
-      {loose.length > 0 && (
+      {(loose.length > 0 || !!pd.drag) && (
         <div>
           <button type="button" class={`ti${over('')}`} data-drop="" onClick={() => tog('__loose')}><Folder size={16} /> <b>{tr('notes.sin_clasificar')}</b> <span class="foot">{loose.length}</span></button>
           {closed.has('__loose') ? null : loose.map((n) => link(n, 1))}
@@ -339,16 +370,53 @@ function NoteTree(props: { data: NotesData; current: string | null; onNew: () =>
       <button type="button" class="ti" onClick={() => setTrashOpen(true)}><Trash2 size={16} />{' '}{tr('notes.papelera')}</button>
       {trashOpen && <TrashSheet onClose={() => setTrashOpen(false)} />}
       {pd.ghost}
+      {newFolder !== null && <NewFolder materia={newFolder} onClose={() => setNewFolder(null)} />}
       {menu && (
         <Popover anchor={menu.el} onClose={() => setMenu(null)} label={tr('move.acciones_de', { label: menu.item.split('/').pop()!.replace(/\.md$/, '') })} class="glass strong add-menu">
           <button type="button" role="menuitem" onClick={() => { const m = menu; setMenu(null); setMoving(itemsOf(m.item)); }}><FolderOutput size={18} />{' '}{tr('move.mover_a')}</button>
+          {menu.item.includes('/') && !menu.item.startsWith('notes/') && !tree.find((m) => m.materia === menu.item.split('/')[0])?.temas.find((x) => x.tema === menu.item.split('/')[1])?.notes.length && <button type="button" role="menuitem" onClick={() => { const m = menu; setMenu(null); void dropFolder(m.item); }}><Trash2 size={18} />{' '}{tr('notes.borrar_carpeta')}</button>}
           {menu.item.startsWith('notes/') && <a role="menuitem" class="add-menu-item" href={href('notas', ...menu.item.split('/').slice(1))} onClick={() => setMenu(null)}><FileText size={18} />{' '}{tr('notemove.abrir')}</a>}
         </Popover>
       )}
-      {moving && <MoveNotesSheet items={moving} all={props.data.notes.map((n) => n.path)} current={props.current} onClose={() => setMoving(null)} onDone={() => setPicking(null)} />}
+      {moving && <MoveNotesSheet items={moving} all={props.data.notes.map((n) => n.path)} folders={props.data.folders} current={props.current} onClose={() => setMoving(null)} onDone={() => setPicking(null)} />}
       {mover.sheet}
       {app.settings.showGraph && <a href={href('notas')} class="foot">{tr('notes.ver_grafo_en_la_vista_general')}</a>}
     </aside>
+  );
+}
+
+function NewFolder(props: { materia: string; onClose: () => void }) {
+  const app = useApp();
+  const [name, setName] = useState('');
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const submit = async (e: Event) => {
+    e.preventDefault();
+    if (busy || !name.trim()) return;
+    setBusy(true);
+    try {
+      await (props.materia ? createFolder(app.vault, props.materia, name) : createFolder(app.vault, name));
+      app.changed('notes');
+      app.toast(tr('notes.carpeta_creada'));
+      props.onClose();
+    } catch (x) {
+      const m = errMsg(x);
+      setErr(m === 'existe' ? tr('notes.carpeta_existe') : m === 'reservado' ? tr('notes.carpeta_reservada') : m);
+      setBusy(false);
+    }
+  };
+  return (
+    <Sheet title={props.materia ? tr('notes.nueva_subcarpeta') : tr('notes.nueva_carpeta')} onClose={props.onClose}>
+      <form class="stack" onSubmit={submit}>
+        {props.materia && <p class="foot" data-user-content>{props.materia}</p>}
+        <label class="field">{tr('notes.nombre_carpeta')}<input class="input" required autoFocus value={name} onInput={(e) => { setName((e.target as HTMLInputElement).value); setErr(''); }} /></label>
+        {err && <p class="foot" role="alert">{err}</p>}
+        <div class="row wrap" style={{ justifyContent: 'flex-end' }}>
+          <button type="button" class="btn" onClick={props.onClose}>{tr('settings.cancelar')}</button>
+          <button type="submit" class="btn primary" disabled={busy || !name.trim()}><FolderPlus size={16} />{' '}{tr('notemove.crear')}</button>
+        </div>
+      </form>
+    </Sheet>
   );
 }
 
@@ -357,6 +425,7 @@ function TrashSheet(props: { onClose: () => void }) {
   const { data } = useAsync(() => trashList(app.vault), [app.version, app.notesVersion]);
   return (
     <Sheet title={tr('notes.papelera')} onClose={props.onClose}>
+      {!!data?.length && <button type="button" class="btn danger" onClick={async () => { if (!confirm(tr('notes.confirm_vaciar', { n: data.length }))) return; try { await purgeAll(app.vault); } catch (e) { app.toast(errMsg(e)); } app.changed('notes'); }}><Trash2 size={14} />{' '}{tr('notes.vaciar_papelera')}</button>}
       {!data ? <p class="t2">{tr('deck.cargando')}</p> : !data.length ? <p class="t2">{tr('notes.vacia')}</p> : data.map((t) => (
         <div class="row-i"><div class="k">{t.path}<small>{new Date(t.ts).toLocaleString(locale())}</small></div>
           <button type="button" class="btn" onClick={async () => { const p = await restore(app.vault, t.stored, t.path); app.changed('notes'); app.toast(tr('notes.restaurada_en', { p })); }}>{tr('notes.restaurar')}</button>
@@ -406,9 +475,9 @@ function NotesHome(props: { data: NotesData; onNew: () => void; ui: NotesUI; set
   );
 }
 
-function NewNote(props: { notes: NoteMeta[]; onClose: () => void; initial?: { materia?: string; tema?: string; title?: string; kind?: NoteKind }; onCreated?: (path: string) => void }) {
+function NewNote(props: { notes: NoteMeta[]; folders?: string[]; onClose: () => void; initial?: { materia?: string; tema?: string; title?: string; kind?: NoteKind }; onCreated?: (path: string) => void }) {
   const app = useApp();
-  const tree = buildTree(props.notes).tree;
+  const tree = buildTree(props.notes, props.folders).tree;
   // Prompt 12: solo el título es obligatorio; materia y tema empiezan vacíos salvo que el contexto los dé
   const [materia, setMateria] = useState(props.initial?.materia ?? '');
   const [tema, setTema] = useState(props.initial?.tema ?? '');
@@ -1075,7 +1144,7 @@ function NoteEditor(props: { path: string; data: NotesData; ui: NotesUI; setUi: 
       )}
       {sheet === 'share' && <ShareNote path={props.path} title={meta.title} text={text} doc={() => docRef.current} onClose={() => setSheet(null)} />}
       {sheet === 'history' && <HistorySheet path={props.path} onRestore={(t) => (set(t), setSheet(null))} onClose={() => setSheet(null)} />}
-      {sheet === 'move' && props.data && <MoveNotesSheet items={{ notes: [props.path], folders: [] }} all={props.data.notes.map((n) => n.path)} current={props.embedded ? null : props.path} onClose={() => setSheet(null)} />}
+      {sheet === 'move' && props.data && <MoveNotesSheet items={{ notes: [props.path], folders: [] }} all={props.data.notes.map((n) => n.path)} folders={props.data.folders} current={props.embedded ? null : props.path} onClose={() => setSheet(null)} />}
       {sheet === 'prompt' && <PromptSheet path={props.path} title={meta.title} body={doc.body} onClose={() => setSheet(null)} />}
       {sheet === 'card' && cardSeed && <CardFromNote seed={cardSeed} path={props.path} paraIdx={paragraphs(doc.body).find((p) => p.text.includes(cardSeed.text.slice(0, 40)))?.idx ?? cardSeed.para} onClose={() => setSheet(null)} />}
     </>

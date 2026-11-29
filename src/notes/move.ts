@@ -18,7 +18,7 @@ import { withSuffix } from '../vault/paths';
 import { batch } from '../vault/safe';
 import type { VaultAdapter } from '../vault/types';
 import { readTextOr, walk } from '../vault/util';
-import { DAILY, noteMeta } from './model';
+import { DAILY, FOLDER_MARK, noteMeta } from './model';
 import { noteTexts } from './textcache';
 
 export type NoteClash = 'rename' | 'replace';
@@ -207,7 +207,14 @@ async function moveNoteFolderIn(vault: VaultAdapter, folder: string, destParent:
   if (destParent === parent || destParent === folder || destParent.startsWith(folder + '/')) return { undo: log, moved: [] };
   const files = (await walk(vault, `notes/${folder}`)).filter((f) => f.path.endsWith('.md')).map((f) => f.path);
   const rel = new Map(files.map((p) => [p, p.slice(`notes/${folder}/`.length)]));
-  const r = await moveNotes(vault, files, destParent ? `${destParent}/${base}` : base, clash, rel, log);
+  const dest = destParent ? `${destParent}/${base}` : base;
+  const r = await moveNotes(vault, files, dest, clash, rel, log);
+  // los marcadores de carpeta vacía (`.carpeta`) viajan con ella; si el destino ya tiene uno, se quita el del origen
+  for (const f of await walk(vault, `notes/${folder}`)) {
+    if (!f.path.endsWith(`/${FOLDER_MARK}`)) continue;
+    const to = `notes/${dest}/${f.path.slice(`notes/${folder}/`.length)}`;
+    if (await vault.exists(to)) { await vault.remove(f.path); log.push({ kind: 'write', path: f.path, before: '' }); } else await move(vault, log, f.path, to);
+  }
   if ((await vault.exists(`notes/${folder}`)) && !(await walk(vault, `notes/${folder}`)).length) await vault.remove(`notes/${folder}`);
   return r;
 }

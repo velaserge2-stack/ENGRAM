@@ -103,7 +103,10 @@ export function TooltipLayer() {
     if (!cur || !box.current) return setPos(null);
     if (!cur.el.isConnected) return setCur(null);
     const r = cur.el.getBoundingClientRect(), w = box.current.offsetWidth, h = box.current.offsetHeight, M = 8;
-    const below = r.top - h - 8 < M;
+    const fitsAbove = r.top - h - 8 >= M;
+    // `data-tip-pos="bottom"` (barra superior): sale debajo salvo que no quepa
+    const want = cur.el.closest<HTMLElement>('[data-tip-pos]')?.dataset.tipPos;
+    const below = want === 'bottom' ? r.bottom + 8 + h + M <= innerHeight || !fitsAbove : !fitsAbove;
     setPos({ left: Math.min(Math.max(M, r.left + r.width / 2 - w / 2), innerWidth - w - M), top: below ? Math.min(r.bottom + 8, innerHeight - h - M) : r.top - h - 8, below });
   }, [cur]);
 

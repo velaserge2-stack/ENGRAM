@@ -2818,5 +2818,19 @@
  "examedit.tema_ejemplo": "Cardiology/AMI",
  "stats.eficiencia_vs": "{a} s vs {b} s",
  "spaces.general": "General",
- "diag.tope_nodos": "The diagram reached its node limit: no more nodes can be added."
+ "diag.tope_nodos": "The diagram reached its node limit: no more nodes can be added.",
+ "notes.borrar_n": "Delete ({n})",
+ "notes.confirm_borrar_n": "Move {n} note(s) to the trash? You can restore them from the trash.",
+ "notes.a_papelera.one": "{n} note moved to the trash",
+ "notes.a_papelera.other": "{n} notes moved to the trash",
+ "notes.vaciar_papelera": "Empty trash",
+ "notes.confirm_vaciar": "Permanently delete {n} note(s) from the trash? This can’t be undone.",
+ "notemove.raiz": "No folder (root)",
+ "notes.nueva_carpeta": "New folder",
+ "notes.nueva_subcarpeta": "New subfolder",
+ "notes.nombre_carpeta": "Folder name",
+ "notes.carpeta_existe": "A folder with that name already exists.",
+ "notes.carpeta_reservada": "That name is reserved.",
+ "notes.borrar_carpeta": "Delete empty folder",
+ "notes.carpeta_creada": "Folder created"
 }

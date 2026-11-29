@@ -95,7 +95,7 @@ try {
   check(true, 'de «Sin clasificar» a Cardiología › ECG');
   await page.locator('.tree a[href*="ECG"]', { hasText: 'Idea rápida 🫀 ñ (2)' }).click({ button: 'right' });
   await page.getByRole('menuitem', { name: 'Mover a…' }).click();
-  await page.getByRole('dialog', { name: 'Mover a…' }).getByRole('radio', { name: 'Sin clasificar' }).click();
+  await page.getByRole('dialog', { name: 'Mover a…' }).getByRole('radio', { name: 'Sin carpeta (raíz)' }).click();
   await page.getByRole('dialog', { name: 'Mover a…' }).getByRole('button', { name: 'Mover aquí' }).click();
   await page.waitForURL(/#\/notas\/Idea[^/]*$/);
   check(true, 'y de vuelta a «Sin clasificar»');

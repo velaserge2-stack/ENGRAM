@@ -2,6 +2,7 @@ import { errMsg, t as tr } from '../i18n';
 import { FolderInput, FolderPlus } from 'lucide-preact';
 import { useState } from 'preact/hooks';
 import { type Undo, undoMove } from '../data/move';
+import { reservedFolderName } from '../notes/model';
 import { moveNoteFolder, moveNotes, type NoteClash, noteDir, noteFolders } from '../notes/move';
 import { notesIndex } from '../notes/search-client';
 import { noteStore } from '../notes/store';
@@ -18,8 +19,8 @@ const depth = (f: string) => f.split('/').length;
 const parentOf = (f: string) => (f.includes('/') ? f.slice(0, f.lastIndexOf('/')) : '');
 
 /** Destinos: para notas, temas y subcarpetas existentes (y carpetas que ya tienen notas sueltas); para un tema, las materias. */
-function noteDestinations(all: string[], items: NoteItems): string[] {
-  const folders = noteFolders(all);
+function noteDestinations(all: string[], items: NoteItems, empty: string[]): string[] {
+  const folders = noteFolders(all, empty);
   const direct = new Set(all.map((p) => parentOf(p.slice('notes/'.length))).filter(Boolean));
   return folders.filter((f) =>
     items.folders.every((x) => f !== x && !f.startsWith(x + '/')) &&
@@ -49,7 +50,7 @@ export async function runNoteMove(app: ReturnType<typeof useApp>, items: NoteIte
   const open = moved.find(([a]) => a === current);
   if (open) go('notas', ...open[1].split('/').slice(1));
   if (!moved.length) return;
-  app.toast(tr('notemove.movidas', { n: moved.length, dest: dest || tr('notes.sin_clasificar') }), {
+  app.toast(tr('notemove.movidas', { n: moved.length, dest: dest || tr('notemove.raiz') }), {
     label: tr('move.deshacer'),
     run: async () => {
       for (const [, b] of moved) await noteStore.forget(b);
@@ -99,9 +100,9 @@ export function useNoteMover(current?: string | null, onDone?: () => void) {
 }
 
 /** Hoja «Mover a…» con el árbol Materia → Tema existente (crear uno nuevo es opcional). */
-export function MoveNotesSheet(p: { items: NoteItems; all: string[]; current?: string | null; onClose: () => void; onDone?: () => void }) {
+export function MoveNotesSheet(p: { items: NoteItems; all: string[]; /** carpetas vacías (`.carpeta`) */ folders?: string[]; current?: string | null; onClose: () => void; onDone?: () => void }) {
   const app = useApp();
-  const dests = noteDestinations(p.all, p.items);
+  const dests = noteDestinations(p.all, p.items, p.folders ?? []);
   const [dest, setDest] = useState<string | null>(null);
   const [extra, setExtra] = useState<string[]>([]);
   const [naming, setNaming] = useState<'materia' | 'tema' | null>(null);
@@ -114,10 +115,11 @@ export function MoveNotesSheet(p: { items: NoteItems; all: string[]; current?: s
   const forNotes = !p.items.folders.length;
   const here = (f: string) => !renamed && p.items.notes.every((n) => parentOf(n.slice(6)) === f) && p.items.folders.every((x) => parentOf(x) === f);
   const list = [...new Set([...dests, ...extra])].sort((a, b) => a.localeCompare(b, 'es'));
-  const materias = noteFolders(p.all).filter((f) => depth(f) === 1);
+  const materias = noteFolders(p.all, p.folders ?? []).filter((f) => depth(f) === 1);
   const create = () => {
     const n = clean(name);
     if (!n) return;
+    if (reservedFolderName(n)) return app.toast(tr('notes.carpeta_reservada'));
     const f = naming === 'materia' ? n : `${dest!.split('/')[0]}/${n}`;
     setExtra((x) => [...x, f]);
     setDest(f);
@@ -137,7 +139,7 @@ export function MoveNotesSheet(p: { items: NoteItems; all: string[]; current?: s
           <div class="move-tree stack-s" role="radiogroup" aria-label={tr('move.destino')}>
             {forNotes && (
               <button type="button" role="radio" aria-checked={dest === ''} class="opt note" disabled={here('')} onClick={() => setDest('')}>
-                <span aria-hidden="true">📄</span> <span class="grow ellipsis">{tr('notes.sin_clasificar')}</span>
+                <span aria-hidden="true">📄</span> <span class="grow ellipsis">{tr('notemove.raiz')}</span>
                 {here('') && <span class="foot">{tr('move.aqui')}</span>}
               </button>
             )}

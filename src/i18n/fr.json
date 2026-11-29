@@ -2818,5 +2818,19 @@
  "examedit.tema_ejemplo": "Cardiologie/IDM",
  "stats.eficiencia_vs": "{a} s contre {b} s",
  "spaces.general": "Général",
- "diag.tope_nodos": "Le diagramme a atteint sa limite de nœuds : impossible d'en ajouter."
+ "diag.tope_nodos": "Le diagramme a atteint sa limite de nœuds : impossible d'en ajouter.",
+ "notes.borrar_n": "Supprimer ({n})",
+ "notes.confirm_borrar_n": "Mettre {n} note(s) à la corbeille ? Vous pourrez les restaurer depuis la corbeille.",
+ "notes.a_papelera.one": "{n} note mise à la corbeille",
+ "notes.a_papelera.other": "{n} notes mises à la corbeille",
+ "notes.vaciar_papelera": "Vider la corbeille",
+ "notes.confirm_vaciar": "Supprimer définitivement {n} note(s) de la corbeille ? Impossible d’annuler.",
+ "notemove.raiz": "Sans dossier (racine)",
+ "notes.nueva_carpeta": "Nouveau dossier",
+ "notes.nueva_subcarpeta": "Nouveau sous-dossier",
+ "notes.nombre_carpeta": "Nom du dossier",
+ "notes.carpeta_existe": "Un dossier de ce nom existe déjà.",
+ "notes.carpeta_reservada": "Ce nom est réservé.",
+ "notes.borrar_carpeta": "Supprimer le dossier vide",
+ "notes.carpeta_creada": "Dossier créé"
 }
