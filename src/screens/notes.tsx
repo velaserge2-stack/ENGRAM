@@ -28,7 +28,7 @@ import { Empty, PageTitle, Segmented, Sheet } from '../ui/kit';
 import { Html, hydrateAllMedia } from '../ui/md';
 import { readTextOr, walk } from '../vault/util';
 import { noteTexts } from '../notes/textcache';
-import { type DiagramKind, type NoteKind, diagramFence, diagramKindOf, newDiagramText, replaceBlockAt, setFenceAlto } from '../notes/diagramtype';
+import { type DiagramKind, type NoteKind, diagramFence, diagramKindOf, mermaidFence, newDiagramText, replaceBlockAt, setFenceAlto } from '../notes/diagramtype';
 import { createFolder, createNote, removeEmptyFolder } from '../notes/create';
 import { readBackdrop, readHeight } from '../diagrams/parse';
 import type { Backdrop } from '../diagrams/types';
@@ -590,6 +590,20 @@ function DiagramView(p: { kind: DiagramKind; src: string; onText?: (body: string
   );
 }
 
+/** ```mermaid en una nota: el mismo montaje bajo demanda; sin él (o si falla) queda el código. */
+function MermaidSlot({ src }: { src: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let off = () => {}, alive = true;
+    el.dataset.kind = 'mermaid'; el.dataset.src = src;
+    void import('../diagrams/mount').then((m) => { if (alive) off = m.mountDiagrams(el); }).catch(() => {});
+    return () => { alive = false; off(); };
+  }, [src]);
+  return <div ref={ref} class="diag-host mm-host" data-user-content />;
+}
+
 /** Alto por defecto del marco compacto (px). */
 const FRAME_H = 320;
 
@@ -680,11 +694,11 @@ function blockEmbed(b: string, data: NotesData): DiagramEmbed {
   return name && data ? resolveDiagramEmbed(name, data.notes, data.texts) : null;
 }
 
-const ViewBlock = memo(function ViewBlock(p: { html: string; i: number; onEdit: (i: number, img?: Element) => void; diagram?: { kind: DiagramKind; src: string; alto?: number } | null; embed?: DiagramEmbed; onAlto?: (i: number, h: number) => void }) {
+const ViewBlock = memo(function ViewBlock(p: { html: string; i: number; onEdit: (i: number, img?: Element) => void; diagram?: { kind: DiagramKind; src: string; alto?: number } | null; mermaid?: string | null; embed?: DiagramEmbed; onAlto?: (i: number, h: number) => void }) {
   // tocar (o Intro sobre) una imagen la selecciona para su barra (Notas-Pro · A4); el resto abre el bloque
   return (
     <div class="doc-block" data-block={p.i} role="button" tabIndex={0} onClick={(e) => { const im = (e.target as HTMLElement).closest('img[data-media]'); if (im) return p.onEdit(p.i, im); if ((e.target as HTMLElement).closest('a, summary, audio, input, [role=slider]')) return; p.onEdit(p.i); }} onKeyDown={(e) => { if (e.key !== 'Enter') return; const im = (e.target as HTMLElement).closest('img[data-media]'); if (im) e.preventDefault(); p.onEdit(p.i, im ?? undefined); }} style={{ cursor: 'text', borderRadius: '10px' }} aria-label={tr('notes.editar_bloque')}>
-      {p.embed?.state === 'diagram' ? <DiagramEmbedBlock e={p.embed} /> : p.embed?.state === 'missing' ? <span class="chip">{tr('md.falta_media', { media: p.embed.name })}</span> : p.diagram ? <DiagramSlot kind={p.diagram.kind} src={p.diagram.src} {...(p.diagram.alto ? { alto: p.diagram.alto } : {})} {...(p.onAlto ? { onAlto: (h: number) => p.onAlto!(p.i, h) } : {})} /> : <Html html={p.html} />}
+      {p.embed?.state === 'diagram' ? <DiagramEmbedBlock e={p.embed} /> : p.embed?.state === 'missing' ? <span class="chip">{tr('md.falta_media', { media: p.embed.name })}</span> : p.mermaid !== null && p.mermaid !== undefined ? <MermaidSlot src={p.mermaid} /> : p.diagram ? <DiagramSlot kind={p.diagram.kind} src={p.diagram.src} {...(p.diagram.alto ? { alto: p.diagram.alto } : {})} {...(p.onAlto ? { onAlto: (h: number) => p.onAlto!(p.i, h) } : {})} /> : <Html html={p.html} />}
     </div>
   );
 });
@@ -1106,7 +1120,7 @@ function NoteEditor(props: { path: string; data: NotesData; ui: NotesUI; setUi: 
               ) : DRAW_RE.test(b.trim()) ? (
                 <DrawingBlock key={`d${i}`} id={DRAW_RE.exec(b.trim())![1]!} />
               ) : (
-                <ViewBlock key={i} i={i} onEdit={onEditBlock} html={renderMarkdownCached(expandBlock(b, props.data, app.col, app.settings))} diagram={diagramFence(b)} embed={blockEmbed(b, props.data)} onAlto={onAlto} />
+                <ViewBlock key={i} i={i} onEdit={onEditBlock} html={renderMarkdownCached(expandBlock(b, props.data, app.col, app.settings))} diagram={diagramFence(b)} mermaid={mermaidFence(b)} embed={blockEmbed(b, props.data)} onAlto={onAlto} />
               )))}
               <button type="button" class="btn ghost" style={{ justifySelf: 'start' }} onClick={() => setEditing(blocks.length)}>{tr('notes.escribe_o_usa_para_insertar')}</button>
             </div>

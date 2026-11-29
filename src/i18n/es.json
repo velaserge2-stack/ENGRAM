@@ -2837,5 +2837,10 @@
  "draw.ilegible": "No se pudo leer este dibujo; se dejó intacto el archivo original y no se guardarán cambios.",
  "draw.parcial": "Se descartaron trazos dañados; el original quedó en un archivo .bak.",
  "pdf.anot_ilegible": "No se pudieron leer las anotaciones de este PDF; el archivo original queda intacto y no se guardarán cambios.",
- "pdf.anot_parcial": "Se descartaron anotaciones dañadas; el original quedó en un archivo .bak."
+ "pdf.anot_parcial": "Se descartaron anotaciones dañadas; el original quedó en un archivo .bak.",
+ "diag.mm_alt": "Diagrama Mermaid",
+ "diag.mm_error": "No se pudo dibujar el diagrama: {msg}",
+ "diag.mm_viejo": "Para dibujar este diagrama hace falta conexión la primera vez, o un Safari más reciente (16.4 o superior). Mientras tanto se muestra el código.",
+ "diag.mm_grande": "Diagrama demasiado grande para dibujarlo.",
+ "diag.mm_tiempo": "tiempo agotado"
 }

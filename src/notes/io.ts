@@ -20,6 +20,11 @@ const SIZE_EM: Record<string, number> = { pequeno: 0.85, grande: 1.25, muygrande
 const encLink = (s: string) => encodeURI(s).replace(/\(/g, '%28').replace(/\)/g, '%29');
 
 export function compatibleMarkdown(md: string, opts: { links: boolean; colors: 'keep' | 'html' | 'plain' }): string {
+  // los bloques ```mermaid pasan intactos (`A[[Subrutina]]` no es un enlace)
+  return md.split(/(^```mermaid[^\n]*\n[\s\S]*?^```[ \t]*$)/m).map((part, i) => (i % 2 ? part : compatiblePart(part, opts))).join('');
+}
+
+function compatiblePart(md: string, opts: { links: boolean; colors: 'keep' | 'html' | 'plain' }): string {
   let out = md;
   if (opts.links) out = replaceNotAfter(out, /\[\[([^\]|#]+)(?:#([^\]|]+))?(?:\|([^\]]+))?\]\]/g, /!/, ([, t, h, a]) => `[${a ?? (h ? `${t}#${h}` : t)}](${encLink(t!.trim())}.md${h ? `#${encLink(h.trim())}` : ''})`).replace(/!\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g, (_, f: string) => `![](${encLink(f.trim())})`);
   // colores, tamaños (Prompt 17), ++subrayado++ y alineación ` {.centro}` para editores que no los conocen

@@ -2837,5 +2837,10 @@
  "draw.ilegible": "This drawing could not be read; the original file was left untouched and changes will not be saved.",
  "draw.parcial": "Damaged strokes were discarded; the original was kept as a .bak file.",
  "pdf.anot_ilegible": "This PDF's annotations could not be read; the original file stays untouched and changes will not be saved.",
- "pdf.anot_parcial": "Damaged annotations were discarded; the original was kept as a .bak file."
+ "pdf.anot_parcial": "Damaged annotations were discarded; the original was kept as a .bak file.",
+ "diag.mm_alt": "Mermaid diagram",
+ "diag.mm_error": "The diagram could not be drawn: {msg}",
+ "diag.mm_viejo": "Drawing this diagram needs a connection the first time, or a newer Safari (16.4 or later). The code is shown meanwhile.",
+ "diag.mm_grande": "Diagram too large to draw.",
+ "diag.mm_tiempo": "timed out"
 }

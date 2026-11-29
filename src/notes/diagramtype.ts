@@ -48,6 +48,12 @@ export function diagramFence(block: string): { kind: DiagramKind; src: string; a
   return { kind: m[1] as DiagramKind, src: m[3]!, ...(alto !== undefined ? { alto } : {}) };
 }
 
+/** Bloque ```mermaid dentro de una nota: su código, o null. */
+export function mermaidFence(block: string): string | null {
+  const m = /^```mermaid[ \t]*\r?\n([\s\S]*?)\r?\n?```[ \t]*$/.exec(block.trim());
+  return m ? m[1]! : null;
+}
+
 /** Reescribe SOLO la línea de apertura del fence con `alto=h`; el resto del bloque queda byte a byte. Sin cambio real = el mismo texto. */
 export function setFenceAlto(block: string, h: number): string {
   const f = diagramFence(block);
