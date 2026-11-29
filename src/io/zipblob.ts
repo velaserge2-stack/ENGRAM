@@ -6,7 +6,7 @@
 import { Inflate } from 'fflate';
 import { t } from '../i18n';
 import { LIMITS } from './limits';
-import { dataStart, type ZipRef } from './zipindex';
+import { crc32, dataStart, type ZipRef } from './zipindex';
 
 const STEP = 1 << 20;
 const bad = (name: string) => Object.assign(new Error(t('apkg.medio_ilegible', { name })), { code: 'corrupt' });
@@ -23,17 +23,23 @@ export async function mediaBlob(file: Blob, ref: ZipRef, name: string, max = LIM
       try { return await (await import('./apkg')).unzstdToBlob(raw, max); } catch (e) { throw (e as { code?: string }).code === 'too-big' ? big(mb) : bad(name); }
     }
     if (ref.csize > max) throw big(mb);
+    // STORE: el tamaño real debe ser el declarado y la suma, la de la cabecera central
+    if (raw.size !== ref.usize) throw bad(name);
+    let c = 0; // suma por trozos: nunca el medio entero en memoria
+    for (let i = 0; i < raw.size; i += STEP) c = crc32(new Uint8Array(await raw.slice(i, i + STEP).arrayBuffer()), c);
+    if (c !== ref.crc) throw bad(name);
     return raw;
   }
   if (ref.method !== 8) throw bad(name);
   const parts: Uint8Array[] = [];
-  let total = 0, over = false;
-  const inf = new Inflate((c) => { total += c.length; if (total > max) over = true; else parts.push(c); });
+  let total = 0, over = false, crc = 0;
+  const inf = new Inflate((c) => { total += c.length; if (total > max) over = true; else (parts.push(c), (crc = crc32(c, crc))); });
   try {
     for (let i = 0; i < raw.size && !over; i += STEP) inf.push(new Uint8Array(await raw.slice(i, i + STEP).arrayBuffer()), i + STEP >= raw.size);
     if (!raw.size) inf.push(new Uint8Array(0), true);
   } catch { throw bad(name); }
   if (over) throw big(mb);
+  if (total !== ref.usize || crc !== ref.crc) throw bad(name);
   return new Blob(parts as BlobPart[]);
 }
 

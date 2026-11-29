@@ -1,27 +1,39 @@
 {
-  "id": "2026-11-25c",
+  "id": "2026-11-29",
   "es": {
     "mejoro": [
-      "«Leer» en el chat ya suena, igual que en las tarjetas de estudio"
+      "Las etiquetas de la barra superior salen debajo y ya no se cortan",
+      "Tinta y PDF: un archivo dañado ya no se sobrescribe y se avisa",
+      "Importar CSV y ZIP es más seguro; leer páginas altas de un PDF es más rápido"
     ],
     "nuevo": [
-      "Dictado con el micrófono del teclado si el del navegador no responde"
+      "Avatar al azar para cada usuario nuevo",
+      "Notas: borra varias a la vez, vacía la papelera y crea carpetas vacías",
+      "Calendario: entiende repeticiones como «primer lunes del mes»"
     ]
   },
   "en": {
     "mejoro": [
-      "Chat «Read» now speaks, same as in study cards"
+      "Top-bar labels now show below the bar and are no longer cut off",
+      "Ink and PDF: a damaged file is no longer overwritten; you get a warning",
+      "Safer CSV and ZIP imports; faster reading of far pages in big PDFs"
     ],
     "nuevo": [
-      "Dictation via the keyboard mic when the browser's own doesn't respond"
+      "Random avatar for every new user",
+      "Notes: delete many at once, empty the trash, create empty folders",
+      "Calendar: understands repeats like “first Monday of the month”"
     ]
   },
   "fr": {
     "mejoro": [
-      "« Lire » du chat parle comme dans les cartes d'étude"
+      "Les infobulles de la barre du haut s’affichent en dessous, sans être coupées",
+      "Encre et PDF : un fichier abîmé n’est plus écrasé et un avis s’affiche",
+      "Imports CSV et ZIP plus sûrs ; lecture plus rapide des pages hautes d’un PDF"
     ],
     "nuevo": [
-      "Dictée avec le micro du clavier si celui du navigateur ne répond pas"
+      "Avatar aléatoire pour chaque nouvel utilisateur",
+      "Notes : supprimer plusieurs à la fois, vider la corbeille, créer des dossiers vides",
+      "Calendrier : comprend « premier lundi du mois » et autres répétitions"
     ]
   }
 }

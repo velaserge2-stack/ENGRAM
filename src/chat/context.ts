@@ -49,7 +49,7 @@ export async function loadCtx(env: { vault: VaultAdapter; col: Collection | null
       const bytes = await env.vault.read(c.ref);
       if (bytes.length > MAX_PDF_BYTES) return null;
       const from = Math.max(1, (c.page ?? 1) - 1), to = (c.page ?? 1) + 1; // la página abierta y sus vecinas
-      const pages = (await pdfText(bytes, to)).pages.map((p, i) => ({ n: i + 1, t: p.lines.map((l) => l.text).join('\n') })).filter((p) => p.n >= from && p.t.trim());
+      const pages = (await pdfText(bytes, from, to)).pages.map((p, i) => ({ n: from + i, t: p.lines.map((l) => l.text).join('\n') })).filter((p) => p.t.trim());
       if (!pages.length) return null;
       const per = Math.floor(cap / pages.length), name = base(c.ref);
       for (const p of pages) sources.push({ tipo: 'pdf', ruta: c.ref, titulo: name, pagina: p.n });

@@ -8,8 +8,12 @@ import { makeTools, type ToolCtx } from '../src/chat/tools';
 import { defaultSettings, mergeSettings, serializeSettings } from '../src/lib/settings';
 import { MemoryBackend } from '../src/vault/memory';
 
+const asked: [number, number][] = []; // rangos pedidos a pdfText
 vi.mock('../src/io/extract', () => ({
-  pdfText: async (_b: unknown, upto: number) => ({ pages: Array.from({ length: Math.min(upto, 300) }, (_, i) => ({ lines: [{ text: `pagina ${i + 1} osmosis agua`, size: 12 }] })) }),
+  pdfText: async (_b: unknown, from = 1, to = Infinity) => {
+    asked.push([from, to]);
+    return { pages: Array.from({ length: Math.max(0, Math.min(to, 300) - from + 1) }, (_, i) => ({ lines: [{ text: `pagina ${from + i} osmosis agua`, size: 12 }] })) };
+  },
 }));
 
 const store = new Map<string, string>();
@@ -112,6 +116,11 @@ describe('herramientas con presupuesto', () => {
     const r = await run(tools, 'leer_pdf', { consulta: 'osmosis', desde: 10, hasta: 12 });
     expect(r.paginas_leidas).toBe('10-12');
     expect(r.fragmentos.map((f: { fuente: { pagina: number } }) => f.fuente.pagina).sort((x: number, y: number) => x - y)).toEqual([10, 11, 12]);
+    expect(asked).toEqual([[10, 12]]); // solo su ventana, no 1–12
+    asked.length = 0;
+    await run(tools, 'leer_pdf', { consulta: 'osmosis', desde: 11, hasta: 14 });
+    expect(asked).toEqual([[13, 14]]); // 11–12 ya estaban en la caché por página
+    asked.length = 0;
     const big = await run(tools, 'leer_pdf', { consulta: 'osmosis', desde: 1, hasta: 999 });
     expect(big.paginas_leidas).toBe(`1-${budget().pdf.pages}`);
   });

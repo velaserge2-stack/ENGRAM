@@ -316,7 +316,7 @@ export async function convertApkgBlob(blob: Blob, SQL: SqlJs, withHistory = true
     // por entrada, razón de compresión sospechosa y total declarado (el zstd se acota al leerlo)
     if (e.usize >= LIMITS.maxApkgEntryBytes || e.flags & 1 || (e.method === 8 && e.csize > 0 && e.usize / e.csize > LIMITS.maxRatio && e.usize > 1024 * 1024) || total + e.usize > LIMITS.maxApkgTotalBytes) return 'skip';
     total += e.usize;
-    return { ref: { offset: e.offset, csize: e.csize, usize: e.usize, method: e.method } };
+    return { ref: { offset: e.offset, csize: e.csize, usize: e.usize, method: e.method, crc: e.crc } };
   };
   return convertFiles(files, media, SQL, withHistory, fileName, warnings);
 }

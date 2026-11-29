@@ -2832,5 +2832,10 @@
  "notes.carpeta_existe": "Ya existe una carpeta con ese nombre.",
  "notes.carpeta_reservada": "Ese nombre está reservado.",
  "notes.borrar_carpeta": "Borrar carpeta vacía",
- "notes.carpeta_creada": "Carpeta creada"
+ "notes.carpeta_creada": "Carpeta creada",
+ "deck.csv_comilla_sin_cerrar": "El CSV tiene una comilla abierta sin cerrar en la fila {n}; no se importó nada. Revisa el archivo.",
+ "draw.ilegible": "No se pudo leer este dibujo; se dejó intacto el archivo original y no se guardarán cambios.",
+ "draw.parcial": "Se descartaron trazos dañados; el original quedó en un archivo .bak.",
+ "pdf.anot_ilegible": "No se pudieron leer las anotaciones de este PDF; el archivo original queda intacto y no se guardarán cambios.",
+ "pdf.anot_parcial": "Se descartaron anotaciones dañadas; el original quedó en un archivo .bak."
 }

@@ -14,7 +14,7 @@ import { renderMarkdown } from '../src/md/render';
 import { mergeSettings } from '../src/lib/settings';
 import { Ctx } from '../src/state';
 
-const getPage = vi.fn(async () => ({ getTextContent: async () => ({ items: [] }), cleanup() {} }));
+const getPage = vi.fn(async (_n?: number) => ({ getTextContent: async () => ({ items: [] }), cleanup() {} }));
 vi.mock('pdfjs-dist', () => ({ GlobalWorkerOptions: {}, getDocument: () => ({ promise: Promise.resolve({ numPages: 500, getPage }), destroy: async () => {} }) }));
 vi.mock('pdfjs-dist/build/pdf.worker.min.mjs?url', () => ({ default: 'w.js' }));
 
@@ -81,9 +81,16 @@ describe('PDF y tiempo', () => {
   it('(c) un PDF de 500 páginas solo lee 60', async () => {
     const { pdfText } = await import('../src/io/extract');
     getPage.mockClear();
-    const r = await pdfText(new Uint8Array(4), 60);
+    const r = await pdfText(new Uint8Array(4), 1, 60);
     expect(getPage).toHaveBeenCalledTimes(60);
     expect(r.pages).toHaveLength(60);
+  });
+  it('un rango pide solo sus páginas (400–402 de 500 = 3 getPage)', async () => {
+    const { pdfText } = await import('../src/io/extract');
+    getPage.mockClear();
+    const r = await pdfText(new Uint8Array(4), 400, 402);
+    expect(getPage.mock.calls.map((c) => (c as unknown[])[0])).toEqual([400, 401, 402]);
+    expect(r.pages).toHaveLength(3);
   });
   it('(f) un stream colgado termina por timeout y no rota', async () => {
     vi.useFakeTimers();

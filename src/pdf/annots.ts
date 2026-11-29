@@ -4,7 +4,7 @@
  * en «anchos», como todo el motor de tinta) y la rotación de la página: sobreviven al zoom y a
  * la orientación. Si el PDF cambia (otra versión), la huella no coincide: se avisa y se conserva.
  */
-import { emptyInk, type InkDoc, type Pt } from '../ink/model';
+import { cleanInk, emptyInk, type InkDoc, type Pt } from '../ink/model';
 import { checksum } from '../vault/util';
 
 export type MarkKind = 'highlight' | 'underline' | 'strike';
@@ -26,7 +26,7 @@ export const legacyPath = (pdf: string) => `.app/annotations/${pdf.replace(/\//g
 export const emptyAnnots = (): Annots => ({ v: 1, pdf: null, pages: {} });
 export const emptyPage = (rot = 0): PageAnn => ({ rot, ink: emptyInk(), marks: [], notes: [] });
 
-/** Huella barata del PDF: tamaño + suma de los primeros 256 KB y los últimos 64 KB. */
+/** Huella barata del PDF: tamaño + suma de los primeros 256 KB y los últimos 64 KB (heurística: no detecta cambios solo en el centro; cambiarla invalida anotaciones existentes). */
 export function fingerprint(bytes: Uint8Array): { size: number; hash: string } {
   const head = bytes.subarray(0, 256 * 1024), tail = bytes.subarray(Math.max(0, bytes.length - 64 * 1024));
   return { size: bytes.length, hash: `${checksum(head)}-${checksum(tail)}` };
@@ -39,16 +39,44 @@ export async function fingerprintFile(f: Blob): Promise<{ size: number; hash: st
 }
 export const samePdf = (a: Annots['pdf'], b: { size: number; hash: string }) => !a || (a.size === b.size && a.hash === b.hash);
 
-export function parseAnnots(text: string): Annots {
+const fin = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && Math.abs(n) < 1e6;
+const num = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 0; // metadatos (ts, size): sin tope
+const KINDS: MarkKind[] = ['highlight', 'underline', 'strike'];
+
+/** Lee y normaliza; `invalid` = ilegible o sin `pages`; `dropped` = elementos malformados descartados. */
+function readAnnots(text: string): { a: Annots; invalid: boolean; dropped: number } {
+  let dropped = 0;
   try {
     const a = JSON.parse(text) as Partial<Annots>;
-    if (!a || typeof a !== 'object' || !a.pages || typeof a.pages !== 'object') return emptyAnnots();
+    if (!a || typeof a !== 'object' || !a.pages || typeof a.pages !== 'object') return { a: emptyAnnots(), invalid: true, dropped };
     const pages: Record<string, PageAnn> = {};
-    for (const [k, p] of Object.entries(a.pages)) pages[k] = { rot: Number(p?.rot) || 0, ink: p?.ink && Array.isArray(p.ink.strokes) ? p.ink : emptyInk(), marks: Array.isArray(p?.marks) ? p.marks : [], notes: Array.isArray(p?.notes) ? p.notes : [] };
-    return { v: 1, pdf: a.pdf ?? null, pages };
+    for (const [k, p] of Object.entries(a.pages)) {
+      if (!p || typeof p !== 'object') { dropped++; continue; }
+      const ink = cleanInk(p.ink);
+      dropped += ink ? ink.dropped : p.ink ? 1 : 0;
+      const marks = (Array.isArray(p.marks) ? p.marks : []).flatMap((m, i): Mark[] => {
+        const okR = m && KINDS.includes(m.kind) && typeof m.color === 'string' && Array.isArray(m.rects) && m.rects.every((r) => Array.isArray(r) && r.length === 4 && r.every(fin));
+        if (!okR) { dropped++; return []; }
+        return [{ ...m, id: typeof m.id === 'string' ? m.id : `m${k}-${i}`, text: typeof m.text === 'string' ? m.text : '', ts: num(m.ts) ? m.ts : 0 }];
+      });
+      const notes = (Array.isArray(p.notes) ? p.notes : []).flatMap((n, i): Sticky[] => {
+        if (!n || !fin(n.x) || !fin(n.y) || typeof n.text !== 'string') { dropped++; return []; }
+        return [{ ...n, id: typeof n.id === 'string' ? n.id : `n${k}-${i}`, ts: num(n.ts) ? n.ts : 0 }];
+      });
+      pages[k] = { rot: fin(Number(p.rot)) ? Number(p.rot) || 0 : 0, ink: ink?.doc ?? emptyInk(), marks, notes };
+    }
+    const pdf = a.pdf && typeof a.pdf === 'object' && num(a.pdf.size) && typeof a.pdf.hash === 'string' ? a.pdf : null;
+    return { a: { v: 1, pdf, pages }, invalid: false, dropped };
   } catch {
-    return emptyAnnots();
+    return { a: emptyAnnots(), invalid: true, dropped };
   }
+}
+export const parseAnnots = (text: string): Annots => readAnnots(text).a;
+/** Estado de un `.annots.json` que existe (texto no vacío): `invalid` no se debe sobrescribir; `partial` pide copia `.bak`. */
+export function annotsIssue(text: string): 'invalid' | 'partial' | null {
+  if (!text.trim()) return null;
+  const r = readAnnots(text);
+  return r.invalid ? 'invalid' : r.dropped ? 'partial' : null;
 }
 
 /** Formato de la fase 9 (`.app/annotations/`): trazos y resaltados en porcentaje de la página. */

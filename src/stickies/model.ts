@@ -13,6 +13,7 @@
  */
 import { headOf, parseFrontmatter, rewriteDoc, stringifyFrontmatter, type Frontmatter } from '../lib/frontmatter';
 import { COLORS } from '../notes/format';
+import { replaceNotAfter } from '../lib/nolookbehind';
 
 export const STICKY_DIR = 'notes/Stickies';
 export type StickyColor = (typeof COLORS)[number];
@@ -83,7 +84,8 @@ export function newStickyPath(now: number, exists: (p: string) => boolean): stri
 
 /** Título para «Convertir en nota»: la primera línea con texto, sin marcas de Markdown. */
 export function stickyTitle(body: string, fallback: string): string {
-  const line = body.split('\n').map((l) => l.replace(/^\s*(#{1,6}|[-*+]( \[[ xX]\])?|\d+\.|>)\s*/, '').replace(/[*~`=[\]]/g, '').replace(/(?<![\p{L}\p{N}+])\+\+(\S[^+]*?)\+\+/gu, '$1').replace(/(?<![\p{L}\p{N}])_+(\S[^_]*?)_+(?![\p{L}\p{N}])/gu, '$1').trim()).find(Boolean);
+  const strip = (s: string) => replaceNotAfter(replaceNotAfter(s, /\+\+(\S[^+]*?)\+\+/gu, /[\p{L}\p{N}+]/u, (m) => m[1]!), /_+(\S[^_]*?)_+(?![\p{L}\p{N}])/gu, /[\p{L}\p{N}]/u, (m) => m[1]!);
+  const line = body.split('\n').map((l) => strip(l.replace(/^\s*(#{1,6}|[-*+]( \[[ xX]\])?|\d+\.|>)\s*/, '').replace(/[*~`=[\]]/g, '')).trim()).find(Boolean);
   return [...(line ?? fallback)].slice(0, 60).join('').trim() || fallback;
 }
 

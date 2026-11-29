@@ -45,16 +45,27 @@ export function newStroke(tool: Tool, id: string, color: string, size: number, p
 let seq = 0;
 export const strokeId = () => `${Date.now().toString(36)}${(++seq).toString(36)}`;
 
+/** Limpia un `{strokes}` crudo: conserva los trazos válidos y cuenta los descartados; `null` si no tiene `strokes`. */
+export function cleanInk(d: unknown): { doc: InkDoc; dropped: number } | null {
+  const raw = (d as { strokes?: unknown } | null)?.strokes;
+  if (!Array.isArray(raw)) return null;
+  const ok = (s: Omit<Stroke, 'tool'> & { tool: string }) => s && typeof s === 'object' && (s.tool === 'pen' || s.tool === 'highlighter' || s.tool === 'marker') && Number.isFinite(s.size) && typeof s.color === 'string' && Array.isArray(s.pts) && s.pts.every((p) => Array.isArray(p) && p.length >= 2 && p.every(Number.isFinite));
+  // un `marker` suelto (nunca debería guardarse así) se normaliza a su forma guardada
+  const strokes = (raw as (Omit<Stroke, 'tool'> & { tool: string })[]).filter(ok).map((s) => (s.tool === 'marker' ? { ...s, tool: 'highlighter', free: true } : s)) as Stroke[];
+  return { doc: { v: 1, strokes }, dropped: raw.length - strokes.length };
+}
+
 export function parseInk(text: string): InkDoc {
-  try {
-    const d = JSON.parse(text) as Partial<InkDoc>;
-    if (!d || !Array.isArray(d.strokes)) return emptyInk();
-    const ok = (s: Omit<Stroke, 'tool'> & { tool: string }) => s && (s.tool === 'pen' || s.tool === 'highlighter' || s.tool === 'marker') && Number.isFinite(s.size) && typeof s.color === 'string' && Array.isArray(s.pts) && s.pts.every((p) => Array.isArray(p) && p.every(Number.isFinite));
-    // un `marker` suelto (nunca debería guardarse así) se normaliza a su forma guardada
-    return { v: 1, strokes: (d.strokes as unknown as (Omit<Stroke, 'tool'> & { tool: string })[]).filter(ok).map((s) => (s.tool === 'marker' ? { ...s, tool: 'highlighter', free: true } : s)) as Stroke[] };
-  } catch {
-    return emptyInk();
-  }
+  try { return cleanInk(JSON.parse(text))?.doc ?? emptyInk(); } catch { return emptyInk(); }
+}
+
+/**
+ * ¿El texto de un `.ink.json` existente se pudo leer entero? `invalid` = ilegible o sin `strokes`
+ * (no hay que guardar encima); `partial` = se descartaron trazos malformados. Texto vacío = no existe = ok.
+ */
+export function inkIssue(text: string): 'invalid' | 'partial' | null {
+  if (!text.trim()) return null;
+  try { const c = cleanInk(JSON.parse(text)); return !c ? 'invalid' : c.dropped ? 'partial' : null; } catch { return 'invalid'; }
 }
 
 /** Contorno del trazo en píxeles para un ancho de superficie `w`. */
@@ -104,16 +115,25 @@ export function eraseStrokes(doc: InkDoc, p: [number, number], r: number): InkDo
   return keep.length === doc.strokes.length ? doc : { ...doc, strokes: keep };
 }
 
-/** Borrador por área: quita solo los puntos dentro del radio y parte el trazo en trozos. */
+/** Borrador por área: quita los puntos dentro del radio (y los segmentos largos que lo cruzan) y parte el trazo. */
 export function eraseArea(doc: InkDoc, p: [number, number], r: number): InkDoc {
   let changed = false;
   const out: Stroke[] = [];
+  const r2 = r * r;
   for (const s of doc.strokes) {
     let cur: Pt[] = [];
     const parts: Pt[][] = [];
-    for (const q of s.pts) {
-      if (dist2(p, [q[0], q[1]]) <= r * r) { changed = true; if (cur.length) parts.push(cur); cur = []; } else cur.push(q);
-    }
+    const cut = () => { changed = true; if (cur.length) parts.push(cur); cur = []; };
+    const feed = (q: Pt) => { if (dist2(p, [q[0], q[1]]) <= r2) cut(); else cur.push(q); };
+    s.pts.forEach((q, i) => {
+      const a = s.pts[i - 1];
+      // segmento largo que cruza el círculo sin que caiga un extremo: se densifica (≤ r/2) solo ahí
+      if (a && dist2(p, [a[0], a[1]]) > r2 && dist2(p, [q[0], q[1]]) > r2 && segDist2(p, a, q) <= r2) {
+        const n = Math.min(1000, Math.ceil(Math.hypot(q[0] - a[0], q[1] - a[1]) / (r / 2)));
+        for (let k = 1; k < n; k++) feed([a[0] + ((q[0] - a[0]) * k) / n, a[1] + ((q[1] - a[1]) * k) / n, a[2] + ((q[2] - a[2]) * k) / n]);
+      }
+      feed(q);
+    });
     if (cur.length) parts.push(cur);
     if (parts.length === 1 && parts[0]!.length === s.pts.length) out.push(s);
     else parts.filter((x) => x.length > 1).forEach((pts, i) => out.push({ ...s, id: i ? strokeId() : s.id, pts }));

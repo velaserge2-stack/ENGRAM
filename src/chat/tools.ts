@@ -77,16 +77,23 @@ async function ensureIndex(vault: VaultAdapter): Promise<void> {
   sig = s;
 }
 
-const pdfCache = new Map<string, string[]>();
-/** Textos de las páginas 1..`upto` (la lista siempre empieza en la página 1). */
-async function pdfPages(vault: VaultAdapter, f: { path: string; size: number; mtime?: number }, upto: number): Promise<string[]> {
-  const k = `${vault.kind}|${f.path}|${f.size}|${f.mtime ?? ''}|${upto}`;
-  const hit = pdfCache.get(k);
-  if (hit) return hit;
-  const pages = (await pdfText(await vault.read(f.path), upto)).pages.map((p) => p.lines.map((l) => l.text).join('\n'));
-  pdfCache.set(k, pages);
-  if (pdfCache.size > 5) pdfCache.delete(pdfCache.keys().next().value!);
-  return pages;
+const pdfCache = new Map<string, { pages: Map<number, string>; end: number }>();
+/** Textos de las páginas `p0`..`p1` (índice 0 = `p0`); solo extrae las que faltan en la caché (por página). */
+async function pdfPages(vault: VaultAdapter, f: { path: string; size: number; mtime?: number }, p0: number, p1: number): Promise<string[]> {
+  const k = `${vault.kind}|${f.path}|${f.size}|${f.mtime ?? ''}`;
+  let e = pdfCache.get(k);
+  if (!e) { e = { pages: new Map(), end: Infinity }; pdfCache.set(k, e); if (pdfCache.size > 5) pdfCache.delete(pdfCache.keys().next().value!); }
+  const last = Math.min(p1, e.end);
+  let a = p0; while (a <= last && e.pages.has(a)) a++;
+  let z = last; while (z >= a && e.pages.has(z)) z--;
+  if (a <= z) {
+    const got = (await pdfText(await vault.read(f.path), a, z)).pages;
+    got.forEach((p, i) => e.pages.set(a + i, p.lines.map((l) => l.text).join('\n')));
+    if (got.length < z - a + 1) e.end = a + got.length - 1;
+  }
+  const out: string[] = [];
+  for (let n = p0; n <= Math.min(p1, e.end); n++) out.push(e.pages.get(n) ?? '');
+  return out;
 }
 const int = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(1, Math.floor(v)) : d);
 
@@ -173,10 +180,9 @@ export function makeTools(ctx: ToolCtx): ToolSet {
           if (f.size > MAX_PDF_BYTES) { omitidos.push(f.name); continue; }
           revisados.push(f.name);
           try {
-            (await pdfPages(vault, f, p1)).forEach((txt, i) => {
-              if (i + 1 < p0) return;
+            (await pdfPages(vault, f, p0, p1)).forEach((txt, i) => {
               const n = norm(txt), s = ts.reduce((a, w) => a + (n.includes(w) ? 1 : 0), 0);
-              if (s > 0) out.push({ fuente: { tipo: 'pdf', ruta: f.path, titulo: f.name, pagina: i + 1 }, texto: pick(txt, q, 1, b.pdf.chars)[0] ?? '', s });
+              if (s > 0) out.push({ fuente: { tipo: 'pdf', ruta: f.path, titulo: f.name, pagina: p0 + i }, texto: pick(txt, q, 1, b.pdf.chars)[0] ?? '', s });
             });
           } catch { omitidos.push(f.name); }
         }

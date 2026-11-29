@@ -2832,5 +2832,10 @@
  "notes.carpeta_existe": "A folder with that name already exists.",
  "notes.carpeta_reservada": "That name is reserved.",
  "notes.borrar_carpeta": "Delete empty folder",
- "notes.carpeta_creada": "Folder created"
+ "notes.carpeta_creada": "Folder created",
+ "deck.csv_comilla_sin_cerrar": "The CSV has an unclosed quote on row {n}; nothing was imported. Check the file.",
+ "draw.ilegible": "This drawing could not be read; the original file was left untouched and changes will not be saved.",
+ "draw.parcial": "Damaged strokes were discarded; the original was kept as a .bak file.",
+ "pdf.anot_ilegible": "This PDF's annotations could not be read; the original file stays untouched and changes will not be saved.",
+ "pdf.anot_parcial": "Damaged annotations were discarded; the original was kept as a .bak file."
 }

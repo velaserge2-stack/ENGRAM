@@ -4,6 +4,7 @@
  * Ninguna acción corta `[[ ]]`, `![[ ]]` ni código en línea; todas son idempotentes al repetirlas
  * dos veces (alternar = poner/quitar).
  */
+import { replaceNotAfter } from '../lib/nolookbehind';
 export interface Sel { text: string; s: number; e: number }
 
 export type Mark = '**' | '*' | '++' | '~~' | '==' | '`';
@@ -43,6 +44,18 @@ function wrappedBy(text: string, s: number, e: number, m: Mark): boolean {
   return true;
 }
 
+/** `(?<!\*)re`: prueba `re` (pegajosa) solo en cada `*` no precedido por otro; así `**a**a…` no es cuadrático. */
+function starMatches(line: string, re: RegExp): RegExpExecArray[] {
+  const y = new RegExp(re.source, 'y'), out: RegExpExecArray[] = [];
+  for (let i = line.indexOf('*'); i >= 0; i = line.indexOf('*', i + 1)) {
+    if (line[i - 1] === '*') continue;
+    y.lastIndex = i;
+    const x = y.exec(line);
+    if (x) { out.push(x); i += x[0].length - 1; }
+  }
+  return out;
+}
+
 /** Marcas activas en la posición (para `aria-pressed`). */
 export function activeMarks(text: string, pos: number): Set<Mark> {
   const out = new Set<Mark>();
@@ -50,8 +63,8 @@ export function activeMarks(text: string, pos: number): Set<Mark> {
   const le = text.indexOf('\n', pos) === -1 ? text.length : text.indexOf('\n', pos);
   const line = text.slice(ls, le);
   const p = pos - ls;
-  const pats: [Mark, RegExp][] = [['**', /\*\*(?=\S)(.+?)\*\*/g], ['*', /(?<!\*)\*(?!\*)(?=\S)(.+?)(?<!\*)\*(?!\*)/g], ['++', /\+\+(?=\S)(.+?)\+\+/g], ['~~', /~~(.+?)~~/g], ['==', /==(.+?)==/g], ['`', /`([^`]+)`/g]];
-  for (const [m, r] of pats) for (const x of line.matchAll(r)) if (p > x.index! && p < x.index! + x[0].length) out.add(m);
+  const pats: [Mark, RegExp][] = [['**', /\*\*(?=\S)(.+?)\*\*/g], ['*', /\*(?!\*)(?=\S)(.*?[^*\r\n\u2028\u2029])\*(?!\*)/g], ['++', /\+\+(?=\S)(.+?)\+\+/g], ['~~', /~~(.+?)~~/g], ['==', /==(.+?)==/g], ['`', /`([^`]+)`/g]];
+  for (const [m, r] of pats) for (const x of m === '*' ? starMatches(line, r) : line.matchAll(r)) if (p > x.index! && p < x.index! + x[0].length) out.add(m);
   return out;
 }
 
@@ -126,7 +139,15 @@ export function clearFormat(sel: Sel): Sel {
   const seg = text.slice(s, e);
   const keep: string[] = [];
   const masked = seg.replace(/!?\[\[[^\]\n]*\]\]|`[^`\n]*`/g, (x) => `\u0000${keep.push(x) - 1}\u0000`);
-  const clean = masked.replace(/\[([^\]\n]+)\]\{(?:\.[a-z]+\s*)+\}/g, '$1').replace(/(\+\+|==)(\S[^\n]*?)\1/g, '$2').replace(/(?<![\w*])(\*\*|~~)(?=\S)([^\n]*?)(?<=\S)\1/g, '$2').replace(/(?<!\d)(?:\*\*|~~)|(?:\*\*|~~)(?!\d)/g, '').replace(/(?<![\w*])\*(?!\s)|(?<=\S)\*(?![\w*])/g, '').replace(/\u0000(\d+)\u0000/g, (_m, i: string) => keep[Number(i)]!);
+  const s1 = masked.replace(/\[([^\]\n]+)\]\{(?:\.[a-z]+\s*)+\}/g, '$1').replace(/(\+\+|==)(\S[^\n]*?)\1/g, '$2');
+  // negrita/tachado completos (sin lookbehind: Safari < 16.4); luego marcas sueltas junto a cifras y `*` sueltos
+  const s2 = replaceNotAfter(s1, /(\*\*|~~)(?=\S)((?:[^\n]*?\S)??)\1/g, /[\w*]/, (m) => m[2]!)
+    .replace(/\*\*|~~/g, (m, o: number, str: string) => (/\d/.test(str[o - 1] ?? '') && /\d/.test(str[o + 2] ?? '') ? m : ''))
+    .replace(/\*/g, (m, o: number, str: string) => {
+      const p = str[o - 1], n = str[o + 1];
+      return (!(p && /[\w*]/.test(p)) && !(n && /\s/.test(n))) || (p && /\S/.test(p) && !(n && /[\w*]/.test(n))) ? '' : m;
+    });
+  const clean = s2.replace(/\u0000(\d+)\u0000/g, (_m, i: string) => keep[Number(i)]!);
   return { text: text.slice(0, s) + clean + text.slice(e), s, e: s + clean.length };
 }
 
@@ -269,7 +290,9 @@ export function moveListItem(sel: Sel, dir: 1 | -1): Sel | null {
 
 type ColAlign = '' | 'l' | 'c' | 'r';
 export interface Table { a: number; b: number; rows: string[][]; align: ColAlign[]; row: number; col: number }
-const cells = (l: string) => l.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '').split(/(?<!\\)\|/).map((c) => c.trim());
+/** Separa por `|` que no lleve `\` delante. */
+const splitPipes = (s: string) => s.split('|').reduce<string[]>((a, p) => (a.length && a[a.length - 1]!.endsWith('\\') ? (a[a.length - 1] += '|' + p) : a.push(p), a), []);
+const cells = (l: string) => splitPipes(l.trim().replace(/^\|/, '').replace(/(^|[^\\])\|$/, '$1')).map((c) => c.trim());
 
 export function makeTable(cols: number, rows: number, head: (i: number) => string): string {
   const h = Array.from({ length: cols }, (_, i) => head(i + 1));
@@ -293,7 +316,7 @@ export function tableAt(text: string, pos: number): Table | null {
   for (const r of rows) while (r.length < w) r.push('');
   while (align.length < w) align.push('');
   const lineInPos = pos - starts[at]!;
-  const col = Math.max(0, (lines[at]!.slice(0, lineInPos).match(/(?<!\\)\|/g)?.length ?? 1) - 1);
+  const col = Math.max(0, [...lines[at]!.slice(0, lineInPos).matchAll(/\\?\|/g)].filter((x) => x[0] === '|').length - 1);
   const row = at === i ? 0 : at === i + 1 ? 0 : at - i - 1;
   return { a: starts[i]!, b: starts[j]! + lines[j]!.length, rows, align, row, col: Math.min(col, w - 1) };
 }

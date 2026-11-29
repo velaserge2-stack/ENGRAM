@@ -159,5 +159,5 @@ export const PAD_NAMES = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'Select', 
 /** Cómo se ve una tecla en la interfaz. */
 export function showKey(b: string, mac = true): string {
   return b.split(' ').map((part) => part.replace('mod+', mac ? '⌘' : 'Ctrl+').replace('shift+', mac ? '⇧' : 'Shift+').replace('alt+', mac ? '⌥' : 'Alt+')
-    .replace(/^Space$|(?<=[⌘⇧⌥+])Space$/, '␣').replace('ArrowLeft', '←').replace('ArrowRight', '→').replace('ArrowUp', '↑').replace('ArrowDown', '↓').replace('Escape', 'Esc').replace(/(^|[⌘⇧⌥+])([a-z])$/, (_m, a: string, l: string) => a + l.toUpperCase())).join(' ');
+    .replace(/(^|[⌘⇧⌥+])Space$/, '$1␣').replace('ArrowLeft', '←').replace('ArrowRight', '→').replace('ArrowUp', '↑').replace('ArrowDown', '↓').replace('Escape', 'Esc').replace(/(^|[⌘⇧⌥+])([a-z])$/, (_m, a: string, l: string) => a + l.toUpperCase())).join(' ');
 }

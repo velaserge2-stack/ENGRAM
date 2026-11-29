@@ -7,6 +7,7 @@ import { imageSize } from './imgsize';
 import { IMG_EXT, parseEmbed } from '../md/embed';
 import type MarkdownItType from 'markdown-it';
 import { sanitize } from '../md/render';
+import { replaceNotAfter } from '../lib/nolookbehind';
 import { pdfText } from '../io/extract';
 
 type Tok = ReturnType<InstanceType<typeof MarkdownItType>['parse']>[number];
@@ -20,15 +21,17 @@ const encLink = (s: string) => encodeURI(s).replace(/\(/g, '%28').replace(/\)/g,
 
 export function compatibleMarkdown(md: string, opts: { links: boolean; colors: 'keep' | 'html' | 'plain' }): string {
   let out = md;
-  if (opts.links) out = out.replace(/(?<!!)\[\[([^\]|#]+)(?:#([^\]|]+))?(?:\|([^\]]+))?\]\]/g, (_, t: string, h?: string, a?: string) => `[${a ?? (h ? `${t}#${h}` : t)}](${encLink(t.trim())}.md${h ? `#${encLink(h.trim())}` : ''})`).replace(/!\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g, (_, f: string) => `![](${encLink(f.trim())})`);
+  if (opts.links) out = replaceNotAfter(out, /\[\[([^\]|#]+)(?:#([^\]|]+))?(?:\|([^\]]+))?\]\]/g, /!/, ([, t, h, a]) => `[${a ?? (h ? `${t}#${h}` : t)}](${encLink(t!.trim())}.md${h ? `#${encLink(h.trim())}` : ''})`).replace(/!\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g, (_, f: string) => `![](${encLink(f.trim())})`);
   // colores, tamaños (Prompt 17), ++subrayado++ y alineación ` {.centro}` para editores que no los conocen
-  if (opts.colors === 'html') out = out
-    .replace(/\[([^\]\n]+)\]\{((?:\.[a-z]+\s*)+)\}/g, (_, t: string, cs: string) => `<span style="${cs.split(/\s+/).filter(Boolean).map((c) => c.slice(1)).map((c) => (SIZE_EM[c] ? `font-size:${SIZE_EM[c]}em` : `color:#${COLORS[c] ?? '000000'}`)).join(';')}">${t.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>`)
-    .replace(/(?<![\p{L}\p{N}_+])\+\+(\S[^+\n]*?)\+\+/gu, '<u>$1</u>');
-  if (opts.colors === 'plain') out = out
-    .replace(/\[([^\]\n]+)\]\{(?:\.[a-z]+\s*)+\}/g, '$1')
-    .replace(/(?<![\p{L}\p{N}_+])\+\+(\S[^+\n]*?)\+\+/gu, '$1')
-    .replace(/[ \t]*\{\.(centro|der|justificado)\}[ \t]*$/gm, '');
+  const U = /\+\+(\S[^+\n]*?)\+\+/gu, NOT_U = /[\p{L}\p{N}_+]/u;
+  if (opts.colors === 'html') {
+    out = out.replace(/\[([^\]\n]+)\]\{((?:\.[a-z]+\s*)+)\}/g, (_, t: string, cs: string) => `<span style="${cs.split(/\s+/).filter(Boolean).map((c) => c.slice(1)).map((c) => (SIZE_EM[c] ? `font-size:${SIZE_EM[c]}em` : `color:#${COLORS[c] ?? '000000'}`)).join(';')}">${t.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>`);
+    out = replaceNotAfter(out, U, NOT_U, (m) => `<u>${m[1]}</u>`);
+  }
+  if (opts.colors === 'plain') {
+    out = replaceNotAfter(out.replace(/\[([^\]\n]+)\]\{(?:\.[a-z]+\s*)+\}/g, '$1'), U, NOT_U, (m) => m[1]!)
+      .replace(/[ \t]*\{\.(centro|der|justificado)\}[ \t]*$/gm, '');
+  }
   return out;
 }
 

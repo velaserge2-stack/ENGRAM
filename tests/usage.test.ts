@@ -15,6 +15,8 @@ describe('almacenamiento', () => {
     expect(DELETABLE('notes/x.md')).toBe(false);
     expect(DELETABLE('media/.app/perfil/a.jpg')).toBe(false);
     expect(DELETABLE('media/a.png')).toBe(true);
+    expect(DELETABLE('docs/a.pdf.annots.json.bak')).toBe(false);
+    expect(DELETABLE('media/dibujo-x.ink.json.bak')).toBe(false);
   });
   it('encuentra referencias de notas, mazos y espacios', () => {
     expect(refsIn('IO: ![[ecg.png]] y [[Clase 1]]\nsrc: docs/Harrison.pdf#p12\n[a](media/b%20c.jpg)')).toEqual(['ecg.png', 'Clase 1', 'media/b c.jpg', 'docs/Harrison.pdf']);

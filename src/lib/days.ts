@@ -55,7 +55,7 @@ function localParts(ts: number, tz: string): [number, number, number, number] {
 
 /** "AAAA-MM-DD" del día de estudio al que pertenece `ts`. */
 export function dayKey(ts: number, tz: string, dayStartHour = 4): string {
-  let [y, m, d, h] = localParts(ts, tz);
+  let [y, m, d, h] = localParts(Math.abs(ts) <= 8.64e15 ? ts : 0, tz); // ts no finito: se usa el instante 0 (1970-01-01 UTC, según tz y dayStartHour puede caer en 1969-12-31), sin lanzar
   if (h < dayStartHour) {
     const prev = new Date(Date.UTC(y, m - 1, d - 1));
     y = prev.getUTCFullYear();
