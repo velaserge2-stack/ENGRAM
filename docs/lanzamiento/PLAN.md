@@ -33,3 +33,9 @@ Orquestador: Sonnet. Revisor: Opus (fin de cada fase y verificación). Trabajado
 
 ## Límites
 - R00 (crear proyectos Vercel y Supabase, variables del panel, DNS, Google) es tuyo. Los agentes escriben el código y las migraciones, pero **no pueden probar contra la nube real** hasta que R00 exista. Hasta entonces las pruebas serán locales y con mocks.
+
+## ALCANCE REDUCIDO (decisión del usuario, manda sobre lo anterior)
+Solo medidas preventivas sobre la app actual. NO se hace: hosting/Vercel, Supabase, pagos, auth, sync, cupones, API en servidor (R01–R07, R11 y R09a quedan fuera). Los prompts del Asistente no pueden salir del cliente sin backend: se documentan como "visibles" en PROTECCION_CODIGO.md.
+- Ola A (paralelo): R08 uploads (S), R10 protección de código reducida (S), R13 legales borrador (H), R14 imágenes (H), R15 secretos y CI (H).
+- Ola B (en orden): R09b CSP y cabeceras posibles en `<meta>` (H) → R12 SEO (H).
+- Ola C: R16 Lighthouse (H) → R17 verificación (S nuevo) → Opus revisa → /code-review --fix → cierre de rama.
