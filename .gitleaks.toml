@@ -1,0 +1,12 @@
+# Escaneo de secretos (gitleaks). Las reglas por defecto siguen activas.
+title = "Engrama"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fixtures de pruebas: valores ficticios (FAKE, SECR..., abcdef...) en tests y e2e"
+paths = [
+  '''^tests/''',
+  '''^e2e/''',
+]
