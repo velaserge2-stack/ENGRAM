@@ -1,9 +1,10 @@
 // Logos de los LLM de cada proveedor, en un solo color (hereda `currentColor`; la interfaz de Cristal no lleva color).
 // Origen: lobehub/lobe-icons @0526048 (MIT), variantes mono sin nombre: gemini, groq, openrouter, kimi.
+// Los proveedores nuevos (NVIDIA NIM, Mistral, Cerebras, DeepSeek, Together, OpenAI, xAI) llevan un monograma con su inicial, no su marca.
 // Los logos son marcas de sus propietarios (Google, Groq, OpenRouter, Moonshot AI) y solo identifican al proveedor.
 import type { ProviderId } from './providers';
 
-const P: Record<ProviderId, string[]> = {
+const P: Partial<Record<ProviderId, string[]>> = {
   gemini: [
     'M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z',
   ],
@@ -19,12 +20,15 @@ const P: Record<ProviderId, string[]> = {
   ],
 };
 
+const MONO: Partial<Record<ProviderId, string>> = { nvidia: 'N', mistral: 'M', cerebras: 'C', deepseek: 'D', together: 'T', openai: 'O', xai: 'X' };
+
 /** Logo del LLM del proveedor. Decorativo (`aria-hidden`): quien lo usa pone el nombre en su `aria-label`. */
 export function ProviderLogo(props: { provider: ProviderId; size?: number }) {
   const s = props.size ?? 12;
   return (
     <svg class="prov-logo" width={s} height={s} viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false">
       {(P[props.provider] ?? []).map((d) => <path d={d} />)}
+      {MONO[props.provider] && <text x="12" y="18" text-anchor="middle" font-size="17" font-weight="700" font-family="inherit" fill="currentColor" fill-rule="nonzero">{MONO[props.provider]}</text>}
     </svg>
   );
 }

@@ -1,9 +1,9 @@
 {
-  "id": "2026-11-29b",
+  "id": "2026-11-30",
   "es": {
     "nuevo": [
+      "Asistente: NVIDIA NIM, Mistral, Cerebras, DeepSeek, Together, OpenAI y xAI",
       "Diagramas Mermaid en las notas (bloque ```mermaid)",
-      "Avatar al azar para cada usuario nuevo",
       "Notas: borra varias a la vez, vacía la papelera y crea carpetas vacías"
     ],
     "mejoro": [
@@ -14,8 +14,8 @@
   },
   "en": {
     "nuevo": [
+      "Assistant: NVIDIA NIM, Mistral, Cerebras, DeepSeek, Together, OpenAI and xAI",
       "Mermaid diagrams in notes (```mermaid block)",
-      "Random avatar for every new user",
       "Notes: delete many at once, empty the trash, create empty folders"
     ],
     "mejoro": [
@@ -26,8 +26,8 @@
   },
   "fr": {
     "nuevo": [
+      "Assistant : NVIDIA NIM, Mistral, Cerebras, DeepSeek, Together, OpenAI et xAI",
       "Diagrammes Mermaid dans les notes (bloc ```mermaid)",
-      "Avatar aléatoire pour chaque nouvel utilisateur",
       "Notes : supprimer plusieurs à la fois, vider la corbeille, créer des dossiers vides"
     ],
     "mejoro": [

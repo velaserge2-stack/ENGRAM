@@ -141,7 +141,7 @@ export function AssistantBody() {
               <small>{t('chat.uso')}: {b.label}{b.show && <> · <strong>{b.level === 'full' ? t('chat.uso_lleno') : t('chat.uso_cerca')}</strong></>}</small>
               {(() => { const real = realLine(usage, k.id, k.provider); return real ? <small class="mono">{t('chat.real_titulo')}: {real}</small> : null; })()}
               {tt === 'ok' && test?.groq !== undefined && <small role="status">{test.groq ? t('chat.groq_cifras_ok') : t('chat.groq_cifras_no')}</small>}
-              {tt && <small role="status">{tt === 'busy' ? t('chat.probando') : tt === 'ok' ? t('chat.conexion_ok') : tt === 'model' ? t('chat.err_model', { modelo: modelOf(k.provider) }) : ERR()[tt]}</small>}
+              {tt && <small role="status">{tt === 'busy' ? t('chat.probando') : tt === 'ok' ? t('chat.conexion_ok') : tt === 'model' ? t('chat.err_model', { modelo: modelOf(k.provider) }) : tt === 'network' && test?.detail?.provider ? t('chat.err_cors', { proveedor: PROVIDERS[k.provider].name }) : ERR()[tt]}</small>}
               {tt && tt !== 'busy' && tt !== 'ok' && test?.detail && <small role="status" aria-live="polite" class="chat-tech">{techLine(test.detail)}</small>}
             </div>
             <div class="row" style={{ gap: '4px', flexWrap: 'wrap' }}>
@@ -158,7 +158,7 @@ export function AssistantBody() {
             {lst?.id === k.id && (
               <div style={{ flexBasis: '100%' }} role="status" aria-live="polite" class="chat-models">
                 {lst.busy && <small>{t('chat.listando')}</small>}
-                {lst.kind && <><small>{lst.kind === 'aborted' ? t('chat.err_aborted') : ERR()[lst.kind]}</small>{lst.detail && lst.kind !== 'aborted' && <small class="chat-tech">{techLine(lst.detail)}</small>}</>}
+                {lst.kind && <><small>{lst.kind === 'aborted' ? t('chat.err_aborted') : lst.kind === 'network' && lst.detail?.provider ? t('chat.err_cors', { proveedor: PROVIDERS[k.provider].name }) : ERR()[lst.kind]}</small>{lst.detail && lst.kind !== 'aborted' && <small class="chat-tech">{techLine(lst.detail)}</small>}</>}
                 {lst.ids && !lst.ids.length && <small>{t('chat.modelos_vacio')}</small>}
                 {!!lst.ids?.length && <>
                   <small>{t('chat.modelos_n', { n: lst.ids.length })}</small>
@@ -217,7 +217,7 @@ export function AssistantBody() {
       </Row>
 
       <div class="row-i"><div class="k"><strong>{t('chat.privacidad')}</strong>
-        <small>{t('chat.priv_gemini')}</small><small>{t('chat.priv_groq')}</small><small>{t('chat.priv_openrouter')}</small><small>{t('chat.priv_kimi')}</small><small>{t('chat.priv_consejo')}</small><small>{t('chat.priv_local')}</small><small>{t('voz.priv')}</small></div></div>
+        <small>{t('chat.priv_gemini')}</small><small>{t('chat.priv_groq')}</small><small>{t('chat.priv_openrouter')}</small><small>{t('chat.priv_kimi')}</small><small>{t('chat.priv_otros')}</small><small>{t('chat.priv_consejo')}</small><small>{t('chat.priv_local')}</small><small>{t('voz.priv')}</small></div></div>
       <Row k={t('chat.olvidar')} sub={t('chat.olvidar_sub')}><button type="button" class="btn danger" onClick={forget} disabled={!store.keys.length}>{t('chat.olvidar')}</button></Row>
     </>
   );

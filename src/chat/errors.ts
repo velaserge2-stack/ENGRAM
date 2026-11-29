@@ -1,9 +1,9 @@
 // Clasificación de errores (contrato §5). Devuelve códigos, nunca frases. Sin importar el SDK.
-import type { ProviderId } from './providers';
+import { PROVIDERS, type ProviderId } from './providers';
 
 export type Kind = 'quota' | 'rate' | 'auth' | 'model' | 'limit' | 'network' | 'timeout' | 'server' | 'aborted' | 'empty' | 'other';
 /** Diagnóstico seguro (ya redactado y truncado) para mostrar en la interfaz. */
-export interface Detail { status?: number; code?: string; msg?: string; model?: string }
+export interface Detail { status?: number; code?: string; msg?: string; model?: string; /** nombre del proveedor (solo en fallos de red: la interfaz dice «No se pudo conectar con …») */ provider?: string }
 export interface Classified { kind: Kind; retryAfterMs?: number; resetAt?: number; detail?: Detail }
 export type Decision = 'rotate' | 'wait' | 'fail';
 
@@ -64,7 +64,10 @@ export function techLine(d: Detail): string {
 
 export function classify(p: ProviderId, e: unknown, now = Date.now(), keys: readonly string[] = []): Classified {
   const r = classify0(p, e, now);
-  return r.kind === 'aborted' ? r : { ...r, detail: detailOf(((e as Errish)?.statusCode === undefined && (e as Errish)?.lastError ? (e as Errish).lastError : e ?? {}) as Errish, keys) };
+  if (r.kind === 'aborted') return r;
+  const detail = detailOf(((e as Errish)?.statusCode === undefined && (e as Errish)?.lastError ? (e as Errish).lastError : e ?? {}) as Errish, keys);
+  // fallo de red sin HTTP: conexión o CORS (el nombre del proveedor solo va con el navegador en línea: sin él, «sin conexión»); no es culpa de la clave (decide() = fail: ni se invalida ni se agota)
+  return { ...r, detail: r.kind === 'network' && !(typeof navigator !== 'undefined' && navigator.onLine === false) ? { ...detail, provider: PROVIDERS[p].name } : detail };
 }
 
 function classify0(p: ProviderId, e: unknown, now: number): Classified {
@@ -75,7 +78,8 @@ function classify0(p: ProviderId, e: unknown, now: number): Classified {
   const st = x.statusCode;
   if (st === undefined) {
     const c = x.cause as Errish | undefined;
-    if (e instanceof TypeError || c instanceof TypeError || c?.name === 'AbortError' || /fetch failed|network|Failed to fetch/i.test(String(x.message))) {
+    const NET = /Failed to fetch|Load failed|NetworkError|fetch failed/i; // solo mensajes de fetch conocidos: un TypeError cualquiera no es red
+    if (c?.name === 'AbortError' || NET.test(String(x.message)) || (c instanceof TypeError && NET.test(String(c.message)))) {
       return { kind: c?.name === 'AbortError' ? 'aborted' : 'network' };
     }
     return { kind: 'other' };
@@ -83,9 +87,12 @@ function classify0(p: ProviderId, e: unknown, now: number): Classified {
   const body = x.responseBody ?? '';
   const retryAfterMs = parseDuration(hdr(x.responseHeaders, 'retry-after')) ?? parseDuration(/"retryDelay"\s*:\s*"([^"]+)"/.exec(body)?.[1]);
   if (st >= 500) return { kind: 'server' };
-  if (p === 'openrouter' || p === 'kimi') {
+  if (p !== 'gemini' && p !== 'groq') {
     if (st === 401) return { kind: 'auth' };
     if (st === 402) return { kind: 'quota', resetAt: now + 3_600_000 };
+    if (st === 429 && p !== 'openrouter' && /exceeded_current_quota|insufficient[_ ]balance|insufficient_quota/i.test(body)) return { kind: 'quota', resetAt: now + 3_600_000 }; // sin saldo: rota
+  }
+  if (p === 'openrouter' || p === 'kimi') {
     if (st === 403) return { kind: 'other' }; // moderación del modelo/entrada: no es la clave; el detalle explica
     if (st === 429) {
       if (p === 'openrouter' && /per[- ]day|daily|free-models-per-day/i.test(body)) {
@@ -113,7 +120,7 @@ function classify0(p: ProviderId, e: unknown, now: number): Classified {
   return { kind: 'other' };
 }
 
-const KEY_PATTERNS = [/(?:x-goog-[a-z]+-key|api-key|authorization)["']?\s*[:=]\s*["']?[^\s"',}]+/gi, /AIza[\w-]{20,}/g, /gsk_[\w-]{16,}/g, /sk-or-[\w-]{16,}/g, /sk-[\w-]{20,}/g, /(key|token)=[^&\s"']+/gi, /Bearer\s+[\w.~+/=-]{12,}/gi];
+const KEY_PATTERNS = [/(?:x-goog-[a-z]+-key|api-key|authorization)["']?\s*[:=]\s*["']?[^\s"',}]+/gi, /AIza[\w-]{20,}/g, /gsk_[\w-]{16,}/g, /nvapi-[\w-]{16,}/g, /xai-[\w-]{16,}/g, /csk-[\w-]{16,}/g, /sk-or-[\w-]{16,}/g, /sk-[\w-]{20,}/g, /(key|token)=[^&\s"']+/gi, /Bearer\s+[\w.~+/=-]{12,}/gi, /tgp_[\w-]{16,}/g, /\b(?=[A-Za-z0-9]*[a-z])(?=[A-Za-z0-9]*[A-Z])(?=[A-Za-z0-9]*\d)[A-Za-z0-9]{32,}\b/g];
 
 /** Quita cualquier clave (conocida o con forma de clave) de un texto. */
 export function redact(s: string, keys: readonly string[] = []): string {

@@ -20,7 +20,7 @@ describe('chat errors', () => {
   it('aborted, red, otro', () => {
     expect(classify('groq', Object.assign(new Error('a'), { name: 'AbortError' })).kind).toBe('aborted');
     expect(classify('groq', new TypeError('Failed to fetch')).kind).toBe('network');
-    expect(classify('groq', Object.assign(new Error('c'), { cause: new TypeError('x') })).kind).toBe('network');
+    expect(classify('groq', Object.assign(new Error('c'), { cause: new TypeError('fetch failed') })).kind).toBe('network');
     expect(classify('groq', new Error('?')).kind).toBe('other');
     expect(classify('groq', null).kind).toBe('other');
   });

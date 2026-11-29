@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../i18n';
 import { ProviderLogo } from '../chat/logos';
+import { PROVIDERS, type ProviderId } from '../chat/providers';
 import { DemoFrame } from './demo';
 import { Ic } from './icons';
 import { LangSeg, ThemeSeg, type Chrome } from './chrome';
@@ -161,7 +162,7 @@ export function Landing(c: Chrome) {
           {[['check', 1], ['undo', 2], ['eye', 3], ['key', 4]].map(([ic, n]) => <li key={n}><Ic n={ic as string} />{K(`ia_g${n}`)}</li>)}
         </ul>
         <div class="bv-prov" aria-label={K('ia_g4')}>
-          {(['gemini', 'groq', 'openrouter', 'kimi'] as const).map((p) => <span class="bv-chip" key={p}><ProviderLogo provider={p} size={18} />{{ gemini: 'Gemini', groq: 'Groq', openrouter: 'OpenRouter', kimi: 'Kimi' }[p]}</span>)}
+          {(Object.keys(PROVIDERS) as ProviderId[]).map((p) => <span class="bv-chip" key={p}><ProviderLogo provider={p} size={18} />{PROVIDERS[p].name}</span>)}
         </div>
         <p class="bv-note">{K('ia_nota')}</p>
       </div></section>

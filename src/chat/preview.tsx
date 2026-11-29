@@ -8,6 +8,7 @@ import { parseFrontmatter } from '../lib/frontmatter';
 import { renderMarkdown } from '../md/render';
 import { useApp } from '../state';
 import { redact } from './errors';
+import { loadKeys } from './keys';
 import { runAct, writes } from './actions';
 import { type Msg, patch } from './history';
 import { applySetting, appLists } from './tools-app';
@@ -36,7 +37,7 @@ const werr = (e: unknown): string => {
   return ({ open: 'open', changed: 'changed', rollback: 'rollback', exists: 'exists', gone: 'gone', QuotaExceededError: 'quota', NotAllowedError: 'denied', SecurityError: 'denied', NotFoundError: 'notfound' } as Record<string, string>)[n] ?? 'other';
 };
 /** «Nombre: mensaje» corto y sin claves, para diagnosticar fallos no clasificados. */
-const tech = (e: unknown): string => redact(e instanceof Error ? `${e.name}: ${e.message}` : String(e)).replace(/\s+/g, ' ').slice(0, 160);
+const tech = (e: unknown): string => redact(e instanceof Error ? `${e.name}: ${e.message}` : String(e), loadKeys().keys.map((k) => k.key)).replace(/\s+/g, ' ').slice(0, 160);
 
 /** Las propuestas de borrado tienen su propia tarjeta (confirmación explícita, foco en Cancelar). */
 export function Preview({ m }: { m: Msg }) {
