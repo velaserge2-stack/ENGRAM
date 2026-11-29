@@ -9,6 +9,7 @@ import { batch, type BatchOptions } from '../vault/safe';
 import type { VaultAdapter } from '../vault/types';
 import { appendLines, blobChecksum, bytesEqual, decodeText, walk } from '../vault/util';
 import { LIMITS } from './limits';
+import { mismatch } from '../lib/upload-guard';
 import type { ApkgResult } from './apkg';
 import type { LogEntry } from '../srs/engine';
 import { unzipSync } from 'fflate';
@@ -178,6 +179,10 @@ export async function gather(incoming: IncomingFile[], opts: GatherOptions = {})
     const data = await f.bytes();
     if (data.length > maxBytes) {
       warnings.push(t('import.name_demasiado_grande_omitido', { name: f.name }));
+      continue;
+    }
+    if (/^(png|jpe?g|webp|gif|pdf)$/.test(ext) && mismatch(data.subarray(0, 16), data.length, ext)) {
+      warnings.push(t('upload.archivo_no_coincide', { name: f.name }));
       continue;
     }
     // un paquete de Anki se reconoce por su contenido aunque llegue como .zip (Archivos, descargas)
