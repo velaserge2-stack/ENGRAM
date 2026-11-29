@@ -341,7 +341,7 @@ export function SettingsScreen(props: { focus?: string | null } = {}) {
         <Row k={tr('settings.modo_ligero')} sub={tr('settings.sin_desenfoque_relleno_translucido_mas_opa')}><Switch label={tr('settings.modo_ligero')} checked={s.lightMode} onChange={(v) => u({ lightMode: v })} /></Row>
         <Slider label={tr('settings.tamano_de_texto')} min={0.8} max={1.6} step={0.05} value={Math.round(s.textScale * 100) / 100} unit="×" onInput={(v) => u({ textScale: v })} />
         <Row k={tr('settings.color_semantico')} sub={tr('settings.excepcion_opcional_rojo_solo_en_errores')}><Switch label={tr('settings.color_semantico')} checked={s.semanticColor} onChange={(v) => u({ semanticColor: v })} /></Row>
-        <Row k={tr('settings.guardian_de_legibilidad')} sub={tr('settings.ajusta_el_vidrio_para_mantener_4', { p: (window as unknown as { __guard?: { panels: number; adjusted: number; minContrast: number } }).__guard?.panels ?? '—', p2: (window as unknown as { __guard?: { adjusted: number } }).__guard?.adjusted ?? 0 })}><a class="link" href="#/design">{tr('settings.ver_design')}</a></Row>
+        <Row k={tr('settings.guardian_de_legibilidad')} sub={tr('settings.ajusta_el_vidrio_para_mantener_4', { p: (window as unknown as { __guard?: { panels: number; adjusted: number; minContrast: number } }).__guard?.panels ?? '—', p2: (window as unknown as { __guard?: { adjusted: number } }).__guard?.adjusted ?? 0 })}>{__DEBUG_ROUTES__ && <a class="link" href="#/design">{tr('settings.ver_design')}</a>}</Row>
       </Group>
 
       <Group id="acento" summary={sum.acento} title={tr('settings.apariencia_color_de_acento')} footer={tr('settings.opcional_con_sin_acento_la_interfaz')}>
@@ -460,7 +460,7 @@ export function SettingsScreen(props: { focus?: string | null } = {}) {
       </Group>
 
       <Group id="mas" summary={sum.mas} title={tr('settings.mas')}>
-        <Row k={tr('settings.pagina_de_diseno')} sub={tr('settings.componentes_sobre_5_fondos_de_prueba')} onClick={() => (location.hash = href('design'))}><span class="v">›</span></Row>
+        {__DEBUG_ROUTES__ && <Row k={tr('settings.pagina_de_diseno')} sub={tr('settings.componentes_sobre_5_fondos_de_prueba')} onClick={() => (location.hash = href('design'))}><span class="v">›</span></Row>}
         <Row k={tr('settings.cargar_boveda_de_ejemplo')} sub={tr('settings.anade_mazos_y_notas_de_muestra')}>
           <button type="button" class="link" onClick={async () => {
             let n = 0;

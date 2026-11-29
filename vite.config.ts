@@ -45,13 +45,14 @@ export default defineConfig({
   base: './',
   // ENGRAMA_PROD=1 (build de lanzamiento): sin #/design ni ?perf. Sin ella (e2e, dev) siguen activos.
   define: { __APP_VERSION__: JSON.stringify(pkg.version), __DEBUG_ROUTES__: String(process.env.ENGRAMA_PROD !== '1') },
-  esbuild: { drop: ['debugger'], legalComments: 'none', ...(process.env.ENGRAMA_PROD === '1' ? { pure: ['console.log', 'console.debug'] } : {}) },
+  // Vite 8 (rolldown/oxc) ignora `esbuild.drop/pure`: se usa el minificador de oxc.
+  esbuild: { drop: ['debugger'], legalComments: 'none' },
   worker: { format: 'es' },
   build: {
     target: 'safari15',
     sourcemap: false,
     // nombres ASCII: los ejemplos tienen acentos y espacios
-    rollupOptions: { output: { chunkFileNames: 'assets/c-[hash].js' } },
+    rollupOptions: { output: { chunkFileNames: 'assets/c-[hash].js', ...(process.env.ENGRAMA_PROD === '1' ? { minify: { compress: { dropConsole: true, dropDebugger: true } } } : {}) } },
   },
   plugins: [serviceWorker()],
   test: { include: ['tests/**/*.test.ts'], environment: 'node' },

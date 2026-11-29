@@ -1005,7 +1005,8 @@ function NoteEditor(props: { path: string; data: NotesData; ui: NotesUI; setUi: 
         return put({ text: tg.sel.text.slice(0, tg.sel.s) + ins + tg.sel.text.slice(tg.sel.e), s: tg.sel.s + ins.length, e: tg.sel.s + ins.length });
       }
       case 'image': {
-        const name = await saveImage(app.vault, a.f, a.f.name);
+        const name = await saveImg(a.f, a.f.name);
+        if (!name) return;
         const emb = `![[${name}]]`;
         const cur = ta();
         if (mode === 'doc' && cur && editing !== null && editing < blocks.length) {
@@ -1114,7 +1115,7 @@ function NoteEditor(props: { path: string; data: NotesData; ui: NotesUI; setUi: 
                 <BlockInput key={i} onMount={() => (lastBlock.current = i)} caretEnd={caretEnd} value={b} notes={props.data?.notes ?? []} onChange={(v) => setBody([...blocks.slice(0, i), v, ...blocks.slice(i + 1)].join('\n\n'), 'type')}
                   onDone={() => setEditing(null)} onSplit={(a, rest) => { setBody([...blocks.slice(0, i), a, rest, ...blocks.slice(i + 1)].join('\n\n')); setEditing(i + 1); }}
                   onCard={(sel, kind) => { setCardSeed({ text: sel, kind, para: i }); setSheet('card'); }}
-                  onImage={async (f) => { const name = await saveImage(app.vault, f, f.name); const body = [...blocks.slice(0, i + 1), `![[${name}]]`, ...blocks.slice(i + 1)].join('\n\n'); setBody(body); setEditing(null); setImgSel({ block: Math.max(0, splitBlocks(body).findIndex((b) => b.includes(`![[${name}`))), n: 0 }); }}
+                  onImage={async (f) => { const name = await saveImg(f, f.name); if (!name) return; const body = [...blocks.slice(0, i + 1), `![[${name}]]`, ...blocks.slice(i + 1)].join('\n\n'); setBody(body); setEditing(null); setImgSel({ block: Math.max(0, splitBlocks(body).findIndex((b) => b.includes(`![[${name}`))), n: 0 }); }}
                   onSlashCard={() => { setCardSeed({ text: '', kind: 'basic', para: i }); setSheet('card'); }}
                   onDraw={(notebook) => void insertDrawing(i, notebook)} />
               ) : DRAW_RE.test(b.trim()) ? (
@@ -1164,6 +1165,10 @@ function NoteEditor(props: { path: string; data: NotesData; ui: NotesUI; setUi: 
     </>
   );
 
+  /** saveImage con aviso si el archivo no coincide con su tipo (null = no se guardó). */
+  async function saveImg(f: Blob, n?: string): Promise<string | null> {
+    try { return await saveImage(app.vault, f, n); } catch (e) { app.toast(errMsg(e)); return null; }
+  }
   async function onPaste(e: ClipboardEvent) {
     const dt = e.clipboardData;
     if (!dt) return;
@@ -1173,7 +1178,8 @@ function NoteEditor(props: { path: string; data: NotesData; ui: NotesUI; setUi: 
     if (img) {
       e.preventDefault();
       const inText = document.activeElement?.tagName === 'TEXTAREA';
-      const name = await saveImage(app.vault, img, 'pegado');
+      const name = await saveImg(img, 'pegado');
+      if (!name) return;
       insertAtCursor(`![[${name}]]`);
       if (!inText) (setEditing(null), setImgSel({ block: blocks.length, n: 0 }));
     } else if (html && /<(p|table|h\d|ul|ol|b|strong|span)[\s>]/i.test(html) && /mso-|Word|Pages|docs-internal/i.test(html + plain) || (html && html.length > plain.length * 3 && /<table/i.test(html))) {
@@ -1200,7 +1206,8 @@ function NoteEditor(props: { path: string; data: NotesData; ui: NotesUI; setUi: 
     if (!files.length) return;
     e.preventDefault();
     const names: string[] = [];
-    for (const f of files) names.push(await saveImage(app.vault, f, f.name)); // de una en una (memoria)
+    for (const f of files) { const n = await saveImg(f, f.name); if (n) names.push(n); } // de una en una (memoria)
+    if (!names.length) return;
     const body = parseFrontmatter(noteStore.peek(props.path) ?? text!).body.replace(/\s*$/, '');
     setBody([body, ...names.map((n) => `![[${n}]]`)].filter(Boolean).join('\n\n'));
     setEditing(null);
