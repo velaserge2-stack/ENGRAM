@@ -115,7 +115,7 @@ body.focus .bg-veil { background: rgba(0, 0, 0, .35) !important; }
 
 /* ───────── shell ───────── */
 .app { min-height: 100dvh; padding: calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 24px) calc(env(safe-area-inset-left) + 16px); }
-.topbar { position: sticky; top: calc(env(safe-area-inset-top) + 8px); z-index: var(--z-dock); display: flex; align-items: center; gap: 10px; margin: 0 auto 20px; max-width: 1280px; }
+.topbar { position: sticky; top: calc(env(safe-area-inset-top) + 8px); z-index: var(--z-dock); display: flex; align-items: center; gap: 10px; margin: 0 auto 20px; max-width: var(--page-max, 1280px); }
 .seg-nav { display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: var(--r-pill); position: relative; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
 .seg-nav::-webkit-scrollbar { display: none; }
 .seg-nav a { position: relative; z-index: 1; display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: var(--r-pill); text-decoration: none; color: var(--t2); font-size: .9375rem; font-weight: 500; white-space: nowrap; transition: color .2s; }
@@ -131,7 +131,7 @@ html:not(.is-phone) .seg-nav a { padding: 0 12px; min-width: 44px; justify-conte
 button.pill, a.pill { border: var(--hair) solid var(--border); }
 .count { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--inverse-bg); color: var(--inverse-fg); font-size: 12px; font-weight: 700; display: inline-grid; place-items: center; font-variant-numeric: tabular-nums; }
 .count.zero { background: var(--fill); color: var(--t3); }
-.page { max-width: 1280px; margin: 0 auto; }
+.page { max-width: var(--page-max, 1280px); margin: 0 auto; }
 .page-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 16px; padding: 14px 20px; border-radius: var(--r-panel); }
 .page-title h1 { font-size: var(--t-large); font-weight: 700; line-height: 1.1; }
 .page-title .sub { font-size: var(--t-note); color: var(--t2); margin-top: 2px; }
@@ -990,3 +990,8 @@ button.chip::before { content: ''; position: absolute; inset: -11px -5px; }
 .pick-hit { display: grid; place-items: center; width: 44px; height: 44px; margin: -11px -7px -11px -11px; flex: none; cursor: pointer; }
 .pick-hit .pick { margin: 0; }
 .exam-opt > label { display: grid; place-items: center; min-width: 44px; min-height: 44px; }
+
+/* Pantallas anchas (Mac, monitores): el ancho del contenido crece con la ventana; teléfono y < 1600 px no cambian.
+   --page-max lo usan .page y .topbar para que sigan alineados. Lectura (estudio, ajustes) crece poco. */
+@media (min-width: 1600px) { html:not(.is-phone) { --page-max: min(1560px, calc(100vw - 300px)); } html:not(.is-phone) .settings { max-width: 880px; } html:not(.is-phone) .study { max-width: 980px; } html:not(.is-phone) .exam-editor { max-width: 980px; } html:not(.is-phone) .chart { max-height: 420px; } }
+@media (min-width: 2000px) { html:not(.is-phone) { --page-max: min(1840px, calc(100vw - 300px)); } html:not(.is-phone) .settings { max-width: 960px; } html:not(.is-phone) .study { max-width: 1080px; } html:not(.is-phone) .study-card { font-size: 1.5rem; } html:not(.is-phone) .chart { max-height: 460px; } html:not(.is-phone) .hoy { grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr); } }
