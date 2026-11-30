@@ -2,7 +2,7 @@ import { awakePanels, LITE_ZOOM, zoomAt } from '../lib/canvaszoom';
 import { centerOn, type MapFit, mapBox, mapFit, toWorld, viewBox } from '../lib/minimap';
 import { memo } from 'preact/compat';
 import { perf } from '../lib/perf';
-import { t as tr } from '../i18n';
+import { errMsg, t as tr } from '../i18n';
 import { BarChart3, BookOpen, CalendarDays, ChevronsDownUp, ChevronsUpDown, ClipboardCheck, FilePlus2, FileSpreadsheet, FileText, FolderTree, Image as ImageIcon, Layers, Lock, NotebookPen, Plus, Scan, Settings2, Timer, Unlock, X, LayoutGrid, Inbox as InboxIcon, Sparkles } from 'lucide-preact';
 import { Popover } from '../ui/overlay';
 import { Headphones, Map as MapIcon } from 'lucide-preact';
@@ -713,7 +713,7 @@ function FilePicker(p: { exts: string[]; dir: string; onPick: (path: string) => 
       <label class="btn" style={{ justifySelf: 'start' }}><Plus size={16} /> {p.label}<input type="file" hidden accept={p.exts.map((e) => '.' + e).join(',')} onChange={async (e) => {
         const f = (e.target as HTMLInputElement).files?.[0];
         if (!f) return;
-        if (/\.(png|jpe?g|webp|heic)$/i.test(f.name)) return p.onPick(`media/${await saveImage(app.vault, f, f.name)}`);
+        if (/\.(png|jpe?g|webp|heic)$/i.test(f.name)) { try { return p.onPick(`media/${await saveImage(app.vault, f, f.name)}`); } catch (x) { return app.toast(errMsg(x)); } }
         const safe = f.name.replace(/[\\/]/g, '_');
         const dot = safe.lastIndexOf('.');
         const [stem, ext] = dot > 0 ? [safe.slice(0, dot), safe.slice(dot)] : [safe, ''];

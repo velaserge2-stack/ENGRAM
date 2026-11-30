@@ -89,8 +89,8 @@ describe('auditoría · notas', () => {
     const be = new MemoryBackend();
     const spy = vi.spyOn(Date, 'now').mockReturnValue(1_700_000_000_000);
     try {
-      const a = await saveImage(be, new Blob([new Uint8Array([1])], { type: 'image/png' }), 'image.png');
-      const b = await saveImage(be, new Blob([new Uint8Array([2])], { type: 'image/png' }), 'image.png');
+      const a = await saveImage(be, new Blob([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1])], { type: 'image/png' }), 'image.png');
+      const b = await saveImage(be, new Blob([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 2])], { type: 'image/png' }), 'image.png');
       expect(a).not.toBe(b);
     } finally { spy.mockRestore(); }
   });

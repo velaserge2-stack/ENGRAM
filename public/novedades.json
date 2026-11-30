@@ -1,36 +1,39 @@
 {
-  "id": "2026-11-30d",
+  "id": "2026-11-30e",
   "es": {
     "nuevo": [
-      "Notas: pestañas para tener varias notas abiertas",
-      "Renombrar notas desde la pestaña o con el lápiz, con enlaces al día",
+      "Notas: pestañas y renombrar desde la pestaña o con el lápiz",
+      "Páginas legales: aviso legal, privacidad, términos y cookies",
       "Pantallas grandes (Mac, monitores): mejor uso del espacio"
     ],
     "mejoro": [
-      "Los marcadores de notas ya siguen a la nota al moverla o renombrarla",
-      "Encabezado de la nota más compacto"
+      "Se revisa el tipo real del archivo al importar o pegar, y se avisa si se rechaza",
+      "Las imágenes de internet ya no se cargan dentro de las notas",
+      "Marcadores que siguen a la nota; encabezado de la nota más compacto"
     ]
   },
   "en": {
     "nuevo": [
-      "Notes: tabs to keep several notes open",
-      "Rename notes from the tab or with the pencil, with links kept up to date",
+      "Notes: tabs, and rename from the tab or with the pencil",
+      "Legal pages: legal notice, privacy, terms and cookies",
       "Large screens (Mac, monitors): better use of space"
     ],
     "mejoro": [
-      "Note bookmarks now follow the note when you move or rename it",
-      "More compact note header"
+      "The real file type is checked on import or paste, with a warning if rejected",
+      "Images from the internet no longer load inside notes",
+      "Bookmarks follow the note; more compact note header"
     ]
   },
   "fr": {
     "nuevo": [
-      "Notes : onglets pour garder plusieurs notes ouvertes",
-      "Renommer les notes depuis l’onglet ou au crayon, liens à jour",
+      "Notes : onglets, et renommer depuis l’onglet ou au crayon",
+      "Pages légales : mentions légales, confidentialité, conditions et cookies",
       "Grands écrans (Mac, moniteurs) : meilleur usage de l’espace"
     ],
     "mejoro": [
-      "Les signets suivent la note quand on la déplace ou la renomme",
-      "En-tête de note plus compact"
+      "Le vrai type du fichier est vérifié à l’import ou au collage, avec un avis",
+      "Les images d’internet ne se chargent plus dans les notes",
+      "Signets qui suivent la note ; en-tête de note plus compact"
     ]
   }
 }

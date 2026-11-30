@@ -43,13 +43,15 @@ function serviceWorker(): Plugin {
 export default defineConfig({
   // Rutas relativas: funciona en una subcarpeta (GitHub Pages) sin reconfigurar
   base: './',
-  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
+  // ENGRAMA_PROD=1 (build de lanzamiento): sin #/design ni ?perf. Sin ella (e2e, dev) siguen activos.
+  define: { __APP_VERSION__: JSON.stringify(pkg.version), __DEBUG_ROUTES__: String(process.env.ENGRAMA_PROD !== '1') },
+  // Vite 8 (rolldown/oxc) ignora `esbuild.*`: se usa el minificador de oxc (abajo). `dropConsole` es booleano: quita TODA `console.*`, warn/error incluidos.
   worker: { format: 'es' },
   build: {
     target: 'safari15',
     sourcemap: false,
     // nombres ASCII: los ejemplos tienen acentos y espacios
-    rollupOptions: { output: { chunkFileNames: 'assets/c-[hash].js' } },
+    rollupOptions: { output: { chunkFileNames: 'assets/c-[hash].js', ...(process.env.ENGRAMA_PROD === '1' ? { minify: { compress: { dropConsole: true, dropDebugger: true } } } : {}) } },
   },
   plugins: [serviceWorker()],
   test: { include: ['tests/**/*.test.ts'], environment: 'node' },

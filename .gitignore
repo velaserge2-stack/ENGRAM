@@ -9,3 +9,12 @@ tests/fixtures/notes/
 tests/fixtures/rendimiento/
 .claude/worktrees/
 e2e-shots/
+
+# Secretos y credenciales (R15)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.vercel
+.supabase/

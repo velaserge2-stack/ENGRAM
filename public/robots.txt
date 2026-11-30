@@ -1,0 +1,8 @@
+# Engrama. La landing (/) y /legal/ se pueden rastrear; la app vive tras ?app (no se indexa).
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /*?app
+Disallow: /*?demo=1
+
+Sitemap: https://TU-DOMINIO/sitemap.xml

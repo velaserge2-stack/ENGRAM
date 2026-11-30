@@ -7,6 +7,8 @@
 import type { VaultAdapter } from '../vault/types';
 import { imageSize } from './imgsize';
 import { remember } from './thumbs';
+import { t } from '../i18n';
+import { HEAD, mismatch } from '../lib/upload-guard';
 
 let quality: 'original' | 'optimizada' = 'original';
 /** La fija la App desde Ajustes; no afecta a las fotos ya guardadas. */
@@ -15,6 +17,7 @@ export const setPhotoQuality = (q: 'original' | 'optimizada') => void (quality =
 const EXT: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/heic': 'heic', 'image/heif': 'heif', 'image/avif': 'avif', 'image/svg+xml': 'svg', 'image/bmp': 'bmp' };
 
 export async function saveImage(vault: VaultAdapter, file: Blob, name = 'imagen', max = 2000): Promise<string> {
+  if (mismatch(new Uint8Array(await file.slice(0, HEAD).arrayBuffer()), file.size, (file as File).name ?? name, file.type)) throw new Error(t('upload.archivo_no_coincide', { name }));
   const safe = name.replace(/\.[^.]+$/, '').replace(/[^\w-]+/g, '_').slice(0, 40) || 'imagen';
   let id = `${Date.now().toString(36)}-${safe}`;
   const ext = EXT[file.type] ?? (/\.([a-z0-9]{2,5})$/i.exec((file as File).name ?? name)?.[1]?.toLowerCase() || 'bin');

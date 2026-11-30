@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta · pestañas de notas</title>
+<style>
+:root{--fg:#f4f6fb;--mut:#aeb6c8;--glass:rgba(255,255,255,.10);--glass2:rgba(255,255,255,.18);--line:rgba(255,255,255,.22)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font:16px/1.45 "Helvetica Neue",system-ui,sans-serif;color:var(--fg);background:radial-gradient(1200px 700px at 20% 0%,#3a2f6b,transparent),radial-gradient(900px 600px at 90% 100%,#0f4c5c,transparent),#0a0d18;padding:16px}
+.glass{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-radius:18px}
+h1{font-size:15px;margin:0 0 4px;font-weight:600}.sub{color:var(--mut);font-size:13px;margin:0 0 12px}
+.sw{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}.sw button,.mini{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--fg);font:inherit;cursor:pointer}
+.sw button[aria-pressed=true]{background:var(--glass2);border-color:#fff}
+.wrap{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) 300px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.editor{padding:10px;min-height:340px}
+.tabs{display:flex;gap:4px;align-items:center;overflow-x:auto;padding:4px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{display:flex;align-items:center;gap:8px;min-height:44px;max-width:210px;padding:0 6px 0 14px;border-radius:14px;border:1px solid transparent;background:transparent;color:var(--mut);cursor:pointer;flex:0 0 auto;user-select:none}
+.tab[aria-selected=true]{color:var(--fg);background:var(--glass2);border-color:var(--line)}
+.tab .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px}
+.tab input{font:inherit;font-size:16px;color:var(--fg);background:rgba(0,0,0,.35);border:1px solid #fff;border-radius:8px;padding:6px 8px;width:150px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--fg);flex:0 0 auto}
+.x,.plus{width:44px;height:44px;min-width:44px;border-radius:12px;border:0;background:transparent;color:inherit;font-size:18px;cursor:pointer}
+.x{width:32px;min-width:32px;height:32px;border-radius:10px;opacity:.7}.x:hover,.plus:hover{background:var(--glass2);opacity:1}
+/* estilo B: plano tipo Obsidian */
+.B .tabs{padding:0;gap:0;border-bottom:1px solid var(--line)}
+.B .tab{border-radius:12px 12px 0 0;border:1px solid transparent;border-bottom:0;margin-bottom:-1px}
+.B .tab[aria-selected=true]{background:rgba(255,255,255,.14);border-color:var(--line)}
+.B .tab+.tab{border-left:1px solid var(--line)}.B .tab[aria-selected=true]+.tab{border-left-color:transparent}
+.note{padding:18px 14px 6px}.note h2{margin:0 0 8px;font-size:24px}.note p{color:var(--mut);margin:0 0 8px}
+.menu{position:fixed;z-index:50;min-width:200px;padding:6px}.menu button{display:block;width:100%;text-align:left;min-height:44px;padding:0 12px;border:0;background:transparent;color:var(--fg);font:inherit;border-radius:12px;cursor:pointer}.menu button:hover{background:var(--glass2)}
+.phone{width:300px;max-width:100%;padding:8px;margin:0 auto}.phone .tabs{padding:2px}.phone .tab{max-width:150px}.phone .tab .t{max-width:80px}
+.hint{color:var(--mut);font-size:13px;margin-top:10px}
+.lim{font-size:12px;color:var(--mut);padding:4px 14px}
+</style></head><body>
+<h1>Pestañas de notas · maqueta</h1>
+<p class="sub">Todo es clicable: cambiar, cerrar con la X, «+» nueva, doble clic para renombrar (Enter/Esc), clic derecho o mantener para el menú. Los datos son de mentira.</p>
+<div class="sw" role="group" aria-label="Estilo"><button aria-pressed="true" data-s="A">Estilo A · píldoras</button><button aria-pressed="false" data-s="B">Estilo B · estilo Obsidian</button></div>
+<div class="wrap" id="root">
+  <div>
+    <div class="glass editor" id="ed"><div class="tabs" role="tablist" aria-label="Notas abiertas" id="tabs"></div><div class="note" id="note"></div><div class="lim" id="lim"></div></div>
+    <p class="hint">Punto = cambios aún sin confirmar en el archivo. Solo la nota activa se muestra; las demás no cuestan rendimiento.</p>
+  </div>
+  <div><p class="sub" style="margin-top:0">Teléfono: la barra es una tira con scroll horizontal</p>
+    <div class="glass phone" id="ph"><div class="tabs" id="phtabs"></div></div>
+    <p class="hint">En teléfono el renombrado va en el menú de la pestaña (mantener pulsado).</p></div>
+</div>
+<script>
+const S=[{id:1,t:"Biología celular",dirty:true},{id:2,t:"Historia de México — siglo XIX",dirty:false},{id:3,t:"Fórmulas",dirty:false},{id:4,t:"Resumen examen final",dirty:true}];
+let act=1,nid=5,ren=null;const $=s=>document.querySelector(s);
+const txt={1:"La mitocondria produce ATP mediante fosforilación oxidativa.",2:"De la Independencia a la Reforma: fechas clave.",3:"E = mc² · v = d/t",4:"Repasar capítulos 3 a 7."};
+function tab(n,phone){const sel=n.id===act;const e=document.createElement("div");e.className="tab";e.setAttribute("role","tab");e.setAttribute("aria-selected",sel);e.tabIndex=sel?0:-1;
+ e.innerHTML=ren===n.id&&!phone?`<input value="${n.t}" aria-label="Título de la nota">`:`<span class="t" title="">${n.t}</span>`;
+ if(n.dirty&&ren!==n.id){const d=document.createElement("span");d.className="dot";d.setAttribute("aria-label","Cambios sin confirmar");e.prepend(d)}
+ const x=document.createElement("button");x.className="x";x.textContent="✕";x.setAttribute("aria-label","Cerrar "+n.t);x.onclick=ev=>{ev.stopPropagation();close(n.id)};e.append(x);
+ e.onclick=()=>{act=n.id;render()};e.ondblclick=()=>{if(!phone){ren=n.id;render()}};
+ e.oncontextmenu=ev=>{ev.preventDefault();menu(ev.clientX,ev.clientY,n)};let tm;e.onpointerdown=ev=>{if(ev.pointerType==="touch")tm=setTimeout(()=>menu(ev.clientX,ev.clientY,n),500)};e.onpointerup=e.onpointerleave=()=>clearTimeout(tm);
+ const i=e.querySelector("input");if(i){setTimeout(()=>{i.focus();i.select()});i.onkeydown=ev=>{if(ev.key==="Enter"){n.t=i.value.trim()||n.t;ren=null;render()}if(ev.key==="Escape"){ren=null;render()}};i.onclick=ev=>ev.stopPropagation()}
+ return e}
+function render(){for(const [id,ph] of [["#tabs",0],["#phtabs",1]]){const c=$(id);c.innerHTML="";c.setAttribute("role","tablist");S.forEach(n=>c.append(tab(n,ph)));const p=document.createElement("button");p.className="plus";p.textContent="+";p.setAttribute("aria-label","Nota nueva");p.onclick=add;c.append(p)}
+ const n=S.find(x=>x.id===act);$("#note").innerHTML=n?`<h2>${n.t}</h2><p>${txt[n.id]||"Nota nueva. Escribe aquí."}</p><p>…</p>`:`<p style="padding:40px 0;text-align:center">No hay notas abiertas. Elige una de la lista o pulsa «+».</p>`;
+ $("#lim").textContent=S.length+" de 12 pestañas"}
+function add(){if(S.length>=12){alert("Límite de 12 pestañas. Cierra alguna: no cierro nada por ti.");return}const n={id:nid++,t:"Sin título "+(nid-5),dirty:false};S.push(n);act=n.id;ren=n.id;render()}
+function close(id){const i=S.findIndex(x=>x.id===id);S.splice(i,1);if(act===id)act=(S[i]||S[i-1]||{}).id;render()}
+function menu(x,y,n){document.querySelectorAll(".menu").forEach(m=>m.remove());const m=document.createElement("div");m.className="menu glass";m.style.left=Math.min(x,innerWidth-220)+"px";m.style.top=y+"px";
+ const i=S.findIndex(s=>s.id===n.id);const it=[["Renombrar",()=>{ren=n.id;act=n.id;if(innerWidth<600){const v=prompt("Nuevo título",n.t);if(v&&v.trim())n.t=v.trim();ren=null}}],["Cerrar",()=>close(n.id)],["Cerrar otras",()=>{S.splice(0,S.length,n);act=n.id}],["Cerrar a la derecha",()=>{S.splice(i+1);if(!S.find(s=>s.id===act))act=n.id}]];
+ it.forEach(([l,f])=>{const b=document.createElement("button");b.textContent=l;b.onclick=()=>{f();m.remove();render()};m.append(b)});document.body.append(m);setTimeout(()=>addEventListener("click",()=>m.remove(),{once:true}))}
+document.querySelectorAll(".sw button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".sw button").forEach(o=>o.setAttribute("aria-pressed",o===b));document.body.classList.toggle("B",b.dataset.s==="B")});
+render();
+</script></body></html>
