@@ -3,7 +3,8 @@
   "es": {
     "nuevo": [
       "Notas: pestañas para tener varias notas abiertas",
-      "Renombrar notas desde la pestaña o con el lápiz, con enlaces al día"
+      "Renombrar notas desde la pestaña o con el lápiz, con enlaces al día",
+      "Pantallas grandes (Mac, monitores): mejor uso del espacio"
     ],
     "mejoro": [
       "Los marcadores de notas ya siguen a la nota al moverla o renombrarla",
@@ -13,7 +14,8 @@
   "en": {
     "nuevo": [
       "Notes: tabs to keep several notes open",
-      "Rename notes from the tab or with the pencil, with links kept up to date"
+      "Rename notes from the tab or with the pencil, with links kept up to date",
+      "Large screens (Mac, monitors): better use of space"
     ],
     "mejoro": [
       "Note bookmarks now follow the note when you move or rename it",
@@ -23,7 +25,8 @@
   "fr": {
     "nuevo": [
       "Notes : onglets pour garder plusieurs notes ouvertes",
-      "Renommer les notes depuis l’onglet ou au crayon, liens à jour"
+      "Renommer les notes depuis l’onglet ou au crayon, liens à jour",
+      "Grands écrans (Mac, moniteurs) : meilleur usage de l’espace"
     ],
     "mejoro": [
       "Les signets suivent la note quand on la déplace ou la renomme",
