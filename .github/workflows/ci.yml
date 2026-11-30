@@ -41,7 +41,7 @@ jobs:
       - name: Build de lanzamiento (sin #/design ni ?perf)
         if: github.ref == 'refs/heads/main'
         run: ENGRAMA_PROD=1 npm run build
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'
         with:
           path: dist
