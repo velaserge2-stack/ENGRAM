@@ -1,39 +1,39 @@
 {
-  "id": "2026-11-30b",
+  "id": "2026-11-30c",
   "es": {
     "nuevo": [
-      "Asistente: NVIDIA NIM, TokenRouter, Mistral, OpenAI, xAI y más",
-      "Diagramas Mermaid en las notas (bloque ```mermaid)",
-      "Notas: borra varias a la vez, vacía la papelera y crea carpetas vacías"
+      "Páginas legales: aviso legal, privacidad, términos y cookies",
+      "Mejor vista previa al compartir el enlace de la app",
+      "Pantallas grandes (Mac, iPad, monitores): mejor uso del espacio"
     ],
     "mejoro": [
-      "Las etiquetas de la barra superior salen debajo y ya no se cortan",
-      "Tinta y PDF: un archivo dañado ya no se sobrescribe y se avisa",
-      "Importar CSV y ZIP es más seguro; el calendario entiende «primer lunes del mes»"
+      "Al importar o pegar, se revisa el tipo real del archivo y se avisa si se rechaza",
+      "Las imágenes de internet ya no se cargan dentro de las notas",
+      "Las pantallas de depuración ya no aparecen en la versión publicada"
     ]
   },
   "en": {
     "nuevo": [
-      "Assistant: NVIDIA NIM, TokenRouter, Mistral, OpenAI, xAI and more",
-      "Mermaid diagrams in notes (```mermaid block)",
-      "Notes: delete many at once, empty the trash, create empty folders"
+      "Legal pages: legal notice, privacy, terms and cookies",
+      "Better preview when you share the app link",
+      "Large screens (Mac, iPad, monitors): better use of space"
     ],
     "mejoro": [
-      "Top-bar labels now show below the bar and are no longer cut off",
-      "Ink and PDF: a damaged file is no longer overwritten; you get a warning",
-      "Safer CSV and ZIP imports; calendar understands “first Monday of the month”"
+      "Imports and pastes now check the real file type and warn if one is rejected",
+      "Images from the internet no longer load inside notes",
+      "Debug screens no longer appear in the published version"
     ]
   },
   "fr": {
     "nuevo": [
-      "Assistant : NVIDIA NIM, TokenRouter, Mistral, OpenAI, xAI et plus",
-      "Diagrammes Mermaid dans les notes (bloc ```mermaid)",
-      "Notes : supprimer plusieurs à la fois, vider la corbeille, créer des dossiers vides"
+      "Pages légales : mentions légales, confidentialité, conditions et cookies",
+      "Meilleur aperçu lors du partage du lien de l’app",
+      "Grands écrans (Mac, iPad, moniteurs) : meilleur usage de l’espace"
     ],
     "mejoro": [
-      "Les infobulles de la barre du haut s’affichent en dessous, sans être coupées",
-      "Encre et PDF : un fichier abîmé n’est plus écrasé et un avis s’affiche",
-      "Imports CSV et ZIP plus sûrs ; le calendrier comprend « premier lundi du mois »"
+      "À l’import ou au collage, le vrai type du fichier est vérifié et un avis s’affiche",
+      "Les images d’internet ne se chargent plus dans les notes",
+      "Les écrans de débogage n’apparaissent plus dans la version publiée"
     ]
   }
 }
