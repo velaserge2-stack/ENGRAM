@@ -62,6 +62,10 @@ export const ACTIONS: ActionDef[] = [
   { id: 'editor.undo', scope: 'editor', keys: ['mod+z'] },
   { id: 'editor.redo', scope: 'editor', keys: ['mod+shift+z'] },
   { id: 'editor.fold', scope: 'editor', keys: ['mod+alt+b'] },
+  // pestañas de notas (⌘⌥ + RePág/AvPág: ⌘W y ⌘⇧[ ] son de Safari)
+  { id: 'editor.tabClose', scope: 'editor', keys: ['mod+alt+w'] },
+  { id: 'editor.tabNext', scope: 'editor', keys: ['mod+alt+PageDown'] },
+  { id: 'editor.tabPrev', scope: 'editor', keys: ['mod+alt+PageUp'] },
   // Asistente (add-on): ⌘⌥ + letra libre en Safari y en el resto de ámbitos
   { id: 'chat.toggle', scope: 'chat', keys: ['mod+alt+a'] },
   { id: 'chat.size', scope: 'chat', keys: ['mod+alt+e'] },

@@ -36,6 +36,7 @@ jobs:
           BROWSER=webkit npm run e2e:p7
           BROWSER=webkit npm run e2e:p10
           BROWSER=webkit npm run e2e:p12
+          BROWSER=webkit npm run e2e:tabs
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:
