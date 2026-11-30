@@ -1,4 +1,4 @@
-import { t } from '../i18n';
+import { errMsg, t } from '../i18n';
 import { ArrowDown, ArrowUp, Copy, ImagePlus, Plus, Save, Trash2, X } from 'lucide-preact';
 import { useRef, useState } from 'preact/hooks';
 import { safeName } from '../data/ops';
@@ -73,7 +73,7 @@ export function ExamEditor(props: { path: string | null; onDone: () => void }) {
           {i > 0 && draft.qs[i - 1]!.case && q.case !== draft.qs[i - 1]!.case && <button type="button" class="link note" style={{ justifySelf: 'start' }} onClick={() => setQ(i, { case: draft.qs[i - 1]!.case })}>{t('examedit.mismo_caso')}</button>}
           <label class="field">{t('examedit.enunciado')}<textarea class="input" rows={2} value={q.text} onInput={(e) => setQ(i, { text: (e.target as HTMLTextAreaElement).value })} data-user-content /></label>
           <label class="btn small" style={{ justifySelf: 'start' }}><ImagePlus size={16} />{' '}{t('examedit.anadir_imagen')}
-            <input type="file" accept="image/*" hidden onChange={async (e) => { const f = (e.target as HTMLInputElement).files?.[0]; if (!f) return; const name = await saveImage(app.vault, f, f.name); const dd = latest.current; if (dd) setD({ ...dd, qs: dd.qs.map((x, k) => (k === i ? { ...x, text: `${x.text.trim()} ![[${name}]]`.trim() } : x)) }); }} />
+            <input type="file" accept="image/*" hidden onChange={async (e) => { const f = (e.target as HTMLInputElement).files?.[0]; if (!f) return; let name: string; try { name = await saveImage(app.vault, f, f.name); } catch (err) { return app.toast(errMsg(err)); } const dd = latest.current; if (dd) setD({ ...dd, qs: dd.qs.map((x, k) => (k === i ? { ...x, text: `${x.text.trim()} ![[${name}]]`.trim() } : x)) }); }} />
           </label>
           <fieldset class="stack-s" style={{ border: 0, padding: 0, margin: 0 }}>
             <legend class="note t2">{t('examedit.opciones_marca')}</legend>

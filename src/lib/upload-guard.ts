@@ -17,6 +17,16 @@ export function sniff(b: Uint8Array): Kind | null {
   return null;
 }
 
+/** `%PDF-` en los primeros 1024 B (los lectores admiten basura inicial). */
+const hasPdf = (b: Uint8Array): boolean => {
+  const n = Math.min(b.length, 1024) - 4;
+  for (let i = 0; i < n; i++) if (at(b, i, [0x25, 0x50, 0x44, 0x46, 0x2d])) return true;
+  return false;
+};
+
+/** Cuántos bytes iniciales hay que pasar a `mismatch`. */
+export const HEAD = 1024;
+
 /** Tipo que declara la extensión o el MIME (solo los que sabemos comprobar). */
 export function declared(nameOrExt: string, mime = ''): Kind | null {
   const e = (/\.([a-z0-9]+)$/i.exec(nameOrExt)?.[1] ?? nameOrExt).toLowerCase();
@@ -30,5 +40,9 @@ export function declared(nameOrExt: string, mime = ''): Kind | null {
 export function mismatch(head: Uint8Array, size: number, nameOrExt: string, mime = ''): boolean {
   const d = declared(nameOrExt, mime);
   if (!d) return false;
-  return size > MAX_BYTES[d] || sniff(head) !== d;
+  if (size > MAX_BYTES[d]) return true;
+  const s = sniff(head);
+  if (d === 'pdf') return !hasPdf(head);
+  // imagen con firma de OTRA imagen (.png que es JPEG) se acepta; solo se rechaza lo que no es imagen conocida
+  return d === 'zip' ? s !== 'zip' : !(s && s !== 'pdf' && s !== 'zip');
 }

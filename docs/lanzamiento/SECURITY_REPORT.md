@@ -1,6 +1,6 @@
 # Informe de seguridad (R17) — alcance reducido
 
-Rama `claude/awesome-cori-5d6jxf`, 2026-11-29. Alcance: app 100 % cliente/offline, sin backend, auth, pagos ni sync (decisión del usuario). No se modificó código; solo se verificó y se reporta. Sin secretos impresos.
+Rama `claude/awesome-cori-5d6jxf`, 2026-11-29. Alcance: app 100 % cliente/offline, sin backend, auth, pagos ni sync (decisión del usuario). Hallazgos L1, L3, I1 e I2 corregidos después (commits 975baf2 y 608d173). Sin secretos impresos.
 
 ## Resumen
 - Críticos: 0. Altos: 0. Medios: 0. Bajos: 3 (L1-L3). Informativos: 3.
@@ -63,11 +63,11 @@ Corpus inyectado vía zip (notas, mazo, `materia`/`tema`/`tags` del frontmatter,
 
 | ID | Sev. | Hallazgo | Estado |
 |---|---|---|---|
-| L1 | Baja | DOMPurify permite `<img src="https://…">` en notas/tarjetas y en la vista previa de propuestas del Asistente (`preview.tsx:121` no pasa por `harden()`). Hoy solo lo frena la CSP (`img-src`), verificado: `https://evil.example/track.png` bloqueado. Si la CSP se relajara o se quitara, sería un canal de rastreo/exfiltración. | Pendiente (defensa en profundidad). Arreglo: en `src/md/render.ts` añadir `uponSanitizeNode`/`afterSanitizeAttributes` que elimine `src` de `<img>` que no sea `blob:`/relativo, o llamar `harden()` en `preview.tsx`. |
+| L1 | Baja | DOMPurify permite `<img src="https://…">` en notas/tarjetas y en la vista previa de propuestas del Asistente (`preview.tsx:121` no pasa por `harden()`). Hoy solo lo frena la CSP (`img-src`), verificado: `https://evil.example/track.png` bloqueado. Si la CSP se relajara o se quitara, sería un canal de rastreo/exfiltración. | Corregido (975baf2) |
 | L2 | Baja | Prompt injection indirecto: texto de notas/PDF leído por el modelo puede inducirlo a proponer escrituras. Mitigado por vista previa + Aceptar + deshacer; sin borrado salvo orden explícita del usuario. | Aceptado; el usuario debe revisar la vista previa. |
-| L3 | Baja | `upload-guard` no se aplica a entradas **dentro de un `.zip`** de bóveda: `media/fake2.png` y `docs/fake2.pdf` con HTML se importan y escriben (confirmado en OPFS). Sueltos sí se rechazan («el contenido no coincide…»). Sin ejecución posible (solo `<img>`/pdf.js), pero rompe la promesa de R08. | Pendiente. Arreglo: llamar `mismatch(data.subarray(0,16), data.length, ext)` en el bucle de entradas de `parseZip` (`src/io/zip.ts:190`), con el mismo aviso. |
-| I1 | Info | `window.__ambient`, `__player`, `__guard`, `__share` (`ambient.ts:267,346`, `app.tsx:165`, `share/sheet.tsx:109`) quedan en producción (ayudas de e2e). Sin secretos; exponen estado de audio/fondo. | Aceptado; opcional `__DEBUG_ROUTES__`. |
-| I2 | Info | `settings.tsx:344,463` y `palette.tsx:50` aún enlazan `#/design` (en prod lleva a Hoy). | Pendiente cosmético (ya en `PROTECCION_CODIGO.md`). |
+| L3 | Baja | `upload-guard` no se aplica a entradas **dentro de un `.zip`** de bóveda: `media/fake2.png` y `docs/fake2.pdf` con HTML se importan y escriben (confirmado en OPFS). Sueltos sí se rechazan («el contenido no coincide…»). Sin ejecución posible (solo `<img>`/pdf.js), pero rompe la promesa de R08. | Corregido (975baf2) |
+| I1 | Info | `window.__ambient`, `__player`, `__guard`, `__share` (`ambient.ts:267,346`, `app.tsx:165`, `share/sheet.tsx:109`) quedan en producción (ayudas de e2e). Sin secretos; exponen estado de audio/fondo. | Parcial: ver 975baf2 para las ayudas gateadas con `__DEBUG_ROUTES__`; `__guard` queda como informativo aceptado. |
+| I2 | Info | `settings.tsx:344,463` y `palette.tsx:50` aún enlazan `#/design` (en prod lleva a Hoy). | Corregido (608d173) |
 | I3 | Info | `dist/` contiene 8 `https://TU-DOMINIO` (canonical, OG, JSON-LD, robots, sitemap). | Pendiente: sustituir antes de publicar (`LAUNCH_CHECKLIST.md`). |
 
 ## Cabeceras HTTP

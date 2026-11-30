@@ -42,7 +42,7 @@ async function loadItems(vault: ReturnType<typeof useApp>['vault']): Promise<Ite
 }
 
 /** Recibe archivos (Plaud, fotos, PDF, DOCX, notas) y los agrupa en elementos de la bandeja. */
-async function intake(vault: ReturnType<typeof useApp>['vault'], files: File[], tree: ReturnType<typeof buildTree>['tree']): Promise<number> {
+async function intake(vault: ReturnType<typeof useApp>['vault'], files: File[], tree: ReturnType<typeof buildTree>['tree'], toast: (m: string) => void): Promise<number> {
   const groups = new Map<string, File[]>();
   for (const f of files) {
     const k = /\.(jpe?g|png|heic|webp)$/i.test(f.name) && !/mind ?map|mapa/i.test(f.name) ? `foto:${f.name}` : plaudGroupKey(f.name);
@@ -65,7 +65,8 @@ async function intake(vault: ReturnType<typeof useApp>['vault'], files: File[], 
       }
       const bytes = new Uint8Array(await f.arrayBuffer());
       if (/^(jpe?g|png|heic|webp|gif)$/.test(ext)) {
-        const media = await saveImage(vault, f, f.name);
+        let media: string;
+        try { media = await saveImage(vault, f, f.name); } catch (err) { toast(errMsg(err)); continue; }
         item.files.push({ name: f.name, kind: 'img', path: `media/${media}`, media });
         parts.push({ kind: key.startsWith('foto:') ? 'otro' : 'mapa', name: f.name, media });
         continue;
@@ -122,7 +123,7 @@ export function Inbox() {
     setBusy(true);
     try {
       const tree = data?.tree ?? buildTree(await listNotes(app.vault)).tree;
-      const n = await intake(app.vault, files, tree);
+      const n = await intake(app.vault, files, tree, app.toast);
       app.changed();
       app.toast(t('inbox.n_p_en_la_bandeja', { n: n, p: tn('plural.itemsword', n) }));
     } catch (e) {

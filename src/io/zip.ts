@@ -9,7 +9,7 @@ import { JOURNAL_PATH, TMP_DIR } from '../vault/safe';
 import type { VaultAdapter } from '../vault/types';
 import { decodeText, walk } from '../vault/util';
 import { LIMITS, type Limits } from './limits';
-import { mismatch } from '../lib/upload-guard';
+import { HEAD, mismatch } from '../lib/upload-guard';
 
 const FORMAT = 'engrama-vault';
 export const FORMAT_VERSION = 1;
@@ -205,7 +205,7 @@ export async function parseZip(bytes: Uint8Array, limits: Limits = LIMITS): Prom
     }
     // L3: imagen/PDF cuyo contenido no coincide con la extensión (igual que al importar sueltos)
     const ext = /\.([a-z0-9]+)$/i.exec(path)?.[1]?.toLowerCase() ?? '';
-    if (/^(png|jpe?g|webp|gif|pdf)$/.test(ext) && mismatch(data.subarray(0, 16), data.length, ext)) {
+    if (/^(png|jpe?g|webp|gif|pdf)$/.test(ext) && mismatch(data.subarray(0, HEAD), data.length, ext)) {
       warnings.push(t('upload.archivo_no_coincide', { name }));
       continue;
     }

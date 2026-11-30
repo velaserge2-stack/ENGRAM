@@ -5,7 +5,7 @@
   - `src/lib/perf.ts`: `perf.on` siempre `false` → `PerfHud` y `perfhooks` desaparecen del bundle.
   - `src/screens/router.tsx`: `#/design` cae a Hoy; el chunk de `design.tsx` no se genera (`lazy` marcado `@__PURE__`).
   - Sin `ENGRAMA_PROD` (dev, `npm run build` normal, todos los e2e) todo sigue activo.
-- `esbuild.drop: ['debugger']`, `legalComments: 'none'`; con ENGRAMA_PROD además `pure` para `console.log/debug`. `src/` tiene 0 `console.*`.
+- `build.rollupOptions.output.minify.compress`: con ENGRAMA_PROD `dropConsole` y `dropDebugger` (oxc solo ofrece `dropConsole` booleano: quita TODO `console.*`, también `warn`/`error`; no hay opción para dejar solo esos). `legalComments` ya no aplica (Vite 8 ignora `esbuild.*`). `src/` tiene 0 `console.*`.
 - Sin source maps (`build.sourcemap: false`, ya estaba). Minificado con nombres locales acortados (por defecto de Vite).
 - Verificado en `dist/` (build prod): 0 `perfhooks`/`PerfHud`/`#/design?bg`; 0 `sk-…`/`service_role`; `AIza` solo es una regex de redacción de claves.
 

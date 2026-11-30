@@ -40,7 +40,8 @@ nav a{display:inline-flex;align-items:center;min-height:44px;margin-right:14px}
 <tr><th>Qué</th><th>Dónde</th><th>Para qué</th></tr>
 <tr><td>Tus archivos (notas, tarjetas, historial de repasos, imágenes, PDF)</td><td>La carpeta que elijas, o el almacenamiento privado del navegador (OPFS)</td><td>Son tus datos; la Aplicación los lee y escribe</td></tr>
 <tr><td>Caché reconstruible (índices, textos y miniaturas)</td><td>IndexedDB</td><td>Acelerar la Aplicación; se puede reconstruir a partir de tus archivos</td></tr>
-<tr><td>Ajustes y preferencias de la interfaz</td><td>localStorage</td><td>Recordar tu configuración, por ejemplo idioma, tema o sesión</td></tr>
+<tr><td>Ajustes de la Aplicación (idioma, tema, etc.)</td><td>El archivo <code>.app/settings.json</code> de tu carpeta o almacenamiento privado</td><td>Recordar tu configuración; viaja con tus archivos</td></tr>
+<tr><td>Preferencias menores de la interfaz (vista de notas, aviso de novedades visto, preferencias y uso del Asistente, avisos de error recientes)</td><td>localStorage</td><td>Recordarlas en este dispositivo</td></tr>
 <tr><td>Claves de proveedor del Asistente (solo si las guardas)</td><td>localStorage</td><td>Usarlas en las solicitudes que tú inicies. Se guardan sin cifrado adicional por la Aplicación</td></tr>
 <tr><td>Archivos de la Aplicación para uso sin conexión</td><td>Caché del navegador (service worker)</td><td>Abrir la Aplicación sin red</td></tr>
 </table>

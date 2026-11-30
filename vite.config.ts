@@ -45,8 +45,7 @@ export default defineConfig({
   base: './',
   // ENGRAMA_PROD=1 (build de lanzamiento): sin #/design ni ?perf. Sin ella (e2e, dev) siguen activos.
   define: { __APP_VERSION__: JSON.stringify(pkg.version), __DEBUG_ROUTES__: String(process.env.ENGRAMA_PROD !== '1') },
-  // Vite 8 (rolldown/oxc) ignora `esbuild.drop/pure`: se usa el minificador de oxc.
-  esbuild: { drop: ['debugger'], legalComments: 'none' },
+  // Vite 8 (rolldown/oxc) ignora `esbuild.*`: se usa el minificador de oxc (abajo). `dropConsole` es booleano: quita TODA `console.*`, warn/error incluidos.
   worker: { format: 'es' },
   build: {
     target: 'safari15',
