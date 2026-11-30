@@ -47,6 +47,7 @@ import { createDrawing, DRAW_RE, DrawingBlock } from '../ink/DrawingBlock';
 import { pressArmed, usePressDrag } from '../ui/pressdrag';
 import { MoveNotesSheet, type NoteItems, useNoteMover } from './notemove';
 import { addonOn } from './addons';
+import { TabsBar, type TabsApi, TitleRename, useTabs } from '../notes/tabsbar';
 
 // tras cada guardado (venga de la pestaña o de un panel): historial de versiones e índice de búsqueda
 // Prompt 14: el índice se actualiza al quedar quieto (~1 s tras la última tecla: 500 ms del guardado + 500 ms)
@@ -147,6 +148,7 @@ export function Notes(props: { route: string[] }) {
     const t = data.idx.titles.get(props.route.join('/').toLowerCase().replace(/\.md$/, ''));
     return t ?? path;
   }, [path, data]);
+  const tabs = useTabs({ data, resolved, first, onNew: () => setCreating(true) });
   const [ui, setUi] = useNotesUI();
   const width = useWidth();
   const overlay = width < 1100;
@@ -200,7 +202,7 @@ export function Notes(props: { route: string[] }) {
             onPointerUp={() => (drag.current = null)}
             onKeyDown={(e) => (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && setUi({ explorerW: ui.explorerW + (e.key === 'ArrowLeft' ? -20 : 20) })} />
         )}
-        {resolved ? <NoteEditor key={resolved} path={resolved} data={data} ui={ui} setUi={setUi} overlay={overlay} /> : <NotesHome data={data} onNew={() => setCreating(true)} ui={ui} setUi={setUi} />}
+        {resolved ? <NoteEditor key={resolved} path={resolved} data={data} ui={ui} setUi={setUi} overlay={overlay} tabs={tabs} /> : <div class="stack-s" style={{ minWidth: 0 }}>{tabs.state.tabs.length > 0 && <TabsBar api={tabs} />}<NotesHome data={data} onNew={() => setCreating(true)} ui={ui} setUi={setUi} /></div>}
       </div>)}
       {creating && data && <NewNote notes={data.notes} folders={data.folders} onClose={() => setCreating(false)} initial={{ kind: first === '+nueva-mapa' ? 'mapa' : first === '+nueva-flujo' ? 'flujo' : first === '+nueva-diagrama' ? 'diagrama' : 'nota' }} />}
     </>
@@ -756,7 +758,7 @@ function useSettled(v: string | null, key: string, ms = 400): string | null {
   return s.key === key && s.v !== null ? s.v : v;
 }
 
-function NoteEditor(props: { path: string; data: NotesData; ui: NotesUI; setUi: (p: Partial<NotesUI>) => void; overlay: boolean; embedded?: boolean }) {
+function NoteEditor(props: { path: string; data: NotesData; ui: NotesUI; setUi: (p: Partial<NotesUI>) => void; overlay: boolean; embedded?: boolean; tabs?: TabsApi }) {
   const app = useApp();
   // un solo documento en memoria por nota (NoteStore): la pestaña y los paneles lo comparten
   const [text, setText] = useState<string | null>(() => noteStore.peek(props.path));
@@ -889,7 +891,7 @@ function NoteEditor(props: { path: string; data: NotesData; ui: NotesUI; setUi: 
     q();
     return () => (removeEventListener('scroll', q), removeEventListener('resize', q), ro.disconnect(), cancelAnimationFrame(raf), document.documentElement.style.removeProperty('--side-top'), document.documentElement.style.removeProperty('--topbar-bottom'));
   }, [props.embedded, find, mode, insp, full, text === null]);
-  if (text === null) return <p class="t2">{tr('deck.cargando')}</p>;
+  if (text === null) return <><section class="stack-s note-ed" style={{ minWidth: 0 }}>{props.tabs && <TabsBar api={props.tabs} />}<p class="t2">{tr('deck.cargando')}</p></section></>;
   const doc = parseFrontmatter(text);
   const meta = noteMeta(props.path);
   /** Toda escritura pasa por aquí: un paso de historial (lo tecleado seguido se agrupa). */
@@ -1074,10 +1076,11 @@ function NoteEditor(props: { path: string; data: NotesData; ui: NotesUI; setUi: 
   return (
     <>
       <section class="stack-s note-ed" style={{ minWidth: 0 }} ref={rootRef} onFocusIn={() => (activeEditor = edId)} onPointerDown={() => (activeEditor = edId)} onKeyUp={refresh} onMouseUp={refresh}>
-        <div class="row wrap glass panel" style={{ justifyContent: 'space-between' }}>
+        {props.tabs && <TabsBar api={props.tabs} />}
+        <div class="row wrap glass panel note-head" style={{ justifyContent: 'space-between' }}>
           <div>
             <div class="foot">{meta.materia || tr('notes.sin_clasificar')}{meta.tema ? ` › ${meta.tema}` : meta.structured && meta.materia !== DAILY ? ` › ${tr('notes.sin_tema')}` : ''}</div>
-            <h1 style={{ fontSize: 'var(--t-1)', fontWeight: 700 }}>{meta.title}</h1>
+            {props.tabs && !props.embedded ? <TitleRename title={meta.title} onRename={(t) => props.tabs!.rename(props.path, t)} /> : <h1 style={{ fontSize: 'var(--t-1)', fontWeight: 700 }}>{meta.title}</h1>}
             <div class="foot">{tr('calendar.cards_tarjetas', { cards: cov.cards })}{' '}{cov.total ? tr('notes.p_de_parrafos_cubiertos', { p: Math.round((cov.covered.length / cov.total) * 100) }) : tr('notes.sin_parrafos')}</div>
             {(text.length > BIG_CHARS || blocks.length > BIG_BLOCKS) && <p class="foot" role="note">{tr('notes.nota_muy_grande')}</p>}
           </div>
@@ -1094,7 +1097,7 @@ function NoteEditor(props: { path: string; data: NotesData; ui: NotesUI; setUi: 
             <button type="button" class="btn icon" aria-label={tr('notes.historial_de_versiones')} onClick={() => setSheet('history')}><History size={18} /></button>
             <button type="button" class="btn icon" aria-label={tr('notes.mover_a_otra_materia_o_tema')} onClick={() => setSheet('move')}><MoveRight size={18} /></button>
             <button type="button" class="btn icon" aria-label={tr('notes.compartir_o_exportar')} onClick={() => setSheet('share')}><Share size={18} /></button>
-            <button type="button" class="btn icon" aria-label={tr('notes.enviar_a_la_papelera')} onClick={async () => { if (!confirm(tr('notes.confirm_papelera'))) return; await saver.flush(); await trash(app.vault, props.path); await noteStore.forget(props.path); app.changed('notes'); if (!props.embedded) go('notas'); }}><Trash2 size={18} /></button>
+            <button type="button" class="btn icon" aria-label={tr('notes.enviar_a_la_papelera')} onClick={async () => { if (!confirm(tr('notes.confirm_papelera'))) return; await saver.flush(); await trash(app.vault, props.path); await noteStore.forget(props.path); app.changed('notes'); if (!props.embedded) { if (props.tabs) props.tabs.close(props.path); else go('notas'); } }}><Trash2 size={18} /></button>
           </div>
         </div>
         <EditorBar s={barState()} folded={!!props.ui.barFolded} onFold={(v) => props.setUi({ barFolded: v })} run={run} notes={props.data?.notes ?? []}

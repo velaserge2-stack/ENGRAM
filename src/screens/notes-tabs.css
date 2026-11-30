@@ -1,0 +1,29 @@
+/* Pestañas de notas (estilo «píldoras»): barra de vidrio sobre el encabezado de la nota. Sin color; solo tokens. */
+.ntabs { display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: var(--r-pill, 999px); min-width: 0; }
+.ntabs-list { display: flex; align-items: center; gap: 4px; flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.ntabs-list::-webkit-scrollbar { display: none; }
+.ntab { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; min-height: 44px; max-width: 220px; padding: 0 2px 0 14px; border-radius: var(--r-pill, 999px); border: 1px solid transparent; color: var(--t2); cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: pan-x; }
+.ntab[aria-selected="true"] { color: var(--t1); background: var(--fill-sel); border-color: var(--border); font-weight: 600; }
+.ntab:focus-visible, .ntab-plus:focus-visible, .ntab-x:focus-visible { outline: 2px solid var(--t1); outline-offset: -2px; }
+.ntab-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px; }
+.ntab-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--t1); flex: 0 0 auto; }
+.ntab-x, .ntab-plus { display: grid; place-items: center; flex: 0 0 auto; width: 44px; min-width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.ntab-x { opacity: .7; margin-left: 6px; }
+.ntab-x:hover, .ntab-plus:hover { background: var(--fill); opacity: 1; }
+.ntab-input { width: 180px; min-height: 36px; font-size: 16px; padding: 4px 8px; }
+.ntab.drop-over { outline: none; background: var(--fill-sel); }
+/* título de la nota con lápiz */
+.note-title { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.note-title h1 { min-width: 0; overflow-wrap: anywhere; }
+.note-title-pencil { opacity: .55; flex: 0 0 auto; }
+.note-title-pencil:hover, .note-title-pencil:focus-visible { opacity: 1; }
+.note-title-input { width: min(100%, 520px); font-size: max(16px, var(--t-1)); font-weight: 700; }
+/* encabezado más compacto en iPad y escritorio (el teléfono no cambia) */
+html:not(.is-phone) .note-head { padding: 8px 12px; gap: 4px 10px; }
+html:not(.is-phone) .note-head > div:first-child { flex: 1 1 200px; min-width: 0; }
+html:not(.is-phone) .note-head > .row.wrap { gap: 4px; flex: 0 1 auto; }
+/* teléfono: tira con desplazamiento horizontal */
+html.is-phone .ntab { max-width: 170px; }
+html.is-phone .ntab-t { max-width: 100px; }
+html.is-phone .ntabs-list { scroll-snap-type: x proximity; }
+html.is-phone .ntab { scroll-snap-align: start; }
