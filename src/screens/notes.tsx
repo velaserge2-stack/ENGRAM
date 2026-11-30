@@ -1411,6 +1411,38 @@ function ShareNote(p: { path: string; title: string; text: string; doc: () => HT
       setBusy(false);
     }
   };
+  // Safari solo deja imprimir dentro del gesto: todo se prepara al abrir la hoja y el clic llama a window.print() sin esperas
+  const [printReady, setPrintReady] = useState(false);
+  const restoreRef = useRef<() => void>(() => undefined);
+  const printed = useRef(false);
+  useEffect(() => {
+    let dead = false;
+    const cap = setTimeout(() => { if (!dead) setPrintReady(true); }, 10_000); // si la preparación se cuelga, igual se puede imprimir
+    (async () => {
+      try {
+        dispatchEvent(new Event(PAINT_ALL)); // imprimir lee la nota entera: pintar todos los tramos
+        await new Promise((r) => setTimeout(r, 50));
+        await hydrateAllMedia(); // Prompt 14: también las que aún no se habían cargado
+        const root = p.doc() ?? document.querySelector('.doc') ?? document;
+        const r = await swapToOriginals(app.vault, root, (n) => resolveMedia(app.vault, n)); // A2: originales, no miniaturas
+        if (dead && !printed.current) r(); else restoreRef.current = r;
+      } catch (e) {
+        app.toast(errMsg(e)); // se imprime con lo que haya (miniaturas)
+      }
+      if (!dead) setPrintReady(true);
+    })();
+    return () => { dead = true; clearTimeout(cap); if (!printed.current) restoreRef.current(); };
+  }, []);
+  const printNow = () => {
+    if (typeof window.print !== 'function') return app.toast(tr('notes.pdf_imprimir'));
+    printed.current = true;
+    const restore = restoreRef.current;
+    addEventListener('afterprint', restore, { once: true });
+    setTimeout(restore, 120_000); // por si el navegador no avisa al terminar de imprimir (iOS)
+    markPrint(p.doc()); // solo esta nota, en papel claro (también desde un panel)
+    try { window.print(); } catch (e) { app.toast(errMsg(e)); }
+    p.onClose();
+  };
   return (
     <Sheet title={tr('notes.compartir_nota')} onClose={p.onClose}>
       <div class="stack">
@@ -1419,28 +1451,7 @@ function ShareNote(p: { path: string; title: string; text: string; doc: () => HT
         <div class="row wrap">
           <button type="button" class="btn" disabled={busy} onClick={() => prep('md')}>{tr('notes.preparar_md')}{mediaRefs(p.text).length ? tr('notes.zip_con_medios') : ''}</button>
           <button type="button" class="btn" disabled={busy} onClick={() => prep('docx')}>{tr('notes.preparar_docx')}</button>
-          <button type="button" class="btn" disabled={busy} onClick={async () => {
-            // A2: imprimir con los originales (de uno en uno), no con las miniaturas
-            setBusy(true);
-            const target = p.doc();
-            let restore: () => void = () => undefined;
-            try {
-              dispatchEvent(new Event(PAINT_ALL)); // imprimir lee la nota entera: pintar todos los tramos
-              await new Promise((r) => setTimeout(r, 50));
-              await hydrateAllMedia(); // Prompt 14: también las que aún no se habían cargado
-              const root = target ?? document.querySelector('.doc') ?? document;
-              restore = await swapToOriginals(app.vault, root, (n) => resolveMedia(app.vault, n));
-            } catch (e) {
-              app.toast(errMsg(e)); // se imprime con lo que haya (miniaturas) en vez de dejar la hoja bloqueada
-            } finally {
-              setBusy(false);
-            }
-            p.onClose();
-            addEventListener('afterprint', restore, { once: true });
-            setTimeout(restore, 120_000); // por si el navegador no avisa al terminar de imprimir (iOS)
-            markPrint(target); // solo esta nota, en papel claro (también desde un panel)
-            setTimeout(() => window.print(), 300);
-          }}>{tr('notes.pdf_imprimir')}</button>
+          <button type="button" class="btn" disabled={!printReady} aria-busy={!printReady} onClick={printNow}>{printReady ? tr('notes.pdf_imprimir') : tr('backup.preparando')}</button>
         </div>
         {file && <button type="button" class="btn primary" onClick={async () => { const r = await deliver(file); if (r !== 'cancelled') (app.toast(tr('notes.nota_exportada')), p.onClose()); }}><Share size={18} />{' '}{tr('notes.guardar_name', { name: file.name })}</button>}
         {converted.length > 0 && <p class="note" role="status">{tr('notes.imagenes_convertidas', { n: converted.length, list: converted.join(', ') })}</p>}

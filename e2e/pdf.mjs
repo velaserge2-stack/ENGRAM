@@ -94,10 +94,16 @@ try {
       await page.goto(URL_ + '?app#/notas/Cardiología/ECG/Exportar.md');
       await page.locator('.doc').waitFor();
       // como el botón «PDF / imprimir»: carga las imágenes y marca la impresión de la nota
-      await page.evaluate(() => { window.print = () => (window.__printed = true); });
+      await page.evaluate(() => {
+        // Safari solo imprime dentro del gesto: mide cuánto tarda window.print() tras el clic y si la activación sigue viva
+        let t0 = 0; addEventListener('click', () => { t0 = performance.now(); }, true);
+        window.print = () => { window.__printInfo = { dt: performance.now() - t0, active: navigator.userActivation ? navigator.userActivation.isActive : null }; window.__printed = true; };
+      });
       await page.getByRole('button', { name: 'Compartir o exportar' }).first().click();
       await page.getByRole('button', { name: /PDF/ }).first().click();
       await page.waitForFunction(() => window.__printed === true, null, { timeout: 5000 });
+      const pi = await page.evaluate(() => window.__printInfo);
+      check(pi.dt < 100 && pi.active !== false, `${modo} · window.print dentro del gesto: ${pi.dt.toFixed(1)} ms, userActivation ${pi.active}`);
       await page.emulateMedia({ media: 'print' });
       for (const bg of [true, false]) {
         const tag = `${LABEL}-${modo}-${fondo}-${bg ? 'confondo' : 'sinfondo'}`;
