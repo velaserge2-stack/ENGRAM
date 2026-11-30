@@ -62,28 +62,28 @@ try {
     // el encabezado y la barra: la barra va ARRIBA del encabezado
     const yb = (await page.locator('.ntabs').boundingBox()).y, yh = (await page.locator('.note-head').boundingBox()).y;
     check(yb < yh, 'la barra de pestañas está arriba del encabezado de la nota');
-    await tab(page, 'Alfa').click();
+    await tab(page, 'Alfa').locator('.ntab-t').click();
     await page.locator('.note-head h1', { hasText: 'Alfa' }).waitFor();
     await page.getByRole('button', { name: /Escribe o usa/ }).click();
     await page.waitForFunction(() => document.activeElement?.tagName === 'TEXTAREA');
     await page.keyboard.type('texto sin guardar de alfa', { delay: 5 });
     await page.keyboard.press('Escape');
-    await page.waitForSelector('.ntab-dot', { timeout: 1500 });
+    await page.waitForSelector('.ntab-dot:not([aria-hidden])', { timeout: 1500 });
     check(true, 'punto de cambios sin confirmar tras editar');
-    await tab(page, 'Beta').click(); // de inmediato: no debe perder texto
+    await tab(page, 'Beta').locator('.ntab-t').click(); // de inmediato: no debe perder texto
     await page.locator('.note-head h1', { hasText: 'Beta' }).waitFor();
-    await tab(page, 'Alfa').click();
+    await tab(page, 'Alfa').locator('.ntab-t').click();
     await page.locator('.doc', { hasText: 'texto sin guardar de alfa' }).waitFor({ timeout: 3000 });
     check(true, 'el texto escrito sobrevive al cambio inmediato de pestaña');
-    await page.waitForFunction(() => !document.querySelector('.ntab-dot'), null, { timeout: 4000 });
+    await page.waitForFunction(() => !document.querySelector('.ntab-dot:not([aria-hidden])'), null, { timeout: 4000 });
     check(true, 'el punto desaparece cuando SafeVault confirma');
     // menú contextual
-    await tab(page, 'Gamma').click({ button: 'right' });
+    await tab(page, 'Gamma').locator('.ntab-t').click({ button: 'right' });
     const menu = page.getByRole('menu');
     for (const n of ['Renombrar', 'Cerrar', 'Cerrar las demás', 'Cerrar a la derecha']) check(await menu.getByRole('menuitem', { name: n, exact: true }).isVisible(), `menú: ${n}`);
     check(await menu.getByRole('menuitem', { name: 'Cerrar a la derecha', exact: true }).isDisabled(), 'en la última, «Cerrar a la derecha» está desactivado');
     await page.keyboard.press('Escape');
-    await tab(page, 'Alfa').click({ button: 'right' });
+    await tab(page, 'Alfa').locator('.ntab-t').click({ button: 'right' });
     await page.getByRole('menuitem', { name: 'Cerrar a la derecha', exact: true }).click();
     check((await names(page)).join() === 'Alfa', 'cerrar a la derecha deja solo Alfa');
     await newNote(page, 'Delta');
@@ -130,14 +130,14 @@ try {
     const { ctx, page } = await fresh();
     await newNote(page, 'Origen');
     await newNote(page, 'Otra');
-    await tab(page, 'Origen').click();
+    await tab(page, 'Origen').locator('.ntab-t').click();
     await page.locator('.note-head h1', { hasText: 'Origen' }).waitFor();
     await page.getByRole('button', { name: /Escribe o usa/ }).click();
     await page.waitForFunction(() => document.activeElement?.tagName === 'TEXTAREA');
     await page.keyboard.type('contenido pendiente xyz', { delay: 5 });
     await page.keyboard.press('Escape');
     // desde la pestaña (doble clic), con texto aún sin guardar
-    await tab(page, 'Origen').dblclick();
+    await tab(page, 'Origen').locator('.ntab-t').dblclick();
     const inp = list(page).getByLabel('Nombre de la nota');
     await inp.waitFor();
     check((await inp.evaluate((e) => parseFloat(getComputedStyle(e).fontSize))) >= 16, 'el campo de la pestaña tiene ≥ 16 px');
@@ -161,7 +161,7 @@ try {
     check((await names(page)).join() === 'Origen,Otra', 'Deshacer devuelve el título y la pestaña a su lugar');
     await page.locator('.doc', { hasText: 'contenido pendiente xyz' }).waitFor({ timeout: 3000 });
     // lápiz
-    await tab(page, 'Otra').click();
+    await tab(page, 'Otra').locator('.ntab-t').click();
     await page.locator('.note-head h1', { hasText: 'Otra' }).waitFor();
     const pen = page.getByRole('button', { name: 'Renombrar nota' });
     const pb = await pen.boundingBox();

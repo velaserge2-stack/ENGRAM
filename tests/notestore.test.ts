@@ -36,6 +36,30 @@ describe('NoteStore: una sola fuente para la pestaña Notas y los paneles', () =
   });
 });
 
+describe('NoteStore: renombrar con el editor aún abierto', () => {
+  it('lo tecleado durante la espera no se guarda en la ruta vieja', async () => {
+    const v = new SafeVault(new MemoryBackend());
+    await v.write('notes/Carrera.md', 'a');
+    await noteStore.load(v, 'notes/Carrera.md');
+    noteStore.hold('notes/Carrera.md');
+    noteStore.set(v, 'notes/Carrera.md', 'ab');
+    expect(noteStore.pending('notes/Carrera.md')).toBe(false);
+    expect(noteStore.release('notes/Carrera.md', false)).toBe('ab');
+    await noteStore.forget('notes/Carrera.md');
+    expect(await readText(v, 'notes/Carrera.md')).toBe('a');
+  });
+  it('si el renombrado falla, se guarda donde estaba', async () => {
+    const v = new SafeVault(new MemoryBackend());
+    await v.write('notes/F.md', 'a');
+    await noteStore.load(v, 'notes/F.md');
+    noteStore.hold('notes/F.md');
+    noteStore.set(v, 'notes/F.md', 'ab');
+    expect(noteStore.release('notes/F.md', true)).toBeNull();
+    await noteStore.forget('notes/F.md');
+    expect(await readText(v, 'notes/F.md')).toBe('ab');
+  });
+});
+
 describe('autoguardado fallido: aviso visible sin repetir', () => {
   it('avisa una vez por nota hasta que vuelva a guardar bien', async () => {
     const { onNoteSaveFailed } = await import('../src/notes/store');

@@ -112,14 +112,24 @@ export function useTabs(o: { data: { notes: { path: string }[] } | undefined; re
     commit(renameTab(ref.current, a, b));
     if (cur.current === a) nav(b);
   };
+  /** Lo tecleado durante el renombrado pasa a la ruta nueva (nunca resucita la vieja). */
+  const carry = async (from: string, to: string) => {
+    const held = noteStore.release(from, false);
+    if (held === null) return;
+    await noteStore.load(app.vault, to).catch(() => '');
+    noteStore.set(app.vault, to, held);
+  };
   const rename = async (path: string, raw: string): Promise<boolean> => {
     const v = validateTitle(raw);
     if (!v.ok) return (app.toast(errText(v.reason)), false);
     if (v.title === noteMeta(path).title) return true;
     await settle(path);
-    const r = await renameNote(app.vault, path, v.title);
-    if (!r.ok) return (app.toast(errText(r.reason, r.detail)), false);
+    noteStore.hold(path);
+    let r: Awaited<ReturnType<typeof renameNote>>;
+    try { r = await renameNote(app.vault, path, v.title); } catch (e) { noteStore.release(path, true); throw e; }
+    if (!r.ok) return (noteStore.release(path, true), app.toast(errText(r.reason, r.detail)), false);
     const { newPath } = r;
+    await carry(path, newPath);
     moved(path, newPath);
     await noteStore.forget(path);
     void notesIndex.remove(path);
@@ -131,8 +141,10 @@ export function useTabs(o: { data: { notes: { path: string }[] } | undefined; re
     app.toast(parts.join(' · '), { label: tr('move.deshacer'), run: async () => {
       try {
         await settle(newPath);
+        noteStore.hold(newPath);
         await undoMove(app.vault, r.undo);
-      } catch (e) { return void app.toast(errText('error', e instanceof Error ? e.message : String(e))); }
+      } catch (e) { noteStore.release(newPath, true); return void app.toast(errText('error', e instanceof Error ? e.message : String(e))); }
+      await carry(newPath, path);
       moved(newPath, path);
       await noteStore.forget(newPath);
       void notesIndex.remove(newPath);
@@ -147,7 +159,9 @@ export function useTabs(o: { data: { notes: { path: string }[] } | undefined; re
     const s = ref.current;
     if (s.tabs.length < 2 || !s.active) return;
     refocusAt = 0;
-    nav(s.tabs[(s.tabs.indexOf(s.active) + d + s.tabs.length) % s.tabs.length]!);
+    const to = s.tabs[(s.tabs.indexOf(s.active) + d + s.tabs.length) % s.tabs.length]!;
+    commit(activateTab(s, to)); // el estado actual ya apunta a la nueva: dos atajos seguidos no se saltan una
+    nav(to);
   };
   // atajos de pestañas: solo estos tres ids (no se consume ningún otro atajo del editor, que atiende el propio editor)
   const act = useRef<(id: string) => void>(() => {});
@@ -230,7 +244,7 @@ export function TabsBar(props: { api: TabsApi }) {
           return (
             <div role="tab" class={`ntab${pd.drag?.over === p ? ' drop-over' : ''}`} aria-selected={sel} tabIndex={sel ? 0 : -1} data-drop={p} data-tab={p} {...pd.bind(p)}
               onClick={() => edit !== p && api.activate(p)} onDblClick={() => setEdit(p)} onKeyDown={(e) => key(e, p)}>
-              {dirty.has(p) && <span class="ntab-dot" role="img" aria-label={tr('tabs.sin_guardar')} />}
+              <span class="ntab-dot" role={dirty.has(p) ? 'img' : undefined} aria-label={dirty.has(p) ? tr('tabs.sin_guardar') : undefined} aria-hidden={dirty.has(p) ? undefined : true} style={{ visibility: dirty.has(p) ? 'visible' : 'hidden' }} />
               {edit === p
                 ? <TitleInput value={title} onDone={(v) => { setEdit(null); if (v !== null) void api.rename(p, v); }} />
                 : <span class="ntab-t" data-user-content>{title}</span>}

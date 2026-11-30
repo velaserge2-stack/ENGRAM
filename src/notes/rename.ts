@@ -28,6 +28,7 @@ export async function renameNote(vault: VaultAdapter, path: string, newTitle: st
   const dir = path.slice(0, path.lastIndexOf('/'));
   const old = path.slice(dir.length + 1);
   const name = `${v.title}.md`;
+  if (dir === 'notes' ? /^(tareas|stickies)$/i.test(v.title) : false) return { ok: false, reason: 'no_permitido' };
   if (name === old) return { ok: true, newPath: path, undo: [], updated: 0, ambiguous: 0 };
   try {
     if ((await vault.list(dir)).some((e) => e.name !== old && nfc(e.name) === nfc(name))) return { ok: false, reason: 'existe' };

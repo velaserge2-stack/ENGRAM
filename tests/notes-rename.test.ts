@@ -161,6 +161,8 @@ describe('renombrar notas', () => {
     expect(await renameNote(v, OLD, '   ')).toMatchObject({ ok: false, reason: 'vacio' });
     expect(await renameNote(v, OLD, 'x'.repeat(121))).toMatchObject({ ok: false, reason: 'largo' });
     expect(await renameNote(v, OLD, 'Diario')).toMatchObject({ ok: false, reason: 'reservado' });
+    await v.write('notes/R.md', 'r');
+    for (const t of ['Tareas', 'tareas', 'Stickies']) expect(await renameNote(v, 'notes/R.md', t)).toMatchObject({ ok: false, reason: 'no_permitido' });
     for (const p of ['notes/Tareas.md', 'notes/Diario/2025-01-01.md', 'notes/Stickies/ab.md']) expect(await renameNote(v, p, 'Nuevo')).toMatchObject({ ok: false, reason: 'no_permitido' });
     expect(await renameNote(v, OLD, 'Viejo')).toMatchObject({ ok: true, newPath: OLD, updated: 0 });
     expect(validateTitle('  Hola  mundo ')).toEqual({ ok: true, title: 'Hola mundo' });

@@ -12,7 +12,7 @@ import { readTextOr } from '../vault/util';
 
 type Listener = (text: string) => void;
 /** `closed`: la nota se movió o se borró con un panel aún suscrito; teclear ahí no la resucita. */
-interface Entry { text: string | null; listeners: Set<Listener>; saver: Autosaver<string>; loading: Promise<string> | null; closed?: boolean }
+interface Entry { text: string | null; listeners: Set<Listener>; saver: Autosaver<string>; loading: Promise<string> | null; closed?: boolean; held?: { dirty: boolean } }
 
 const docs = new Map<string, Entry>();
 /** Lo que pasa tras cada guardado (historial de versiones, índice de búsqueda). */
@@ -63,7 +63,8 @@ export const noteStore = {
     if (e.closed) return console.warn('Nota movida o borrada: no se guarda en la ruta vieja', path);
     if (e.text === text) return;
     e.text = text;
-    e.saver.schedule(text);
+    if (e.held) e.held.dirty = true; // renombrando: se guarda en la ruta nueva, no en la vieja
+    else e.saver.schedule(text);
     for (const l of e.listeners) l(text);
   },
   subscribe(vault: VaultAdapter, path: string, l: Listener): () => void {
@@ -80,6 +81,17 @@ export const noteStore = {
   listening: (path: string) => (docs.get(path)?.listeners.size ?? 0) > 0,
   pending: (path: string) => !docs.get(path)?.closed && (docs.get(path)?.saver.pending ?? false),
   flush: (path: string) => docs.get(path)?.saver.flush() ?? Promise.resolve(),
+  /** Mientras se renombra: lo que se teclee se conserva en memoria sin guardarlo en la ruta vieja. */
+  hold(path: string) { const e = docs.get(path); if (e) e.held = { dirty: false }; },
+  /** Fin del renombrado: devuelve el texto tecleado durante la espera (null si nada); con `save` (falló) se guarda donde estaba. */
+  release(path: string, save: boolean): string | null {
+    const e = docs.get(path), h = e?.held;
+    if (!e || !h) return null;
+    e.held = undefined;
+    if (!h.dirty || e.text === null) return null;
+    if (save) { e.saver.schedule(e.text); return null; }
+    return e.text;
+  },
   /** El archivo pudo cambiar por fuera: recargar si no hay cambios sin guardar. */
   async refresh(vault: VaultAdapter, path: string) {
     const e = docs.get(path);
