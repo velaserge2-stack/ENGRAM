@@ -264,7 +264,7 @@ export const ambient = {
   /** Para pruebas y diagnóstico: ¿hay contexto de audio y en qué estado? */
   state: (): 'none' | AudioContextState | 'background' => (mode === 'background' && playing ? 'background' : ctx?.state ?? 'none'),
 };
-if (typeof window !== 'undefined') (window as unknown as { __ambient: typeof ambient }).__ambient = ambient;
+if (__DEBUG_ROUTES__ && typeof window !== 'undefined') (window as unknown as { __ambient: typeof ambient }).__ambient = ambient;
 
 /** Reproductor de música propia: lista simple, bucle o aleatorio. */
 let music: HTMLAudioElement | null = null;
@@ -343,4 +343,4 @@ export const player = {
   setDuck(on: boolean) { ducked = on; if (music) music.volume = (on ? 0.3 : 1) * mVolume; },
   setVolume(v: number) { mVolume = v; if (music) music.volume = (ducked ? 0.3 : 1) * mVolume; },
 };
-if (typeof window !== 'undefined') (window as unknown as { __player: typeof player }).__player = player;
+if (__DEBUG_ROUTES__ && typeof window !== 'undefined') (window as unknown as { __player: typeof player }).__player = player;

@@ -20,11 +20,20 @@ const CLASS_OK = /^(callout|callout-t|wl|cloze|hidden|c-[a-z]+|t-(pequeno|grande
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
+/** L1: una <img> solo puede cargar algo local (relativa, blob: o data:image/); nunca una URL remota. */
+const LOCAL_SRC = /^(?:blob:|media:|data:image\/|(?![a-z][a-z0-9+.-]*:|\/\/))/i;
+
 let md: MD | null = null;
 
 function engine(): MD {
   if (md) return md;
   md = new MarkdownIt({ html: false, linkify: true, breaks: true });
+  const img = md.renderer.rules.image!;
+  md.renderer.rules.image = (tokens, i, o, env, self) => {
+    const tk = tokens[i]!;
+    if (!LOCAL_SRC.test(String(tk.attrGet('src') ?? '').trim())) tk.attrs = tk.attrs!.filter((a) => a[0] !== 'src');
+    return img(tokens, i, o, env, self);
+  };
   // ==resaltado==, [texto]{.color}, [[wikilink]], ![[embed]]
   md.inline.ruler.before('emphasis', 'engrama', (state: StateInline, silent: boolean) => {
     const src = state.src.slice(state.pos);
@@ -150,7 +159,8 @@ let strict: ReturnType<typeof DOMPurify> | null = null;
 export function sanitize(html: string): string {
   if (!strict) {
     (strict = DOMPurify()).setConfig(PURIFY);
-    strict.addHook('uponSanitizeAttribute', (_node, data) => {
+    strict.addHook('uponSanitizeAttribute', (node, data) => {
+      if (data.attrName === 'src' && node.nodeName === 'IMG' && !LOCAL_SRC.test(data.attrValue.trim())) data.keepAttr = false;
       if (data.attrName !== 'class') return;
       const keep = data.attrValue.split(/\s+/).filter((c) => CLASS_OK.test(c));
       if (keep.length) data.attrValue = keep.join(' ');
