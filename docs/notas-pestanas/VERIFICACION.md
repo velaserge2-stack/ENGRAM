@@ -35,3 +35,15 @@ Base real: origin/main `f2fefcc` (el `main` local está atrasado en `8a49690`; p
 - No verificado: restaurar de la papelera y que reabra la pestaña; mover una nota abierta desde su hoja.
 
 Capturas: `docs/notas-pestanas/capturas/` (desktop, ipad, phone × 4 pestañas y renombrando).
+
+## Re-verificación (agente independiente, rama con 5b99103 + c68049e + 51b9025)
+**Veredicto: LISTO PARA UNIR.** Bloqueantes: ninguno. B1 y B2 resueltos.
+
+- **B2 (carrera al renombrar), reproducida de verdad** (Chromium, OPFS, `?app`; `Worker.postMessage` retrasado con `addInitScript`; se confirma Enter y se teclea al instante en el editor; revisión a los 3 s de los archivos en OPFS):
+  - Antes (e8e124a), retraso 400 ms: falla 3/3 (el texto tecleado cae en el archivo viejo `Carrera0.md`, que resucita; la nota renombrada no lo tiene).
+  - Ahora, 400 ms ×4 y 120 ms ×10: 14/14 correcto. Un solo archivo (`Zeta*.md`) con el texto base y el tecleado, sin archivo viejo; Deshacer del renombrado deja un solo archivo `Carrera*.md` con todo el texto, sin duplicar y sin perder; renombrado FALLIDO (nombre existente) con tecleo simultáneo: el texto queda en la nota original y la existente no se toca.
+  - Sin retraso (0 ms): las iteraciones donde el teclado llegó al `textarea` pasaron todas; las que no, fueron del arnés (teclas a `BODY`, el bloque aún no estaba montado), sin ningún aviso «Nota movida» ni texto en ningún archivo. Script en /tmp/rv/race.mjs (no se versiona).
+- **B1:** `BROWSER=chromium npm run e2e:tabs` 9 de 9 con exit 0. Ancho de la pestaña «AA» medido 91 veces antes, durante y después de teclear (punto visible/oculto): 112,6 px y ✕ en x=384,6 constantes (sin saltos).
+- **Regresión:** typecheck OK; `npm test` 157 archivos / 1452 pruebas OK (3 omitidas); build OK; e2e:notaspro, barra, uiaudit, design, glass y e2e (smoke) exit 0 en Chromium.
+- **Pantallas anchas:** 1920×1080 y 2560×1440 sin desbordamiento horizontal; pestañas, encabezado, barra del editor y panel derecho sin solapes (`capturas/wide-1920.jpg`, `wide-2560.jpg`).
+- **Menores (no bloquean):** en 1920 y 2560 el título «Materias» del explorador se superpone con sus botones (ya anotado en 1180; parece anterior a la rama); el tooltip «Nota nueva» queda visible en la captura (cursor encima). No se ejecutó e2e:phone ni se probó en WebKit/Safari/iPad reales.
