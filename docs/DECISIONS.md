@@ -971,3 +971,13 @@ Plan y estados en `docs/diagramas/PLAN-22.md` y `docs/diagramas/estado-p22-*.md`
 - Asistente: siete proveedores más (NVIDIA NIM, Mistral, Cerebras, DeepSeek, Together, OpenAI, xAI). Todos hablan el dialecto OpenAI: reutilizan `@ai-sdk/openai-compatible` (sin dependencias nuevas), `BASE[p]`, `GET <base>/models` con `Authorization: Bearer` para «Ver modelos» y la prueba por una generación mínima; no hay consulta de cuenta/uso. Sus hosts exactos entran en `connect-src` (una prueba compara `PROVIDERS[*].host` con la CSP en ambos sentidos). Logos: monograma con iniciales, no la marca. Los modelos, límites y presupuestos por defecto son 🔸 sin verificar con las APIs reales. La compatibilidad CORS de cada uno con el navegador NO está verificada (NVIDIA NIM probablemente la bloquea; alternativa: sus modelos `nvidia/…` también están en OpenRouter). Un `TypeError` de `fetch` sin HTTP se muestra como «No se pudo conectar con <proveedor>… (CORS)» y no invalida ni agota la clave. El máximo de 4 claves sigue siendo total, no por proveedor.
 
 - Asistente: TokenRouter (`tokenrouter`), gateway OpenAI-compatible (ids `proveedor/modelo`). Solo el host exacto `api.tokenrouter.com` (base `https://api.tokenrouter.com/v1`, sin `/chat/completions`), en la CSP. Modelo por defecto `deepseek/deepseek-v4-pro` 🔸 y límites 🔸 sin verificar; «Ver modelos» usa `GET /v1/models`. CORS desde el navegador NO verificado (no se pudo probar desde el entorno). Existen otros servicios con nombre parecido (tokenrouter.io, .me, .cheap, token-router.org) que NO se usan. Al ser un gateway, el contenido pasa por TokenRouter y por el proveedor del modelo elegido. Las reglas de saldo (402/`insufficient_quota` → rota) y de red/CORS aplican como a los demás.
+
+## Notas · pestañas y renombrar (rama `notas-pestanas`)
+
+- Pestañas = preferencia de interfaz fuera del vault: misma caché de interfaz que `engrama.notesUI`; no se escriben en las notas ni en los `.md`.
+- Renombrar = mover con otro nombre (un lote SafeVault con deshacer), no una copia.
+- Títulos duplicados: no se reescribe `[[Título]]` y se avisa de los ambiguos.
+- `id:` del frontmatter nunca se escribe al renombrar (formato perezoso).
+- Los enlaces dentro de bloques de código ya no se reescriben, tampoco al mover.
+- `.app/bookmarks.json` se reescribe al mover o renombrar, para que los marcadores sigan a la nota.
+- Encabezado de nota compactado solo fuera de teléfono (`PHONE_QUERY` sin cambios).

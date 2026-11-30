@@ -119,6 +119,7 @@ try {
     const h = page.getByRole('button', { name: 'Cambiar tamaño (arrastra, o flechas)' });
     const hb = await h.boundingBox();
     const before = await markdown(page);
+    await page.addStyleTag({ content: '.toast { display: none !important }' }); // el aviso «vidrio lento» (si sale) no debe cubrir el asa
     await page.locator('.doc img[data-media]').first().click();
     const hb2 = await h.boundingBox();
     await page.mouse.move(hb2.x + 22, hb2.y + 22);
