@@ -1657,7 +1657,6 @@
  "simulacros.pregunta_p": "Pregunta {p}",
  "simulacros.pregunta_pp2p3": "Pregunta {p}{p2}{p3}",
  "simulacros.preguntas": "Preguntas",
- "simulacros.quedo_a_medias_tus_respuestas_y": "quedó a medias. Tus respuestas y el tiempo restante se conservaron.",
  "simulacros.repaso_de_errores": "Repaso de errores",
  "simulacros.repetir_solo_las_falladas": "Repetir solo las falladas",
  "simulacros.respondiste_n_de_n2": "Respondiste {n} de {n2}.",
@@ -2804,9 +2803,6 @@
  "chat.pv_werr_rollback": "Falló a mitad y no se pudo revertir del todo: algunos archivos pueden haber quedado a medias. Revisa los mazos afectados.",
  "asist2.oral_toca": "Toca «Leer» en la respuesta para escucharla y «Conversar» para contestar.",
  "diag.texto_invalido": "Ese texto no se puede guardar tal cual: el formato reserva secuencias como «-->», «---», «{x=1}» o «[[» sin cerrar. Cámbialo un poco.",
- "simulacros.reemplazar_titulo": "Ya hay un simulacro a medias",
- "simulacros.reemplazar_cuerpo": "Si empiezas uno nuevo se perderán las respuestas del simulacro a medias y no contarán en el historial. Para conservarlo, vuelve y pulsa «Continuar».",
- "simulacros.reemplazar_ok": "Reemplazar",
  "inbox.w7_carpeta_no_borrada": "La nota se archivó, pero no se pudo borrar la carpeta de la bandeja: {e}",
  "deck.csv_muy_grande": "El CSV pesa más de {mb} MB; divídelo en partes.",
  "unit.min": "min",
@@ -2880,5 +2876,11 @@
  "tabs.err_error": "No se pudo renombrar; no se cambió nada. {detail}",
  "keys.editor_tabClose": "Cerrar la pestaña de nota",
  "keys.editor_tabNext": "Pestaña de nota siguiente",
- "keys.editor_tabPrev": "Pestaña de nota anterior"
+ "keys.editor_tabPrev": "Pestaña de nota anterior",
+ "simulacros.a_medias": "Simulacros a medias",
+ "simulacros.banner_detalle": "a medias · {when} · {done} de {total} respondidas",
+ "simulacros.continuar_name": "Continuar «{name}»",
+ "simulacros.descartar_name": "Descartar «{name}»",
+ "simulacros.en_espera_aviso": "«{title}» quedó en espera: la sigues teniendo arriba para continuarla.",
+ "simulacros.espera_ilegible": "No se pudo abrir ese simulacro en espera: el archivo está dañado."
 }

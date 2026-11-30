@@ -981,3 +981,7 @@ Plan y estados en `docs/diagramas/PLAN-22.md` y `docs/diagramas/estado-p22-*.md`
 - Los enlaces dentro de bloques de código ya no se reescriben, tampoco al mover.
 - `.app/bookmarks.json` se reescribe al mover o renombrar, para que los marcadores sigan a la nota.
 - Encabezado de nota compactado solo fuera de teléfono (`PHONE_QUERY` sin cambios).
+
+## Simulacros en espera (rama fix-simulacros)
+- `.app/exam-current.json` sigue siendo el intento activo (el que abre «Continuar»); al empezar otro, el activo pasa a `.app/exam-paused/<id>.json` en vez de sobrescribirse. Primero se escribe la copia y luego se quita el original: tras un corte puede haber un duplicado con el mismo id del activo, que no se lista.
+- Se quitó la confirmación «Reemplazar» (decía que las respuestas se perdían). Un aviso (`banner`) por cada simulacro a medias, con «Continuar» y «Descartar» (este último pide confirmación). Continuar uno en espera manda el activo a espera: nada se pierde.

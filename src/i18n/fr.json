@@ -1657,7 +1657,6 @@
  "simulacros.pregunta_p": "Question {p}",
  "simulacros.pregunta_pp2p3": "Question {p}{p2}{p3}",
  "simulacros.preguntas": "Questions",
- "simulacros.quedo_a_medias_tus_respuestas_y": "est resté inachevé. Vos réponses et le temps restant ont été conservés.",
  "simulacros.repaso_de_errores": "Révision des erreurs",
  "simulacros.repetir_solo_las_falladas": "Refaire seulement les erreurs",
  "simulacros.respondiste_n_de_n2": "Vous avez répondu à {n} sur {n2}.",
@@ -2804,9 +2803,6 @@
  "chat.pv_werr_rollback": "Échec en cours d'opération et retour arrière incomplet : certains fichiers peuvent être partiellement écrits. Vérifiez les paquets concernés.",
  "asist2.oral_toca": "Touchez « Lire » sur la réponse pour l'écouter et « Converser » pour répondre.",
  "diag.texto_invalido": "Ce texte ne peut pas être enregistré tel quel : le format réserve des séquences comme « --> », « --- », « {x=1} » ou « [[ » non fermé. Modifiez-le légèrement.",
- "simulacros.reemplazar_titulo": "Un examen blanc est déjà en cours",
- "simulacros.reemplazar_cuerpo": "Si vous en commencez un nouveau, les réponses de l'examen blanc en cours seront perdues et ne compteront pas dans l'historique. Pour le conserver, revenez et appuyez sur « Continuer ».",
- "simulacros.reemplazar_ok": "Remplacer",
  "inbox.w7_carpeta_no_borrada": "La note a été archivée, mais le dossier de la boîte de réception n'a pas pu être supprimé : {e}",
  "deck.csv_muy_grande": "Le CSV dépasse {mb} Mo ; divisez-le en plusieurs parties.",
  "unit.min": "min",
@@ -2880,5 +2876,11 @@
  "tabs.err_error": "Renommage impossible ; rien n’a été modifié. {detail}",
  "keys.editor_tabClose": "Fermer l’onglet de note",
  "keys.editor_tabNext": "Onglet de note suivant",
- "keys.editor_tabPrev": "Onglet de note précédent"
+ "keys.editor_tabPrev": "Onglet de note précédent",
+ "simulacros.a_medias": "Simulations en cours",
+ "simulacros.banner_detalle": "en cours · {when} · {done} sur {total} répondues",
+ "simulacros.continuar_name": "Continuer « {name} »",
+ "simulacros.descartar_name": "Abandonner « {name} »",
+ "simulacros.en_espera_aviso": "« {title} » est en pause : vous pouvez la reprendre depuis les avis ci-dessus.",
+ "simulacros.espera_ilegible": "Impossible d’ouvrir cette simulation en pause : le fichier est abîmé."
 }

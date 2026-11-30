@@ -56,7 +56,8 @@
     "e2e:share": "node e2e/share.mjs",
     "e2e:tasks": "node e2e/tasks.mjs",
     "e2e:stickies": "node e2e/stickies.mjs",
-    "e2e:papelera": "node e2e/papelera.mjs"
+    "e2e:papelera": "node e2e/papelera.mjs",
+    "e2e:espera": "node e2e/espera.mjs"
   },
   "dependencies": {
     "@ai-sdk/google": "4.0.125",

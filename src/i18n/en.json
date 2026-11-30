@@ -1657,7 +1657,6 @@
  "simulacros.pregunta_p": "Question {p}",
  "simulacros.pregunta_pp2p3": "Question {p}{p2}{p3}",
  "simulacros.preguntas": "Questions",
- "simulacros.quedo_a_medias_tus_respuestas_y": "was left unfinished. Your answers and the remaining time were kept.",
  "simulacros.repaso_de_errores": "Error review",
  "simulacros.repetir_solo_las_falladas": "Repeat only the missed ones",
  "simulacros.respondiste_n_de_n2": "You answered {n} of {n2}.",
@@ -2804,9 +2803,6 @@
  "chat.pv_werr_rollback": "It failed midway and could not be fully reverted: some files may be partially written. Check the affected decks.",
  "asist2.oral_toca": "Tap “Read” on the reply to hear it and “Talk” to answer.",
  "diag.texto_invalido": "That text can't be saved as is: the format reserves sequences such as \"-->\", \"---\", \"{x=1}\" or an unclosed \"[[\". Change it slightly.",
- "simulacros.reemplazar_titulo": "There is an unfinished mock exam",
- "simulacros.reemplazar_cuerpo": "Starting a new one will discard the answers of the unfinished mock exam and they will not count in the history. To keep it, go back and press “Continue”.",
- "simulacros.reemplazar_ok": "Replace",
  "inbox.w7_carpeta_no_borrada": "The note was archived, but the inbox folder could not be deleted: {e}",
  "deck.csv_muy_grande": "The CSV is larger than {mb} MB; split it into parts.",
  "unit.min": "min",
@@ -2880,5 +2876,11 @@
  "tabs.err_error": "Couldn’t rename; nothing was changed. {detail}",
  "keys.editor_tabClose": "Close note tab",
  "keys.editor_tabNext": "Next note tab",
- "keys.editor_tabPrev": "Previous note tab"
+ "keys.editor_tabPrev": "Previous note tab",
+ "simulacros.a_medias": "Unfinished mock exams",
+ "simulacros.banner_detalle": "unfinished · {when} · {done} of {total} answered",
+ "simulacros.continuar_name": "Continue “{name}”",
+ "simulacros.descartar_name": "Discard “{name}”",
+ "simulacros.en_espera_aviso": "“{title}” is on hold: you can still continue it from the notices above.",
+ "simulacros.espera_ilegible": "Could not open that mock exam on hold: the file is damaged."
 }
