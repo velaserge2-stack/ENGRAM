@@ -19,9 +19,8 @@ import { shuffle } from './cardview';
 import { useKeyScope } from '../ui/keys';
 import { dueFailed, EXAM_KINDS, type ExamKind, pickExam } from '../sim/pick';
 import { loadPending } from '../sim/review';
+import { CURRENT, discardPaused, listPaused, pauseCurrent, resumePaused, type Run } from '../sim/paused';
 import { AiSheet, ComparePanel, DistractorPanel, ReviewSheet } from './simextra';
-
-const CURRENT = '.app/exam-current.json';
 
 export interface Attempt {
   id: string;
@@ -130,17 +129,27 @@ function parseCurrent(text: string): Attempt | null {
   }
 }
 
-/** Antes de sobrescribir `exam-current.json` con un intento nuevo: si hay uno sin terminar, pide confirmación. */
+/** Antes de empezar un intento nuevo: el que esté a medias NO se pierde, pasa a «en espera» (una píldora más para continuarlo). */
 function useReplaceGuard() {
   const app = useApp();
-  const [pend, setPend] = useState<(() => Promise<void>) | null>(null);
   const guard = async (fn: () => Promise<void>) => {
-    const cur = parseCurrent(await readTextOr(app.vault, CURRENT, 'null'));
-    if (cur && !cur.finishedAt) setPend(() => fn);
-    else await fn();
+    const paused = await pauseCurrent(app.vault);
+    if (paused) app.toast(tr('simulacros.en_espera_aviso', { title: paused.title }));
+    await fn();
   };
-  const sheet = pend && <ConfirmSheet title={tr('simulacros.reemplazar_titulo')} body={tr('simulacros.reemplazar_cuerpo')} ok={tr('simulacros.reemplazar_ok')} noTrash onOk={() => { const f = pend; setPend(null); f().catch((e) => app.toast(errMsg(e))); }} onClose={() => setPend(null)} />;
-  return { guard, sheet };
+  return { guard, sheet: null };
+}
+
+/** Un simulacro a medias: el aviso de siempre (Continuar / Descartar), uno por cada uno; el activo enlaza a hacerlo y los demás lo reactivan. */
+function RunBanner(p: { run: Run; href?: string; onGo?: () => void; onDiscard: () => void }) {
+  const done = Object.keys(p.run.answers ?? {}).length, total = p.run.qs?.length ?? 0;
+  const when = p.run.startedAt ? new Date(p.run.startedAt).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''; // con el mismo banco los avisos se llamarían igual: la hora los distingue
+  const label = tr('simulacros.continuar_name', { name: p.run.title });
+  return (
+    <div class="banner glass"><Flag size={18} /><span class="k"><b data-user-content>{p.run.title}</b>{' '}{tr('simulacros.banner_detalle', { when, done, total })}</span>
+      {p.href ? <a class="btn small primary" href={p.href} aria-label={label}>{tr('simulacros.continuar_simulacro')}</a> : <button type="button" class="btn small primary" aria-label={label} onClick={p.onGo}>{tr('simulacros.continuar_simulacro')}</button>}
+      <button type="button" class="btn small" aria-label={tr('simulacros.descartar_name', { name: p.run.title })} onClick={p.onDiscard}>{tr('simulacros.descartar')}</button></div>
+  );
 }
 
 /**
@@ -225,10 +234,18 @@ async function pendingCounts(vault: ReturnType<typeof useApp>['vault']): Promise
 function SimHome() {
   const simGo = useSimGo();
   const app = useApp();
-  const { data } = useAsync(async () => ({ banks: await loadBanks(app.vault), attempts: await loadAttempts(app.vault), current: parseCurrent(await readTextOr(app.vault, CURRENT, 'null')), pending: await pendingCounts(app.vault) }), [app.version, app.notesVersion]);
+  const { data } = useAsync(async () => {
+    const current = parseCurrent(await readTextOr(app.vault, CURRENT, 'null'));
+    return { banks: await loadBanks(app.vault), attempts: await loadAttempts(app.vault), current, paused: await listPaused(app.vault, current?.id), pending: await pendingCounts(app.vault) };
+  }, [app.version, app.notesVersion]);
   const [create, setCreate] = useState(false);
   const [all, setAll] = useState(false);
-  const [discard, setDiscard] = useState(false);
+  const [discard, setDiscard] = useState<string | null>(null); // 'current' o la ruta de uno en espera
+  const resume = async (path: string) => {
+    try {
+      if (await resumePaused(app.vault, path)) { app.changed(); simGo('hacer'); } else app.toast(tr('simulacros.espera_ilegible'));
+    } catch (e) { app.toast(errMsg(e)); }
+  };
   const del = useDeleteAttempt();
   const delBank = useDeleteBank(data?.attempts ?? []);
   const [ai, setAi] = useState<BankRef | null>(null);
@@ -250,8 +267,11 @@ function SimHome() {
         <button type="button" class="btn" disabled={!due.length} onClick={repeatDue}><Repeat size={18} />{' '}{tr('examen2.falladas_auto', { n: due.length })}</button>
         <button type="button" class="btn primary" disabled={!data?.banks.length} onClick={() => setCreate(true)}><Play size={18} />{' '}{tr('palette.crear_simulacro')}</button>
       </PageTitle>
-      {data?.current && !data.current.finishedAt && (
-        <div class="banner glass"><Flag size={18} /><span class="k"><b>{data.current.title}</b>{' '}{tr('simulacros.quedo_a_medias_tus_respuestas_y')}</span><a class="btn small primary" href="#/simulacros/hacer">{tr('simulacros.continuar_simulacro')}</a><button type="button" class="btn small" onClick={() => setDiscard(true)}>{tr('simulacros.descartar')}</button></div>
+      {data && ((data.current && !data.current.finishedAt) || data.paused.length > 0) && (
+        <div role="group" aria-label={tr('simulacros.a_medias')}>
+          {data.current && !data.current.finishedAt && <RunBanner run={data.current} href="#/simulacros/hacer" onDiscard={() => setDiscard('current')} />}
+          {data.paused.map((x) => <RunBanner key={x.path} run={x.run} onGo={() => void resume(x.path)} onDiscard={() => setDiscard(x.path)} />)}
+        </div>
       )}
       {!data ? <p class="t2">{tr('deck.cargando')}</p> : data.banks.length === 0 ? (
         <Empty icon={<ClipboardCheck size={44} />} title={tr('simulacros.sin_bancos_de_preguntas')} action={<a class="btn primary" href="#/simulacros/importar">{tr('simulacros.importar_examen')}</a>}>{tr('simulacros.importa_un_archivo_markdown_csv_json')}</Empty>
@@ -295,7 +315,7 @@ function SimHome() {
       <BankTrash />
       {del.sheet}
       {delBank.sheet}
-      {discard && <ConfirmSheet title={tr('simulacros.descartar_simulacro')} body={tr('simulacros.confirm_descartar')} ok={tr('simulacros.descartar')} onOk={async () => { setDiscard(false); await app.vault.remove(CURRENT); app.changed(); }} onClose={() => setDiscard(false)} />}
+      {discard && <ConfirmSheet title={tr('simulacros.descartar_simulacro')} body={tr('simulacros.confirm_descartar')} ok={tr('simulacros.descartar')} onOk={async () => { const d = discard; setDiscard(null); try { if (d === 'current') await app.vault.remove(CURRENT); else await discardPaused(app.vault, d); app.changed(); } catch (e) { app.toast(errMsg(e)); } }} onClose={() => setDiscard(null)} />}
     </>
   );
 }

@@ -1,27 +1,27 @@
 {
-  "id": "2026-11-30f",
+  "id": "2026-11-30g",
   "es": {
     "nuevo": [
-      "PDF de notas: la hoja prepara tus fotos originales antes de imprimir"
+      "Simulacros: ya salen todos los que dejas a medias, cada uno con su «Continuar»"
     ],
     "mejoro": [
-      "PDF de notas: «PDF (imprimir)» abre el diálogo al instante en Safari"
+      "Empezar un simulacro nuevo ya no borra el que tenías a medias"
     ]
   },
   "en": {
     "nuevo": [
-      "Note PDF: the sheet now prepares your original photos before printing"
+      "Mock exams: every unfinished one now shows up, each with its own “Continue”"
     ],
     "mejoro": [
-      "Note PDF: “PDF (print)” now opens the print dialog right away in Safari"
+      "Starting a new mock exam no longer deletes the one you left unfinished"
     ]
   },
   "fr": {
     "nuevo": [
-      "PDF des notes : la feuille prépare vos photos originales avant l’impression"
+      "Simulations : toutes celles en cours s’affichent, chacune avec son « Continuer »"
     ],
     "mejoro": [
-      "PDF des notes : « PDF (imprimer) » ouvre aussitôt la fenêtre d’impression dans Safari"
+      "Lancer une nouvelle simulation n’efface plus celle laissée en cours"
     ]
   }
 }
