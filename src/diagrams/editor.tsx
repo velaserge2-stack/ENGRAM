@@ -17,7 +17,7 @@ import { keyResize, nodeMin, sizeEdit } from './handles';
 import { measureDoc } from './measure';
 import type { Backdrop, DiagramDoc, DiagramKind, DiagramNode, Edit, Route } from './types';
 
-export interface EditorProps {
+interface EditorProps {
   kind: DiagramKind;
   src: string;
   /** Escribe el cuerpo nuevo (la nota decide cómo: NoteStore). `type` = tecleo, `action` = una acción con deshacer propio. */

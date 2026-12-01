@@ -80,7 +80,7 @@ export interface Settings {
 }
 
 export interface ChatLimits { rpm: number; rpd: number; tpm: number; tpd?: number }
-export interface ChatSettings { limits: Record<ProviderId, ChatLimits>; /** modelo elegido por proveedor; ausente = el de PROVIDERS */ models: Partial<Record<ProviderId, string>>; warnAt: number; /** último tamaño del panel */ size: 'compact' | 'large'; /** tamaño de contexto del Asistente (presupuestos por proveedor en src/chat/providers.ts) */ context: 'normal' | 'amplio'; /** barra del Asistente: completa o minimizada a la mascota GREX */ dock: 'barra' | 'mascota'; /** estilo de las respuestas: A vidrio claro, B alto contraste */ estilo: 'a' | 'b'; /** acciones rápidas de la pastilla (null = las de fábrica, traducidas) */ acciones: string[] | null }
+interface ChatSettings { limits: Record<ProviderId, ChatLimits>; /** modelo elegido por proveedor; ausente = el de PROVIDERS */ models: Partial<Record<ProviderId, string>>; warnAt: number; /** último tamaño del panel */ size: 'compact' | 'large'; /** tamaño de contexto del Asistente (presupuestos por proveedor en src/chat/providers.ts) */ context: 'normal' | 'amplio'; /** barra del Asistente: completa o minimizada a la mascota GREX */ dock: 'barra' | 'mascota'; /** estilo de las respuestas: A vidrio claro, B alto contraste */ estilo: 'a' | 'b'; /** acciones rápidas de la pastilla (null = las de fábrica, traducidas) */ acciones: string[] | null }
 /** Iguales a `PROVIDERS[*].limits` de src/chat/providers.ts (una prueba lo comprueba; aquí para no cargar src/chat). */
 /** Acciones rápidas: máx. 8, ≤ 120 caracteres, sin saltos de línea (una sola línea; lo demás se descarta). null = las de fábrica. */
 export const MAX_ACTIONS = 8, MAX_ACTION_LEN = 120;

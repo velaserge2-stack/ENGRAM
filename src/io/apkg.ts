@@ -12,11 +12,11 @@ import { LIMITS } from './limits';
 import { readEntry, readZipIndex, ZipIndexError, type ZipEntry, type ZipRef } from './zipindex';
 import type { LogEntry } from '../srs/engine';
 
-export interface SqlStmt {
+interface SqlStmt {
   run(params?: unknown[]): void;
   free(): boolean;
 }
-export interface SqlDb {
+interface SqlDb {
   exec(sql: string): { columns: string[]; values: unknown[][] }[];
   run(sql: string, params?: unknown[]): unknown;
   prepare(sql: string): SqlStmt;
@@ -97,7 +97,7 @@ export function fieldToMd(html: string, media: Map<string, string> | Set<string>
 }
 
 /** Error con causa conocida (la hoja de importación muestra causa y paso siguiente). */
-export type ApkgErrorCode = 'invalid' | 'new-format' | 'too-big' | 'too-many' | 'corrupt' | 'empty';
+type ApkgErrorCode = 'invalid' | 'new-format' | 'too-big' | 'too-many' | 'corrupt' | 'empty';
 export class ApkgError extends Error {
   constructor(public code: ApkgErrorCode, message: string) { super(message); }
 }

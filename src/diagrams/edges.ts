@@ -2,7 +2,6 @@
 import type { Route, Shape } from './types';
 
 import type { EdgeEnd } from './types';
-export type { EdgeEnd };
 
 type Box = { x: number; y: number; w: number; h: number; shape?: Shape }; // x,y = centro
 type P = { x: number; y: number };

@@ -3,8 +3,8 @@
  * la operación con `NoModificationAllowedError`/`InvalidStateError` antes de tocar nada: se reintenta
  * con espera corta antes de rendirse.
  */
-export const LOCKED_NAMES: ReadonlySet<string> = new Set(['NoModificationAllowedError', 'InvalidStateError']);
-export const RETRY_DELAYS = [40, 120, 300];
+const LOCKED_NAMES: ReadonlySet<string> = new Set(['NoModificationAllowedError', 'InvalidStateError']);
+const RETRY_DELAYS = [40, 120, 300];
 
 export async function retryLocked<T>(fn: () => Promise<T>, delays: readonly number[] = RETRY_DELAYS): Promise<T> {
   for (let i = 0; ; i++) {

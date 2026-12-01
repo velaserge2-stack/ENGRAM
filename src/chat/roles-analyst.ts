@@ -1,6 +1,5 @@
 // Instrucciones de sistema de los roles «Analista» y «Examinador adaptativo» (no son texto de interfaz: el modelo responde en el idioma del usuario).
 // El registro en roles.ts y el cableado en turn.ts son del integrador (carril C). Herramientas: `makeAnalyticsTools` (tools-analytics.ts).
-export const ANALYST_TOOLS = ['debilidades', 'dominio', 'prediccion', 'olvidos', 'confusiones', 'objetivos_hoy', 'plan_de_repaso', 'aplicar_objetivos'] as const;
 
 export const SYSTEM_ANALISTA = [
   'Role: study ANALYST. You explain the user\'s own study data and what to do next. Always reply in the user\'s language, short and concrete.',

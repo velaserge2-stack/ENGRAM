@@ -9,7 +9,7 @@ import { readTextOr, serialFile, walk } from '../vault/util';
 export const ATTEMPTS = '.app/exam-attempts.jsonl';
 
 /** Línea quitada de un `.jsonl` y su posición: con ella, deshacer deja el archivo idéntico. */
-export interface RemovedLine { raw: string; index: number; lines: number }
+interface RemovedLine { raw: string; index: number; lines: number }
 
 /**
  * Quita del `.jsonl` solo la línea cuyo `id` es `id`. Las demás (también las dañadas, que los

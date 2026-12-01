@@ -4,9 +4,9 @@ import { t } from '../i18n';
  * tiempo se lleva con `endAt` (marca de tiempo) y se recalcula al volver.
  * Nunca se cuenta con setInterval.
  */
-export type Phase = 'work' | 'short' | 'long';
+type Phase = 'work' | 'short' | 'long';
 
-export interface PomoConfig {
+interface PomoConfig {
   work: number;
   short: number;
   long: number;
@@ -27,7 +27,7 @@ export interface PomoState {
   startedAt: number | null;
 }
 
-export interface PomoSession {
+interface PomoSession {
   ts: number;
   end: number;
   minutes: number;

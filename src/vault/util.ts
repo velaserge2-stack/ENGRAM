@@ -1,6 +1,6 @@
 import { type FileStat, type VaultAdapter, VaultError } from './types';
 
-export const enc = new TextEncoder();
+const enc = new TextEncoder();
 const dec = new TextDecoder('utf-8');
 const decFatal = new TextDecoder('utf-8', { fatal: true });
 

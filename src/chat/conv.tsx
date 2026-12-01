@@ -183,8 +183,7 @@ export default function Conversation(p: { size: 'compact' | 'large'; phone: bool
   }, [dict.id, dict.text, dict.interim]);
   useLayoutEffect(() => { if (dict.focusN) input.current?.focus(); }, [dict.focusN]);
   // modo conversación oral: dictar → (al terminar de oír, se envía) → responder → leer → volver a escuchar. Un toque en el botón lo corta todo.
-  const wasOn = useRef(false), oralRef = useRef(oral), readN = useRef(0);
-  oralRef.current = oral;
+  const wasOn = useRef(false), readN = useRef(0);
   const stopOral = () => { setOral(false); stopSpeak(); dictate.abort(); };
   useEffect(() => {
     if (oral && wasOn.current && !dictOn) { const v = input.current?.value.trim(); if (v) submit(); else setOral(false); }

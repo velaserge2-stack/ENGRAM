@@ -87,3 +87,43 @@ describe('autoguardado fallido: aviso visible sin repetir', () => {
     await noteStore.forget('notes/f.md').catch(() => undefined); // devuelve el último guardado (fallido)
   });
 });
+
+describe('NoteStore: limpieza al desuscribir y forget con escritura en vuelo', () => {
+  it('subscribe+load+set+unsubscribe del único listener guarda y limpia docs (peek===null)', async () => {
+    const v = new SafeVault(new MemoryBackend());
+    const p = 'notes/unsub.md';
+    await v.write(p, 'inicial');
+    const un = noteStore.subscribe(v, p, () => {});
+    await noteStore.load(v, p);
+    noteStore.set(v, p, 'editado');
+    un();
+    await noteStore.flush(p);
+    expect(await readText(v, p)).toBe('editado');
+    expect(noteStore.peek(p)).toBeNull();
+  });
+
+  it('forget: un set llegado durante el flush en vuelo también se escribe antes de terminar', async () => {
+    const v = new SafeVault(new MemoryBackend());
+    const p = 'notes/forget-race.md';
+    await v.write(p, 'v0');
+    await noteStore.load(v, p);
+    const write = v.write.bind(v);
+    let release!: () => void;
+    let reached!: () => void;
+    const atWrite = new Promise<void>((r) => (reached = r));
+    let gate: Promise<void> | null = new Promise<void>((r) => (release = r));
+    v.write = (async (path: string, data: string | Uint8Array) => {
+      if (path === p && gate) { const g = gate; gate = null; reached(); await g; }
+      return write(path, data);
+    }) as typeof v.write;
+
+    noteStore.set(v, p, 'v1');
+    const f = noteStore.forget(p);
+    await atWrite;
+    noteStore.set(v, p, 'v2');
+    release();
+    await f;
+    expect(await readText(v, p)).toBe('v2');
+    expect(noteStore.peek(p)).toBeNull();
+  });
+});

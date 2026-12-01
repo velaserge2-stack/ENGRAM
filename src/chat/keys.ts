@@ -6,11 +6,11 @@ export const KEYS_STORAGE = 'engrama.chat.keys';
 export const MAX_KEYS = 4;
 /** Claves de localStorage que «Olvidar» borra junto con las claves. */
 export const USAGE_RESET = ['engrama.chat.usage'];
-export type KeyStatus = 'active' | 'exhausted' | 'invalid' | 'paused';
+type KeyStatus = 'active' | 'exhausted' | 'invalid' | 'paused';
 export interface KeyEntry { id: string; alias: string; provider: ProviderId; key: string; status: KeyStatus; until?: number }
 export interface KeyStore { v: 1; keys: KeyEntry[] }
 
-export const last4 = (k: string): string => k.slice(-4);
+const last4 = (k: string): string => k.slice(-4);
 export const mask = (k: string): string => '••••' + last4(k);
 
 function isEntry(e: unknown): e is KeyEntry {

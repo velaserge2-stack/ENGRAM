@@ -12,7 +12,7 @@ import { LIMITS, type Limits } from './limits';
 import { HEAD, mismatch } from '../lib/upload-guard';
 
 const FORMAT = 'engrama-vault';
-export const FORMAT_VERSION = 1;
+const FORMAT_VERSION = 1;
 const MANIFEST = 'manifest.json';
 
 export interface Manifest {
@@ -41,7 +41,7 @@ export function isExportable(path: string): boolean {
   return !(path === JOURNAL_PATH || path === TMP_DIR || path.startsWith(TMP_DIR + '/') || path.startsWith('.app/cache/') || path.startsWith('.app/thumbs/') || path === MANIFEST);
 }
 
-export function countFiles(paths: { path: string; size?: number }[]): Manifest['counts'] {
+function countFiles(paths: { path: string; size?: number }[]): Manifest['counts'] {
   const c = { files: 0, decks: 0, notes: 0, media: 0, bytes: 0 };
   for (const f of paths) {
     c.files++;
@@ -51,13 +51,6 @@ export function countFiles(paths: { path: string; size?: number }[]): Manifest['
     else if (f.path.startsWith('media/')) c.media++;
   }
   return c;
-}
-
-export async function collectVault(vault: VaultAdapter, root = ''): Promise<VaultFile[]> {
-  const stats = await walk(vault, root, (p) => !isExportable(p));
-  const out: VaultFile[] = [];
-  for (const s of stats) out.push({ path: s.path, data: await vault.read(s.path) });
-  return out;
 }
 
 const READ_BATCH_FILES = 32;

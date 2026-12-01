@@ -30,7 +30,7 @@ export function looseLine(doc: DiagramDoc, shape: Shape, text: string, x?: numbe
 }
 
 /** La edición que produciría el borrador `text` (sin validar). */
-export function draftEdit(doc: DiagramDoc, inl: Inline, text: string): Edit | null {
+function draftEdit(doc: DiagramDoc, inl: Inline, text: string): Edit | null {
   if (inl.mode === 'edit') return { op: 'rename', id: inl.id, text };
   if (inl.mode === 'label') return { op: 'label', id: inl.id, label: text };
   const map = doc.kind === 'mapa';
@@ -74,7 +74,7 @@ export function previewText(text: string, kind: DiagramKind, inl: Inline): { tex
 }
 
 /** `invalid` = había algo que guardar pero el formato no lo admite (se avisa en vez de descartarlo en silencio). */
-export interface Commit { edits: Edit[]; text: string; id: string | null; invalid?: true }
+interface Commit { edits: Edit[]; text: string; id: string | null; invalid?: true }
 
 /** Confirmar: `rename` solo si cambió (vacío = se restaura); fantasma vacío = nada; etiqueta = `label`. */
 export function commitInline(text: string, kind: DiagramKind, inl: Inline): Commit {
@@ -145,8 +145,8 @@ export function neighbor(pos: Pos, id: string, dx: number, dy: number): string |
 }
 
 // --- Zoom propio del diagrama: 0.1–4 (el compartido de canvaszoom llega a 3) ---
-export const DIAG_ZOOM_MAX = 4;
-export const clampZoom4 = (k: number) => Math.min(DIAG_ZOOM_MAX, Math.max(ZOOM_MIN, k));
+const DIAG_ZOOM_MAX = 4;
+const clampZoom4 = (k: number) => Math.min(DIAG_ZOOM_MAX, Math.max(ZOOM_MIN, k));
 /** Amortigua el último tramo antes de cada tope (como canvaszoom), con el tope del diagrama. */
 function resist4(k: number, f: number): number {
   const M = DIAG_ZOOM_MAX;
@@ -154,7 +154,7 @@ function resist4(k: number, f: number): number {
   if (f > 1 && k > M / 1.5) return f ** Math.max(0.15, (M - k) / (M - M / 1.5));
   return f;
 }
-export function zoomAt4(v: View, f: number, cx: number, cy: number, soft = true): View {
+function zoomAt4(v: View, f: number, cx: number, cy: number, soft = true): View {
   if (!Number.isFinite(f) || f <= 0) return v;
   const k = clampZoom4(v.k * (soft ? resist4(v.k, f) : f));
   const r = k / v.k;

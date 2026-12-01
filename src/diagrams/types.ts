@@ -1,6 +1,5 @@
 // Tipos del contrato de diagramas (docs/diagramas/CONTRATO.md §2). Solo firmas.
 export type DiagramKind = 'mapa' | 'flujo' | 'diagrama';
-export type Kind = DiagramKind;
 export type Shape = 'rect' | 'round' | 'diamond' | 'io' | 'note'; // mapa: siempre 'rect'
 export type Dir = 'TB' | 'LR';
 export type Color = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
@@ -33,7 +32,7 @@ export interface DiagramEdge extends EdgeAttrs {
   line: number;
 }
 
-export type Line =
+type Line =
   | { t: 'node'; node: string; raw: string }
   | { t: 'edge'; edges: string[]; raw: string }
   | { t: 'raw'; raw: string }; // vacía, comentario o desconocida

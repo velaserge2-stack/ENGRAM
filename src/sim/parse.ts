@@ -268,7 +268,7 @@ export function isCorrect(q: Question, given: string[] | undefined): boolean {
   return g.size === q.answer.length && [...g].every((x) => q.answer.includes(x));
 }
 
-export interface Score {
+interface Score {
   correct: number;
   wrong: number;
   blank: number;

@@ -3,7 +3,6 @@
 // Nada borra datos. Las que escriben se re-calculan sobre el texto ACTUAL al aplicar (no pisan cambios hechos entre la propuesta y «Aceptar»).
 import { ambient } from '../lib/ambient';
 import type { SoundId } from '../lib/noise';
-import { parseFrontmatter } from '../lib/frontmatter';
 import { noteStore } from '../notes/store';
 import { go, type AppCtx } from '../state';
 import { parseSticky, serializeSticky, STICKY_DIR } from '../stickies/model';
@@ -11,7 +10,7 @@ import { addTask, moveTask, parseTasks, TASKS_PATH, toggleTask } from '../tasks/
 import type { VaultAdapter } from '../vault/types';
 import { readTextOr } from '../vault/util';
 
-export type TaskOp = { op: 'add'; text: string; due: string | null } | { op: 'done'; text: string } | { op: 'move'; text: string; before: string };
+type TaskOp = { op: 'add'; text: string; due: string | null } | { op: 'done'; text: string } | { op: 'move'; text: string; before: string };
 export type StickyOp =
   | { op: 'new'; body: string; color: string | null; pinned: boolean }
   | { op: 'edit'; body?: string; append?: string; color?: string | null; pinned?: boolean; archived?: boolean };
@@ -66,7 +65,6 @@ export async function writeAct(vault: VaultAdapter, dest: string, a: Act, conten
   }
 }
 export const stickyPathOk = (p: string): boolean => p.startsWith(STICKY_DIR + '/') && /\.md$/.test(p) && p.split('/').length === 3 && !/[\\\u0000-\u001f]/.test(p) && !p.includes('..');
-export const bodyOf = (text: string): string => parseFrontmatter(text).body;
 
 /** Ejecuta una acción sin datos, DENTRO del gesto de «Aceptar» (el audio de Safari lo exige). Feature detection incluida. */
 export function runAct(a: Act, app: AppCtx): void {

@@ -59,7 +59,7 @@ export function editPending(p: Pending, patch: Partial<Question>, bank: Question
 
 // ───────── almacenamiento (por SafeVault: `vault.write`) ─────────
 const DIR = '.app/exam-pending';
-export const pendingPath = (bank: string) => `${DIR}/${bank.replace(/[\\/]/g, '__')}.json`;
+const pendingPath = (bank: string) => `${DIR}/${bank.replace(/[\\/]/g, '__')}.json`;
 export async function loadPending(vault: VaultAdapter, bank: string): Promise<Pending[]> {
   try {
     const raw = JSON.parse(await readTextOr(vault, pendingPath(bank), '[]')) as { q?: Question }[];

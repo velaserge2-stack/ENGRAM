@@ -255,13 +255,12 @@ export class SafeVault implements VaultAdapter {
     return this.serial(async () => {
       if (a === b) return; // mover sobre sí mismo: escribir y borrar `a` lo perdería
       const st = await this.raw.stat(a);
-      if (st?.kind === 'file' && fold(a) === fold(b)) {
-        // solo cambian mayúsculas: en un disco sin distinción `b` ES `a`; se renombra por un temporal (`via`) en un lote
+      if (st?.kind !== 'file' || fold(a) === fold(b)) {
+        // directorios (o no existe) y cambio solo de mayúsculas: por el diario del lote (conserva not-found)
         const tx = new Batch(this.raw);
         await tx.move(a, b);
         return this.commitBatch(tx);
       }
-      if (st?.kind !== 'file') return this.raw.move(a, b); // directorios: el backend copia y luego borra
       const bytes = await this.raw.read(a);
       await this.commit({ op: 'move', path: b, from: a }, bytes, async () => {
         await this.raw.write(b, bytes);
@@ -313,7 +312,7 @@ export class SafeVault implements VaultAdapter {
       if (s.k !== 'moved') continue;
       from.add(s.src);
       // solo cambian mayúsculas: en un disco sin distinción, renombrar directo borraría el origen
-      moves.push(s.src.toLowerCase() === p.toLowerCase() ? { from: s.src, to: p, via: newTmp() } : { from: s.src, to: p });
+      moves.push(fold(s.src) === fold(p) ? { from: s.src, to: p, via: newTmp() } : { from: s.src, to: p });
     }
     for (const [p, s] of tx.st) if (s.k === 'gone' && !from.has(p)) removes.push(p);
     const plan = await this.planFresh(tx);
@@ -484,7 +483,7 @@ export class SafeVault implements VaultAdapter {
       const s = p ? await this.sum(p) : null;
       if (!s || s.size !== w.size || s.hash !== w.hash) bad.add(w.tmp);
     }
-    for (const m of j.moves) if (!(await this.raw.exists(m.from)) && !(m.via && (await this.raw.exists(m.via)))) touched = true;
+    for (const m of j.moves) if (!(await this.raw.exists(m.from)) || (m.via && (await this.raw.exists(m.via)))) touched = true;
     // v4: los destinos nuevos se escriben antes de aplicar nada, así que si se aplicó algo ya estaban todos
     const missing = new Set<string>();
     for (const f of freshOf(j).fresh) {

@@ -5,7 +5,7 @@
  */
 import { inflateSync } from 'fflate';
 
-export type ZipIndexCode = 'invalid' | 'corrupt' | 'too-many';
+type ZipIndexCode = 'invalid' | 'corrupt' | 'too-many';
 export class ZipIndexError extends Error {
   constructor(public code: ZipIndexCode, message: string) { super(message); }
 }

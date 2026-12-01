@@ -62,7 +62,7 @@ export function decksForTopic(col: Collection, topic: string): Deck[] {
   return col.decks.filter((d) => d.full === topic || d.name === topic || d.full.startsWith(topic + '/') || d.folder === topic);
 }
 
-export interface TopicStat {
+interface TopicStat {
   topic: string;
   total: number;
   newLeft: number;
@@ -96,7 +96,7 @@ export function topicStats(col: Collection, topic: string, goal: number, now: nu
 
 export type PaceStatus = 'en-ritmo' | 'ajustado' | 'atrasado' | 'calculando' | 'terminado' | 'pasado';
 
-export interface Pace {
+interface Pace {
   daysLeft: number;
   studyDays: number;
   newLeft: number;

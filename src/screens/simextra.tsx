@@ -1,6 +1,6 @@
 // Simulacros · análisis (distractores, comparar intentos) y preguntas de IA con revisión una por una.
 import { locale, t as tr } from '../i18n';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { Check, Pencil, Sparkles, Trash2 } from 'lucide-preact';
 import { compare, distractors, type AttemptLike } from '../sim/analysis';
 import { qStats } from '../sim/pick';
@@ -108,14 +108,21 @@ export function ReviewSheet(p: { b: BankRef; onClose: () => void }) {
   const [bank, setBank] = useState(p.b.bank.questions);
   useEffect(() => { void loadPending(app.vault, p.b.path).then((l) => setItems(l.map((x) => ({ q: x.q, errors: validateGenerated(x.q, bank) })))); }, []);
   const cur = items?.[0];
+  const busy = useRef(false);
   const next = async (rest: Pending[]) => { setItems(rest); setChk([false, false, false]); setEdit(false); await savePending(app.vault, p.b.path, rest); app.changed(); if (!rest.length) p.onClose(); };
   const accept = async () => {
-    if (!cur || !chk.every(Boolean) || validateGenerated(cur.q, bank).length) return; // la validación y la revisión son obligatorias, no solo un botón deshabilitado
-    const text = acceptInto(await readTextOr(app.vault, p.b.path, ''), p.b.bank.name, cur.q);
-    await app.vault.write(p.b.path, text);
-    setBank([...bank, cur.q]);
-    app.toast(tr('examen2.rev_aceptada'));
-    await next(items!.slice(1).map((x) => ({ q: x.q, errors: validateGenerated(x.q, [...bank, cur.q]) })));
+    if (busy.current) return;
+    busy.current = true;
+    try {
+      if (!cur || !chk.every(Boolean) || validateGenerated(cur.q, bank).length) return; // la validación y la revisión son obligatorias, no solo un botón deshabilitado
+      const text = acceptInto(await readTextOr(app.vault, p.b.path, ''), p.b.bank.name, cur.q);
+      await app.vault.write(p.b.path, text);
+      setBank([...bank, cur.q]);
+      app.toast(tr('examen2.rev_aceptada'));
+      await next(items!.slice(1).map((x) => ({ q: x.q, errors: validateGenerated(x.q, [...bank, cur.q]) })));
+    } finally {
+      busy.current = false;
+    }
   };
   const upd = (patch: Partial<Question>) => (setChk([false, false, false]), setItems(items!.map((x, i) => (i ? x : editPending(x, patch, bank, items!.slice(1).map((o) => o.q))))));
   const ok = !!cur && !cur.errors.length && chk.every(Boolean);
@@ -145,7 +152,7 @@ export function ReviewSheet(p: { b: BankRef; onClose: () => void }) {
           <div class="row wrap">
             <button type="button" class="btn primary" disabled={!ok} onClick={accept}><Check size={16} />{' '}{tr('examen2.rev_aceptar')}</button>
             <button type="button" class="btn" onClick={() => setEdit(!edit)}><Pencil size={16} />{' '}{tr('examen2.rev_editar')}</button>
-            <button type="button" class="btn danger" onClick={async () => { app.toast(tr('examen2.rev_descartada')); await next(items.slice(1)); }}><Trash2 size={16} />{' '}{tr('examen2.rev_descartar')}</button>
+            <button type="button" class="btn danger" onClick={async () => { if (busy.current) return; busy.current = true; try { app.toast(tr('examen2.rev_descartada')); await next(items.slice(1)); } finally { busy.current = false; } }}><Trash2 size={16} />{' '}{tr('examen2.rev_descartar')}</button>
           </div>
         </>}
       </div>

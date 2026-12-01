@@ -18,7 +18,7 @@ export type WriteStrategy = (fh: FileSystemFileHandle, data: Uint8Array) => Prom
  * ASCII seguro sin "%" se guarda tal cual; lo demás con encodeURIComponent.
  * Biyectiva: todo nombre guardado que contiene "%" es un nombre codificado.
  */
-export interface NameCodec {
+interface NameCodec {
   enc(name: string): string;
   dec(stored: string): string;
 }
@@ -43,6 +43,12 @@ type DirHandle = FileSystemDirectoryHandle & {
 
 function isNotFound(e: unknown): boolean {
   return e instanceof DOMException && (e.name === 'NotFoundError' || e.name === 'TypeMismatchError');
+}
+
+async function fileSum(f: File, onChunk?: (read: number) => void): Promise<{ size: number; hash: string }> {
+  let h = FNV_INIT;
+  for (let at = 0; at < f.size; at += CHUNK) (h = fnvUpdate(h, new Uint8Array(await f.slice(at, at + CHUNK).arrayBuffer()))), onChunk?.(at);
+  return { size: f.size, hash: fnvHex(h) };
 }
 
 export class HandleFS {
@@ -323,10 +329,7 @@ export class HandleFS {
 
   /** Suma y tamaño leyendo por trozos (verificar un temporal sin cargarlo entero). */
   async hash(path: string, onChunk?: (read: number) => void): Promise<{ size: number; hash: string }> {
-    const f = await this.file(path);
-    let h = FNV_INIT;
-    for (let at = 0; at < f.size; at += CHUNK) (h = fnvUpdate(h, new Uint8Array(await f.slice(at, at + CHUNK).arrayBuffer()))), onChunk?.(at);
-    return { size: f.size, hash: fnvHex(h) };
+    return fileSum(await this.file(path), onChunk);
   }
 
   /**
@@ -347,19 +350,26 @@ export class HandleFS {
       let src = h as FileSystemFileHandle;
       if (typeof fh.move === 'function') {
         try {
-          if (dest) await this.remove(to); // un destino que no existe no se borra (un viaje menos)
+          const prev = dest ? await fileSum(await (dest as FileSystemFileHandle).getFile()) : null;
           await fh.move(await this.fresh(() => this.dir(parts.slice(0, -1), true)), this.codec.enc(parts[parts.length - 1]!));
           // se vuelve a resolver sin caché origen y destino (un `move` sin error no garantiza el resultado)
           const [d2, o2] = [await this.resolveOnce(to, false), await this.resolveOnce(from, false)];
           if (d2 && !o2) return;
           if (d2 && o2) {
-            const [ds, os] = [(await (d2 as FileSystemFileHandle).getFile()).size, (await (o2 as FileSystemFileHandle).getFile()).size];
-            if (ds !== os) throw new VaultError(`El movimiento dejó origen y destino distintos: ${from} → ${to}`, 'io', to);
-            await this.remove(from);
-            return;
+            const [df, of_] = [await (d2 as FileSystemFileHandle).getFile(), await (o2 as FileSystemFileHandle).getFile()];
+            const dSum = prev ? await fileSum(df) : null;
+            if (df.size === of_.size && (!dSum || dSum.hash === (await fileSum(of_)).hash)) {
+              await this.remove(from);
+              return;
+            }
+            if (!dSum || dSum.size !== prev!.size || dSum.hash !== prev!.hash) {
+              throw new VaultError(`El movimiento dejó origen y destino distintos: ${from} → ${to}`, 'io', to);
+            }
+            src = o2 as FileSystemFileHandle; // destino preexistente intacto: `move` fue noop, se copia
+          } else {
+            if (!o2) throw new VaultError(`Se perdió el origen al mover: ${from}`, 'io', from);
+            src = o2 as FileSystemFileHandle; // el destino no existe: se copia desde el origen re-resuelto
           }
-          if (!o2) throw new VaultError(`Se perdió el origen al mover: ${from}`, 'io', from);
-          src = o2 as FileSystemFileHandle; // el destino no existe: se copia desde el origen re-resuelto
         } catch (e) {
           if (e instanceof VaultError) throw e;
           /* sin move fiable: se copia */

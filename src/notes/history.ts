@@ -37,4 +37,3 @@ export function createHistory(limit = 100, now = () => Date.now()) {
     clear() { undo = []; redo = []; last = { kind: '', t: 0 }; },
   };
 }
-export type History = ReturnType<typeof createHistory>;

@@ -12,22 +12,22 @@ import type { Backdrop, Color, DiagramEdge, DiagramNode, Edit, EdgeAttrs, EdgeEn
 
 export const tx = (k: string, fb: string) => raw(k) ?? fb;
 
-export const SHAPES: Shape[] = ['rect', 'round', 'diamond', 'io', 'note'];
-export const shapeName = (s: Shape) => tx('diag.forma_' + s, { rect: 'Rectángulo', round: 'Redondo', diamond: 'Decisión', io: 'Entrada/salida', note: 'Nota' }[s]);
+const SHAPES: Shape[] = ['rect', 'round', 'diamond', 'io', 'note'];
+const shapeName = (s: Shape) => tx('diag.forma_' + s, { rect: 'Rectángulo', round: 'Redondo', diamond: 'Decisión', io: 'Entrada/salida', note: 'Nota' }[s]);
 const ROUTES: Route[] = ['recta', 'curva', 'orto'];
 const routeName = (r: Route) => tx('diag.trazo_' + r, { recta: 'Recto', curva: 'Curvo', orto: 'Ortogonal' }[r]);
 
-export interface NodeActions {
+interface NodeActions {
   child: () => void; sibling: (() => void) | null; rename: () => void; remove: (() => void) | null;
   fold: (() => void) | null; folded: boolean; connect: (() => void) | null;
 }
-export interface EdgeActions {
+interface EdgeActions {
   edge: DiagramEdge; route: (r: Route) => void; label: () => void; disconnect: () => void;
   /** Estilo (P22 §2.3): `all` = aplicar a todas las flechas del diagrama; `set` con `undefined` quita la clave. */
   style?: { all: boolean; setAll: (v: boolean) => void; set: (patch: { [K in keyof EdgeAttrs]?: EdgeAttrs[K] | undefined }) => void };
 }
 /** Estilo del nodo seleccionado (color, tamaño, letra). Cada método = UNA edición (un paso de historial). */
-export interface NodeStyle {
+interface NodeStyle {
   node: DiagramNode; min: Size; cur: Size; branch: boolean;
   setColor: (c: Color | undefined) => void; applyBranch: () => void;
   preset: (p: 's' | 'm' | 'l' | 'auto') => void; setSize: (w: number | undefined, h: number | undefined) => void;
@@ -35,9 +35,9 @@ export interface NodeStyle {
 }
 
 // --- Ediciones puras del estilo (las prueban tests/diagrams-p22-estilo*) ---
-export const COLORS: Color[] = [1, 2, 3, 4, 5, 6, 7, 8];
+const COLORS: Color[] = [1, 2, 3, 4, 5, 6, 7, 8];
 const COLOR_KEYS = () => [t('diag.color_rojo'), t('diag.color_naranja'), t('diag.color_amarillo'), t('diag.color_verde'), t('diag.color_verde_azulado'), t('diag.color_azul'), t('diag.color_morado'), t('diag.color_rosa')];
-export const colorName = (c: Color) => COLOR_KEYS()[c - 1]!;
+const colorName = (c: Color) => COLOR_KEYS()[c - 1]!;
 /** Color 1–8, o quitar la clave (`undefined`). Varios ids = un solo paso. */
 export const colorEdit = (ids: string[], c: Color | undefined): Edit => (c ? { op: 'attrs', ids, set: { color: c } } : { op: 'attrs', ids, unset: ['color'] });
 /** S/M/L fijan un tamaño (nunca menor al mínimo medido); Automático borra `w`/`h`. */
@@ -63,8 +63,8 @@ export function edgeStyleEdit(ids: string[], patch: { [K in keyof EdgeAttrs]?: E
   for (const [k, v] of Object.entries(patch)) { if (v === undefined) unset.push(k); else set[k] = v; }
   return { op: 'edgeAttrs', ids, ...(Object.keys(set).length ? { set } : {}), ...(unset.length ? { unset } : {}) } as Edit;
 }
-export const BACKDROP_LIST: Backdrop[] = ['cristal', 'claro', 'gris', 'oscuro', 'cuadricula', 'puntos'];
-export const backdropName = (b: Backdrop) => ({ cristal: t('diag.fondo_cristal'), claro: t('diag.fondo_claro'), gris: t('diag.fondo_gris'), oscuro: t('diag.fondo_oscuro'), cuadricula: t('diag.fondo_cuadricula'), puntos: t('diag.fondo_puntos') })[b];
+const BACKDROP_LIST: Backdrop[] = ['cristal', 'claro', 'gris', 'oscuro', 'cuadricula', 'puntos'];
+const backdropName = (b: Backdrop) => ({ cristal: t('diag.fondo_cristal'), claro: t('diag.fondo_claro'), gris: t('diag.fondo_gris'), oscuro: t('diag.fondo_oscuro'), cuadricula: t('diag.fondo_cuadricula'), puntos: t('diag.fondo_puntos') })[b];
 const endName = (f: EdgeEnd) => ({ sin: t('diag.extremo_sin'), flecha: t('diag.extremo_flecha'), ambos: t('diag.extremo_ambos'), circulo: t('diag.extremo_circulo'), rombo: t('diag.extremo_rombo') })[f];
 const ENDS: EdgeEnd[] = ['sin', 'flecha', 'ambos', 'circulo', 'rombo'];
 
@@ -75,7 +75,7 @@ const B = (p: { label: string; on: () => void; icon: JSX.Element; disabled?: boo
 );
 
 /** Muestras: «sin color» + 8 tonos; el círculo visible es chico, la zona táctil de 44 px (`.diag-sw`). El único color de la barra. */
-export function Swatches(p: { value?: Color; label: string; onPick: (c: Color | undefined) => void }): JSX.Element {
+function Swatches(p: { value?: Color; label: string; onPick: (c: Color | undefined) => void }): JSX.Element {
   return (
     <div class="diag-frow" role="group" aria-label={p.label}>
       <button type="button" class="diag-sw diag-sw-none" aria-label={t('diag.sin_color')} aria-pressed={!p.value} onClick={() => p.onPick(undefined)}><span><Ban size={14} aria-hidden="true" /></span></button>

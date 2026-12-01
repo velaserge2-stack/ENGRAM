@@ -12,10 +12,10 @@ export const PAUSED = '.app/exam-paused';
 
 /** Lo mínimo que necesita este módulo de un intento (el tipo completo vive en la pantalla). */
 export interface Run { id: string; title: string; startedAt?: number; finishedAt?: number; answers?: Record<string, unknown>; qs?: unknown[] }
-export interface PausedRun { path: string; run: Run }
+interface PausedRun { path: string; run: Run }
 
 /** Lee un intento; un archivo dañado o sin `id` cuenta como «no hay». */
-export function parseRun(text: string): Run | null {
+function parseRun(text: string): Run | null {
   try {
     const r = JSON.parse(text || 'null') as Run | null;
     return r && typeof r === 'object' && typeof r.id === 'string' && r.id ? r : null;

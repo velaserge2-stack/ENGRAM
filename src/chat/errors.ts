@@ -5,7 +5,7 @@ export type Kind = 'quota' | 'rate' | 'auth' | 'model' | 'limit' | 'network' | '
 /** Diagnóstico seguro (ya redactado y truncado) para mostrar en la interfaz. */
 export interface Detail { status?: number; code?: string; msg?: string; model?: string; /** nombre del proveedor (solo en fallos de red: la interfaz dice «No se pudo conectar con …») */ provider?: string }
 export interface Classified { kind: Kind; retryAfterMs?: number; resetAt?: number; detail?: Detail }
-export type Decision = 'rotate' | 'wait' | 'fail';
+type Decision = 'rotate' | 'wait' | 'fail';
 
 export const decide = (k: Kind): Decision => (k === 'quota' || k === 'auth' ? 'rotate' : k === 'rate' ? 'wait' : 'fail');
 
@@ -41,7 +41,7 @@ const LIMIT_RE = /max[_ ]?(completion[_ ]|output[_ ])?tokens|maxOutputTokens|max
 const MODEL_RE = /model[_ ]not[_ ]found|decommission|models\/\S+ is not found|is not found for API version|not supported for (generateContent|this)|model .{0,80}(does not exist|not supported)|not a valid model|not found the model/i;
 
 /** statusCode + `error.status|code|type|message` del cuerpo JSON; todo redactado y truncado. */
-export function detailOf(x: Errish, keys: readonly string[] = []): Detail {
+function detailOf(x: Errish, keys: readonly string[] = []): Detail {
   const cut = (v: unknown, n: number) => (v === undefined || v === null || v === '' ? undefined : redact(String(v), keys).slice(0, n));
   let j: unknown;
   try { j = JSON.parse(x.responseBody ?? ''); } catch { /* no es JSON */ }
@@ -96,7 +96,7 @@ function classify0(p: ProviderId, e: unknown, now: number): Classified {
     if (st === 403) return { kind: 'other' }; // moderación del modelo/entrada: no es la clave; el detalle explica
     if (st === 429) {
       if (p === 'openrouter' && /per[- ]day|daily|free-models-per-day/i.test(body)) {
-        const reset = Number(/X-RateLimit-Reset"\s*:\s*"?(\d{10,13})/.exec(body)?.[1]);
+        const reset = Number(/X-RateLimit-Reset"\s*:\s*"?(\d{10,13})/i.exec(body)?.[1]);
         return { kind: 'quota', resetAt: reset ? (reset < 1e12 ? reset * 1000 : reset) : now + 3_600_000 };
       }
       if (p === 'kimi' && /exceeded_current_quota|insufficient[_ ]balance|insufficient_quota/i.test(body)) return { kind: 'quota', resetAt: now + 3_600_000 };

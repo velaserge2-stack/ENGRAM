@@ -10,12 +10,12 @@ import { edgeGeometry, type EdgeGeo } from './edges';
 import type { Backdrop, DiagramDoc, DiagramEdge, DiagramKind, DiagramNode, EdgeEnd, Layout } from './types';
 import './diagram.css';
 
-export interface DiagramViewProps { text: string; kind: DiagramKind; /** Fondo ya resuelto (frontmatter `fondo:` de la nota); si falta, se lee del texto. */ backdrop?: Backdrop }
+interface DiagramViewProps { text: string; kind: DiagramKind; /** Fondo ya resuelto (frontmatter `fondo:` de la nota); si falta, se lee del texto. */ backdrop?: Backdrop }
 
 export const MIN = 44; // objetivo táctil mínimo
 const PAD = 24;
 export const FONT_PX = { s: 13, m: 15, l: 18 } as const;
-export const NODE_CLASS: Record<DiagramNode['shape'], string> = {
+const NODE_CLASS: Record<DiagramNode['shape'], string> = {
   rect: '', round: ' diag-round', diamond: ' diag-decision', io: ' diag-io', note: ' diag-note',
 };
 
@@ -38,7 +38,7 @@ export function inline(src: string): ComponentChildren[] {
 
 const plain = plainText;
 
-export interface Model { doc: DiagramDoc; layout: Layout | null; tooBig: boolean; measured: Map<string, Measured>; backdrop: Backdrop }
+interface Model { doc: DiagramDoc; layout: Layout | null; tooBig: boolean; measured: Map<string, Measured>; backdrop: Backdrop }
 
 /** Texto → documento, medidas reales y acomodo con esas medidas (vista y lienzo comparten esto). */
 export function buildModel(text: string, kind: DiagramKind): Model {
@@ -65,7 +65,7 @@ export function useFontsTick(): number {
   return n;
 }
 
-export const edgeEnds = (e: DiagramEdge): EdgeEnd => e.fin ?? (e.arrow === 'none' ? 'sin' : e.arrow === 'both' ? 'ambos' : 'flecha');
+const edgeEnds = (e: DiagramEdge): EdgeEnd => e.fin ?? (e.arrow === 'none' ? 'sin' : e.arrow === 'both' ? 'ambos' : 'flecha');
 type PBox = { x: number; y: number; w: number; h: number };
 const paintedBox = (b: PBox) => ({ x: b.x, y: b.y, w: b.w, h: Math.max(MIN, b.h) });
 /** Geometría de una flecha entre dos nodos con la forma real de cada uno (misma función que la exportación). */

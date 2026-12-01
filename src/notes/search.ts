@@ -59,7 +59,7 @@ export function createIndex(): MiniSearch<SearchDoc> {
   });
 }
 
-export interface Hit { start: number; end: number }
+interface Hit { start: number; end: number }
 
 /** Coincidencias de la consulta en un texto (posiciones del texto original). */
 export function findHits(text: string, q: string): Hit[] {

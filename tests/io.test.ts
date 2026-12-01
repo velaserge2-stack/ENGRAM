@@ -2,7 +2,7 @@ import { strToU8, zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import { applyPlan, buildPlan, gather, type IncomingFile, placeLoose, undoImport } from '../src/io/import';
 import { LIMITS } from '../src/io/limits';
-import { buildZip, collectVault, parseZip } from '../src/io/zip';
+import { isExportable, parseZip, zipVault } from '../src/io/zip';
 import { MemoryBackend } from '../src/vault/memory';
 import { SafeVault } from '../src/vault/safe';
 import { readText, walk } from '../src/vault/util';
@@ -26,9 +26,8 @@ async function sampleVault() {
 describe('zip de bóveda', () => {
   it('exportar → reimportar produce archivos idénticos', async () => {
     const v = await sampleVault();
-    const files = await collectVault(v);
-    const zipped = await buildZip(files, '0.1.0', new Date('2026-01-01T00:00:00Z'));
-    const parsed = await parseZip(zipped);
+    const { blob } = await zipVault(v, '0.1.0', new Date('2026-01-01T00:00:00Z'));
+    const parsed = await parseZip(new Uint8Array(await blob.arrayBuffer()));
     expect(parsed.warnings).toEqual([]);
     expect(parsed.manifest?.counts).toMatchObject({ files: 5, decks: 1, notes: 1, media: 1 });
     expect(parsed.manifest?.createdAt).toBe('2026-01-01T00:00:00.000Z');
@@ -47,7 +46,7 @@ describe('zip de bóveda', () => {
     await raw.write('.app/journal.json', '{}');
     await raw.write('.app/tmp/x', 'x');
     await raw.write('notes/a.md', 'a');
-    expect((await collectVault(raw)).map((f) => f.path)).toEqual(['notes/a.md']);
+    expect((await walk(raw, '', (p) => !isExportable(p))).map((f) => f.path)).toEqual(['notes/a.md']);
   });
 
   it('rechaza rutas maliciosas y quita carpeta envolvente', async () => {

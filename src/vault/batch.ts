@@ -12,7 +12,7 @@ import { basename, normalizePath } from './paths';
 import { type FileStat, type VaultAdapter, VaultError } from './types';
 import { checksum, toBytes, walk } from './util';
 
-export type Staged =
+type Staged =
   /** `load`: el Blob se produce al confirmar (de uno en uno), no antes; `data` es solo un marcador vacío. */
   | { k: 'data'; data: Uint8Array | Blob; load?: () => Promise<Blob>; size?: number }
   | { k: 'moved'; src: string; size: number; mtime: number }
@@ -43,9 +43,6 @@ export class Batch implements VaultAdapter {
     if (!this.dirsGone.size) return false;
     for (let q = p; q; q = parentOf(q)) if (this.dirsGone.has(q)) return true;
     return false;
-  }
-  private live(s: Staged | undefined): boolean {
-    return !!s && s.k !== 'gone';
   }
   /** ¿Hay algún archivo vivo del lote bajo `dir`? */
   private liveUnder(dir: string): boolean {

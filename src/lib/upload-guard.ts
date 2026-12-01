@@ -1,8 +1,8 @@
 /** Validación preventiva en cliente: el tipo real se decide por magic bytes, no por extensión ni MIME declarado. */
-export type Kind = 'png' | 'jpg' | 'webp' | 'gif' | 'pdf' | 'zip';
+type Kind = 'png' | 'jpg' | 'webp' | 'gif' | 'pdf' | 'zip';
 
 const MB = 1024 * 1024;
-export const MAX_BYTES: Record<Kind, number> = { png: 50 * MB, jpg: 50 * MB, webp: 50 * MB, gif: 50 * MB, pdf: 1024 * MB, zip: 1024 * MB };
+const MAX_BYTES: Record<Kind, number> = { png: 50 * MB, jpg: 50 * MB, webp: 50 * MB, gif: 50 * MB, pdf: 1024 * MB, zip: 1024 * MB };
 
 const at = (b: Uint8Array, o: number, s: number[]) => s.every((v, i) => b[o + i] === v);
 
@@ -28,7 +28,7 @@ const hasPdf = (b: Uint8Array): boolean => {
 export const HEAD = 1024;
 
 /** Tipo que declara la extensión o el MIME (solo los que sabemos comprobar). */
-export function declared(nameOrExt: string, mime = ''): Kind | null {
+function declared(nameOrExt: string, mime = ''): Kind | null {
   const e = (/\.([a-z0-9]+)$/i.exec(nameOrExt)?.[1] ?? nameOrExt).toLowerCase();
   const m = /^image\/(png|jpeg|webp|gif)$/.exec(mime)?.[1];
   const k = m === 'jpeg' ? 'jpg' : m;

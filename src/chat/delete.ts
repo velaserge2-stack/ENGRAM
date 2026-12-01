@@ -15,7 +15,7 @@ import type { Entry } from './undo';
 import { matchesNotAfter } from '../lib/nolookbehind';
 import type { Bad, Proposal } from './proposal';
 
-export type Objetivo = 'nota' | 'mazo' | 'banco' | 'evento';
+type Objetivo = 'nota' | 'mazo' | 'banco' | 'evento';
 export const MAX_DELETES = 3;
 
 const norm = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
@@ -116,7 +116,7 @@ export function safeDeleteDest(p: Proposal): boolean {
   return p.objetivo !== 'evento' || p.destino === CAL;
 }
 
-export interface Applied { entries: Entry[]; restore: () => Promise<void> }
+interface Applied { entries: Entry[]; restore: () => Promise<void> }
 const gone = (): never => { throw new Error('gone'); };
 const changed = (): never => { throw new Error('changed'); };
 

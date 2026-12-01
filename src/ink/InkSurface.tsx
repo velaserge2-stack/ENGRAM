@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'preact/hooks';
+import { useMemo, useState } from 'preact/hooks';
 import { useApp } from '../state';
 import { defaultTools, InkLayer, InkToolbar, type InkTools } from './InkLayer';
 import { History, type InkDoc } from './model';
@@ -19,8 +19,6 @@ export function InkSurface(p: { doc: InkDoc; onChange: (d: InkDoc) => void; widt
   const [tools, setTools] = useInkTools();
   const hist = useMemo(() => new History(p.doc), []);
   const [, force] = useState(0);
-  const docRef = useRef(p.doc);
-  docRef.current = p.doc;
   const change = (d: InkDoc) => (p.onChange(d), force((n) => n + 1));
   return (
     <>

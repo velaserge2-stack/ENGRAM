@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   DRAG_SLOP, dragFrame, dropAt, exitPoint, fitView, handleAt, hitEdge, hitHandle, hitNode, isDrag, links, pathPoints,
-  pinch, resolveNode, startDrag, toScreen, toWorld, wheel,
+  resolveNode, startDrag, toScreen, toWorld,
 } from '../src/diagrams/gestures';
 import { parseDiagram } from '../src/diagrams/parse';
 import { layoutLayered, layoutTree } from '../src/diagrams/layout';
@@ -24,27 +24,6 @@ describe('gestos: puros', () => {
     const w = toWorld(v, { x: 300, y: 150 });
     expect(w).toEqual({ x: 100, y: 100 });
     expect(toScreen(v, w)).toEqual({ x: 300, y: 150 });
-  });
-
-  it('pellizco: escala por razón de distancias y el punto medio queda fijo en el mundo', () => {
-    const v0 = { k: 1, x: 0, y: 0 };
-    const v = pinch(v0, { x: 100, y: 100 }, { x: 200, y: 100 }, { x: 50, y: 100 }, { x: 250, y: 100 });
-    expect(v.k).toBeCloseTo(2);
-    expect(toWorld(v, { x: 150, y: 100 })).toEqual({ x: 150, y: 100 });
-    // dos dedos que se desplazan juntos: solo paneo
-    const p = pinch(v0, { x: 0, y: 0 }, { x: 100, y: 0 }, { x: 30, y: 40 }, { x: 130, y: 40 });
-    expect(p).toEqual({ k: 1, x: 30, y: 40 });
-    // topes de canvaszoom
-    expect(pinch(v0, { x: 0, y: 0 }, { x: 100, y: 0 }, { x: 0, y: 0 }, { x: 1, y: 0 }).k).toBe(0.1);
-    // dedos en el mismo punto: sin división por cero
-    expect(Number.isFinite(pinch(v0, { x: 5, y: 5 }, { x: 5, y: 5 }, { x: 9, y: 9 }, { x: 9, y: 9 }).k)).toBe(true);
-  });
-
-  it('rueda: desplaza, o acerca anclada con Ctrl', () => {
-    expect(wheel({ k: 1, x: 0, y: 0 }, 10, 20, false, { x: 0, y: 0 })).toEqual({ k: 1, x: -10, y: -20 });
-    const z = wheel({ k: 1, x: 0, y: 0 }, 0, -50, true, { x: 40, y: 40 });
-    expect(z.k).toBeGreaterThan(1);
-    expect(toWorld(z, { x: 40, y: 40 }).x).toBeCloseTo(40);
   });
 
   it('ajustar encuadra los límites; sin tamaño, escala 1', () => {

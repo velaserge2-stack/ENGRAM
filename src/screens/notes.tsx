@@ -6,7 +6,7 @@ import { normalizeAnswer, parseDeck } from '../cards/parse';
 import { appendCard } from '../data/ops';
 import { deliver } from '../io/share';
 import { buildZip } from '../io/zip';
-import { addDays, dayKey } from '../lib/days';
+import { dayKey } from '../lib/days';
 import { type Frontmatter, parseFrontmatter, setKeys } from '../lib/frontmatter';
 import { renderMarkdown, renderMarkdownCached } from '../md/render';
 import { memo } from 'preact/compat';
@@ -633,7 +633,6 @@ function DiagramSlot(p: { kind: DiagramKind; src: string; onText?: (body: string
   const [big, setBig] = useState(false);
   const vp = { ...(p.backdrop ? { backdrop: p.backdrop } : {}), ...(p.title ? { title: p.title } : {}) };
   if (p.full) return <DiagramView kind={p.kind} src={p.src} {...(p.onText ? { onText: p.onText } : {})} {...(p.onBackdrop ? { onBackdrop: p.onBackdrop } : {})} {...vp} fill />;
-  const set = (v: number) => setH(clampHeight(v));
   const commit = (v: number) => { const c = clampHeight(v); setH(c); if (c !== h && p.onAlto) p.onAlto(c); };
   const down = (e: PointerEvent) => {
     const t = e.currentTarget as HTMLElement, y0 = e.clientY, h0 = h;
@@ -1550,5 +1549,3 @@ function CardFromNote(p: { seed: { text: string; kind: 'cloze' | 'basic' }; path
     </Sheet>
   );
 }
-
-export { addDays };

@@ -7,7 +7,7 @@ import { readTextOr } from '../vault/util';
 
 /** `after` = el texto que se escribió: deshacer solo procede si el archivo sigue igual. */
 export interface Entry { path: string; before: string | null; after: string }
-export type Writer = (path: string, text: string) => Promise<void>;
+type Writer = (path: string, text: string) => Promise<void>;
 
 /** Restaura en orden inverso, todo o nada si el vault es SafeVault. Devuelve las rutas que quedaron vacías (eran nuevas).
  *  Si alguna ruta ya no tiene el texto escrito (cambió después), lanza `changed` antes de escribir nada. */

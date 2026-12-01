@@ -41,7 +41,7 @@ export function audioSession(): void {
 }
 
 /** Errores de reproducción (antes se tragaban con `.catch(() => {})`). */
-export interface AudioError { source: 'ambient' | 'music' | 'test'; name: string }
+interface AudioError { source: 'ambient' | 'music' | 'test'; name: string }
 const errListeners = new Set<(e: AudioError) => void>();
 export const onAudioError = (f: (e: AudioError) => void) => (errListeners.add(f), () => void errListeners.delete(f));
 function failed(source: AudioError['source'], e: unknown) {

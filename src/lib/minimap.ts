@@ -7,7 +7,7 @@
  */
 import type { View } from './canvaszoom';
 
-export interface Box { x: number; y: number; w: number; h: number }
+interface Box { x: number; y: number; w: number; h: number }
 /** Recuadro del minimapa en px CSS (el mismo que en el CSS de `.minimap`). */
 export const MAP_W = 160, MAP_H = 110;
 export interface MapFit { minX: number; minY: number; mk: number; ox: number; oy: number }

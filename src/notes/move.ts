@@ -65,7 +65,7 @@ const nfc = (s: string) => s.normalize('NFC').toLowerCase();
 const baseOf = (p: string) => p.slice(p.lastIndexOf('/') + 1).replace(/\.md$/, '');
 
 /** Aplica `fn` solo fuera de fences (``` y ~~~, también ```mapa/```flujo/```mermaid) y de código en línea. */
-export function outsideCode(text: string, fn: (s: string) => string): string {
+function outsideCode(text: string, fn: (s: string) => string): string {
   if (!text.includes('`') && !text.includes('~~~')) return fn(text);
   // split con 2 grupos: [texto, código, comillas, texto, …]
   const inline = (s: string) => s.split(/((`+)[^\n]*?\2)/).map((x, i) => (i % 3 === 0 ? fn(x) : i % 3 === 1 ? x : '')).join('');
@@ -150,16 +150,6 @@ async function write(vault: VaultAdapter, log: Undo, path: string, text: string)
 async function move(vault: VaultAdapter, log: Undo, from: string, to: string) {
   await vault.move(from, to);
   log.push({ kind: 'move', from, to });
-}
-
-/** ¿Qué notas chocan por nombre en el destino? */
-export async function noteClashes(vault: VaultAdapter, paths: string[], dest: string): Promise<string[]> {
-  const out: string[] = [];
-  for (const p of paths) {
-    const to = `${noteDir(dest)}/${p.split('/').pop()}`;
-    if (to !== p && (await vault.exists(to))) out.push(p);
-  }
-  return out;
 }
 
 /**

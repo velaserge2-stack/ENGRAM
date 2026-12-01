@@ -6,11 +6,11 @@ import { trimMessages } from './history';
 import { budget, loadCore, loadModel, modelOf, setActive } from './providers';
 import { fromHeaders, loadUsage, record, saveUsage, setHdr } from './usage';
 
-export const MAX_WAIT_MS = 60_000;
-export const TIMEOUT_MS = 120_000;
+const MAX_WAIT_MS = 60_000;
+const TIMEOUT_MS = 120_000;
 const DEFAULT_WAIT_MS = 5_000;
 
-export interface TurnOpts {
+interface TurnOpts {
   messages: ModelMessage[];
   system?: string;
   tools?: ToolSet;
@@ -28,7 +28,7 @@ export interface TurnOpts {
   now?: () => number;
   sleep?: (ms: number, signal?: AbortSignal) => Promise<void>;
 }
-export type TurnResult =
+type TurnResult =
   | { ok: true; text: string; alias: string; keyId?: string; rotated: boolean; tokens: number }
   | { ok: false; code: 'busy' | 'nokey' | Kind; message: string; rotated: boolean; detail?: Detail };
 
@@ -129,7 +129,7 @@ async function run(o: TurnOpts): Promise<TurnResult> {
       // se relee: una clave borrada u «Olvidada» durante el turno no debe reaparecer. 403 puede ser región/permisos: se pausa, no se invalida
       // (también si el turno ya avanzó: una clave sin cuota o inválida se marca igual para que el siguiente turno no la repita)
       if (d === 'rotate') {
-        const st = (err as { statusCode?: number } | undefined)?.statusCode;
+        const st = detail?.status ?? (err as { statusCode?: number } | undefined)?.statusCode;
         store = markKey(loadKeys(), k.id, c.kind === 'auth' ? (st === 403 ? 'paused' : 'invalid') : 'exhausted', c.kind === 'auth' ? undefined : c.resetAt ?? now() + 3_600_000);
         saveKeys(store);
       }

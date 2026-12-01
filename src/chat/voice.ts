@@ -19,14 +19,14 @@ const ctor = (): Ctor | undefined => {
   return ('SpeechRecognition' in window ? w.SpeechRecognition : undefined) ?? ('webkitSpeechRecognition' in window ? w.webkitSpeechRecognition : undefined);
 };
 
-export type DictMode = 'speech' | 'system';
+type DictMode = 'speech' | 'system';
 export type Platform = 'ios' | 'mac' | 'other';
 /** `system` = dictado del teclado/SO en el campo (siempre funciona); `speech` = SpeechRecognition (solo pestaña de navegador con la API).
  *  En iOS/iPadOS la API no existe o no oye en apps de la pantalla de inicio (WebKit 225298). */
 export const dictationMode = (e: { standalone: boolean; hasSpeechRecognition: boolean; platform: Platform }): DictMode =>
   !e.hasSpeechRecognition || (e.standalone && e.platform === 'ios') ? 'system' : 'speech';
 /** iPadOS se reporta como «Macintosh» con pantalla táctil. */
-export const detectPlatform = (): Platform => {
+const detectPlatform = (): Platform => {
   if (typeof navigator === 'undefined') return 'other';
   const ua = navigator.userAgent ?? '';
   if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints ?? 0) > 1)) return 'ios';
@@ -38,14 +38,14 @@ const standalone = (): boolean => {
 const mode = (): DictMode => dictationMode({ standalone: standalone(), hasSpeechRecognition: !!ctor(), platform: detectPlatform() });
 export const dictationSupported = (): boolean => mode() === 'speech';
 
-export type DictState = 'idle' | 'listening' | 'error';
-export type DictCode = 'denied' | 'nospeech' | 'capture' | 'network' | 'aborted' | 'other';
+type DictState = 'idle' | 'listening' | 'error';
+type DictCode = 'denied' | 'nospeech' | 'capture' | 'network' | 'aborted' | 'other';
 export const dictCode = (e: string): DictCode =>
   e === 'not-allowed' || e === 'service-not-allowed' ? 'denied' : e === 'no-speech' ? 'nospeech' : e === 'audio-capture' ? 'capture' : e === 'network' ? 'network' : e === 'aborted' ? 'aborted' : 'other';
 /** es→es-MX, en→en-US, fr→fr-FR (el pseudoidioma xx usa español). */
 export const dictLang = (l: string = getLang()): string => (l === 'en' ? 'en-US' : l === 'fr' ? 'fr-FR' : 'es-MX');
 
-export type DictationOpts = { lang: string; onInterim: (t: string) => void; onFinal: (t: string) => void; onState: (s: DictState) => void; onError: (c: DictCode) => void; onSilent?: () => void };
+type DictationOpts = { lang: string; onInterim: (t: string) => void; onFinal: (t: string) => void; onState: (s: DictState) => void; onError: (c: DictCode) => void; onSilent?: () => void };
 /** Si en este tiempo tras `start` no llega resultado, error ni inicio de voz, el reconocimiento está mudo (fallo silencioso de iOS). */
 export const WATCHDOG_MS = 6000;
 /** Una sesión de reconocimiento. `continuous=false`, con parciales. Sin reintentos. */
@@ -78,13 +78,13 @@ export function createDictation(o: DictationOpts) {
 }
 
 // ── Sesión única compartida por la barra y el panel ──
-export type Dict = { state: DictState; id: number; text: string; interim: string; msg: string; help: Platform | ''; focusN: number };
+type Dict = { state: DictState; id: number; text: string; interim: string; msg: string; help: Platform | ''; focusN: number };
 let d: Dict = { state: 'idle', id: 0, text: '', interim: '', msg: '', help: '', focusN: 0 };
 let cur: ReturnType<typeof createDictation> | null = null, timer: ReturnType<typeof setTimeout> | undefined;
 const subs = new Set<() => void>();
 const set = (p: Partial<Dict>) => { d = { ...d, ...p }; subs.forEach((f) => f()); };
 export const getDict = (): Dict => d;
-export const subscribeDict = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
+const subscribeDict = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 export function useDict(): Dict {
   const [, bump] = useReducer((n: number) => n + 1, 0);
   useEffect(() => subscribeDict(bump as () => void), []);

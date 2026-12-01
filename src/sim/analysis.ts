@@ -13,11 +13,11 @@ export interface AttemptLike {
 }
 
 /** Los ids con los que pudo guardarse una pregunta. */
-export const qids = (q: Question): string[] => [q.id, legacyQid(q)];
+const qids = (q: Question): string[] => [q.id, legacyQid(q)];
 /** Valor de un mapa por id de pregunta: por su id y, si no, por el antiguo. */
 export const byQ = <T>(m: Map<string, T>, q: Question): T | undefined => m.get(q.id) ?? m.get(legacyQid(q));
 
-export interface DistractorRow {
+interface DistractorRow {
   q: Question;
   /** veces que se respondió la pregunta */
   total: number;
@@ -50,7 +50,7 @@ export function distractors(attempts: AttemptLike[], only: Question[]): Distract
   return rows.sort((a, b) => b.wrongPicks - a.wrongPicks);
 }
 
-export interface Comparison {
+interface Comparison {
   pctA: number;
   pctB: number;
   /** B − A, en puntos de 0 a 1 */

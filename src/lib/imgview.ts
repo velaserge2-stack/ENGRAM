@@ -7,7 +7,7 @@ import type { VaultAdapter } from '../vault/types';
 import { checksum } from '../vault/util';
 
 /** Escalones de lado mayor: pocas versiones por imagen, y nunca más de 2 560 px. */
-export const STEPS = [640, 1280, 2560] as const;
+const STEPS = [640, 1280, 2560] as const;
 /**
  * Límite práctico de Safari en iOS/iPadOS para lienzos (y para decodificar sin degradar): ~16.7 MP
  * (4096 × 4096). Por encima, solo se muestra la versión reducida.
