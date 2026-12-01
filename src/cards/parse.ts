@@ -105,7 +105,6 @@ function parseBlock(b: Block): Note {
       return '';
     }),
   );
-  const head = START.exec(clean[0]!)!;
   const isIO = /^IO:/.test(clean[0]!);
   if (!isIO) for (let i = 0; i < clean.length; i++) clean[i] = clean[i]!.replace(/<!--[\s\S]*?-->/g, '').replace(/\s+$/, '');
   let id = '';
@@ -115,6 +114,7 @@ function parseBlock(b: Block): Note {
     id = m[1]!;
     clean[clean.length - 1] = isIO ? last.replace(/\s\^([A-Za-z0-9_-]{2,40})(?=\s*(?:<!--[\s\S]*?-->\s*)*$)/, '') : last.slice(0, m.index);
   }
+  const head = START.exec(clean[0]!)!;
   const key = head[1] ?? head[3]!;
   const type = TYPE_OF[key]!;
   const note: Note = {
