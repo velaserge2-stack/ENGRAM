@@ -16,8 +16,8 @@ import type { Proposal } from './proposal';
 type Bad = { error: string; detail?: string };
 const bad = (x: unknown): x is Bad => typeof x === 'object' && x !== null && 'error' in x;
 /** Tope por llamada: `budget().writeChars` (20 000 en normal; hasta 100 000 en amplio). Tras «Editar» vale el mayor de todos. */
-export const MAX_NOTE = MAX_WRITE;
-export const DIAGRAMS: readonly DiagramKind[] = ['mapa', 'flujo', 'diagrama'];
+const MAX_NOTE = MAX_WRITE;
+const DIAGRAMS: readonly DiagramKind[] = ['mapa', 'flujo', 'diagrama'];
 
 /** Una línea, sin comentarios HTML, con tope. */
 export const one = (s: unknown, max = 600) => String(s ?? '').replace(/<!--|-->/g, '').replace(/\s*[\r\n]+\s*/g, ' ').trim().slice(0, max);
@@ -50,7 +50,7 @@ export async function buildNote(exists: Exists, a: NoteIn, now = new Date()): Pr
 
 // ───────── diagrama ─────────
 /** Valida la gramática con el parser real. Devuelve el error con línea y código para que el modelo corrija. */
-export function checkDiagram(src: string, kind: DiagramKind): Bad | null {
+function checkDiagram(src: string, kind: DiagramKind): Bad | null {
   if (!src.trim()) return { error: 'vacio' };
   const r = parseDiagram(src, kind);
   if (r.tooBig) return { error: 'grande', detail: `más de ${MAX_NODES} nodos` };

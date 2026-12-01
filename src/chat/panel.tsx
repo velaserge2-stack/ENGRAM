@@ -14,7 +14,7 @@ import './chat.css';
 const Conversation = lazy(() => import('./conv'));
 
 /** Evento para abrir el panel desde fuera sin importar este código (p. ej. «Más» del teléfono). */
-export const OPEN_EVENT = 'engrama:chat';
+const OPEN_EVENT = 'engrama:chat';
 
 /** Asistente: UN solo elemento a la vez (mascota · pastilla · chat), en un único portal por encima de la interfaz (--z-assistant).
  *  Solo se carga con el add-on encendido (app.tsx, import()). Teléfono: botón flotante con GREX y hoja a pantalla completa. */
@@ -34,11 +34,13 @@ export default function ChatHost() {
     if (id === 'chat.toggle') go('alternar');
     else if (id === 'chat.size' && view === 'chat' && !phone) setSize(size === 'large' ? 'compact' : 'large');
   });
+  const goRef = useRef(go);
+  goRef.current = go;
   useEffect(() => {
-    const f = (e: Event) => { const c = readCtx((e as CustomEvent).detail); if (c) setCx(c); go('abrir'); };
+    const f = (e: Event) => { const c = readCtx((e as CustomEvent).detail); if (c) setCx(c); goRef.current('abrir'); };
     addEventListener(OPEN_EVENT, f);
     return () => removeEventListener(OPEN_EVENT, f);
-  });
+  }, []);
   // al cerrar o cambiar de reposo el foco pasa al elemento que aparece (el campo del chat se enfoca solo al abrir)
   const prev = useRef(view);
   useLayoutEffect(() => { if (prev.current !== view && view !== 'chat') rest.current?.focus(); prev.current = view; }, [view]);

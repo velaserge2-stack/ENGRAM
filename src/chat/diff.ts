@@ -1,5 +1,5 @@
 // Diferencia legible entre dos textos: líneas quitadas («− ») y añadidas («+ ») entre el prefijo y el sufijo comunes, con una línea de contexto.
-export const MAX_DIFF = 40, CUT = 160;
+const MAX_DIFF = 40, CUT = 160;
 /** ¿Alguna línea del diff quedó recortada («⋯ +N») o hubo más de MAX_DIFF líneas («… (+N)»)? La vista previa avisa para que no se acepte a ciegas. */
 export const hasCut = (items: readonly string[]): boolean => items.some((l) => /(⋯ \+\d+|^… \(\+\d+\))$/.test(l));
 /** Clave del aviso que corresponde al recorte del diff (líneas largas o más de MAX_DIFF líneas), o undefined. */

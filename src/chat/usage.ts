@@ -4,9 +4,9 @@ import { t } from '../i18n';
 import { acctPct, money, type Acct } from './account';
 import type { Limits, ProviderId } from './providers';
 
-export const USAGE_STORAGE = 'engrama.chat.usage';
-export interface KeyUse { day: string; req: number; tok: number; min: { t: number; req: number; tok: number } }
-export interface HdrQuota { remainingReq?: number; remainingTok?: number; limitReq?: number; limitTok?: number; resetAt: number; at?: number; /** cuándo se recargan las peticiones (día) y los tokens (minuto) */ reqAt?: number; tokAt?: number }
+const USAGE_STORAGE = 'engrama.chat.usage';
+interface KeyUse { day: string; req: number; tok: number; min: { t: number; req: number; tok: number } }
+interface HdrQuota { remainingReq?: number; remainingTok?: number; limitReq?: number; limitTok?: number; resetAt: number; at?: number; /** cuándo se recargan las peticiones (día) y los tokens (minuto) */ reqAt?: number; tokAt?: number }
 export interface Usage { v: 1; perKey: Record<string, KeyUse>; hdr?: Record<string, HdrQuota>; acct?: Record<string, Acct> }
 
 export const emptyUsage = (): Usage => ({ v: 1, perKey: {} });

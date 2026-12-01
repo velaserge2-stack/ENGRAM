@@ -6,8 +6,8 @@ import { useApp } from '../state';
 import { KeyView } from './keyview';
 
 /** De fábrica, en el idioma de la interfaz; las que edita el usuario se guardan tal cual (no se traducen). */
-export const defaultActions = () => [t('dock.a1'), t('dock.a2'), t('dock.a3'), t('dock.a4')];
-export const useActions = (): string[] => useApp().settings.chat.acciones ?? defaultActions();
+const defaultActions = () => [t('dock.a1'), t('dock.a2'), t('dock.a3'), t('dock.a4')];
+const useActions = (): string[] => useApp().settings.chat.acciones ?? defaultActions();
 export const MARK = /\[[^\]]+\]/;
 
 /** Texto con las partes [editables] en gris. */

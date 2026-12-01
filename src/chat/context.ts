@@ -6,7 +6,7 @@ import { readTextOr } from '../vault/util';
 import { budget, toolCap } from './providers';
 import { MAX_PDF_BYTES, validPath, type Source } from './tools';
 
-export type CtxKind = 'nota' | 'pdf' | 'mazo' | 'espacio';
+type CtxKind = 'nota' | 'pdf' | 'mazo' | 'espacio';
 export interface ChatCtx { kind: CtxKind; ref: string; page?: number }
 /** Evento de apertura con contexto: `dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: ctx }))` (el sin detalle sigue funcionando). */
 export const askEvent = (c: ChatCtx): CustomEvent<ChatCtx> => new CustomEvent('engrama:chat', { detail: c });

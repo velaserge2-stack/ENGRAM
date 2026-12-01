@@ -9,7 +9,7 @@ export const MAX_TANDAS = 2, MAX_CONVERT = 6; // tandas por tipo y por llamada Â
 export const chunk = <T,>(a: readonly T[], n: number): T[][] => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, (i + 1) * n));
 const str = { type: 'string' } as const;
 
-export interface ConvertIn { titulo: string; materia?: string; tema?: string; nota?: string; mazo?: string; tarjetas?: CardIn[]; preguntas?: QIn[]; diagrama?: { tipo: string; fuente: string }; fuente?: string }
+interface ConvertIn { titulo: string; materia?: string; tema?: string; nota?: string; mazo?: string; tarjetas?: CardIn[]; preguntas?: QIn[]; diagrama?: { tipo: string; fuente: string }; fuente?: string }
 
 /** Pura: arma las propuestas (o errores) y cuenta lo que quedÃ³ pendiente. */
 export async function convert(ctx: Pick<WriteCtx, 'col' | 'vault' | 'sources'>, a: ConvertIn, reserved = new Set<string>()) {

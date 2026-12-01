@@ -16,7 +16,7 @@ import type { WriteCtx } from './tools-write';
 
 type Val = string | number | boolean | null | undefined;
 /** Listas que dependen de la app en ejecución (add-ons, fondos integrados, fondos guardados). */
-export interface Lists { addons: string[]; builtins: string[]; fondos: string[] }
+interface Lists { addons: string[]; builtins: string[]; fondos: string[] }
 interface Entry { ruta: string; label: string; tipo: 'int' | 'num' | 'bool' | 'enum' | 'color' | 'texto'; min?: number; max?: number; valores?: readonly string[]; unidad?: string; get: (s: Settings) => Val; patch: (s: Settings, v: Val) => Partial<Settings>; fmt?: (v: Val) => string }
 const pomo = (k: keyof Settings['pomo'], label: string, min: number, max: number, unidad = 'min'): Entry => ({ ruta: `pomo.${k}`, label: `Pomodoro · ${label}`, tipo: 'int', min, max, unidad, get: (s) => s.pomo[k] as number, patch: (s, v) => ({ pomo: { ...s.pomo, [k]: v as number } }) });
 const top = (ruta: string, k: keyof Settings, label: string, tipo: 'int' | 'num', min: number, max: number, unidad = ''): Entry => ({ ruta, label, tipo, min, max, unidad, get: (s) => s[k] as number, patch: (_s, v) => ({ [k]: v }) as Partial<Settings> });
@@ -53,7 +53,7 @@ const FONDO = (L: Lists): Entry => ({
   get: (s) => `${s.bg.kind}:${s.bg.value}`, patch: (_s, v) => { const [kind, ...r] = String(v).split(':'); return { bg: { kind: kind as 'builtin' | 'image' | 'solid', value: r.join(':') } }; },
   fmt: (v) => { const [k, ...r] = String(v).split(':'), x = r.join(':'); return k === 'image' ? t('asist2.v_imagen', { x: x.replace(/^.*\//, '').replace(/\.\w+$/, '') }) : k === 'solid' ? t('asist2.v_color', { x }) : x; },
 });
-export function entryOf(ruta: string, L: Lists): Entry | null {
+function entryOf(ruta: string, L: Lists): Entry | null {
   if (ruta === 'fondo') return FONDO(L);
   const a = ADDON.exec(ruta); if (a) return L.addons.includes(a[1]!) ? addonEntry(a[1]!) : null;
   const v = VOL.exec(ruta); if (v) return (SOUNDS as string[]).includes(v[1]!) ? volEntry(v[1]!) : null;
@@ -99,7 +99,7 @@ const coerce = (e: Entry, raw: unknown, L: Lists, s: Settings): Val | Bad => {
   return e.tipo === 'int' ? Math.round(n) : n;
 };
 
-export interface Change { ruta: string; antes: unknown; despues: unknown }
+interface Change { ruta: string; antes: unknown; despues: unknown }
 /** Varios cambios = UNA propuesta (una línea por cambio). Cada uno se valida sobre el resultado del anterior, aplicando `mergeSettings`. */
 export function buildSettings(s: Settings, L: Lists, cambios: { ruta: string; valor: unknown }[]): Proposal | Bad {
   if (!Array.isArray(cambios) || !cambios.length) return { error: 'vacio' };
@@ -158,7 +158,7 @@ export async function appLists(vault: { list(d: string): Promise<{ path: string;
 }
 const str = { type: 'string' } as const;
 
-export interface AppDeps { settings: Settings; lists: () => Promise<Lists> | Lists }
+interface AppDeps { settings: Settings; lists: () => Promise<Lists> | Lists }
 export function makeAppTools(ctx: WriteCtx, deps: AppDeps): ToolSet {
   let n = 0;
   const turn = turnCount(ctx);

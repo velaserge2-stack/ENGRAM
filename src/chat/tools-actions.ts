@@ -40,7 +40,7 @@ const SECTIONS: Record<string, { ruta: string[]; label: string; alias: string[] 
   ajustes: { ruta: ['ajustes'], label: 'acc2.s_ajustes', alias: ['settings', 'configuracion', 'reglages'] },
   bandeja: { ruta: ['bandeja'], label: 'acc2.s_bandeja', alias: ['inbox'] },
 };
-export const SECTION_IDS = Object.keys(SECTIONS);
+const SECTION_IDS = Object.keys(SECTIONS);
 export function sectionOf(name: string): string | null {
   const n = norm(name).replace(/^#?\//, '');
   return SECTION_IDS.find((k) => k === n || SECTIONS[k]!.alias.includes(n)) ?? null;
@@ -143,7 +143,7 @@ export function buildTask(on: boolean, cur: string, a: { accion?: string; texto?
 
 // eslint-disable-next-line no-control-regex
 const body = (s: unknown) => String(s ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/<!--|-->/g, '').trim().slice(0, 2000);
-export interface StickyIn { accion?: string; texto?: string; agregar?: string; nombre?: string; color?: string; fijada?: boolean; archivada?: boolean }
+interface StickyIn { accion?: string; texto?: string; agregar?: string; nombre?: string; color?: string; fijada?: boolean; archivada?: boolean }
 /** `files`: los stickies existentes (ruta + texto). */
 export function buildSticky(on: boolean, files: { path: string; text: string }[], a: StickyIn, now = Date.now()): Proposal | Bad {
   if (!on) return off('sticky-notes');

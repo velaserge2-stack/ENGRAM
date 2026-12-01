@@ -5,7 +5,7 @@ import { busy, runTurn } from './session';
 import { fetchAcct, hasAcct } from './account';
 import { loadKeys } from './keys';
 import { loadUsage, saveUsage, setAcct } from './usage';
-import { SYSTEM, ctxUser } from './system';
+import { ctxUser } from './system';
 import { DEFAULT_PREFS, composeSystem, filterTools, plan, ROLES, stickyWrite, wantsConvert, writeSubset, type Prefs } from './roles';
 import { loadCtx, type ChatCtx } from './context';
 import type { Proposal } from './proposal';
@@ -25,9 +25,7 @@ async function appTools(wctx: Parameters<typeof import('./tools-app').makeAppToo
 }
 
 /** `prefs`: rol, socrático y nivel · `ctx`: contexto con el que se abrió el chat · `write`: un botón interno fuerza las herramientas de escritura. */
-export interface SendOpts { prefs?: Prefs; ctx?: ChatCtx | null; write?: boolean; /** lo que hace falta para proponer cambios de ajustes: valores actuales, `go` y el `app.update` lo aplica la UI */ app?: { settings: import('../lib/settings').Settings } }
-
-export { SYSTEM };
+interface SendOpts { prefs?: Prefs; ctx?: ChatCtx | null; write?: boolean; /** lo que hace falta para proponer cambios de ajustes: valores actuales, `go` y el `app.update` lo aplica la UI */ app?: { settings: import('../lib/settings').Settings } }
 
 let ctl: AbortController | null = null;
 

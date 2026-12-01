@@ -3,7 +3,7 @@ import type { LanguageModel } from 'ai';
 
 export type ProviderId = 'gemini' | 'groq' | 'openrouter' | 'kimi' | 'nvidia' | 'mistral' | 'cerebras' | 'deepseek' | 'together' | 'openai' | 'xai' | 'tokenrouter';
 export interface Limits { rpm: number; rpd: number; tpm: number; tpd?: number }
-export interface ProviderInfo { name: string; host: string; model: string; limits: Limits }
+interface ProviderInfo { name: string; host: string; model: string; limits: Limits }
 
 // Por defecto de Gemini: el alias `gemini-flash-latest` (apunta al Flash estable más reciente, con nivel gratuito) en vez de un
 // nombre fijo sin verificar. 🔸 No se pudo comprobar con la doc oficial; el usuario puede cambiarlo en Ajustes («Ver modelos disponibles»).
@@ -34,7 +34,7 @@ export const BASE: Partial<Record<ProviderId, string>> = {
 
 // ───────── Presupuestos de contexto por proveedor y modo (Ajustes → Asistente → «Contexto») ─────────
 export type CtxMode = 'normal' | 'amplio';
-export interface Budget {
+interface Budget {
   /** tokens de salida pedidos (`maxOutputTokens`) */ maxOut: number;
   /** pasos modelo↔herramientas por turno */ steps: number;
   /** presupuesto del historial enviado, en tokens (≈ caracteres / 4) */ histTokens: number;

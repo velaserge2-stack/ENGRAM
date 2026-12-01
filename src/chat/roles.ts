@@ -74,7 +74,7 @@ export function stickyWrite(q: string, prev: { assistant?: string; proposed?: bo
 }
 
 type Group = 'nota' | 'tarjeta' | 'examen' | 'evento' | 'ajuste';
-export const TOOL_GROUP: Record<string, Group> = { crear_nota: 'nota', crear_diagrama: 'nota', anadir_a_nota: 'nota', editar_nota: 'nota', etiquetar_nota: 'nota', crear_tarjetas: 'tarjeta', listar_ajustes: 'ajuste', cambiar_ajuste: 'ajuste', editar_tarjeta: 'tarjeta', crear_examen: 'examen', anadir_preguntas_a_banco: 'examen', registrar_examen: 'examen', modificar_examen: 'examen', agregar_evento: 'evento', modificar_evento: 'evento' };
+const TOOL_GROUP: Record<string, Group> = { crear_nota: 'nota', crear_diagrama: 'nota', anadir_a_nota: 'nota', editar_nota: 'nota', etiquetar_nota: 'nota', crear_tarjetas: 'tarjeta', listar_ajustes: 'ajuste', cambiar_ajuste: 'ajuste', editar_tarjeta: 'tarjeta', crear_examen: 'examen', anadir_preguntas_a_banco: 'examen', registrar_examen: 'examen', modificar_examen: 'examen', agregar_evento: 'evento', modificar_evento: 'evento' };
 /** Qué objetos nombra el mensaje (sirve para ofrecer solo ese subconjunto de esquemas cuando el presupuesto es pequeño, p. ej. Groq). */
 export function groupsOf(q: string): Set<Group> {
   const u = q.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(), g = new Set<Group>();

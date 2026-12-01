@@ -5,7 +5,7 @@ import { usePhone } from '../ui/kit';
 /** Qué se ve del Asistente: SOLO uno a la vez (los demás ni existen en el DOM). */
 export type View = 'mascota' | 'barra' | 'chat';
 /** Estado de reposo (persistido en settings.chat.dock): al cerrar el chat se vuelve a él. */
-export type Rest = 'barra' | 'mascota';
+type Rest = 'barra' | 'mascota';
 export interface ChatState { open: boolean; rest: Rest }
 export type ChatEvent = 'abrir' | 'cerrar' | 'alternar' | 'minimizar' | 'restaurar';
 

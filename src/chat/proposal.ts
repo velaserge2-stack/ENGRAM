@@ -18,7 +18,7 @@ import { cutAviso, diffLines } from './diff';
 import { checkExamEdit, checkNoteFile, one } from './make';
 import { tracked, undo, type Entry } from './undo';
 
-export type Kind = 'tarjetas' | 'examen' | 'evento' | 'borrar' | 'nota' | 'diagrama' | 'fecha' | 'edicion' | 'ajuste' | 'accion' | 'objetivos';
+type Kind = 'tarjetas' | 'examen' | 'evento' | 'borrar' | 'nota' | 'diagrama' | 'fecha' | 'edicion' | 'ajuste' | 'accion' | 'objetivos';
 export interface EventFields { titulo: string; fecha: string; inicio: string; fin: string; materia: string; nota: string; tipo: EventKind }
 export interface Proposal {
   tipo: Kind;
@@ -95,7 +95,7 @@ export const turnCount = (ctx: { sources: object }): { n: number } => { let c = 
 
 // ───────── tarjetas ─────────
 /** Valida el texto de tarjetas con el parser real; cada bloque queda con `origen: ia` y sin ID (los IDs se asignan al guardar). */
-export function validateCards(text: string): { contenido: string; items: string[] } | Bad {
+function validateCards(text: string): { contenido: string; items: string[] } | Bad {
   const d = parseDeck(text.trim());
   if (!d.notes.length) return { error: 'vacio' };
   const bad = d.notes.find((n) => n.errors.length || n.type === 'io');
@@ -105,7 +105,7 @@ export function validateCards(text: string): { contenido: string; items: string[
   return { contenido: blocks.join('\n\n'), items };
 }
 
-export function resolveDeck(col: Collection | null, name: string): { path: string; mazo: string } | Bad {
+function resolveDeck(col: Collection | null, name: string): { path: string; mazo: string } | Bad {
   const n = norm(name);
   const d = col?.decks.find((x) => norm(x.full) === n);
   if (d) return { path: d.path, mazo: d.full };
@@ -132,7 +132,7 @@ export function buildCards(col: Collection | null, mazo: string, cards: CardIn[]
 }
 
 // ───────── examen (banco de simulacro) ─────────
-export function validateBank(text: string): { name: string; items: string[] } | Bad {
+function validateBank(text: string): { name: string; items: string[] } | Bad {
   const b = parseBankMarkdown(text, '');
   if (!b.questions.length) return { error: 'vacio' };
   const bad = b.questions.find((q) => q.problems.length);
@@ -163,7 +163,7 @@ export function buildExam(nombre: string, minutos: number | undefined, qs: QIn[]
 const HM = /^([01]\d|2[0-3]):([0-5]\d)$/;
 const mins = (hm: string) => Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3));
 const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
-export function validateEvent(f: Partial<EventFields>): EventFields | Bad {
+function validateEvent(f: Partial<EventFields>): EventFields | Bad {
   const titulo = one(f.titulo, 120), fecha = String(f.fecha ?? '').trim(), inicio = String(f.inicio ?? '').trim(), fin = String(f.fin ?? '').trim();
   if (!titulo) return { error: 'titulo' };
   if (!isDate(fecha)) return { error: 'fecha' };
@@ -246,11 +246,12 @@ const restorers = new Map<number, () => Promise<void>>(); // borrar: restaurar d
 async function write(vault: VaultAdapter, col: Collection | null, p: Proposal, w: (path: string, text: string) => Promise<void>): Promise<void> {
   if (p.tipo === 'tarjetas') {
     const cur = (await vault.exists(p.destino)) ? await readTextOr(vault, p.destino, '') : '';
-    if (cur && noteStore.peek(p.destino) !== null) throw new Error('open'); // abierto en el editor: no se pisa
+    if (noteStore.peek(p.destino) !== null || noteStore.listening(p.destino)) throw new Error('open'); // abierto en el editor: no se pisa
     const base = cur.trim() ? cur : stringifyFrontmatter({ deck: p.mazo ?? '', tags: [] }, '\n'); // vacío (lo dejó «Deshacer») = nuevo
     const taken = new Set<string>(col ? [...col.byCid.keys(), ...col.log.map((e) => e.id)].map(noteIdOf) : []);
     for (const n of parseDeck(base).notes) if (n.id) taken.add(n.id);
     await w(p.destino, `${base.replace(/\s*$/, '')}\n\n${ensureIds(p.contenido.trim(), taken).text}\n`);
+    await noteStore.refresh(vault, p.destino);
   } else if (p.tipo === 'edicion') {
     // solo sobre lo que se vio al proponer: si el archivo cambió o está abierto en el editor, no se pisa
     if (fingerprint(await readTextOr(vault, p.destino, '')) !== p.huella) throw new Error('changed');

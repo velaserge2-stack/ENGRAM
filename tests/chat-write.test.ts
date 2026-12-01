@@ -8,6 +8,7 @@ import { tracked, undo } from '../src/chat/undo';
 import { addEvent, blankEvent, CAL, deleteOccurrence, editOccurrence } from '../src/lib/calendar-edit';
 import { fromICS, toICS } from '../src/lib/ics';
 import { parseBankMarkdown } from '../src/sim/parse';
+import { noteStore } from '../src/notes/store';
 import { MemoryBackend } from '../src/vault/memory';
 import { SafeVault } from '../src/vault/safe';
 import { walk } from '../src/vault/util';
@@ -72,6 +73,20 @@ describe('Asistente · escritura (propuesta → Aceptar)', () => {
     expect(await snap(v)).not.toEqual(before);
     await undoProposal(v, ids);
     expect(await snap(v)).toEqual(before);
+  });
+
+  it('tarjetas con noteStore.subscribe activo (sin load previo) lanza open; sin abrir escribe', async () => {
+    const v = await setup();
+    const p = ok(buildCards(null, 'Bio', CARDS));
+    const unsub = noteStore.subscribe(v, p.destino, () => {});
+    try {
+      await expect(applyProposal(v, null, p, ++ids)).rejects.toThrow('open');
+    } finally {
+      unsub();
+    }
+    await applyProposal(v, null, p, ++ids);
+    expect(parseDeck((await snap(v))[p.destino]!).notes).toHaveLength(3);
+    await noteStore.forget(p.destino);
   });
 
   it('doble Aceptar escribe una sola vez', async () => {

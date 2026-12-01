@@ -9,14 +9,13 @@ import { noteStore } from '../notes/store';
 import { clampMinutes, parseBankMarkdown, serializeBank } from '../sim/parse';
 import type { VaultAdapter } from '../vault/types';
 import { readTextOr, walk } from '../vault/util';
-import { fingerprint, pick, type Cand } from './delete';
+import { fingerprint, pick } from './delete';
 import { cutAviso, diffLines } from './diff';
 import { checkExamFile, one, topicOptions } from './make';
 import { budget } from './providers';
 import { MAX_PROPOSALS, MAX_QUESTIONS, MAX_TURN, turnCount, buildExam, isBad, type Bad, type Proposal, type QIn } from './proposal';
 import type { WriteCtx } from './tools-write';
 
-export const EDIT_TOOLS = ['anadir_a_nota', 'editar_nota', 'etiquetar_nota', 'editar_tarjeta', 'anadir_preguntas_a_banco', 'modificar_examen'] as const;
 const str = { type: 'string' } as const;
 const norm = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 // eslint-disable-next-line no-control-regex
@@ -173,7 +172,7 @@ export function makeEditTools(ctx: WriteCtx): ToolSet {
         const opts = topicOptions(ctx.col), patch: Record<string, string | number | string[] | undefined> = {};
         if (fecha !== undefined) patch.fecha = String(fecha).trim();
         if (temas !== undefined) patch.temas = [...new Set(temas.slice(0, 10).map((x) => one(x, 120)).filter(Boolean).map((x) => opts.find((o) => norm(o) === norm(x)) ?? x))];
-        if (meta_retencion !== undefined) patch.meta_retencion = Number(meta_retencion);
+        if (meta_retencion !== undefined) { const g = Number(meta_retencion); patch.meta_retencion = g > 1 ? g / 100 : g; }
         if (dias_repaso_final !== undefined) patch.dias_repaso_final = Number(dias_repaso_final);
         const next = setKeys(f.text, patch);
         const e = checkExamFile(next, ctx.col, ctx.today);

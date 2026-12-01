@@ -25,7 +25,7 @@ export function parseGroq(j: unknown): { ids: string[] } {
   return { ids: (Array.isArray(d) ? d : []).flatMap((m: { id?: unknown; active?: unknown }) => (typeof m?.id === 'string' && m.id && m.active !== false && !NOT_CHAT.test(m.id) ? [m.id] : [])) };
 }
 /** OpenRouter: `{data:[{id, pricing:{prompt,completion}}]}`; los gratuitos (`:free` o precio 0) llevan `:free` en el id o van primero por precio. */
-export function parseOpenRouter(j: unknown): { ids: string[] } {
+function parseOpenRouter(j: unknown): { ids: string[] } {
   const d = (j as { data?: unknown } | null)?.data;
   const free = (m: { id: string; pricing?: { prompt?: unknown; completion?: unknown } }) => /:free$/.test(m.id) || (m.pricing?.prompt !== undefined && Number(m.pricing.prompt) === 0 && Number(m.pricing.completion) === 0);
   const ms = (Array.isArray(d) ? d : []).filter((m: { id?: unknown }) => typeof m?.id === 'string' && m.id && !NOT_CHAT.test(m.id)) as { id: string; pricing?: { prompt?: unknown; completion?: unknown } }[];
@@ -34,7 +34,7 @@ export function parseOpenRouter(j: unknown): { ids: string[] } {
 /** Primero razonable (solo sugerencia; no se fija). */
 export const suggest = (p: ProviderId, ids: string[]): string | undefined => ids.find((i) => rank(p, i) === 0);
 
-export type ListResult = { ok: true; ids: string[]; suggested?: string } | { ok: false; c: Classified };
+type ListResult = { ok: true; ids: string[]; suggested?: string } | { ok: false; c: Classified };
 
 export async function listModels(p: ProviderId, key: string, signal: AbortSignal, fetchImpl: typeof fetch = fetch): Promise<ListResult> {
   const ids: string[] = [];
