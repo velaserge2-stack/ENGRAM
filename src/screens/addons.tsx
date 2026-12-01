@@ -3,7 +3,7 @@ import { useApp } from '../state';
 import { Group, Row, Switch } from '../ui/kit';
 
 /** Sistema de módulos (SPEC §9): {id, nombre, versión, descripción, hooks}. */
-export interface Module {
+interface Module {
   id: string;
   name: string;
   version: string;

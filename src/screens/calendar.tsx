@@ -4,7 +4,7 @@ import { useMemo, useState } from 'preact/hooks';
 import { useExtra } from '../data/extra';
 import { deliver } from '../io/share';
 import { addDays, dayKey, daysBetween, localDay, weekdayMon } from '../lib/days';
-import { decksForTopic, fmtDate, topicStats } from '../lib/exams';
+import { fmtDate, topicStats } from '../lib/exams';
 import { type EventKind, fromICS, KINDS, occurrences, type StudyBlock, toICS, WEEKDAYS } from '../lib/ics';
 import { addEvent, atMinutes, blankEvent, CAL, deleteOccurrence, editOccurrence, onDate, type Scope } from '../lib/calendar-edit';
 import { type GridItem, KIND_ICON, kindLabel, TimeGrid } from './timegrid';
@@ -355,5 +355,3 @@ function BlockEditor(p: { idx: LinkIndex | null | undefined; block: StudyBlock; 
     </Sheet>
   );
 }
-
-export { decksForTopic };

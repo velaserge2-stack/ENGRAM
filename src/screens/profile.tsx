@@ -1,12 +1,11 @@
 import { locale, t } from '../i18n';
-import { Archive, Camera, Settings as Gear, Trash2, UserRound } from 'lucide-preact';
+import { Archive, Camera, Settings as Gear, Trash2 } from 'lucide-preact';
 import { useState } from 'preact/hooks';
 import { useExtra } from '../data/extra';
 import { dayKey, streaks } from '../lib/days';
-import { EMPTY_PROFILE, initial, normUsername, parseProfile, PHOTO_DIR, type Profile, PROFILE_PATH, serializeProfile, usernameError } from '../lib/profile';
+import { normUsername, PHOTO_DIR, type Profile, PROFILE_PATH, serializeProfile, usernameError } from '../lib/profile';
 import { activity, studyMs } from '../lib/stats';
-import { useApp, useAsync } from '../state';
-import { mediaUrl } from '../ui/background';
+import { useApp } from '../state';
 import { Group, PageTitle, Row } from '../ui/kit';
 import { readTextOr } from '../vault/util';
 import { Avatar, useProfile } from '../ui/avatar';

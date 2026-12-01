@@ -45,7 +45,7 @@ export function usePomodoro(vault: VaultAdapter, s: Settings, toast: (m: string)
   const [state, setState] = useState<PomoState>(() => initial(cfg));
   const [now, setNow] = useState(Date.now());
   const [today, setToday] = useState(0);
-  const loaded = useRef(false);
+  const dirty = useRef(false);
   const wake = useRef<WakeLock | null>(null);
 
   const countToday = async () => {
@@ -56,11 +56,10 @@ export function usePomodoro(vault: VaultAdapter, s: Settings, toast: (m: string)
   useEffect(() => {
     void readTextOr(vault, STATE_PATH, '').then((t) => {
       try {
-        if (t) setState({ ...initial(cfg), ...(JSON.parse(t) as PomoState) });
+        if (!dirty.current && t) setState({ ...initial(cfg), ...(JSON.parse(t) as PomoState) });
       } catch {
         /* estado dañado: empezar de cero */
       }
-      loaded.current = true;
     });
     void countToday();
   }, []);
@@ -124,20 +123,22 @@ export function usePomodoro(vault: VaultAdapter, s: Settings, toast: (m: string)
     now,
     today,
     start(label, minutes) {
+      dirty.current = true;
       unlockAudio(); // el sonido solo puede iniciarse tras un gesto
       const t = Date.now();
       setNow(t);
       const base = label !== undefined ? { ...state, label } : state;
       commit(start(minutes && !state.running && state.phase === 'work' ? { ...base, remaining: minutes * 60_000 } : base, t));
     },
-    pause: () => commit(pause(state, Date.now())),
-    reset: () => commit(reset(state, cfg)),
+    pause: () => ((dirty.current = true), commit(pause(state, Date.now()))),
+    reset: () => ((dirty.current = true), commit(reset(state, cfg))),
     skip() {
+      dirty.current = true;
       const r = skip(state, cfg, Date.now());
       commit(r.state);
       void log(r.session);
     },
-    setLabel: (l) => commit({ ...state, label: l }),
+    setLabel: (l) => ((dirty.current = true), commit({ ...state, label: l })),
   };
 }
 

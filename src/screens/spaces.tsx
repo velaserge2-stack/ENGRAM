@@ -97,13 +97,30 @@ export function Spaces(props: { route: string[] }) {
   const [show, setShow] = useState<string | null>(null);
   const ph: Phone | undefined = isPhone ? { show, setShow } : undefined;
   // un temporizador por espacio: guardar B no cancela el guardado pendiente de A
-  const saveT = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  const saveT = useRef(new Map<string, { t: ReturnType<typeof setTimeout>; s: Space }>());
+  const flushSpaces = () => {
+    for (const [id, { t, s }] of saveT.current) {
+      clearTimeout(t);
+      void app.vault.write(`${DIR}/${id}.json`, JSON.stringify(s));
+    }
+    saveT.current.clear();
+  };
+  useEffect(() => {
+    const onVis = () => { if (document.visibilityState === 'hidden') flushSpaces(); };
+    addEventListener('pagehide', flushSpaces);
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      removeEventListener('pagehide', flushSpaces);
+      document.removeEventListener('visibilitychange', onVis);
+      flushSpaces();
+    };
+  }, []);
   const save = (s: Space) => {
     setSp(s);
-    clearTimeout(saveT.current.get(s.id));
+    clearTimeout(saveT.current.get(s.id)?.t);
     const isNew = !spaces?.some((x) => x.id === s.id);
     if (isNew) (saveT.current.delete(s.id), void app.vault.write(`${DIR}/${s.id}.json`, JSON.stringify(s)).then(() => app.changed()));
-    else saveT.current.set(s.id, setTimeout(() => (saveT.current.delete(s.id), void app.vault.write(`${DIR}/${s.id}.json`, JSON.stringify(s))), 400));
+    else saveT.current.set(s.id, { t: setTimeout(() => (saveT.current.delete(s.id), void app.vault.write(`${DIR}/${s.id}.json`, JSON.stringify(s))), 400), s });
   };
   // abrir un archivo desde un enlace: #/espacios/abrir/<ruta[#pN]>
   useEffect(() => {
@@ -147,7 +164,7 @@ export function Spaces(props: { route: string[] }) {
               {!ph && <Segmented label={tr('deck.modo')} value={sp.mode} onChange={(m) => save({ ...sp, mode: m })} options={[['tiles', tr('spaces.mosaico')], ['canvas', tr('spaces.lienzo')]]} />}
               <button type="button" class="btn small" disabled={!visible(sp).length} onClick={() => minimizeAll(sp, save)}>{tr('spaces.minimizar_todos')}</button>
               <button type="button" class="btn small" disabled={!sp.panels.some((x) => x.min)} onClick={() => restoreAll(sp, save)}>{tr('spaces.restaurar_todos')}</button>
-              <button type="button" class="btn small" onClick={async () => { if (!confirm(tr('spaces.confirm_eliminar', { name: sp.name }))) return; clearTimeout(saveT.current.get(sp.id)); saveT.current.delete(sp.id); await app.vault.remove(`${DIR}/${sp.id}.json`); app.changed(); go('espacios'); }}>{tr('calendar.eliminar')}</button>
+              <button type="button" class="btn small" onClick={async () => { if (!confirm(tr('spaces.confirm_eliminar', { name: sp.name }))) return; clearTimeout(saveT.current.get(sp.id)?.t); saveT.current.delete(sp.id); await app.vault.remove(`${DIR}/${sp.id}.json`); app.changed(); go('espacios'); }}>{tr('calendar.eliminar')}</button>
             </div>
             {sp.mode === 'tiles' || ph ? <Tiles sp={sp} save={save} ph={ph} /> : <CanvasView sp={sp} save={save} />}
             <Dock sp={sp} save={save} ph={ph} />

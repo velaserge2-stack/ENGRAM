@@ -26,7 +26,7 @@ export function shuffle<T>(a: T[], seed: string): T[] {
   return out;
 }
 
-export interface CardViewProps {
+interface CardViewProps {
   card: CardRef;
   revealed: boolean;
   onReveal: () => void;
@@ -106,7 +106,7 @@ function Typed(p: CardViewProps) {
 }
 
 /** Oclusión: rectángulos en % de la imagen. ord −1 = ocultar todo / revelar todo. */
-export function Occlusion(p: { image: string; rects: { x: number; y: number; w: number; h: number }[]; target: number; revealed: boolean; hideAll?: boolean }) {
+function Occlusion(p: { image: string; rects: { x: number; y: number; w: number; h: number }[]; target: number; revealed: boolean; hideAll?: boolean }) {
   const app = useApp();
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {

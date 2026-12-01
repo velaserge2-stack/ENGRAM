@@ -381,7 +381,7 @@ export function panelContrast(cells: RGB[], mode: 'dark' | 'light', alpha: numbe
   return { t1: p5(c1), t2: p5(c2) };
 }
 
-export interface GuardResult {
+interface GuardResult {
   panels: number;
   adjusted: number;
   minContrast: number;

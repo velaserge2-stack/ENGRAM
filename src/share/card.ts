@@ -14,7 +14,7 @@ import { ellipsize, fmtDuration, SIZE, safeZone, type Format, type Period, type 
 type Img = CanvasImageSource & { width: number; height: number };
 type RGB = [number, number, number];
 
-export interface CardInput {
+interface CardInput {
   format: Format;
   period: Period;
   mode: 'dark' | 'light';
@@ -39,7 +39,7 @@ export interface CardInput {
   font: string;
 }
 
-export interface CardResult {
+interface CardResult {
   canvas: HTMLCanvasElement;
   /** opacidad final del vidrio y contraste (percentil 5) del texto principal y secundario */
   alpha: number;
@@ -54,7 +54,7 @@ export interface CardResult {
 }
 
 /** Trazos de Lucide (ISC) en su caja de 24 px; se dibujan con Path2D para verse igual en todo dispositivo. */
-export const ICON = {
+const ICON = {
   pin: ['M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0', 'M15 10a3 3 0 1 1-6 0a3 3 0 1 1 6 0'],
   flame: ['M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4'],
 };

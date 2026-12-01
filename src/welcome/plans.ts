@@ -3,7 +3,7 @@
 export const PRICE_PERIOD = 'bienvenida.per'; // «/ mes» (supuesto: el periodo no está definido aún)
 export const CURRENCY = 'US$';
 
-export interface Plan {
+interface Plan {
   id: string;
   name: string;
   desc: string;
