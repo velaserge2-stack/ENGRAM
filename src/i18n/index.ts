@@ -18,7 +18,6 @@ const TABLES: Record<Exclude<Lang, 'xx'>, Record<string, string>> = { es, en, fr
 const LOCALE: Record<Lang, string> = { es: 'es-MX', en: 'en-US', fr: 'fr-FR', xx: 'es-MX' };
 
 let lang: Lang = 'es';
-const listeners = new Set<() => void>();
 
 /** Idioma del dispositivo si es uno de los tres; si no, español. */
 export function deviceLang(): Exclude<Lang, 'xx'> {
@@ -32,7 +31,6 @@ export function setLang(l: Lang) {
   lang = l;
   if (typeof document !== 'undefined') document.documentElement.lang = l === 'xx' ? 'es' : l;
   pluralCache = null;
-  for (const f of listeners) f();
 }
 
 export function getLang(): Lang {
