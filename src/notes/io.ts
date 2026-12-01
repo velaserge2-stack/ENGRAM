@@ -42,7 +42,7 @@ function compatiblePart(md: string, opts: { links: boolean; colors: 'keep' | 'ht
 
 /** Formatos que Word incrusta de forma fiable; los demás (HEIC, WebP, AVIF, SVG) se convierten solo al exportar. */
 const DOCX_IMG: Record<string, 'jpg' | 'png' | 'gif' | 'bmp'> = { jpg: 'jpg', jpeg: 'jpg', png: 'png', gif: 'gif', bmp: 'bmp' };
-export interface DocxOpts {
+interface DocxOpts {
   /** Convierte a JPEG/PNG lo que Word no incrusta (necesita el navegador: canvas). */
   convert?: (bytes: Uint8Array, name: string) => Promise<{ data: Uint8Array; type: 'jpg' | 'png' } | null>;
   /** Se llena con los nombres de las imágenes convertidas (para el informe de exportación). */

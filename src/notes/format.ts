@@ -289,7 +289,7 @@ export function moveListItem(sel: Sel, dir: 1 | -1): Sel | null {
 // ───────── tablas (GFM) ─────────
 
 type ColAlign = '' | 'l' | 'c' | 'r';
-export interface Table { a: number; b: number; rows: string[][]; align: ColAlign[]; row: number; col: number }
+interface Table { a: number; b: number; rows: string[][]; align: ColAlign[]; row: number; col: number }
 /** Separa por `|` que no lleve `\` delante. */
 const splitPipes = (s: string) => s.split('|').reduce<string[]>((a, p) => (a.length && a[a.length - 1]!.endsWith('\\') ? (a[a.length - 1] += '|' + p) : a.push(p), a), []);
 const cells = (l: string) => splitPipes(l.trim().replace(/^\|/, '').replace(/(^|[^\\])\|$/, '$1')).map((c) => c.trim());
@@ -321,14 +321,14 @@ export function tableAt(text: string, pos: number): Table | null {
   return { a: starts[i]!, b: starts[j]! + lines[j]!.length, rows, align, row, col: Math.min(col, w - 1) };
 }
 /** Texto de una tabla; `pad` = columnas alineadas («Ajustar columnas»). */
-export function fmt(t: { rows: string[][]; align: ColAlign[] }, pad: boolean): string {
+function fmt(t: { rows: string[][]; align: ColAlign[] }, pad: boolean): string {
   const w = t.align.map((_, c) => (pad ? Math.max(3, ...t.rows.map((r) => [...(r[c] ?? '')].length)) : 3));
   const cell = (s: string, c: number) => (pad ? s + ' '.repeat(Math.max(0, w[c]! - [...s].length)) : s);
   const sep = t.align.map((a, c) => { const n = w[c]!; return a === 'c' ? ':' + '-'.repeat(n - 2) + ':' : a === 'r' ? '-'.repeat(n - 1) + ':' : a === 'l' ? ':' + '-'.repeat(n - 1) : '-'.repeat(n); });
   const line = (r: string[]) => `| ${r.map((s, c) => cell(s, c)).join(' | ')} |`;
   return [line(t.rows[0]!), `| ${sep.join(' | ')} |`, ...t.rows.slice(1).map(line)].join('\n');
 }
-export type TableOp = 'addRow' | 'delRow' | 'addCol' | 'delCol' | 'fit' | ColAlign;
+type TableOp = 'addRow' | 'delRow' | 'addCol' | 'delCol' | 'fit' | ColAlign;
 export function tableOp(sel: Sel, op: TableOp): Sel | null {
   const t = tableAt(sel.text, sel.s);
   if (!t) return null;

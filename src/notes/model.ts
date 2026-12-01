@@ -80,7 +80,7 @@ export function reservedFolderName(name: string): boolean {
   return [DAILY, t('notes.sin_clasificar'), t('notes.sin_tema'), 'Sin clasificar', 'Sin tema'].some((r) => r.toLowerCase() === n);
 }
 
-export interface Tree {
+interface Tree {
   materia: string;
   temas: { tema: string; notes: NoteMeta[] }[];
 }
@@ -432,8 +432,4 @@ export function suggestPlace(name: string, tree: Tree[]): { materia: string; tem
     if (mScore && !best) best = { materia: m.materia, tema: m.temas[0]?.tema ?? '', score: mScore };
   }
   return best ? { materia: best.materia, tema: best.tema } : null;
-}
-
-export function dirOf(path: string) {
-  return dirname(path);
 }

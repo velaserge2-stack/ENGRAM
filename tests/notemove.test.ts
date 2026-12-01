@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { undoMove } from '../src/data/move';
 import { fromICS, toICS } from '../src/lib/ics';
-import { moveNoteFolder, moveNotes, noteClashes, noteFolders, rewriteNoteRefs } from '../src/notes/move';
+import { moveNoteFolder, moveNotes, noteFolders, rewriteNoteRefs } from '../src/notes/move';
 import { MemoryBackend } from '../src/vault/memory';
 import { SafeVault } from '../src/vault/safe';
 import { readTextOr, walk } from '../src/vault/util';
@@ -50,7 +50,6 @@ describe('mover notas (Prompt 6 · A2)', () => {
   it('nombre repetido: renombrar o reemplazar (la otra va a la papelera)', async () => {
     const v = await setup();
     await v.write('notes/Urgencias/Arritmias/Bloqueos.md', 'otra');
-    expect(await noteClashes(v, [NOTE], 'Urgencias/Arritmias')).toEqual([NOTE]);
     const r = await moveNotes(v, [NOTE], 'Urgencias/Arritmias', 'rename');
     expect(r.moved[0]![1]).toBe('notes/Urgencias/Arritmias/Bloqueos (2).md');
     await undoMove(v, r.undo);

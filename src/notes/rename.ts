@@ -4,8 +4,8 @@ import type { VaultAdapter } from '../vault/types';
 import { DAILY, reservedFolderName, safeSegment } from './model';
 import { moveNotes } from './move';
 
-export type TitleError = 'vacio' | 'caracteres' | 'largo' | 'reservado';
-export type RenameError = TitleError | 'existe' | 'no_permitido' | 'error';
+type TitleError = 'vacio' | 'caracteres' | 'largo' | 'reservado';
+type RenameError = TitleError | 'existe' | 'no_permitido' | 'error';
 
 export function validateTitle(title: string): { ok: true; title: string } | { ok: false; reason: TitleError } {
   const t = title.trim();

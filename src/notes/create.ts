@@ -27,7 +27,7 @@ export async function freePath(exists: (p: string) => Promise<boolean>, materia:
 }
 
 /** Texto completo del archivo nuevo, sin escribir. */
-export function noteFileText(n: NewNote, now = new Date()): string {
+function noteFileText(n: NewNote, now = new Date()): string {
   const title = n.titulo.trim(), kind = n.kind ?? 'nota';
   const base = kind === 'nota' ? newNoteText(n.materia, n.tema, title, n.template, n.tags ?? [], now) : newDiagramNote(kind, n.materia, n.tema, title, now);
   if (n.texto === undefined && !n.extra) return base;

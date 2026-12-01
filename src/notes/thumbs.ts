@@ -15,7 +15,7 @@ export const THUMBS_DIR = '.app/thumbs';
 const SMALL = 1_000_000;
 const HUGE = 25_000_000;
 
-export type Shown = { url: string; w: number; h: number; heavy?: boolean; missing?: undefined } | { missing: true; name: string; url: string };
+type Shown = { url: string; w: number; h: number; heavy?: boolean; missing?: undefined } | { missing: true; name: string; url: string };
 
 const key = (path: string) => `${THUMBS_DIR}/${path.replace(/^media\//, '').replace(/\//g, '__')}.jpg`;
 const TYPE: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml', heic: 'image/heic', heif: 'image/heif', avif: 'image/avif', bmp: 'image/bmp' };
@@ -50,11 +50,17 @@ function viaWorker(blob: Blob, dims: { w: number; h: number } | null): Promise<{
     try {
       worker = new Worker(new URL('./thumb.worker.ts', import.meta.url), { type: 'module' });
       worker.onmessage = (e: MessageEvent<{ id: number; ok: boolean; res?: { blob: Blob; w: number; h: number } }>) => { waiting.get(e.data.id)?.(e.data.ok ? e.data.res! : null); waiting.delete(e.data.id); };
+      worker.onerror = worker.onmessageerror = () => {
+        worker?.terminate();
+        worker = null;
+        for (const res of waiting.values()) res(null);
+        waiting.clear();
+      };
     } catch { worker = null; }
   }
   if (!worker) return Promise.resolve(null);
   const id = ++seq;
-  return new Promise((res) => { waiting.set(id, res); worker!.postMessage({ id, blob, dims }); });
+  return new Promise((res) => { waiting.set(id, res); try { worker!.postMessage({ id, blob, dims }); } catch { waiting.delete(id); res(null); } });
 }
 
 // de una en una (lectura y reducción): una foto de 12 MP decodificada ocupa ~48 MB; dos a la vez ya pesan en el iPad

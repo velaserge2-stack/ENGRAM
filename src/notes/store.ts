@@ -73,7 +73,8 @@ export const noteStore = {
     return () => {
       e.listeners.delete(l);
       if (e.listeners.size) return;
-      if (e.closed) { if (docs.get(path) === e) docs.delete(path); } else void e.saver.flush();
+      const drop = () => { if (!e.listeners.size && !e.saver.pending && !e.loading && docs.get(path) === e) { e.saver.dispose(); docs.delete(path); } };
+      if (e.closed) drop(); else void e.saver.flush().then(drop, () => {});
     };
   },
   /** Hay cambios sin escribir en esa ruta (programados o en vuelo). */
@@ -105,9 +106,12 @@ export const noteStore = {
   async forget(path: string) {
     const e = docs.get(path);
     if (!e) return;
-    await e.saver.flush();
-    e.saver.dispose();
-    if (e.listeners.size) e.closed = true; // un panel sigue abierto: se cierra cuando se desuscriba
-    else if (docs.get(path) === e) docs.delete(path);
+    try {
+      while (e.saver.pending) await e.saver.flush();
+    } finally {
+      e.saver.dispose();
+      if (e.listeners.size) e.closed = true; // un panel sigue abierto: se cierra cuando se desuscriba
+      else if (docs.get(path) === e) docs.delete(path);
+    }
   },
 };

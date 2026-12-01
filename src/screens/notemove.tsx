@@ -28,7 +28,7 @@ function noteDestinations(all: string[], items: NoteItems, empty: string[]): str
 }
 
 /** Ejecuta el movimiento y actualiza NoteStore, el índice de búsqueda y la ruta abierta. */
-export async function runNoteMove(app: ReturnType<typeof useApp>, items: NoteItems, dest: string, clash: NoteClash, current?: string | null): Promise<void> {
+async function runNoteMove(app: ReturnType<typeof useApp>, items: NoteItems, dest: string, clash: NoteClash, current?: string | null): Promise<void> {
   const involved = [...items.notes];
   for (const f of items.folders) involved.push(...(await walk(app.vault, `notes/${f}`)).filter((x) => x.path.endsWith('.md')).map((x) => x.path));
   for (const p of involved) { await noteStore.flush(p); await noteStore.forget(p); }
