@@ -65,7 +65,7 @@
     "@ai-sdk/openai-compatible": "3.0.94",
     "@oreo-design/avatar": "^0.1.0",
     "ai": "7.0.181",
-    "docx": "^9.15.3",
+    "docx": "^9.16.1",
     "dompurify": "^3.4.17",
     "fflate": "^0.8.3",
     "fzstd": "^0.1.1",
