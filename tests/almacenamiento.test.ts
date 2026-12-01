@@ -29,7 +29,7 @@ describe('recover con diario atascado', () => {
 
 let nWritable = 0;
 // doble de FileSystemFileHandle con `move` configurable
-type Mode = 'ok' | 'noop' | 'copy' | 'copy-short';
+type Mode = 'ok' | 'noop' | 'copy' | 'copy-short' | 'throw';
 class FFile {
   readonly kind = 'file';
   data: Uint8Array<ArrayBuffer> = new Uint8Array();
@@ -42,6 +42,7 @@ class FFile {
   }
   async move(dir: FDir, name: string) {
     const m = this.mode();
+    if (m === 'throw') throw new DOMException('bloqueado', 'NotAllowedError');
     if (m === 'noop') return;
     if (m === 'ok') { this.parent.children.delete(this.name); dir.children.set(name, this); Object.assign(this, { parent: dir, name }); return; }
     const c = new FFile(name, dir, this.mode); // copia sin quitar el origen
@@ -72,7 +73,7 @@ const mk = (mode: Mode) => {
   const root = new FDir('', () => mode);
   const writes: string[] = [];
   const f = new HandleFS(root as unknown as FileSystemDirectoryHandle, async (fh, d) => { (fh as unknown as FFile).data = d as Uint8Array<ArrayBuffer>; writes.push((fh as unknown as FFile).name); }, undefined, { cacheDirs: true });
-  return { f, writes };
+  return { f, root, writes };
 };
 
 describe('HandleFS.move con move() nativo', () => {
@@ -97,6 +98,42 @@ describe('HandleFS.move con move() nativo', () => {
     await f.write('a/x.bin', enc('datos'));
     await expect(f.move('a/x.bin', 'b/x.bin')).rejects.toThrow(/distintos/);
     expect(await f.stat('a/x.bin')).not.toBeNull();
+  });
+  it('destino preexistente y fh.move lanza: no borra el destino antes y conserva todo si la copia falla', async () => {
+    const { f } = mk('throw');
+    await f.write('a/x.bin', enc('nuevo'));
+    await f.write('b/x.bin', enc('viejo'));
+    await f.move('a/x.bin', 'b/x.bin');
+    expect(decodeText(await f.read('b/x.bin'))).toBe('nuevo');
+    expect(await f.stat('a/x.bin')).toBeNull();
+
+    const { f: f2, root } = mk('throw');
+    await f2.write('a/x.bin', enc('nuevo'));
+    await f2.write('b/x.bin', enc('viejo'));
+    const dest = await (await root.getDirectoryHandle('b')).getFileHandle('x.bin');
+    dest.createWritable = async () => { throw new Error('sin cuota'); };
+    await expect(f2.move('a/x.bin', 'b/x.bin')).rejects.toThrow('sin cuota');
+    expect(decodeText(await f2.read('b/x.bin'))).toBe('viejo');
+    expect(decodeText(await f2.read('a/x.bin'))).toBe('nuevo');
+  });
+  it('destino preexistente y fh.move es noop (mismo y distinto tamaño): copia sin perder destino ni borrar origen creyendo que movió', async () => {
+    for (const prev of ['viejo', 'viejo largo']) {
+      const { f } = mk('noop');
+      await f.write('a/x.bin', enc('nuevo'));
+      await f.write('b/x.bin', enc(prev));
+      await f.move('a/x.bin', 'b/x.bin');
+      expect(decodeText(await f.read('b/x.bin'))).toBe('nuevo');
+      expect(await f.stat('a/x.bin')).toBeNull();
+    }
+
+    const { f: f2, root } = mk('noop');
+    await f2.write('a/x.bin', enc('nuevo'));
+    await f2.write('b/x.bin', enc('viejo'));
+    const dest = await (await root.getDirectoryHandle('b')).getFileHandle('x.bin');
+    dest.createWritable = async () => { throw new Error('sin cuota'); };
+    await expect(f2.move('a/x.bin', 'b/x.bin')).rejects.toThrow('sin cuota');
+    expect(decodeText(await f2.read('b/x.bin'))).toBe('viejo');
+    expect(decodeText(await f2.read('a/x.bin'))).toBe('nuevo');
   });
 });
 

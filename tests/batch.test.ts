@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { moveNotes } from '../src/notes/move';
 import { checkIntegrity } from '../src/vault/integrity';
+import { Batch } from '../src/vault/batch';
 import { MemoryBackend } from '../src/vault/memory';
 import { batch, JOURNAL_PATH, SafeVault, TMP_DIR } from '../src/vault/safe';
 import type { BlobWriteOptions } from '../src/vault/types';
@@ -517,3 +518,109 @@ describe('SafeVault.batch v4: escritura a medias de un archivo nuevo (OPFS)', ()
     expect(await m.exists(JOURNAL_PATH)).toBe(false);
   });
 });
+
+describe('regresión P2: replayBatch via, move de carpetas y colisión NFD/NFC', () => {
+  it('corte tras from->via en replayBatch completa via->to sin perder el archivo', async () => {
+    // Caso 1: `bad.size > 0` con movimiento ya a mitad en .app/tmp (el `&&` antiguo dejaba `touched=false` y lo borraba)
+    const raw = new MemoryBackend();
+    await raw.write(`${TMP_DIR}/mv-1`, 'caso intacto');
+    await raw.write(JOURNAL_PATH, JSON.stringify({
+      v: 2, ts: 1,
+      writes: [{ path: 'notes/otra.md', tmp: `${TMP_DIR}/w-missing`, size: 4, hash: checksum(new TextEncoder().encode('otra')) }],
+      moves: [{ from: 'notes/caso.md', to: 'notes/Caso.md', via: `${TMP_DIR}/mv-1` }],
+      removes: [], dirs: [],
+    }));
+    const rep = await new SafeVault(raw).recover();
+    expect(rep.recovered).toContain('notes/Caso.md');
+    expect(await readText(raw, 'notes/Caso.md')).toBe('caso intacto');
+    expect(await raw.exists(JOURNAL_PATH)).toBe(false);
+    expect(await raw.exists(TMP_DIR)).toBe(false);
+
+    // Caso 2: corte real tras `from -> via` durante SafeVault.move solo de mayúsculas
+    const probe = new Mortal();
+    await probe.write('notes/caso.md', 'caso');
+    probe.ops = [];
+    await new SafeVault(probe).move('notes/caso.md', 'notes/Caso.md');
+    const viaIdx = probe.ops.findIndex((o) => o.startsWith('move notes/caso.md → .app/tmp/'));
+    expect(viaIdx).toBeGreaterThan(-1);
+
+    const m = new Mortal();
+    await m.write('notes/caso.md', 'caso');
+    m.ops = [];
+    m.limit = viaIdx + 1; // muere justo después de mover `from -> via`, antes de `via -> to`
+    await new SafeVault(m).move('notes/caso.md', 'notes/Caso.md').catch(() => {});
+    m.limit = Infinity;
+    await new SafeVault(m).recover();
+    expect(await snapshot(m)).toEqual({ 'notes/Caso.md': 'caso' });
+    expect(await m.exists(JOURNAL_PATH)).toBe(false);
+    expect(await m.exists(TMP_DIR)).toBe(false);
+  });
+
+  it('SafeVault.move de carpeta con subcarpetas pasa por diario y recupera tras caída', async () => {
+    const seedTree = async (m: MemoryBackend) => {
+      await m.write('notes/carp/a.md', 'A');
+      await m.write('notes/carp/sub/b.md', 'B');
+      await m.write('notes/carp/sub/prof/c.md', 'C');
+    };
+    const probe = new Mortal();
+    await seedTree(probe);
+    const before = await snapshot(probe);
+    probe.ops = [];
+    await new SafeVault(probe).move('notes/carp', 'notes/dest');
+    const after = await snapshot(probe);
+    expect(probe.ops.filter((o) => o === `write ${JOURNAL_PATH}`)).toHaveLength(1);
+    expect(after).toEqual({ 'notes/dest/a.md': 'A', 'notes/dest/sub/b.md': 'B', 'notes/dest/sub/prof/c.md': 'C' });
+    await expect(new SafeVault(probe).move('notes/no-existe', 'notes/otro')).rejects.toMatchObject({ code: 'not-found' });
+
+    const seen = new Set<string>();
+    for (let k = 0; k <= probe.ops.length; k++) {
+      const m = new Mortal();
+      await seedTree(m);
+      m.ops = [];
+      m.limit = k;
+      await new SafeVault(m).move('notes/carp', 'notes/dest').catch(() => {});
+      m.limit = Infinity;
+      await new SafeVault(m).recover();
+      const s = await snapshot(m);
+      const which = JSON.stringify(s) === JSON.stringify(after) ? 'after' : JSON.stringify(s) === JSON.stringify(before) ? 'before' : null;
+      expect(which, `corte ${k} (${probe.ops[k] ?? 'fin'})`).not.toBeNull();
+      seen.add(which!);
+      expect(await m.exists(JOURNAL_PATH)).toBe(false);
+      expect(await m.exists(TMP_DIR)).toBe(false);
+    }
+    expect([...seen].sort()).toEqual(['after', 'before']);
+  });
+
+  it('colisión NFD/NFC detectada con fold (commitBatch usa via y planFresh no marca como fresh)', async () => {
+    class FoldFS extends Mortal {
+      private k = (p: string) => p.normalize('NFC').toLowerCase();
+      override read(p: string) { return super.read(this.k(p)); }
+      override write(p: string, d: Uint8Array | string) { return super.write(this.k(p), d); }
+      override remove(p: string) { return super.remove(this.k(p)); }
+      override move(a: string, b: string) { return super.move(this.k(a), this.k(b)); }
+      override exists(p: string) { return super.exists(this.k(p)); }
+      override stat(p: string) { return super.stat(this.k(p)); }
+      override journals: { v: number; moves?: { from: string; to: string; via?: string }[]; fresh?: { path: string }[] }[] = [];
+    }
+    const nfd = 'notes/cafe\u0301.md';
+    const nfc = 'notes/caf\u00e9.md';
+    const m = new FoldFS();
+    await m.write(nfd, 'café');
+    const tx = new Batch(m);
+    tx.st.set(nfc, { k: 'moved', src: nfd, size: 5, mtime: 0 });
+    tx.st.set(nfd, { k: 'gone' });
+    await (new SafeVault(m) as unknown as { commitBatch(b: Batch): Promise<void> }).commitBatch(tx);
+    expect(m.journals[0]!.moves?.[0]?.via).toMatch(/^\.app\/tmp\//);
+    expect(await readText(m, nfc)).toBe('café');
+
+    // Disco (como APFS) listando NFD mientras el lote escribe NFC en otro caso: planFresh tampoco lo trata como nuevo
+    const m2 = new Mortal();
+    await m2.write('notes/otro.md', 'x');
+    const list = m2.list.bind(m2);
+    m2.list = async (d) => (d === 'notes' ? [{ path: nfd, name: 'cafe\u0301.md', kind: 'file', size: 5, mtime: 0 }] : list(d));
+    await new SafeVault(m2).batch(async (b) => b.write('notes/CAF\u00c9.md', 'nuevo'));
+    expect(m2.journals[0]!.v).toBe(2);
+    expect(m2.journals[0]!.fresh).toBeUndefined();
+  });
+});
+
