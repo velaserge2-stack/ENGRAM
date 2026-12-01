@@ -1,8 +1,9 @@
 // Prompt 21 · 3b (cuello #5): el respaldo por partes contiene lo mismo que collectVault + buildZip.
 import { describe, expect, it } from 'vitest';
-import { buildZip, collectVault, parseZip, zipVault } from '../src/io/zip';
+import { buildZip, isExportable, parseZip, zipVault } from '../src/io/zip';
 import { MemoryBackend } from '../src/vault/memory';
 import { SafeVault } from '../src/vault/safe';
+import { walk } from '../src/vault/util';
 
 describe('zipVault (respaldo por partes)', () => {
   it('mismos archivos y bytes que el respaldo de antes; sin cachés ni temporales; conteos iguales', async () => {
@@ -16,7 +17,8 @@ describe('zipVault (respaldo por partes)', () => {
     await v.write('.app/reviews.jsonl', '{"id":"x"}\n');
     await v.write('.app/thumbs/x.webp', 'cache');
     await v.write('.app/cache/img/y', 'cache');
-    const before = await parseZip(await buildZip(await collectVault(v), 'v', new Date(0)));
+    const collected = await Promise.all((await walk(v, '', (p) => !isExportable(p))).map(async (s) => ({ path: s.path, data: await v.read(s.path) })));
+    const before = await parseZip(await buildZip(collected, 'v', new Date(0)));
     const { blob, counts } = await zipVault(v, 'v', new Date(0));
     const after = await parseZip(new Uint8Array(await blob.arrayBuffer()));
     const map = (z: typeof before) => Object.fromEntries(z.files.map((f) => [f.path, [...f.data].join(',')]));

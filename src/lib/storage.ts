@@ -1,5 +1,5 @@
 import { locale } from '../i18n';
-export interface StorageInfo {
+interface StorageInfo {
   persisted: boolean | null;
   usage: number | null;
   quota: number | null;

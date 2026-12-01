@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { collectVault } from '../src/io/zip';
+import { parseZip, zipVault } from '../src/io/zip';
 import { createFolder, removeEmptyFolder } from '../src/notes/create';
 import { buildTree, listFolders, listNotes } from '../src/notes/model';
 import { moveNoteFolder } from '../src/notes/move';
@@ -75,8 +75,9 @@ describe('carpetas vacías (.carpeta)', () => {
     const v = vault();
     await createFolder(v, 'Cardio');
     await v.write('notes/Cardio/N.md', '# n');
-    const files = await collectVault(v);
-    expect(files.some((f) => f.path === 'notes/Cardio/.carpeta')).toBe(true);
+    const { blob } = await zipVault(v, '0.1.0');
+    const parsed = await parseZip(new Uint8Array(await blob.arrayBuffer()));
+    expect(parsed.files.some((f) => f.path === 'notes/Cardio/.carpeta')).toBe(true);
     expect((await listNotes(v)).length).toBe(1);
   });
 });

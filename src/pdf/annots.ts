@@ -8,10 +8,10 @@ import { cleanInk, emptyInk, type InkDoc, type Pt } from '../ink/model';
 import { checksum } from '../vault/util';
 
 export type MarkKind = 'highlight' | 'underline' | 'strike';
-export type Rect = [number, number, number, number]; // x, y, w, h en fracción de la página
+type Rect = [number, number, number, number]; // x, y, w, h en fracción de la página
 /** `lc` (opcional): color elegido para subrayar/tachar; sin él, el de siempre (azul/rojo). */
 export interface Mark { id: string; kind: MarkKind; color: string; rects: Rect[]; text: string; ts: number; lc?: string }
-export interface Sticky { id: string; x: number; y: number; text: string; ts: number }
+interface Sticky { id: string; x: number; y: number; text: string; ts: number }
 export interface PageAnn { rot: number; ink: InkDoc; marks: Mark[]; notes: Sticky[] }
 export interface Annots { v: 1; pdf: { size: number; hash: string } | null; pages: Record<string, PageAnn> }
 

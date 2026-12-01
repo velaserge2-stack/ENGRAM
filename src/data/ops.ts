@@ -2,7 +2,7 @@ import { t } from '../i18n';
 /** Operaciones sobre mazos (escritura segura vía SafeVault). */
 import { newId, noteIdOf, parseDeck } from '../cards/parse';
 import { noteStore } from '../notes/store';
-import { parseFrontmatter, setKeys, stringifyFrontmatter } from '../lib/frontmatter';
+import { setKeys, stringifyFrontmatter } from '../lib/frontmatter';
 import type { VaultAdapter } from '../vault/types';
 import { readTextOr } from '../vault/util';
 import { appendLog, type Collection } from './collection';

@@ -1,7 +1,7 @@
 /** Safari < 16.4 no tiene lookbehind (`(?<!…)`): su regex literal falla al cargar el módulo. Estas funciones lo emulan sin él. */
 
 /** Coincidencias de `re` (sin lookbehind) que `ok` acepta, dado el carácter previo ('' al inicio); una rechazada reanuda en el siguiente punto, como el motor. */
-export function matchesWhere(s: string, re: RegExp, ok: (m: RegExpExecArray, prev: string) => boolean): RegExpExecArray[] {
+function matchesWhere(s: string, re: RegExp, ok: (m: RegExpExecArray, prev: string) => boolean): RegExpExecArray[] {
   const r = new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g');
   const out: RegExpExecArray[] = [];
   for (let m; (m = r.exec(s)); ) {

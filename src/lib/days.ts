@@ -76,7 +76,7 @@ export function weekdayMon(key: string): number {
   return (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7;
 }
 
-export interface Streaks {
+interface Streaks {
   current: number;
   longest: number;
   todayCounts: boolean;
@@ -114,12 +114,6 @@ export function heatLevels(counts: Map<string, number>): (n: number) => number {
   return (n) => (n <= 0 ? 0 : n <= a ? 1 : n <= b ? 2 : n <= c ? 3 : 4);
 }
 
-/** Columnas (semanas, lunes primero) que terminan en la semana de `today`. */
-export function heatGrid(today: string, weeks = 53): string[][] {
-  const lastMonday = addDays(today, -weekdayMon(today));
-  const start = addDays(lastMonday, -(weeks - 1) * 7);
-  return Array.from({ length: weeks }, (_, w) => Array.from({ length: 7 }, (_, d) => addDays(start, w * 7 + d)));
-}
 
 /**
  * Semanas del mapa de adherencia proporcional (D12): desde la semana de la primera actividad

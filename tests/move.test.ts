@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { appendLog, loadCollection, verifyDeterminism } from '../src/data/collection';
-import { canMoveTo, moveCards, moveDeck, moveDecks, undoMove } from '../src/data/move';
+import { canMoveTo, moveCards, moveDeck, undoMove } from '../src/data/move';
 import { fromICS, toICS } from '../src/lib/ics';
 import { applyReview, DEFAULT_PARAMS, scheduler } from '../src/srs/engine';
 import { stateOf } from '../src/srs/queue';
@@ -78,12 +78,6 @@ describe('mover mazos (Prompt 6 · A1)', () => {
     void col;
   });
 
-  it('varios a la vez: el submazo seleccionado viaja con su padre', async () => {
-    const { v, col, t } = await setup();
-    await moveDecks(v, col, col.decks.filter((d) => d.full.startsWith('Cardiología/ECG')), 'Urgencias');
-    const c = await loadCollection(v, DEFAULT_PARAMS, t);
-    expect(c.decks.map((d) => d.full).sort()).toEqual(['Cardiología', 'Urgencias', 'Urgencias/ECG', 'Urgencias/ECG/Arritmias']);
-  });
 });
 
 describe('mover tarjetas', () => {

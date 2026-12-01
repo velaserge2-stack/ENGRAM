@@ -38,7 +38,7 @@ export function zoomAt(v: View, f: number, cx: number, cy: number): View {
  * contenido; de ellos, a lo sumo `max` despiertos, con prioridad para el que tiene el foco y
  * luego los más recientes (el orden de `panels`).
  */
-export interface WorldRect { id: string; x: number; y: number; w: number; h: number }
+interface WorldRect { id: string; x: number; y: number; w: number; h: number }
 export function onScreen(r: WorldRect, v: View, W: number, H: number, margin = 200): boolean {
   const x = r.x * v.k + v.x, y = r.y * v.k + v.y;
   return x < W + margin && x + r.w * v.k > -margin && y < H + margin && y + r.h * v.k > -margin;

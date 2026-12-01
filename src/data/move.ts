@@ -216,15 +216,6 @@ const spaceFix = (names: [string, string][], paths: [string, string][]) => (type
   return arg;
 };
 
-/** Mueve varios mazos; los que son descendientes de otro de la lista viajan con su padre. */
-export function moveDecks(vault: VaultAdapter, col: Collection, decks: Deck[], folder: string, clash: Clash = 'rename'): Promise<Undo> {
-  const top = decks.filter((d) => !decks.some((p) => p !== d && (d.folder === p.full || d.folder.startsWith(p.full + '/'))));
-  const log: Undo = [];
-  return batch(vault, async (tx) => {
-    for (const d of top) await moveDeck(tx, col, d, folder, clash, log);
-    return log;
-  });
-}
 
 export type IdClash = 'skip' | 'duplicate';
 

@@ -15,7 +15,7 @@ export const MODELS: Record<ModelKey, { id: number; name: string; fields: string
   cloze: { id: 1700000000003, name: 'Cloze', fields: ['Text', 'Back Extra'] },
 };
 
-export interface AnkiCard {
+interface AnkiCard {
   id: number;
   /** Ordinal de plantilla: 0/1 en Basic y reversa; `n - 1` en cloze. */
   ord: number;
@@ -48,7 +48,7 @@ export interface MapResult {
   /** Notas sin `^id` o con errores de formato (no se exportan). */
   skipped: number;
 }
-export interface MapOpts {
+interface MapOpts {
   /** Ids ya usados en toda la exportación (se comparte entre mazos para evitar colisiones). */
   used?: Set<number>;
 }
@@ -160,7 +160,7 @@ function html(text: string, ctx: Ctx, inline = true): string {
   const src = text
     .replace(PH, '')
     .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '') // \x1f separa campos en Anki
-    .replace(/!\[\[([^\]\n]+)\]\]/g, (all, inner: string) => {
+    .replace(/!\[\[([^\]\n]+)\]\]/g, (_, inner: string) => {
       const [ref, ...opts] = inner.split('|');
       const name = ref!.trim();
       if (IMG.test(name)) {

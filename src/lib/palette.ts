@@ -13,7 +13,7 @@ const PALETTE = {
   amarillo: ['#FFCC00', '#FFD60A'],
 } as const satisfies Record<string, readonly [string, string]>;
 
-export type ColorName = keyof typeof PALETTE;
+type ColorName = keyof typeof PALETTE;
 export const COLOR_NAMES = Object.keys(PALETTE) as ColorName[];
 
 export const COLOR_LABEL: Record<ColorName, string> = {

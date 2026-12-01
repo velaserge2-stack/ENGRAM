@@ -20,9 +20,9 @@ import { readZipIndex, type ZipRef } from './zipindex';
 const VAULT_ROOTS = ['decks/', 'notes/', 'media/', 'templates/', 'exams-bank/', 'exams/', 'docs/', 'calendar/', '.app/'];
 const IMAGE_OR_AUDIO = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'heic', 'svg', 'mp3', 'm4a', 'wav', 'ogg']);
 
-export type Kind = 'deck' | 'note' | 'media' | 'doc' | 'app' | 'other';
+type Kind = 'deck' | 'note' | 'media' | 'doc' | 'app' | 'other';
 
-export function kindOf(path: string): Kind {
+function kindOf(path: string): Kind {
   if (path.startsWith('decks/')) return 'deck';
   if (path.startsWith('notes/') || path.startsWith('templates/')) return 'note';
   if (path.startsWith('media/')) return 'media';
@@ -70,7 +70,7 @@ export function fromFileList(list: FileList | File[]): IncomingFile[] {
   }));
 }
 
-export interface Gathered {
+interface Gathered {
   files: VaultFile[];
   warnings: string[];
   fromVaultZip: boolean;
@@ -82,7 +82,7 @@ export interface Gathered {
   anki: { decks: number; cards: number; media: number; reviews: number } | null;
 }
 
-export interface GatherOptions {
+interface GatherOptions {
   /** Paquete de Anki leído por trozos desde el File (sin cargarlo entero): medios como entradas perezosas. */
   apkgFile?: (file: Blob, name: string) => Promise<ApkgResult>;
   apkg?: (bytes: Uint8Array, name: string) => Promise<ApkgResult>;

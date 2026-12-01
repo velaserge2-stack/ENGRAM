@@ -4,7 +4,7 @@
  * que esta función debe llamarse DIRECTAMENTE desde el manejador del toque,
  * con el File ya construido (por eso la UI prepara primero y entrega después).
  */
-export type DeliverResult = 'shared' | 'downloaded' | 'cancelled';
+type DeliverResult = 'shared' | 'downloaded' | 'cancelled';
 
 function canShareFile(file: File): boolean {
   try {
@@ -14,7 +14,7 @@ function canShareFile(file: File): boolean {
   }
 }
 
-export function download(file: File): void {
+function download(file: File): void {
   const url = URL.createObjectURL(file);
   const a = document.createElement('a');
   a.href = url;

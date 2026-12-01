@@ -13,8 +13,8 @@ export interface AnkiSched { type: number; queue: number; due: number; ivl: numb
 /** Fila de `revlog` (`id` en ms, `cid` = id de tarjeta de Anki). */
 export interface AnkiRevlog { id: number; cid: number; ease: number; ivl: number; lastIvl: number; factor: number; time: number; type: number }
 export interface BuildStats { decks: number; notes: number; cards: number; media: number; revlog: number; converted: Partial<Record<NoteType, number>>; skipped: number; missingMedia: number }
-export interface BuildProgress { phase: 'notes' | 'media' | 'zip'; done: number; total: number }
-export interface BuildOpts {
+interface BuildProgress { phase: 'notes' | 'media' | 'zip'; done: number; total: number }
+interface BuildOpts {
   SQL: SqlJs;
   decks: MapResult[];
   /** Bytes de `media/<original>`; `undefined` si falta (se omite y se cuenta). */

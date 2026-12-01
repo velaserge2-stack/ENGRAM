@@ -8,7 +8,7 @@ import { t } from '../i18n';
 type FMValue = string | number | boolean | null | FMValue[];
 export type Frontmatter = Record<string, FMValue>;
 
-export interface ParsedDoc {
+interface ParsedDoc {
   data: Frontmatter;
   body: string;
   hasFrontmatter: boolean;

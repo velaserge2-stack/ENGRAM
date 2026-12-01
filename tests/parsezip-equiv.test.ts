@@ -139,7 +139,7 @@ describe('parseZip por entradas == implementación anterior', () => {
   });
   it('entradas en flujo (descriptor de datos, como el respaldo de la app) y varias de más de 512 KB', async () => {
     const parts: Uint8Array[] = [];
-    const z = new Zip((e, c) => parts.push(c));
+    const z = new Zip((_e, c) => parts.push(c));
     for (const [name, data] of [['notes/a.md', strToU8('hola '.repeat(100))], ['media/big1.bin', noise(700_000)], ['media/big2.bin', noise(900_000)], ['notes/vacio.md', new Uint8Array(0)]] as const) {
       const f = new ZipDeflate(name, { level: 6 });
       z.add(f);

@@ -11,8 +11,8 @@ import { type Exam, examCids, newPerDayMap, pace } from './exams';
 
 const DAY = 86_400_000;
 /** Ventana de «débil»: ≥ WEAK_AGAIN respuestas «Otra vez» entre sus últimos WEAK_N repasos (y de los últimos 60 días). */
-export const WEAK_N = 5;
-export const WEAK_AGAIN = 2;
+const WEAK_N = 5;
+const WEAK_AGAIN = 2;
 const RECENT_MS = 60 * DAY;
 const SESSION_MS = 10 * 60_000;
 /** Estabilidad (días) a partir de la cual una tarjeta cuenta como madura al 100 %. */
@@ -45,8 +45,8 @@ function reviewLog(col: Collection): LogEntry[] {
 const prefixes = (full: string) => full.split('/').map((_, i, a) => a.slice(0, i + 1).join('/'));
 
 /* 1 · Debilidades */
-export interface WeakCard { cid: string; deck: string; againRecent: number; lapses: number }
-export interface WeakGroup { key: string; cards: number; weak: number; againRecent: number; lapses: number; score: number }
+interface WeakCard { cid: string; deck: string; againRecent: number; lapses: number }
+interface WeakGroup { key: string; cards: number; weak: number; againRecent: number; lapses: number; score: number }
 
 export function weaknesses(col: Collection, now: number): { cards: WeakCard[]; topics: WeakGroup[]; tags: WeakGroup[] } {
   const cards: WeakCard[] = [];
@@ -137,7 +137,7 @@ export function masteryTree(col: Collection, now: number, params: SrsParams): Ma
 }
 
 /* 3 · Predicción de retención */
-export interface ForecastRow { key: string; n: number; r: Record<number, number | null> }
+interface ForecastRow { key: string; n: number; r: Record<number, number | null> }
 
 /** Retención media estimada a `horizons` días si no se repasa más (`get_retrievability` en fecha futura). */
 export function forecastRetention(col: Collection, now: number, horizons: number[], params: SrsParams): { overall: ForecastRow; decks: ForecastRow[]; tags: ForecastRow[] } {
@@ -161,7 +161,7 @@ export function forecastRetention(col: Collection, now: number, horizons: number
 }
 
 /* 4 · Olvidos (recaídas) */
-export interface Relapse { cid: string; count: number; last: number }
+interface Relapse { cid: string; count: number; last: number }
 
 /** Tarjetas ya aprendidas (estado Repaso) que se vuelven a fallar ≥ 2 veces. */
 export function relapses(col: Collection): Relapse[] {
@@ -177,7 +177,7 @@ export function relapses(col: Collection): Relapse[] {
 }
 
 /* 5 · Confusiones */
-export interface Confusion {
+interface Confusion {
   kind: 'cards' | 'distractor';
   /** tarjetas: cid A · distractor: id de la pregunta */
   a: string;

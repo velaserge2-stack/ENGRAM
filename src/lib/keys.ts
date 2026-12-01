@@ -7,7 +7,7 @@
  * Secuencias con espacio: `g h` (G y luego H). Mando: índices del «Standard Gamepad».
  */
 export type Scope = 'global' | 'study' | 'sim' | 'ink' | 'editor' | 'chat';
-export interface ActionDef { id: string; scope: Scope; keys: string[]; pad?: number[] }
+interface ActionDef { id: string; scope: Scope; keys: string[]; pad?: number[] }
 
 export const ACTIONS: ActionDef[] = [
   // globales

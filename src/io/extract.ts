@@ -15,7 +15,7 @@ export async function pdfjs() {
   return lib;
 }
 
-export interface PdfText {
+interface PdfText {
   pages: { lines: { text: string; size: number }[] }[];
 }
 

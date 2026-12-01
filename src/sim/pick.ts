@@ -11,7 +11,7 @@ const rng = (seed: string) => {
   return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 2 ** 32;
 };
 /** Mezcla determinista (Fisher–Yates con semilla). */
-export function shuffle<T>(a: T[], seed: string): T[] {
+function shuffle<T>(a: T[], seed: string): T[] {
   const r = rng(seed), out = [...a];
   for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [out[i], out[j]] = [out[j]!, out[i]!]; }
   return out;
@@ -86,7 +86,7 @@ export function pickExam(kind: ExamKind, pool: Pick[], n: number, attempts: Atte
 }
 
 /** Días de espera tras 1, 2, 3+ fallos seguidos antes de que vuelva a la cola. */
-export const SPACING_DAYS = [1, 3, 7];
+const SPACING_DAYS = [1, 3, 7];
 const DAY = 86_400_000;
 /** Cola de falladas: preguntas de `pool` cuyo último resultado fue fallo y ya pasó su espacio desde ese intento. Más fallos seguidos = más espera; acertar la saca. */
 export function dueFailed(pool: Pick[], attempts: AttemptLike[], now: number): Pick[] {

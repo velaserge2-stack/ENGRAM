@@ -91,7 +91,7 @@ export function compile(q: string, leech = 8, tz = Intl.DateTimeFormat().resolve
   return (r, now) => preds.every((p) => p(r, now));
 }
 
-export function rows(col: Collection): Row[] {
+function rows(col: Collection): Row[] {
   const out: Row[] = [];
   for (const [cid, { ref, deck }] of col.byCid) {
     const st = col.states.get(cid) ?? newState();

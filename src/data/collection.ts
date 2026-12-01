@@ -52,7 +52,7 @@ export interface Collection {
   logFnv?: number;
 }
 
-export function paramsKey(p: SrsParams): string {
+function paramsKey(p: SrsParams): string {
   return JSON.stringify([p.retention, p.learningSteps, p.relearningSteps, p.maxInterval, p.w, p.fuzz]);
 }
 

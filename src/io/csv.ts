@@ -33,7 +33,7 @@ export function parseCSV(text: string, info?: { unterminated?: number }): string
   return rows;
 }
 
-export interface CsvMapping {
+interface CsvMapping {
   front: number;
   back: number;
   type: number;

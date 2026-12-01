@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createAutosave } from '../src/lib/autosave';
-import { addDays, dayKey, heatGrid, heatLevels, heatWeeks, streaks, weekdayMon } from '../src/lib/days';
+import { addDays, dayKey, heatLevels, heatWeeks, streaks, weekdayMon } from '../src/lib/days';
 import { backupDue, defaultSettings, mergeSettings } from '../src/lib/settings';
 
 const TZ = 'America/Monterrey'; // UTC−6, sin horario de verano
@@ -25,11 +25,7 @@ describe('días con corte a las 4:00', () => {
     expect(streaks(c, '2026-11-10', 2)).toEqual({ current: 0, longest: 2, todayCounts: false, daysStudied: 4 });
     expect(streaks(new Map(), '2026-11-10')).toEqual({ current: 0, longest: 0, todayCounts: false, daysStudied: 0 });
   });
-  it('mapa de calor: 53 semanas que empiezan en lunes y niveles', () => {
-    const g = heatGrid('2026-11-11');
-    expect(g.length).toBe(53);
-    expect(g[52]![0]).toBe('2026-11-09');
-    expect(g.every((w) => weekdayMon(w[0]!) === 0)).toBe(true);
+  it('mapa de calor: niveles', () => {
     const lv = heatLevels(new Map([['a', 1], ['b', 2], ['c', 3], ['d', 4], ['e', 100]]));
     expect([0, 1, 3, 4, 100].map(lv)).toEqual([0, 1, 2, 3, 4]);
   });
@@ -153,5 +149,24 @@ describe('firma sobre rayas (peor caso)', () => {
     const { signContrast } = await import('../src/ui/background');
     const cells = [[0, 0, 0], [255, 255, 255]] as [number, number, number][];
     expect(Math.max(signContrast(cells, 'light'), signContrast(cells, 'dark'))).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('parseDeck y readMeta (P7)', () => {
+  it('detecta ^id aunque siga un comentario HTML', async () => {
+    const { parseDeck } = await import('../src/cards/parse');
+    const d = parseDeck('Q:: p\nA:: r ^c01a <!-- nota -->\n\nIO: ![[a.png]] ^c02b <!-- io: 1,2,3,4 -->\n');
+    expect(d.notes.map((n) => n.id)).toEqual(['c01a', 'c02b']);
+    expect(d.notes[0]!.back).toBe('r');
+    expect(d.notes[1]!.rects).toEqual([{ x: 1, y: 2, w: 3, h: 4 }]);
+  });
+  it('readMeta respalda pdfs.json corrupto en .app/pdfs.json.bak', async () => {
+    const { readMeta, PDF_META } = await import('../src/pdf/library');
+    const { MemoryBackend } = await import('../src/vault/memory');
+    const { readText } = await import('../src/vault/util');
+    const v = new MemoryBackend();
+    await v.write(PDF_META, '{roto');
+    expect(await readMeta(v)).toEqual({});
+    expect(await readText(v, `${PDF_META}.bak`)).toBe('{roto');
   });
 });
