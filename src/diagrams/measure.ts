@@ -1,10 +1,9 @@
 // Medición de nodos (CONTRATO §P22.3): ajuste de línea y tamaño de caja. Puro salvo el medidor por defecto (canvas).
 import type { DiagramDoc, DiagramNode, Shape } from './types';
 
-export type Measurer = (text: string, font: string) => number;
-export interface MeasureIn { text: string; shape: Shape; fontSize: number; maxW: number; manualW?: number; manualH?: number }
+type Measurer = (text: string, font: string) => number;
+interface MeasureIn { text: string; shape: Shape; fontSize: number; maxW: number; manualW?: number; manualH?: number }
 export interface Measured { w: number; h: number; lines: string[] }
-export type { SizeMap } from './layout';
 
 export const MAX_TEXT = 5000;
 export const DEFAULT_MAXW = 220;

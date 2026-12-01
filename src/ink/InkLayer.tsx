@@ -13,7 +13,7 @@ const COLOR_NAMES = ['negro', 'azul', 'rojo', 'verde', 'morado', 'naranja', 'ama
  * entre dos lienzos: «marker» (el marcador libre, que en el visor de PDF se mezcla con la página
  * por CSS `multiply`) y «rest» (bolígrafo y resaltador inteligente); «all» es todo en uno.
  */
-export function paintInk(ctx: CanvasRenderingContext2D, doc: InkDoc, w: number, skip?: Set<string>, part: 'all' | 'marker' | 'rest' = 'all') {
+export function paintInk(ctx: CanvasRenderingContext2D, doc: InkDoc, w: number, part: 'all' | 'marker' | 'rest' = 'all') {
   const draw = (s: Stroke) => {
     const poly = outline(s, w);
     if (!poly.length) return;
@@ -25,7 +25,7 @@ export function paintInk(ctx: CanvasRenderingContext2D, doc: InkDoc, w: number, 
     ctx.globalAlpha = strokeAlpha(s);
     ctx.fill();
   };
-  const want = (s: Stroke, hl: boolean) => (s.tool === 'highlighter') === hl && !skip?.has(s.id) && (part === 'all' || (part === 'marker') === isFreeMarker(s));
+  const want = (s: Stroke, hl: boolean) => (s.tool === 'highlighter') === hl && (part === 'all' || (part === 'marker') === isFreeMarker(s));
   // el resaltador y el marcador van debajo y translúcidos (multiplicar: no tapa el texto)
   ctx.save();
   ctx.globalCompositeOperation = 'multiply';
@@ -59,13 +59,13 @@ export function InkLayer(p: { doc: InkDoc; onChange: (d: InkDoc) => void; histor
   const dpr = Math.min(p.lowRes ? 1.5 : 2, typeof devicePixelRatio === 'number' ? devicePixelRatio : 1);
   const W = p.width;
 
-  const repaint = (doc = p.doc, skip?: Set<string>) => {
+  const repaint = (doc = p.doc) => {
     for (const [c, part] of [[mk.current, 'marker'], [base.current, 'rest']] as const) {
       if (!c) continue;
       const ctx = c.getContext('2d')!;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, c.width, c.height);
-      paintInk(ctx, doc, W, skip, part);
+      paintInk(ctx, doc, W, part);
     }
   };
   // el tamaño solo se toca si cambia (asignar width/height borra el lienzo y es caro)

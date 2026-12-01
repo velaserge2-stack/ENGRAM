@@ -10,12 +10,13 @@ import { DEFAULT_MAXW, measureNode } from './measure';
 import { FONT_PX, MIN } from './view';
 import type { DiagramKind, DiagramNode, Edit } from './types';
 
-export type HandleId = 'nw' | 'ne' | 'sw' | 'se' | 'e';
-export const HANDLES: HandleId[] = ['nw', 'ne', 'sw', 'se', 'e'];
+type HandleId = 'nw' | 'ne' | 'sw' | 'se' | 'e';
+const HANDLES: HandleId[] = ['nw', 'ne', 'sw', 'se', 'e'];
 const KEY: Record<HandleId, string> = {
   nw: 'diag.asa_arriba_izquierda', ne: 'diag.asa_arriba_derecha', sw: 'diag.asa_abajo_izquierda', se: 'diag.asa_abajo_derecha', e: 'diag.asa_lado_derecho',
 };
-export const SIZE_MIN = 24, SIZE_MAX = 2000, KEY_STEP = 8, SNAP = 8;
+const SIZE_MIN = 24;
+export const SIZE_MAX = 2000, KEY_STEP = 8, SNAP = 8;
 const ZONE = 44, INSET = 12;
 
 export interface Size { w: number; h: number }
@@ -56,7 +57,7 @@ const place = (el: HTMLElement, hid: HandleId, c: { x: number; y: number }, w: n
   el.style.transform = `translate(${Math.round(c.x + (sx * w) / 2)}px, ${Math.round(c.y + (sy * h) / 2)}px) scale(var(--diag-inv, 1)) translate(${ox}px, ${-ZONE / 2}px)`;
 };
 
-export interface HandlesProps {
+interface HandlesProps {
   id: string;
   /** Caja del nodo en el mundo (x,y = centro). */
   box: { x: number; y: number; w: number; h: number };

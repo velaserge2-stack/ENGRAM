@@ -8,7 +8,7 @@ import type { DiagramKind, Edit } from './types';
 
 export const LIMIT = 100;
 
-export interface Step { fwd: Edit[]; inv: Edit[]; before: string; after: string }
+interface Step { fwd: Edit[]; inv: Edit[]; before: string; after: string }
 
 /** Aplica ediciones en orden sobre el texto; devuelve el texto nuevo y el inverso (en orden de deshacer). */
 export function runEdits(text: string, kind: DiagramKind, edits: Edit[]): { text: string; inv: Edit[]; fwd: Edit[] } {

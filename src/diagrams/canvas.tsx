@@ -26,7 +26,7 @@ import './diagram.css';
 export type DiagramSelection = { type: 'node' | 'edge'; id: string } | null;
 
 /** Lado del nodo por el que sale un chip «+». */
-export type ChipSide = 'arriba' | 'abajo' | 'izquierda' | 'derecha';
+type ChipSide = 'arriba' | 'abajo' | 'izquierda' | 'derecha';
 
 /** Órdenes desde fuera del lienzo (barra del editor): crear o editar en el sitio y fijar la selección. */
 export interface CanvasControl {
@@ -38,7 +38,7 @@ export interface CanvasControl {
   select: (sel: DiagramSelection) => void;
 }
 
-export interface DiagramCanvasProps {
+interface DiagramCanvasProps {
   text: string;
   kind: DiagramKind;
   onEdit: (edit: Edit) => void;
@@ -159,7 +159,7 @@ export function DiagramCanvas({ text, kind, onEdit, onEdits, control, onSelect, 
     fitted.current = w > 0 && h > 0;
     return fitted.current;
   };
-  useLayoutEffect(() => { if (!fitOnce()) apply(view.current); }, [layout]);
+  useLayoutEffect(() => { if (!hasBoard) { fitted.current = false; return; } if (!fitOnce()) apply(view.current); }, [layout]);
   useEffect(() => {
     const el = board.current;
     if (!el || fitted.current || typeof ResizeObserver === 'undefined') return;

@@ -1,6 +1,6 @@
 // Lógica pura de los gestos del lienzo de diagramas (sin DOM, sin estado). Coordenadas del «mundo» = las del
 // acomodo (`Layout.pos` guarda el CENTRO de cada nodo); pantalla = mundo · k + (x, y).
-import { clampZoom, zoomAt, type View } from '../lib/canvaszoom';
+import { clampZoom, type View } from '../lib/canvaszoom';
 import type { DiagramDoc, Layout } from './types';
 
 export type { View };
@@ -45,28 +45,6 @@ export const isDrag = (a: Pt, b: Pt, slop = DRAG_SLOP) => Math.hypot(b.x - a.x, 
 
 export const toWorld = (v: View, p: Pt): Pt => ({ x: (p.x - v.x) / v.k, y: (p.y - v.y) / v.k });
 export const toScreen = (v: View, p: Pt): Pt => ({ x: p.x * v.k + v.x, y: p.y * v.k + v.y });
-
-const mid = (a: Pt, b: Pt): Pt => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
-
-/**
- * Pellizco y dos dedos a la vez: el punto del mundo bajo el punto medio inicial queda bajo el punto medio
- * actual, y la escala sigue la razón de distancias (con los topes de `canvaszoom`).
- */
-export function pinch(v0: View, a0: Pt, b0: Pt, a1: Pt, b1: Pt): View {
-  const d0 = Math.hypot(b0.x - a0.x, b0.y - a0.y);
-  const d1 = Math.hypot(b1.x - a1.x, b1.y - a1.y);
-  const f = d0 > 0 && d1 > 0 ? d1 / d0 : 1;
-  const k = clampZoom(v0.k * f);
-  const w = toWorld(v0, mid(a0, b0));
-  const m = mid(a1, b1);
-  return { k, x: m.x - w.x * k, y: m.y - w.y * k };
-}
-
-/** Rueda: con Ctrl/Cmd (o pellizco del trackpad, que Safari/Chrome mandan con ctrlKey) acerca; si no, desplaza. */
-export function wheel(v: View, dx: number, dy: number, zoom: boolean, at: Pt): View {
-  if (zoom) return zoomAt(v, Math.exp(-dy * 0.01), at.x, at.y);
-  return { ...v, x: v.x - dx, y: v.y - dy };
-}
 
 /**
  * Vista que encuadra `b` en un lienzo de w × h con margen `pad`; sin tamaño aún → escala 1 en el margen.

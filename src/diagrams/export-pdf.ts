@@ -13,22 +13,22 @@ export interface PdfOpts {
   render?: (svg: string, w: number, h: number) => Promise<Uint8Array>;
   forceRaster?: boolean;
 }
-export interface PdfResult { blob: Blob; mode: 'vector' | 'raster'; pages: number }
-export type PdfErrorCode = 'paginas' | 'tamano' | 'fallo';
+interface PdfResult { blob: Blob; mode: 'vector' | 'raster'; pages: number }
+type PdfErrorCode = 'paginas' | 'tamano' | 'fallo';
 export class PdfExportError extends Error {
   constructor(readonly code: PdfErrorCode, readonly detail?: string) { super(`pdf:${code}`); this.name = 'PdfExportError'; }
 }
 
 export const MAX_SIDE = 14_400; // pt, límite de PDF
 export const MAX_PAGES = 50;
-export const MAX_BYTES = 50 * 1024 * 1024;
-export const OVERLAP = 18; // pt de solapamiento entre páginas en «varias»
+const MAX_BYTES = 50 * 1024 * 1024;
+const OVERLAP = 18; // pt de solapamiento entre páginas en «varias»
 const SIZES = { a4: [595.28, 841.89], carta: [612, 792] } as const;
 const RASTER_BUDGET = 64_000_000; // px totales en raster
 type R = { x: number; y: number; w: number; h: number };
 
-export interface PagePlan { w: number; h: number; region: R; at: { x: number; y: number } } // region en px del diagrama; at = esquina sup. izq. (pt desde arriba)
-export interface Plan { s: number; header: number; margin: number; pages: PagePlan[]; grid: { cols: number; rows: number } }
+interface PagePlan { w: number; h: number; region: R; at: { x: number; y: number } } // region en px del diagrama; at = esquina sup. izq. (pt desde arriba)
+interface Plan { s: number; header: number; margin: number; pages: PagePlan[]; grid: { cols: number; rows: number } }
 
 const headerH = (o: Pick<PdfOpts, 'title' | 'date'>) => (o.title ? 22 : 0) + (o.date ? 14 : 0) + (o.title || o.date ? 6 : 0);
 

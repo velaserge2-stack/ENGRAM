@@ -16,8 +16,8 @@ import { History, type InkDoc, inkHeight, inkIssue, parseInk } from './model';
  * mostrando la imagen.
  */
 export const DRAW_RE = /^!\[\[(dibujo-[\w-]+)\.png\]\]$/;
-export type Paper = 'liso' | 'rayado' | 'cuadricula' | 'puntos';
-export interface Drawing extends InkDoc { h: number; paper?: Paper; pages?: number }
+type Paper = 'liso' | 'rayado' | 'cuadricula' | 'puntos';
+interface Drawing extends InkDoc { h: number; paper?: Paper; pages?: number }
 export const PAGE_H = Math.SQRT2; // proporción A4 (alto / ancho)
 export const MAX_PAGES = 50; // tope del cuaderno (el botón «+ página» también lo respeta)
 const PARSE_MAX_PAGES = 10_000; // solo descarta valores absurdos: nunca recorta un cuaderno guardado
@@ -98,15 +98,18 @@ export function DrawingBlock(p: { id: string }) {
   const [, bump] = useState(0);
   const resize = useRef<{ y: number; h: number } | null>(null);
   useEffect(() => {
+    let alive = true;
     void readTextOr(app.vault, jsonPath(p.id), '').then(async (txt) => {
+      if (!alive) return;
       const bad = inkIssue(txt);
       locked.current = bad === 'invalid';
       if (bad === 'partial' && !(await app.vault.write(`${jsonPath(p.id)}.bak`, txt).then(() => true, () => false))) locked.current = true; // sin copia del original no se guarda encima
+      if (!alive) return;
       if (bad) app.toast(t(bad === 'partial' && !locked.current ? 'draw.parcial' : 'draw.ilegible'));
       const x = parseDrawing(txt); hist.doc = x; latest.current = x; setD(x); }, () => { /* lectura fallida: se queda en «Cargando» (sin escribir encima del dibujo guardado) */ });
     const ro = new ResizeObserver(([e]) => setW(Math.max(200, Math.round(e!.contentRect.width))));
     if (host.current) ro.observe(host.current);
-    return () => { ro.disconnect(); if (saveT.current) (clearTimeout(saveT.current), void flush()); };
+    return () => { alive = false; ro.disconnect(); if (saveT.current) (clearTimeout(saveT.current), void flush().catch(() => {})); };
   }, [p.id]);
   const flush = async () => {
     const x = latest.current;
@@ -119,7 +122,7 @@ export function DrawingBlock(p: { id: string }) {
     latest.current = x;
     setD(x);
     clearTimeout(saveT.current);
-    saveT.current = setTimeout(() => ((saveT.current = undefined), void flush()), 700);
+    saveT.current = setTimeout(() => ((saveT.current = undefined), void flush().catch(() => {})), 700);
   };
   if (d && locked.current) return <div class="drawing-block" ref={host}><p class="t2 note">{t('draw.ilegible')}</p></div>;
   if (!d) return <div class="drawing-block" ref={host}><p class="t2 note">{t('deck.cargando')}</p></div>;

@@ -10,15 +10,15 @@ import type { Backdrop, DiagramDoc, Dir, EdgeEnd, Layout, Shape } from './types'
 const MIN_H = 44; // alto mínimo pintado (igual que la pantalla: MIN de view.tsx)
 const PAD = 24, GRID = 24, GRID_MAX = 20000, PAD_X = 12, LABEL_FS = 12;
 const FS = { s: 13, m: 15, l: 18 } as const;
-export const SVG_FONT = "'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif";
+const SVG_FONT = "'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif";
 
 export type TextStyle = '' | 'b' | 'i' | 'bi';
-export interface SceneNode {
+interface SceneNode {
   id: string; shape: Shape; d: string; x: number; y: number; w: number; h: number; // x,y = esquina superior izquierda
   fill: string | null; stroke: string; strokeW: number; dash?: number[]; ink: string;
   lines: string[]; fontSize: number; style: TextStyle; textW: number; // textW = ancho útil para el texto (px)
 }
-export interface SceneEdge {
+interface SceneEdge {
   d: string; head?: string; tail?: string; color: string; width: number; dash?: number[];
   label?: string; labelAt?: { x: number; y: number }; box: { x: number; y: number; w: number; h: number };
 }
@@ -27,7 +27,7 @@ export interface Scene {
   bg: string; grid?: 'lineas' | 'puntos'; gridColor: string; labelInk: string;
   nodes: SceneNode[]; edges: SceneEdge[];
 }
-export interface ExportOpts { backdrop?: Backdrop; dir?: Dir; mode?: 'horizontal' | 'radial' }
+interface ExportOpts { backdrop?: Backdrop; dir?: Dir; mode?: 'horizontal' | 'radial' }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 // Fuera controles y todo lo que XML 1.0 no admite (sustitutos sueltos, U+FFFE/FFFF): el SVG siempre es XML válido.
@@ -51,7 +51,7 @@ function styleOf(text: string): TextStyle {
 }
 
 /** Contorno de la forma como `d` de SVG en coordenadas absolutas (solo M, L, C, Z: también lo lee pdf-lib). */
-export function shapePath(shape: Shape, x: number, y: number, w: number, h: number): string {
+function shapePath(shape: Shape, x: number, y: number, w: number, h: number): string {
   const P = (a: number, b: number) => `${num(a)} ${num(b)}`;
   if (shape === 'diamond') return `M ${P(x + w / 2, y)} L ${P(x + w, y + h / 2)} L ${P(x + w / 2, y + h)} L ${P(x, y + h / 2)} Z`;
   if (shape === 'io') { const k = Math.min(12, w / 4); return `M ${P(x + k, y)} L ${P(x + w, y)} L ${P(x + w - k, y + h)} L ${P(x, y + h)} Z`; }
@@ -218,7 +218,7 @@ export function sceneToSvg(sc: Scene, view = sc.bounds, size?: { width: number; 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="${num(view.x)} ${num(view.y)} ${num(view.w)} ${num(view.h)}" font-family="${esc(SVG_FONT)}">${parts.join('')}</svg>`;
 }
 
-export interface SvgSize { width: number; height: number }
+interface SvgSize { width: number; height: number }
 
 /** Tamaño del SVG que producirá `sceneToSvg` (límites reales de lo pintado + margen). */
 export function svgSize(sc: Scene): SvgSize {

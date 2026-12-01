@@ -58,7 +58,7 @@ export function stripSuffixes(s: string): { rest: string; groups: string[][] } {
   return peel(s, (it) => it.some(known));
 }
 
-export interface Cand { rest: string; tail: string; groups: string[][] }
+interface Cand { rest: string; tail: string; groups: string[][] }
 // Lecturas posibles de una línea de flujo, en orden: con sufijos conocidos, sin sufijos (`{plegado}` como decisión)
 // y, si nada encaja, con cualquier grupo `{clave=valor}` final (p. ej. `[A] {c=3}`: queda en `extra`).
 export function suffixCandidates(body: string): Cand[] {
@@ -74,7 +74,7 @@ const int = (v: string) => (/^-?\d+$/.test(v) ? Number(v) : NaN);
 const inRange = (n: number, lo: number, hi: number) => Number.isInteger(n) && n >= lo && n <= hi;
 
 // Lee ítems (grupos de derecha a izquierda: gana el más a la derecha). Lo no entendido va a `extra`.
-export function readNodeItems(groups: string[][]): { attrs: NodeAttrs; extra: string[] } {
+function readNodeItems(groups: string[][]): { attrs: NodeAttrs; extra: string[] } {
   const attrs: NodeAttrs = {};
   const extra: string[] = [];
   for (let g = groups.length - 1; g >= 0; g--) {
@@ -101,7 +101,7 @@ export function readNodeItems(groups: string[][]): { attrs: NodeAttrs; extra: st
   return { attrs, extra };
 }
 
-export function readEdgeItems(groups: string[][]): { attrs: EdgeAttrs; extra: string[] } {
+function readEdgeItems(groups: string[][]): { attrs: EdgeAttrs; extra: string[] } {
   const attrs: EdgeAttrs = {};
   const extra: string[] = [];
   for (let g = groups.length - 1; g >= 0; g--) {
