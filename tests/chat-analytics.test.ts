@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { appendLog, loadCollection } from '../src/data/collection';
 import { applyProposal, forgetProposals, undoProposal, revalidate, type Proposal } from '../src/chat/proposal';
-import { setActive } from '../src/chat/providers';
+import { budget, setActive, toolCap } from '../src/chat/providers';
+import { makeTools, readUsed } from '../src/chat/tools';
 import { makeAnalyticsTools, type AnalyticsCtx } from '../src/chat/tools-analytics';
 import { applyReview, DEFAULT_PARAMS, scheduler, type Rating } from '../src/srs/engine';
 import { stateOf } from '../src/srs/queue';
@@ -70,6 +71,16 @@ describe('herramientas del Analista', () => {
     try {
       for (const n of READ) expect(JSON.stringify(await run(makeAnalyticsTools(ctx), n)).length).toBeLessThanOrEqual(1200 + 300);
     } finally { setActive('gemini'); }
+  });
+
+  it('readUsed se comparte entre makeTools y makeAnalyticsTools', async () => {
+    const { ctx } = await build();
+    const base = makeTools(ctx), an = makeAnalyticsTools(ctx);
+    await run(an, 'debilidades');
+    expect(readUsed(ctx).n).toBeGreaterThan(0);
+    readUsed(ctx).n = toolCap(budget()) - 100;
+    expect(await run(base, 'listar_mazos')).toMatchObject({ tope: true });
+    expect(await run(an, 'dominio')).toMatchObject({ tope: true });
   });
 
   it('aplicar_objetivos: propone sin escribir; aceptar cambia new_per_day y deshacer restaura byte a byte', async () => {

@@ -83,29 +83,31 @@ export function fromHeaders(p: ProviderId, h: H, now = Date.now()): HdrQuota | n
   };
 }
 
-export interface Bar { pct: number; level: 'ok' | 'near' | 'full'; show: boolean; label: string }
+export interface Bar { pct: number; level: 'ok' | 'near' | 'full'; show: boolean; label: string; burst?: number }
 
 export function bar(u: Usage, id: string, limits: Limits, now: number, warnAt = 0.8, p?: ProviderId): Bar {
   const h = u.hdr?.[id];
+  const k = u.perKey[id];
   let pct = 0;
   // cada cifra de Groq vale hasta su propio reinicio: los tokens por minuto se recargan antes que las peticiones del día
   const reqOk = !!h && h.remainingReq !== undefined && !!h.limitReq && (h.reqAt ?? h.resetAt) > now;
-  const tokOk = !!h && h.remainingTok !== undefined && !!h.limitTok && (h.tokAt ?? h.resetAt) > now;
-  if (h && (reqOk || tokOk)) {
-    if (reqOk) pct = Math.max(pct, 1 - h.remainingReq! / h.limitReq!);
-    if (tokOk) pct = Math.max(pct, 1 - h.remainingTok! / h.limitTok!);
-  } else {
-    const k = u.perKey[id];
-    if (k && k.day === dayOf(now, p)) {
-      pct = Math.max(k.req / limits.rpd, limits.tpd ? k.tok / limits.tpd : 0);
-      if (k.min.t === Math.floor(now / 60_000)) pct = Math.max(pct, k.min.req / limits.rpm, k.min.tok / limits.tpm);
-    }
+  const hasTokHdr = !!h && h.remainingTok !== undefined && !!h.limitTok;
+  const tokReset = h ? (h.tokAt ?? (h.at !== undefined ? h.at + 60_000 : h.resetAt)) : 0;
+  const tokOk = hasTokHdr && tokReset > now;
+  if (reqOk) {
+    pct = Math.max(pct, 1 - h!.remainingReq! / h!.limitReq!);
+  } else if (k && k.day === dayOf(now, p)) {
+    pct = Math.max(k.req / limits.rpd, limits.tpd ? k.tok / limits.tpd : 0);
   }
-  const ap = acctPct(u.acct?.[id]); // OpenRouter con tope: lo gastado según el proveedor
+  const ap = acctPct(u.acct?.[id]); // OpenRouter con tope o Kimi agotado: lo gastado según el proveedor
   if (ap !== undefined) pct = Math.max(pct, ap);
   pct = Math.min(1, Math.max(0, pct));
   const level = pct >= 1 ? 'full' : pct >= warnAt ? 'near' : 'ok';
-  return { pct, level, show: level !== 'ok', label: Math.round(pct * 100) + ' %' };
+  const burstRaw = hasTokHdr
+    ? (tokOk ? 1 - h!.remainingTok! / h!.limitTok! : 0)
+    : (k && k.min.t === Math.floor(now / 60_000) ? Math.max(limits.rpm ? k.min.req / limits.rpm : 0, limits.tpm ? k.min.tok / limits.tpm : 0) : 0);
+  const burst = burstRaw >= warnAt ? Math.min(1, burstRaw) : undefined;
+  return { pct, level, show: level !== 'ok', label: Math.round(pct * 100) + ' %', ...(burst !== undefined ? { burst } : {}) };
 }
 
 const hhmm = (ms: number) => new Date(ms).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });

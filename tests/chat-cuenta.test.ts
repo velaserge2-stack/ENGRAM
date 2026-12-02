@@ -17,6 +17,7 @@ describe('uso real según el proveedor', () => {
   it('la barra usa lo gastado en OpenRouter', () => {
     const u = setAcct(emptyUsage(), 'k', { kind: 'or', at: 1, usage: 4, limit: 5, remaining: 1 });
     expect(acctPct(u.acct!.k)).toBeCloseTo(0.8);
+    expect(acctPct({ kind: 'or', at: 1, usage: 0, limit: 0, remaining: 0 })).toBe(1);
     expect(bar(u, 'k', LIM, 2, 0.8, 'openrouter')).toMatchObject({ level: 'near', label: '80 %' });
   });
   it('líneas «lo que queda»', () => {
@@ -43,9 +44,23 @@ describe('reinicio solo', () => {
   const H = { 'x-ratelimit-remaining-requests': '900', 'x-ratelimit-limit-requests': '1000', 'x-ratelimit-reset-requests': '2h', 'x-ratelimit-remaining-tokens': '0', 'x-ratelimit-limit-tokens': '12000', 'x-ratelimit-reset-tokens': '30s' };
   const u = setHdr(emptyUsage(), 'g', fromHeaders('groq', H, 0));
   it('Groq: los tokens del minuto se recargan antes que las peticiones del día', () => {
-    expect(bar(u, 'g', LIM, 10_000, 0.8, 'groq').pct).toBe(1); // a los 10 s: sin tokens
-    expect(bar(u, 'g', LIM, 31_000, 0.8, 'groq').pct).toBeCloseTo(0.1); // a los 31 s: solo cuentan las peticiones
+    expect(bar(u, 'g', LIM, 10_000, 0.8, 'groq')).toMatchObject({ pct: expect.closeTo(0.1), burst: 1 }); // a los 10 s: pct sigue en peticiones (10 %), burst=1 por tokens
+    const b31 = bar(u, 'g', LIM, 31_000, 0.8, 'groq');
+    expect(b31.pct).toBeCloseTo(0.1); // a los 31 s: burst desaparece, pct estable
+    expect(b31.burst).toBeUndefined();
     expect(realLine(u, 'g', 'groq', 31_000)).toMatch(/quedan 900 de 1[,.]?000 peticiones · 12[,.]?000 tokens/);
     expect(realLine(u, 'g', 'groq', 2 * 3_600_000 + 1)).toMatch(/quedan 1[,.]?000 de 1[,.]?000/);
+  });
+  it('Groq sin tokAt: burst expira tras 60 s', () => {
+    const uNoTok = setHdr(emptyUsage(), 'g', fromHeaders('groq', { 'x-ratelimit-remaining-requests': '900', 'x-ratelimit-limit-requests': '1000', 'x-ratelimit-reset-requests': '24h', 'x-ratelimit-remaining-tokens': '0', 'x-ratelimit-limit-tokens': '12000' }, 0));
+    expect(bar(uNoTok, 'g', LIM, 30_000, 0.8, 'groq').burst).toBe(1);
+    expect(bar(uNoTok, 'g', LIM, 60_000, 0.8, 'groq').burst).toBeUndefined();
+  });
+  it('Kimi: saldo <= 0 da acctPct === 1 y > 0 da undefined', () => {
+    expect(acctPct({ kind: 'kimi', at: 1, balance: 0 })).toBe(1);
+    expect(acctPct({ kind: 'kimi', at: 1, balance: -1 })).toBe(1);
+    expect(acctPct({ kind: 'kimi', at: 1, balance: 5 })).toBeUndefined();
+    const emptyKimi = setAcct(emptyUsage(), 'm', { kind: 'kimi', at: 1, balance: 0 });
+    expect(bar(emptyKimi, 'm', LIM, 2, 0.8, 'kimi')).toMatchObject({ pct: 1, level: 'full', show: true });
   });
 });

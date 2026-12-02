@@ -129,7 +129,8 @@ export function AssistantBody() {
       <div class="row-i"><div class="k"><strong>{t('chat.claves')}</strong><small>{t('chat.claves_sub', { n: MAX_KEYS })}</small></div></div>
       {!store.keys.length && <Row k={t('chat.sin_claves')} />}
       {store.keys.map((k, i) => {
-        const b = bar(usage, k.id, s.chat.limits[k.provider], Date.now(), s.chat.warnAt, k.provider);
+        const now = Date.now();
+        const b = bar(usage, k.id, s.chat.limits[k.provider], now, s.chat.warnAt, k.provider);
         const tt = test?.id === k.id ? test.kind : null;
         return (
           <div class="row-i chat-key" key={k.id} data-drop={'k:' + k.id} style={{ flexWrap: 'wrap' }} {...pd.bind(k.id)}>
@@ -138,8 +139,8 @@ export function AssistantBody() {
               <span data-user-content>{k.alias}</span>
               <small>{PROVIDERS[k.provider].name} · <code>{mask(k.key)}</code> · {stLabel(k)}</small>
               <div class="bar" role="progressbar" aria-label={t('chat.uso')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(b.pct * 100)} style={{ marginTop: '6px' }}><i style={{ width: `${Math.round(b.pct * 100)}%` }} /></div>
-              <small>{t('chat.uso')}: {b.label}{b.show && <> · <strong>{b.level === 'full' ? t('chat.uso_lleno') : t('chat.uso_cerca')}</strong></>}</small>
-              {(() => { const real = realLine(usage, k.id, k.provider); return real ? <small class="mono">{t('chat.real_titulo')}: {real}</small> : null; })()}
+              <small>{t('chat.uso')}: {b.label}{(b.show || b.burst !== undefined) && <> · <strong>{b.level === 'full' ? t('chat.uso_lleno') : t('chat.uso_cerca')}</strong></>}</small>
+              {(() => { const real = realLine(usage, k.id, k.provider, now); return real ? <small class="mono">{t('chat.real_titulo')}: {real}</small> : null; })()}
               {tt === 'ok' && test?.groq !== undefined && <small role="status">{test.groq ? t('chat.groq_cifras_ok') : t('chat.groq_cifras_no')}</small>}
               {tt && <small role="status">{tt === 'busy' ? t('chat.probando') : tt === 'ok' ? t('chat.conexion_ok') : tt === 'model' ? t('chat.err_model', { modelo: modelOf(k.provider) }) : tt === 'network' && test?.detail?.provider ? t('chat.err_cors', { proveedor: PROVIDERS[k.provider].name }) : ERR()[tt]}</small>}
               {tt && tt !== 'busy' && tt !== 'ok' && test?.detail && <small role="status" aria-live="polite" class="chat-tech">{techLine(test.detail)}</small>}

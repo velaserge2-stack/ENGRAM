@@ -1,13 +1,15 @@
 // Un turno del Asistente: historial + runTurn (una petición a la vez, rotación y espera 429 ya viven en session.ts).
-import { add, append, generation, getStatus, messages, remove, setStatus, toModel } from './history';
+import { add, append, generation, getStatus, messages, patch, remove, setStatus, toModel, trimMessages } from './history';
 import { isDemo } from '../demo/state';
 import { busy, runTurn } from './session';
 import { fetchAcct, hasAcct } from './account';
-import { loadKeys } from './keys';
+import { loadKeys, pickKey } from './keys';
+import { budget, setActive } from './providers';
 import { loadUsage, saveUsage, setAcct } from './usage';
 import { ctxUser } from './system';
 import { DEFAULT_PREFS, composeSystem, filterTools, plan, ROLES, stickyWrite, wantsConvert, writeSubset, type Prefs } from './roles';
 import { loadCtx, type ChatCtx } from './context';
+import { fingerprint } from './delete';
 import type { Proposal } from './proposal';
 import { wantsAction } from './actions';
 import { wantsDelete, wantsWrite } from './proposal';
@@ -31,6 +33,10 @@ let ctl: AbortController | null = null;
 
 export const stop = (): void => ctl?.abort();
 
+const ANALYTICS_RE = /\b(analitic\w*|analytics|analytiqu\w*|repas\w*|debil\w*|weakness\w*|faibless\w*|progres\w*|olvid\w*|oubli\w*|forget\w*|confusion\w*|domini\w*|mastery|maitris\w*|predic\w*|forecast\w*|prevision\w*|retencion\w*|retention\w*|objetiv\w*|goals?|objectifs?|plan\s+de\s+repaso|review\s+plan)\b/;
+/** ¿El mensaje pide analíticas, progreso, debilidades, retención o plan de repaso? */
+export const wantsAnalytics = (q: string): boolean => ANALYTICS_RE.test(q.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase());
+
 /** `env`: lo que las herramientas pueden leer (bóveda, colección, hoy). */
 export async function send(text: string, env?: Omit<ToolCtx, 'sources'>, opts: SendOpts = {}): Promise<void> {
   const q = text.trim();
@@ -41,7 +47,7 @@ export async function send(text: string, env?: Omit<ToolCtx, 'sources'>, opts: S
   const prev = messages(), prefs = opts.prefs ?? DEFAULT_PREFS;
   const sticky = stickyWrite(q, { assistant: [...prev].reverse().find((m) => m.role === 'assistant' && m.text)?.text, proposed: false });
   const prevUser = [...prev].reverse().find((m) => m.role === 'user')?.text ?? '';
-  add('user', q);
+  const u = add('user', q);
   const sources: Source[] = [];
   let proposed = false;
   const reply = add('assistant', '', { sources });
@@ -49,6 +55,7 @@ export async function send(text: string, env?: Omit<ToolCtx, 'sources'>, opts: S
   const mine = new AbortController(); // propio del turno: un turno viejo que termine tarde no toca el de otro
   ctl = mine;
   let r: Awaited<ReturnType<typeof runTurn>>;
+  let ctxSave: { ctx: string; ctxSig: string } | undefined;
   try {
     const history = toModel(messages().filter((m) => m.id !== reply.id));
     // las herramientas se cargan junto al SDK, ya con el panel abierto
@@ -73,21 +80,36 @@ export async function send(text: string, env?: Omit<ToolCtx, 'sources'>, opts: S
           Object.assign(tools, mod.makeActionTools?.({ ...wctx, allowed: () => true, propose: propose(true), addon: (id: string) => addonOn(st, id) }) ?? {});
         } catch { /* sin acciones */ }
       }
-      // analítica: lectura siempre (salvo Investigador); `aplicar_objetivos` solo propone si el usuario lo pidió
-      if (prefs.role !== 'investigador' && analyticsMod['./tools-analytics.ts'] && st) {
+      // analítica: Analista, Examinador ({ debilidades, confusiones }) o si pregunta por analítica (salvo Investigador); `aplicar_objetivos` solo si `pl.writes`
+      const needAn = prefs.role === 'analista' || prefs.role === 'examinador' || (prefs.role !== 'investigador' && wantsAnalytics(q));
+      if (needAn && analyticsMod['./tools-analytics.ts'] && st) {
         try {
           const { srsParams } = await import('../lib/settings');
           const goal = { newPerDay: st.newPerDay, reviewLimit: st.reviewLimit, tz: st.timeZone, dayStartHour: st.dayStartHour };
-          Object.assign(tools, (await analyticsMod['./tools-analytics.ts']()).makeAnalyticsTools?.({ ...wctx, params: srsParams(st), goal }) ?? {});
+          const an = (await analyticsMod['./tools-analytics.ts']()).makeAnalyticsTools?.({ ...wctx, params: srsParams(st), goal }) ?? {};
+          Object.assign(tools, Object.fromEntries(Object.entries(an).filter(([k]) => (prefs.role === 'examinador' ? k === 'debilidades' || k === 'confusiones' : pl.writes || k !== 'aplicar_objetivos'))));
         } catch { /* sin analítica */ }
       }
       if (ex) { try { Object.assign(tools, (await ex()).makeExamTools?.(wctx) ?? {}); } catch { /* sin herramientas de examen */ } }
     }
+    const firstKey = pickKey(loadKeys().keys, Date.now());
+    if (firstKey) setActive(firstKey.provider);
     const cx = opts.ctx && env ? await loadCtx(env, opts.ctx, sources) : null;
     const last = history[history.length - 1];
-    if (cx && last && last.role === 'user' && typeof last.content === 'string') last.content = `${ctxUser(cx.label, cx.body)}\n\n${last.content}`;
+    if (cx && last && last.role === 'user' && typeof last.content === 'string') {
+      const sig = `${opts.ctx!.kind}|${opts.ctx!.ref}|${cx.label}|${opts.ctx!.page ?? ''}|${fingerprint(cx.body)}`;
+      const prevCtx = [...prev].reverse().find((m) => m.ctxSig === sig && m.ctx);
+      const shortHead = `[DATOS · contexto abierto vigente: «${cx.label}»]\n\n`;
+      if (prevCtx && trimMessages([...history.slice(0, -1), { ...last, content: `${shortHead}${last.content}` }], budget().histTokens).some((m) => typeof m.content === 'string' && m.content.includes(prevCtx.ctx!))) {
+        last.content = `${shortHead}${last.content}`;
+      } else {
+        const ctx = ctxUser(cx.label, cx.body);
+        last.content = `${ctx}\n\n${last.content}`;
+        ctxSave = { ctx, ctxSig: sig };
+      }
+    }
     r = await runTurn({
-      messages: history, system: composeSystem(prefs, { ...pl, ctx: cx, app: pl.writes && !!opts.app }), tools, signal: mine.signal, produced: () => proposed,
+      messages: history, system: composeSystem(prefs, { ...pl, ctx: cx, app: !!tools && 'cambiar_ajuste' in tools }), tools, signal: mine.signal, produced: () => proposed,
       onTool: (name) => { if (generation() === gen) setStatus({ tool: name }); },
       onText: (d) => { if (generation() !== gen) return; if (getStatus().tool) setStatus({ tool: undefined }); append(reply.id, d); },
       onStatus: (s) => {
@@ -104,10 +126,11 @@ export async function send(text: string, env?: Omit<ToolCtx, 'sources'>, opts: S
   if (generation() !== gen) return; // «Nueva conversación» mientras tanto
   if (!messages().find((m) => m.id === reply.id)?.text) remove(reply.id);
   if (r.ok) {
+    if (ctxSave) patch(u.id, ctxSave);
     setStatus({ busy: false, alias: r.alias, waitS: undefined, tool: undefined });
     // OpenRouter y Kimi: refrescar lo que queda tras la respuesta (Groq ya lo trae en las cabeceras; Gemini no expone nada)
     const k = loadKeys().keys.find((x) => x.id === r.keyId);
-    if (k && hasAcct(k.provider) && !isDemo()) void fetchAcct(k.provider, k.key, new AbortController().signal).then((a) => { if (a) { saveUsage(setAcct(loadUsage(), k.id, a)); setStatus({}); } });
+    if (k && hasAcct(k.provider) && !isDemo()) void fetchAcct(k.provider, k.key, new AbortController().signal).then((a) => { if (a && loadKeys().keys.some((x) => x.id === k.id)) { saveUsage(setAcct(loadUsage(), k.id, a)); setStatus({}); } });
   }
   else {
     setStatus({ busy: false, waitS: undefined, tool: undefined });

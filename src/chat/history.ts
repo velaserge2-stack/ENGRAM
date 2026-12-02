@@ -7,7 +7,7 @@ import type { Source } from './tools';
 type Role = 'user' | 'assistant' | 'error' | 'notice' | 'proposal';
 type PState = 'pending' | 'saving' | 'saved' | 'canceled' | 'undone';
 /** `code` y `alias` los traduce la interfaz al pintar (así el idioma puede cambiar sin perder nada). */
-export interface Msg { id: number; role: Role; text: string; code?: string; alias?: string; /** fuentes devueltas por las herramientas en ese turno (se llena durante el turno) */ sources?: Source[]; /** vista previa de escritura (role 'proposal') */ proposal?: Proposal; pstate?: PState; perr?: string; /** línea técnica (redactada) del último fallo al guardar */ pdet?: string; detail?: Detail }
+export interface Msg { id: number; role: Role; text: string; code?: string; alias?: string; /** fuentes devueltas por las herramientas en ese turno (se llena durante el turno) */ sources?: Source[]; /** vista previa de escritura (role 'proposal') */ proposal?: Proposal; pstate?: PState; perr?: string; /** línea técnica (redactada) del último fallo al guardar */ pdet?: string; detail?: Detail; /** contexto inyectado solo para el modelo (no se pinta en UI) */ ctx?: string; ctxSig?: string }
 interface Status { busy: boolean; /** herramienta en curso */ tool?: string; /** apodo de la última clave usada */ alias?: string; /** espera por límite por minuto, en s */ waitS?: number }
 
 let msgs: Msg[] = [];
@@ -22,7 +22,7 @@ export const getStatus = (): Status => status;
 export const generation = (): number => epoch;
 export function subscribe(f: () => void): () => void { subs.add(f); return () => void subs.delete(f); }
 
-export function add(role: Role, text: string, extra?: { code?: string; detail?: Detail; alias?: string; sources?: Source[]; proposal?: Proposal; pstate?: PState }): Msg {
+export function add(role: Role, text: string, extra?: { code?: string; detail?: Detail; alias?: string; sources?: Source[]; proposal?: Proposal; pstate?: PState; ctx?: string; ctxSig?: string }): Msg {
   const m: Msg = { id: ++seq, role, text, ...extra };
   msgs = [...msgs, m];
   emit();
@@ -55,9 +55,10 @@ export function clear(): void {
 export function toModel(list: readonly Msg[] = msgs): ModelMessage[] {
   const out: { role: 'user' | 'assistant'; content: string }[] = [];
   for (const m of list.filter((x) => (x.role === 'user' || x.role === 'assistant') && x.text.trim())) {
+    const content = m.role === 'user' && m.ctx ? `${m.ctx}\n\n${m.text}` : m.text;
     const last = out[out.length - 1];
-    if (last && last.role === m.role) last.content += '\n\n' + m.text;
-    else out.push({ role: m.role as 'user' | 'assistant', content: m.text });
+    if (last && last.role === m.role) last.content += '\n\n' + content;
+    else out.push({ role: m.role as 'user' | 'assistant', content });
   }
   while (out.length && out[0]!.role !== 'user') out.shift();
   return out;

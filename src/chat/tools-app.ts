@@ -179,7 +179,7 @@ export function makeAppTools(ctx: WriteCtx, deps: AppDeps): ToolSet {
         return {
           ajustes: es.map((e) => ({ ruta: e.ruta, tipo: e.tipo, ...(e.min !== undefined ? { min: e.min, max: e.max } : {}), ...(e.valores ? { valores: e.valores.map((x) => x || 'auto') } : {}), actual: e.get(s) ?? null })),
           mazo: { ruta: DECK_NEW, nota: 'cambiar_ajuste con `mazo` = nombre del mazo' },
-          atajos: ACTIONS.slice(0, 40).map((a) => ({ id: a.id, teclas: a.keys })),
+          atajos: ACTIONS.filter((a) => a.scope === 'global' || a.scope === 'chat').slice(0, 12).map((a) => ({ id: a.id, teclas: a.keys })),
         };
       },
     }),

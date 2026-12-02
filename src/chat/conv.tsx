@@ -140,11 +140,11 @@ function Meter(p: { alias?: string; onSettings: () => void }) {
   const used = keys.find((k) => k.alias === p.alias) ?? pickKey(keys, now) ?? keys[0];
   const dead = keys.length > 0 && !pickKey(keys, now);
   const b = used ? bar(loadUsage(), used.id, settings.chat.limits[used.provider], now, settings.chat.warnAt, used.provider) : null;
-  if (!dead && !b?.show) return null;
+  if (!dead && !b?.show && b?.burst === undefined) return null;
   const pct = dead ? 100 : Math.round((b?.pct ?? 0) * 100);
   return (
     <div class="chat-usage">
-      <span>{dead ? t('chat.p_agotadas') : t('chat.p_uso', { pct: b!.label })}</span>
+      <span>{dead ? t('chat.p_agotadas') : <>{t('chat.p_uso', { pct: b!.label })}{b!.burst !== undefined && b!.level !== 'full' && ` · ${t('chat.uso_cerca')}`}</>}</span>
       <div class="chat-bar" role="progressbar" aria-label={t('chat.uso')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><i style={{ width: `${pct}%` }} /></div>
       {dead && <Settings onClick={p.onSettings} />}
     </div>

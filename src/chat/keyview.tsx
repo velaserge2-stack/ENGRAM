@@ -102,13 +102,13 @@ export function KeyView(p: { onBack: () => void; onChange: () => void }) {
           <div class="gx-krows" role="radiogroup" aria-label={t('dock.modelo_claves')} ref={rows} onKeyDown={arrows}>
             {keys.map((k) => {
               const ok = usable(k, now), on = k.id === cur?.id;
-              const us = loadUsage(), u = bar(us, k.id, app.settings.chat.limits[k.provider], now, app.settings.chat.warnAt, k.provider), real = realLine(us, k.id, k.provider);
+              const us = loadUsage(), u = bar(us, k.id, app.settings.chat.limits[k.provider], now, app.settings.chat.warnAt, k.provider), real = realLine(us, k.id, k.provider, now);
               return (
                 <div class={`gx-krow${ok ? '' : ' off'}`} key={k.id}>
                   <button type="button" role="radio" class="gx-kmain" aria-checked={on} aria-disabled={!ok} tabIndex={on || (!cur && ok) ? 0 : -1} onClick={() => choose(k)}
                     onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); choose(k); } }}>
                     <span class="gx-dot" aria-hidden="true" /><span class="gx-lg" data-provider={k.provider}><ProviderLogo provider={k.provider} size={12} /></span>
-                    <span class="gx-kt"><b data-user-content>{k.alias}</b><small>{PROVIDERS[k.provider].name} · <span class="mono">{mask(k.key)} · {ok ? u.label : ST(k)}</span></small>{real && <small class="mono gx-real">{real}</small>}</span>
+                    <span class="gx-kt"><b data-user-content>{k.alias}</b><small>{PROVIDERS[k.provider].name} · <span class="mono">{mask(k.key)} · {ok ? u.label : ST(k)}</span>{ok && (u.show || u.burst !== undefined) ? ` · ${u.level === 'full' ? t('chat.uso_lleno') : t('chat.uso_cerca')}` : ''}</small>{real && <small class="mono gx-real">{real}</small>}</span>
                   </button>
                   <button type="button" class="gx-mdl" aria-haspopup="menu" aria-label={`${t('dock.modelo_de', { alias: k.alias })}: ${modelOf(k.provider)}`} onClick={(e) => setMenu({ id: k.id, el: e.currentTarget as HTMLElement })}>
                     <span class="mono">{modelOf(k.provider)}</span><ChevronDown size={14} aria-hidden="true" />

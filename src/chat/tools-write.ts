@@ -55,7 +55,7 @@ export function makeWriteTools(ctx: WriteCtx): ToolSet {
       execute: async (a) => (ctx.allowed() ? out(await buildNote(free, a)) : NO),
     }),
     crear_diagrama: tool({
-      description: 'Propone una nota de DIAGRAMA nueva: mapa mental (mapa), diagrama de flujo (flujo) o diagrama libre (diagrama). `fuente` es la gramática del tipo (sin ```); se valida con el analizador real y, si falla, devuelve la línea y el código para que corrijas. No guarda: el usuario revisa y acepta.',
+      description: 'Propone una nota de DIAGRAMA nueva: mapa mental (mapa), diagrama de flujo (flujo) o diagrama libre (diagrama). `fuente` es texto plano, nunca dentro de ```; se valida con el analizador real y, si falla, devuelve la línea y el código para que corrijas. No guarda: el usuario revisa y acepta. Tres gramáticas. mapa: primera línea = idea central, luego árbol con dos espacios por nivel: "Cardiología\\n- Anatomía\\n  - Cámaras\\n- Fisiología". flujo: una cadena por línea con flechas; (texto) = inicio/fin, [texto] = paso, {texto} = decisión; flecha con etiqueta: -- sí -->; "(Inicio) --> [Triaje] --> {¿Inestable?}\\n{¿Inestable?} -- sí --> [Reanimación]\\n{¿Inestable?} -- no --> (Fin)". diagrama: nodos [texto] unidos por --> (flecha) o --- (línea): "[Triaje] --- [Revisión]\\n[Triaje] --> [Alta]". Texto de nodo corto, máx. ~40 nodos, sin otra sintaxis.',
       inputSchema: jsonSchema<DiagIn>({ type: 'object', properties: { tipo: { type: 'string', enum: ['mapa', 'flujo', 'diagrama'] }, titulo: str, fuente: { ...str, description: 'Gramática del diagrama' }, materia: str, tema: str }, required: ['tipo', 'titulo', 'fuente'], additionalProperties: false }),
       execute: async (a) => (ctx.allowed() ? out(await buildDiagram(free, a)) : NO),
     }),

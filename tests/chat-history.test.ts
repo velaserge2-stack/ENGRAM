@@ -38,6 +38,19 @@ describe('Asistente · historial en memoria', () => {
     expect(out.length).toBeLessThan(60);
     expect(out[0]!.role).toBe('user');
   });
+  it('toModel antepone m.ctx solo en mensajes user y convive con mensajes sin ctx', async () => {
+    const { patch } = await import('../src/chat/history');
+    const u1 = add('user', 'resume esto');
+    patch(u1.id, { ctx: '[DATOS · A]\n<<<\nhola\n>>>\n[fin de DATOS]', ctxSig: 'sig-1' });
+    add('assistant', 'ok');
+    add('user', 'siguiente');
+    expect(u1.text).toBe('resume esto');
+    expect(toModel()).toEqual([
+      { role: 'user', content: '[DATOS · A]\n<<<\nhola\n>>>\n[fin de DATOS]\n\nresume esto' },
+      { role: 'assistant', content: 'ok' },
+      { role: 'user', content: 'siguiente' },
+    ]);
+  });
 });
 
 describe('Asistente · atajos y tamaño recordado', () => {
