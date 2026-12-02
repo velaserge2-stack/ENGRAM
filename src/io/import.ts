@@ -18,7 +18,7 @@ import { exactSize, mediaBlob } from './zipblob';
 import { readZipIndex, type ZipRef } from './zipindex';
 
 const VAULT_ROOTS = ['decks/', 'notes/', 'media/', 'templates/', 'exams-bank/', 'exams/', 'docs/', 'calendar/', '.app/'];
-const IMAGE_OR_AUDIO = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'heic', 'svg', 'mp3', 'm4a', 'wav', 'ogg']);
+const IMAGE_OR_AUDIO = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'heic', 'svg', 'avif', 'bmp', 'mp3', 'm4a', 'wav', 'ogg', 'aac']);
 
 type Kind = 'deck' | 'note' | 'media' | 'doc' | 'app' | 'other';
 
@@ -42,8 +42,12 @@ export function placeLoose(relPath: string, data: Uint8Array): string {
   if (ext === 'md' || ext === 'markdown') {
     const fm = parseFrontmatter(decodeText(data.subarray(0, FM_SCAN)));
     const name = p.replace(/\.(markdown|md)$/i, '.md');
-    return (fm.data.deck ? 'decks/' : 'notes/') + name;
+    if (fm.data.deck) return 'decks/' + name;
+    if (fm.data.banco) return 'exams-bank/' + name;
+    if (fm.data.examen && fm.data.fecha) return 'exams/' + name;
+    return 'notes/' + name;
   }
+  if (ext === 'ics') return 'calendar/' + basename(p);
   if (IMAGE_OR_AUDIO.has(ext)) return 'media/' + basename(p);
   return 'docs/' + p;
 }
