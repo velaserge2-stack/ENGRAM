@@ -2185,6 +2185,8 @@
  "chat.mostrar": "Afficher la clé",
  "chat.ocultar": "Masquer la clé",
  "chat.anadir": "Ajouter la clé",
+ "chat.mascot_accent": "Accessoires de GREX avec accent",
+ "chat.mascot_accent_sub": "Teinte uniquement les détails de l’accessoire avec votre couleur d’accent ; désactivé, GREX reste monochrome.",
  "chat.maximo": "Vous avez déjà {n} clés ; supprimez-en une pour en ajouter.",
  "chat.st_active": "active",
  "chat.st_exhausted": "épuisée",

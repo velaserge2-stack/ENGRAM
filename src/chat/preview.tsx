@@ -12,6 +12,7 @@ import { loadKeys } from './keys';
 import { runAct, writes } from './actions';
 import { type Msg, patch } from './history';
 import { applySetting, appLists } from './tools-app';
+import { pulseMascot } from './mascot';
 import { applyProposal, type EventFields, isBad, revalidate, undoProposal } from './proposal';
 
 const TITLE: Record<'tarjetas' | 'examen' | 'evento' | 'nota' | 'diagrama' | 'fecha' | 'edicion' | 'ajuste' | 'objetivos', string> = { edicion: 'asist2.pv_t_edicion', ajuste: 'asist2.pv_t_ajuste', tarjetas: 'chat.pv_t_tarjetas', examen: 'chat.pv_t_examen', evento: 'chat.pv_t_evento', nota: 'chat.pv_t_nota', diagrama: 'chat.pv_t_diagrama', fecha: 'chat.pv_t_fecha', objetivos: 'analista.pv_titulo' } as const;
@@ -74,8 +75,10 @@ function WritePreview({ m }: { m: Msg }) {
       if (p.tipo === 'ajuste') patch(m.id, { proposal: applySetting(app, await appLists(app.vault), p) }); else if (pure) runAct(p.accion!, app); else await applyProposal(app.vault, app.col, p, m.id);
       patch(m.id, { pstate: 'saved' });
       refresh();
+      pulseMascot('joy');
     } catch (e) {
       patch(m.id, { pstate: 'pending', perr: werr(e), pdet: tech(e) });
+      pulseMascot('error');
     } finally { lock.current = false; }
   };
   const undo = async () => {
@@ -175,7 +178,8 @@ function DeleteCard({ m }: { m: Msg }) {
       await applyProposal(app.vault, app.col, p, m.id);
       patch(m.id, { pstate: 'saved' });
       refresh();
-    } catch (e) { patch(m.id, { pstate: 'pending', perr: derr(e), pdet: tech(e) }); } finally { lock.current = false; }
+      pulseMascot('joy');
+    } catch (e) { patch(m.id, { pstate: 'pending', perr: derr(e), pdet: tech(e) }); pulseMascot('error'); } finally { lock.current = false; }
   };
   const undo = async () => {
     if (lock.current || st !== 'saved') return;

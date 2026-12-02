@@ -1,5 +1,6 @@
 import { locale, t as tr, tn } from '../i18n';
 import { CalendarClock, Check, Eye, HelpCircle, MoreHorizontal, Pencil, RotateCcw, Undo2, Volume2, X, Zap } from 'lucide-preact';
+import { lazy, Suspense } from 'preact/compat';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { noteIdOf, replaceBlock } from '../cards/parse';
 import { appendLog } from '../data/collection';
@@ -18,7 +19,10 @@ const MARKS = '.app/marcas.json';
 import { Empty, PageTitle, Sheet } from '../ui/kit';
 import { readTextOr } from '../vault/util';
 import { CardView, isInteractive } from './cardview';
+import { addonOn } from './addons';
 import { deckEmoji } from './decks';
+
+const StudyMascot = lazy(() => import('../chat/study-mascot').then((m) => ({ default: m.StudyMascot })));
 
 const ICON: Record<Rating, preact.JSX.Element> = { 1: <RotateCcw size={18} />, 2: <HelpCircle size={18} />, 3: <Check size={18} />, 4: <Zap size={18} /> };
 
@@ -54,6 +58,7 @@ export function Study(props: { filter: string | null; embedded?: boolean }) {
   const [more, setMore] = useState(false);
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(Date.now());
+  const [react, setReact] = useState<{ kind: 'error' | 'thinking' | 'joy'; n: number } | null>(null);
   const seed = useRef(String(Date.now()));
 
   useEffect(() => {
@@ -110,6 +115,7 @@ export function Study(props: { filter: string | null; embedded?: boolean }) {
       // las de aprendizaje vuelven a la cola de la sesión
       if (st.card.state === 1 || st.card.state === 3) done.delete(cur);
       setUndo((u) => [...u.slice(-20), e]);
+      if (addonOn(app.settings, 'assistant')) setReact((prev) => ({ kind: r === 1 ? 'error' : r === 2 ? 'thinking' : 'joy', n: (prev?.n ?? 0) + 1 }));
       setCount((c) => c + 1);
       setCur(null);
     } finally {
@@ -218,6 +224,11 @@ export function Study(props: { filter: string | null; embedded?: boolean }) {
         {entry.ref.note.src && revealed && <a class="foot" href={entry.ref.note.src.includes('.pdf') ? `#/espacios/abrir/${encodeURIComponent(entry.ref.note.src)}` : `#/notas/${encodeURIComponent(entry.ref.note.src.split('#')[0]!)}`}>{tr('study.ver_origen_src', { src: entry.ref.note.src })}</a>}
       </article>
       <KeyFeedback last={lastKey} />
+      {addonOn(app.settings, 'assistant') && (
+        <Suspense fallback={null}>
+          <StudyMascot react={react} pomoBreak={app.pomo.state.phase !== 'work'} accent={!!app.settings.chat?.mascotAccent} />
+        </Suspense>
+      )}
       <div class="grades glass" role="group" aria-label={tr('design.calificacion')}>
         {!revealed ? (
           isInteractive(entry.ref) ? <p class="t2 center" style={{ gridColumn: '1 / -1', padding: '14px' }}>{tr('study.responde_en_la_tarjeta_para_calificar')}</p> : (

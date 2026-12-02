@@ -2185,6 +2185,8 @@
  "chat.mostrar": "Show key",
  "chat.ocultar": "Hide key",
  "chat.anadir": "Add key",
+ "chat.mascot_accent": "GREX accessories with accent",
+ "chat.mascot_accent_sub": "Tints only accessory details with your accent color; off keeps GREX monochrome.",
  "chat.maximo": "You already have {n} keys; delete one to add another.",
  "chat.st_active": "active",
  "chat.st_exhausted": "exhausted",

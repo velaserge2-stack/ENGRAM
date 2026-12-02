@@ -1,37 +1,176 @@
-/* GREX: monocroma, solo transform/opacity. Estados distinguibles por forma; con «reducir movimiento» quedan estáticos. */
-.mascot { --face: #fff; --face2: #e9ebee; --feat: #1b1c1f; --cheek: rgba(16, 17, 19, .1); --m-edge: var(--edge, rgba(16, 17, 19, .16)); display: block; flex: none; overflow: visible; }
-.mascot * { transform-box: fill-box; transform-origin: center; }
-.mascot .g0 { stop-color: var(--face); } .mascot .g1 { stop-color: var(--face2); }
-.mascot .face { stroke: var(--m-edge); stroke-width: 1.3; }
-.mascot .shadow { fill: var(--feat); opacity: .12; }
-.mascot .feat { fill: var(--feat); } .mascot .shine { fill: #fff; } .mascot .cheek { fill: var(--cheek); }
-.mascot .smile, .mascot .frown, .mascot .sad path { fill: none; stroke: var(--feat); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.mascot .talk, .mascot .dots, .mascot .sad, .mascot .frown { opacity: 0; }
-.mascot .dots { fill: var(--feat); }
+/* GREX: monocromo por defecto (--acc-fill), solo transform/opacity. Estados distinguibles por forma; con «reducir movimiento» quedan estáticos. */
+.grex { display: block; flex: none; overflow: visible; --acc-fill: #1b1c1f; --face: #fff; --face2: #e9ebee; --feat: #1b1c1f; --cheek: rgba(16, 17, 19, .1); --m-edge: var(--edge, rgba(16, 17, 19, .16)); }
+.grex.acento { --acc-fill: var(--accent, #1b1c1f); }
+.accf { fill: var(--acc-fill); }
+.accs { stroke: var(--acc-fill); }
 
-.mascot[data-state="listening"] .eyes { transform: translateY(-1px) scale(1.14); }
-.mascot[data-state="listening"] .body { transform: rotate(-5deg); transform-origin: 32px 56px; }
-.mascot[data-state="thinking"] .eyes { transform: translate(2.4px, -2.2px); }
-.mascot[data-state="thinking"] .dots { opacity: 1; }
-.mascot[data-state="responding"] .smile { opacity: 0; }
-.mascot[data-state="responding"] .talk { opacity: 1; fill: var(--feat); }
-.mascot[data-state="error"] .eyes, .mascot[data-state="error"] .smile { opacity: 0; }
-.mascot[data-state="error"] .sad, .mascot[data-state="error"] .frown { opacity: 1; }
-.mascot[data-state="error"] .body { transform: rotate(5deg) translateY(1px); transform-origin: 32px 56px; }
+.grex * { transform-box: fill-box; transform-origin: center; }
+.grex [transform] { transform-box: view-box; transform-origin: 0 0; }
+.grex .root, .grex .body { transform-origin: 50% 90%; }
+.grex .eyes, .grex .look, .grex .blinkg, .grex .blink { transform-box: fill-box; transform-origin: center; }
+.grex .pupils { transform: translate(var(--lx, 0px), var(--ly, 0px)); }
 
-@media (prefers-reduced-motion: no-preference) {
-  .mascot .body { transition: transform .4s cubic-bezier(.3, 1.5, .5, 1); }
-  .mascot .eyes { transition: transform .35s cubic-bezier(.3, 1.4, .5, 1); }
-  .mascot .blink { animation: m-blink var(--blink, 4.6s) var(--blink-delay, 1s) infinite; }
-  .mascot[data-state="listening"] .blink { animation: none; }
-  .mascot[data-state="thinking"] .body { animation: m-bob 1.6s ease-in-out infinite; }
-  .mascot[data-state="thinking"] .dots circle { animation: m-dot 1.1s infinite both; }
-  .mascot[data-state="thinking"] .dots circle:nth-child(2) { animation-delay: .18s; }
-  .mascot[data-state="thinking"] .dots circle:nth-child(3) { animation-delay: .36s; }
-  .mascot[data-state="responding"] .talk { animation: m-talk .55s ease-in-out infinite alternate; }
-  html.mascot-hidden .mascot, html.mascot-hidden .mascot * { animation-play-state: paused; }
+.grex .g0 { stop-color: var(--face); }
+.grex .g1 { stop-color: var(--face2); }
+.grex .face { stroke: var(--m-edge); stroke-width: 1.3; }
+.grex .shadow { fill: var(--feat); opacity: .12; }
+.grex .feat { fill: var(--feat); }
+.grex .shine { fill: #fff; }
+.grex .cheek { fill: var(--cheek); }
+.grex .smile, .grex .frown, .grex .sad path { stroke: var(--feat); stroke-linecap: round; stroke-linejoin: round; }
+.grex .frown, .grex .sad path { fill: none; stroke-width: 2.4; }
+.grex .dots { fill: var(--feat); }
+
+.grex .dots,
+.grex .talk,
+.grex .happy,
+.grex .bigsmile,
+.grex .confetti,
+.grex .sad,
+.grex .sweat,
+.grex .zzz,
+.grex .dizzy,
+.grex .frown { opacity: 0; }
+
+/* Estados */
+.grex[data-state="listening"] .root { transform: rotate(-5deg); }
+.grex[data-state="listening"] .eyes { transform: scale(1.12) translateY(-1px); }
+
+.grex[data-state="thinking"] .dots { opacity: 1; }
+.grex[data-state="thinking"] .eyes { transform: translate(3px, -3px); }
+
+.grex[data-state="responding"] .talk,
+.grex[data-state="talking"] .talk { opacity: 1; }
+.grex[data-state="responding"] .smile,
+.grex[data-state="talking"] .smile { opacity: 0; }
+
+.grex[data-state="joy"] .happy,
+.grex[data-state="joy"] .bigsmile,
+.grex[data-state="joy"] .confetti { opacity: 1; }
+.grex[data-state="joy"] .eyes,
+.grex[data-state="joy"] .smile { opacity: 0; }
+
+.grex[data-state="error"] .sad,
+.grex[data-state="error"] .sweat,
+.grex[data-state="error"] .frown { opacity: 1; }
+.grex[data-state="error"] .eyes,
+.grex[data-state="error"] .smile { opacity: 0; }
+
+.grex[data-state="sleep"] .eyes { transform: scaleY(.12) translateY(30%); }
+.grex[data-state="sleep"] .zzz { opacity: 1; }
+.grex[data-state="sleep"] .smile { opacity: .6; }
+
+.grex.dizzy .dizzy { opacity: 1; }
+.grex.dizzy .eyes { opacity: 0; }
+.grex.dizzy :is(.happy, .sad) { opacity: 0; }
+
+/* Transiciones y animaciones (solo transform/opacity) */
+.grex:not(.still) .root { transition: transform .4s cubic-bezier(.3, 1.5, .5, 1); }
+.grex:not(.still) .eyes { transition: transform .35s cubic-bezier(.3, 1.4, .5, 1), opacity .2s ease; }
+.grex:not(.still) .pupils { transition: transform .18s ease-out; }
+.grex:not(.still) .dots,
+.grex:not(.still) .talk,
+.grex:not(.still) .smile,
+.grex:not(.still) .happy,
+.grex:not(.still) .bigsmile,
+.grex:not(.still) .confetti,
+.grex:not(.still) .sad,
+.grex:not(.still) .sweat,
+.grex:not(.still) .zzz,
+.grex:not(.still) .dizzy { transition: opacity .2s ease; }
+
+.grex:not(.still) .blink { animation: m-blink var(--blink, 4.6s) var(--blink-delay, 1s) infinite; }
+.grex[data-state="listening"] .blink,
+.grex[data-state="sleep"] .blink,
+.grex[data-state="joy"] .blink,
+.grex[data-state="error"] .blink,
+.grex.dizzy .blink { animation: none; }
+
+.grex:not(.still)[data-state="idle"] .body { animation: g-breathe 3.6s ease-in-out infinite; }
+.grex:not(.still)[data-state="idle"] .look { animation: g-look 6.5s ease-in-out infinite; }
+.grex:not(.still)[data-state="idle"] .root { animation: g-hop 7s ease-in-out infinite; }
+
+.grex:not(.still)[data-state="thinking"] .body { animation: g-bob 1.5s ease-in-out infinite; }
+.grex:not(.still)[data-state="thinking"] .dots > * { animation: g-dot 1.1s infinite both; }
+.grex:not(.still)[data-state="thinking"] .dots > *:nth-child(2) { animation-delay: .18s; }
+.grex:not(.still)[data-state="thinking"] .dots > *:nth-child(3) { animation-delay: .36s; }
+
+.grex:not(.still)[data-state="responding"] .talk,
+.grex:not(.still)[data-state="talking"] .talk { animation: g-talk .42s ease-in-out infinite alternate; }
+.grex:not(.still)[data-state="responding"] .root,
+.grex:not(.still)[data-state="talking"] .root { animation: g-nod 1.4s ease-in-out infinite; }
+
+.grex:not(.still)[data-state="joy"] .root { animation: g-joy .85s ease-in-out infinite; }
+.grex:not(.still)[data-state="joy"] .confetti > * { animation: g-conf 1.4s ease-in-out infinite; }
+.grex:not(.still)[data-state="joy"] .confetti > *:nth-child(2) { animation-delay: .2s; }
+.grex:not(.still)[data-state="joy"] .confetti > *:nth-child(3) { animation-delay: .4s; }
+.grex:not(.still)[data-state="joy"] .confetti > *:nth-child(4) { animation-delay: .6s; }
+.grex:not(.still)[data-state="joy"] .confetti > *:nth-child(5) { animation-delay: .8s; }
+.grex:not(.still)[data-state="joy"] .confetti > *:nth-child(6) { animation-delay: 1s; }
+
+.grex:not(.still)[data-state="error"] .sweat { animation: g-sweat 1.6s ease-in-out infinite; }
+
+.grex:not(.still)[data-state="sleep"] .body { animation: g-breathe 4.8s ease-in-out infinite; }
+.grex:not(.still)[data-state="sleep"] .zzz > * { animation: g-z 2.4s ease-out infinite; }
+.grex:not(.still)[data-state="sleep"] .zzz > *:nth-child(2) { animation-delay: .8s; }
+.grex:not(.still)[data-state="sleep"] .zzz > *:nth-child(3) { animation-delay: 1.6s; }
+
+.grex:not(.still).dizzy .root { animation: g-wobble .65s ease-in-out; }
+
+/* Accesorios e interacción */
+.grex:not(.still) .tassel { transform-origin: 50% 0%; animation: g-swing 3.4s ease-in-out infinite; }
+.grex:not(.still) .steth { transform-origin: 50% 15%; animation: g-swing 4s ease-in-out infinite; }
+.grex:not(.still) .spark { animation: g-twinkle 2.4s ease-in-out infinite; }
+.grex:not(.still) .sweep { animation: g-sweep 3.2s ease-in-out infinite; }
+.grex:not(.still) .nudge { animation: g-nudge 3s ease-in-out infinite; }
+.grex:not(.still) .bars > .accf { transform-origin: 50% 100%; animation: g-bars 1.2s ease-in-out infinite; }
+.grex:not(.still) .bars > .accf:nth-child(2) { animation-delay: .2s; }
+.grex:not(.still) .bars > .accf:nth-child(3) { animation-delay: .4s; }
+.grex:not(.still) .qm { animation: g-float 2.8s ease-in-out infinite; }
+
+.grex:not(.still).swap .acc { animation: g-drop .45s cubic-bezier(.3, 1.5, .5, 1); }
+.grex:not(.still).swap .root,
+.grex:not(.still).tap .root { animation: g-squish .42s cubic-bezier(.3, 1.4, .5, 1); }
+
+/* Modo ligero (ahorro de batería): sin animaciones de reposo */
+html.light-mode .grex[data-state="idle"] .body,
+html.light-mode .grex[data-state="idle"] .look,
+html.light-mode .grex[data-state="idle"] .root,
+html.light-mode .grex .blink,
+html.light-mode .grex .sweep,
+html.light-mode .grex .tassel,
+html.light-mode .grex .spark,
+html.light-mode .grex .bars > .accf,
+html.light-mode .grex .qm,
+html.light-mode .grex .steth { animation: none; }
+
+/* Pausa en pestaña oculta, estático y movimiento reducido */
+html.mascot-hidden .grex,
+html.mascot-hidden .grex * { animation-play-state: paused !important; }
+.grex.still,
+.grex.still * { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .grex, .grex * { animation: none !important; transition: none !important; }
 }
+
+@keyframes g-breathe { 0%, 100% { transform: scaleY(1) translateY(0); } 50% { transform: scaleY(1.02) translateY(-.7px); } }
 @keyframes m-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.08); } }
-@keyframes m-bob { 50% { transform: translateY(-1.8px); } }
-@keyframes m-talk { from { transform: scale(.7, .5); } to { transform: scale(1.05, 1.15); } }
-@keyframes m-dot { 0%, 80%, 100% { transform: translateY(0); opacity: .35; } 40% { transform: translateY(-3px); opacity: 1; } }
+@keyframes g-look { 0%, 42%, 100% { transform: translate(0, 0); } 48%, 64% { transform: translate(1.8px, -.6px); } 72%, 88% { transform: translate(-1.6px, .4px); } }
+@keyframes g-hop { 0%, 84%, 100% { transform: translateY(0) scale(1); } 89% { transform: translateY(-3px) scale(.98, 1.03); } 94% { transform: translateY(0) scale(1.03, .97); } }
+@keyframes g-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@keyframes g-dot { 0%, 80%, 100% { transform: translateY(0); opacity: .35; } 40% { transform: translateY(-3px); opacity: 1; } }
+@keyframes g-talk { from { transform: scale(.75, .55); } to { transform: scale(1.05, 1.15); } }
+@keyframes g-nod { 0%, 100% { transform: rotate(0deg) translateY(0); } 50% { transform: rotate(-2deg) translateY(1px); } }
+@keyframes g-joy { 0%, 100% { transform: translateY(0) scale(1); } 40% { transform: translateY(-4px) scale(.97, 1.04); } 70% { transform: translateY(0) scale(1.04, .96); } }
+@keyframes g-conf { 0% { transform: translate(0, 0); opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(var(--cx, 0px), var(--cy, -24px)); opacity: 0; } }
+@keyframes g-wobble { 0%, 100% { transform: rotate(0deg); } 20% { transform: rotate(-8deg); } 40% { transform: rotate(7deg); } 60% { transform: rotate(-5deg); } 80% { transform: rotate(3deg); } }
+@keyframes g-sweat { 0% { transform: translateY(-1px); opacity: .3; } 50% { transform: translateY(2px); opacity: 1; } 100% { transform: translateY(4px); opacity: 0; } }
+@keyframes g-z { 0% { transform: translate(0, 2px) scale(.85); opacity: .2; } 50% { transform: translate(1.5px, -2px) scale(1); opacity: 1; } 100% { transform: translate(3px, -5px) scale(1.08); opacity: 0; } }
+@keyframes g-swing { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes g-twinkle { 0%, 100% { transform: scale(.85); opacity: .55; } 50% { transform: scale(1.12); opacity: 1; } }
+@keyframes g-sweep { 0%, 100% { transform: rotate(-6deg) translateX(0); } 50% { transform: rotate(6deg) translateX(1.5px); } }
+@keyframes g-nudge { 0%, 80%, 100% { transform: translateX(0); } 88% { transform: translateX(1.5px); } 94% { transform: translateX(-1px); } }
+@keyframes g-bars { 0%, 100% { transform: scaleY(.55); } 50% { transform: scaleY(1.05); } }
+@keyframes g-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.4px); } }
+@keyframes g-drop { 0% { transform: translateY(-8px) scale(.92); opacity: 0; } 65% { transform: translateY(1.5px) scale(1.03); opacity: 1; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
+@keyframes g-squish { 0%, 100% { transform: scale(1, 1); } 35% { transform: scale(1.09, .91); } 70% { transform: scale(.96, 1.04); } }

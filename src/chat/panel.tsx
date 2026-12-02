@@ -8,6 +8,7 @@ import { Dock, DockMini } from './dock';
 import { readCtx, type ChatCtx } from './context';
 import { useDict } from './voice';
 import { Mascot, useMascotState } from './mascot';
+import { loadPrefs, subscribePrefs, type Prefs } from './roles';
 import { useChatView } from './state';
 import './chat.css';
 
@@ -23,12 +24,26 @@ export default function ChatHost() {
   const { view, phone, go } = useChatView();
   const [pre, setPre] = useState<{ text: string; n: number } | undefined>();
   const [cx, setCx] = useState<ChatCtx | null>(null);
+  const [prefs, setPrefs] = useState<Prefs>(() => loadPrefs());
+  const [focus, setFocus] = useState(() => document.body.classList.contains('focus'));
   const rest = useRef<HTMLButtonElement>(null); // el elemento de reposo (mascota, avatar de la pastilla o botón del teléfono)
-  const base = useMascotState();
+  const accent = !!app.settings.chat?.mascotAccent;
+  const pomoBreak = app.pomo.state.phase !== 'work';
+  const base = useMascotState(false, { pomoBreak });
   const dictating = useDict().state === 'listening';
   const ms = base === 'idle' && dictating ? 'listening' : base;
+  const animate = !focus && view !== 'chat';
   const size = app.settings.chat.size;
   const setSize = (s: 'compact' | 'large') => app.update({ chat: { ...app.settings.chat, size: s } });
+
+  useEffect(() => subscribePrefs(setPrefs), []);
+  useEffect(() => {
+    const sync = () => setFocus(document.body.classList.contains('focus'));
+    sync();
+    const mo = new MutationObserver(sync);
+    mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    return () => mo.disconnect();
+  }, []);
 
   useKeyScope('chat', (id) => {
     if (id === 'chat.toggle') go('alternar');
@@ -53,9 +68,9 @@ export default function ChatHost() {
         </Suspense>
       )}
       {view === 'mascota' && (phone
-        ? <button ref={rest} type="button" class="chat-fab glass strong" aria-label={t('chat.p_abrir')} aria-haspopup="dialog" onClick={() => go('abrir')}><Mascot size={24} state={ms} /></button>
-        : <DockMini ms={ms} btnRef={rest} onRestore={() => go('restaurar')} />)}
-      {view === 'barra' && <Dock ms={ms} avatarRef={rest} onOpen={() => go('abrir')} onQuick={(text) => { setPre({ text, n: (pre?.n ?? 0) + 1 }); go('abrir'); }} onMin={() => go('minimizar')} />}
+        ? <button ref={rest} type="button" class="chat-fab glass strong" aria-label={t('chat.p_abrir')} aria-haspopup="dialog" onClick={() => go('abrir')}><Mascot size={24} state={ms} mode={prefs.role} socratic={prefs.socratic} level={prefs.level} accent={accent} animate={animate} /></button>
+        : <DockMini ms={ms} btnRef={rest} onRestore={() => go('restaurar')} mode={prefs.role} socratic={prefs.socratic} level={prefs.level} accent={accent} animate={animate} />)}
+      {view === 'barra' && <Dock ms={ms} avatarRef={rest} onOpen={() => go('abrir')} onQuick={(text) => { setPre({ text, n: (pre?.n ?? 0) + 1 }); go('abrir'); }} onMin={() => go('minimizar')} mode={prefs.role} socratic={prefs.socratic} level={prefs.level} accent={accent} animate={animate} />}
     </Portal>
   );
 }

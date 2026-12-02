@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { unsourced } from '../src/chat/cites';
 import { clip, ctxCap, loadCtx, readCtx } from '../src/chat/context';
 import { BUDGET, budget, estTokens, setActive, setModels, toolCap } from '../src/chat/providers';
-import { composeSystem, DEFAULT_PREFS, filterTools, groupsOf, loadPrefs, normPrefs, plan, ROLE_IDS, ROLES, savePrefs, stickyWrite, writeSubset, READ_TOOLS } from '../src/chat/roles';
+import { composeSystem, DEFAULT_PREFS, filterTools, groupsOf, loadPrefs, normPrefs, plan, ROLE_IDS, ROLES, savePrefs, stickyWrite, subscribePrefs, writeSubset, READ_TOOLS } from '../src/chat/roles';
 import { makeTools } from '../src/chat/tools';
 import { makeWriteTools } from '../src/chat/tools-write';
 import { makeEditTools } from '../src/chat/tools-edit';
@@ -88,6 +88,15 @@ describe('lista blanca por rol y activación de escritura', () => {
     (globalThis as { localStorage?: unknown }).localStorage = { getItem: () => { throw new Error('x'); }, setItem: () => { throw new Error('x'); } };
     expect(loadPrefs()).toEqual(DEFAULT_PREFS); expect(() => savePrefs(DEFAULT_PREFS)).not.toThrow();
     expect(ROLE_IDS.every((r) => r in ROLES)).toBe(true);
+  });
+  it('subscribePrefs notifica al guardar y deja de hacerlo al desuscribirse', () => {
+    const seen: unknown[] = [];
+    const unsub = subscribePrefs((p) => seen.push(p));
+    const next = { role: 'creador' as const, socratic: true, level: 'clinica' as const };
+    savePrefs(next);
+    unsub();
+    savePrefs(DEFAULT_PREFS);
+    expect(seen).toEqual([next]);
   });
   it('«sí» corto mantiene la escritura solo tras una oferta o propuesta', () => {
     const ask = '¿Quieres que la cree como nota?';
