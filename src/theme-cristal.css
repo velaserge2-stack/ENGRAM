@@ -545,7 +545,8 @@ pre.preview { background: var(--fill-2); border: var(--hair) solid var(--line); 
   html.printing-note body *:has(.print-target) { display: block !important; position: static !important; width: auto !important; max-width: none !important; height: auto !important; min-height: 0 !important; max-height: none !important; overflow: visible !important; margin: 0 !important; padding: 0 !important; transform: none !important; background: none !important; border: 0 !important; box-shadow: none !important; }
   html.printing-note .print-target { display: block !important; position: static !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; height: auto !important; overflow: visible !important; background: none !important; border: 0 !important; box-shadow: none !important; }
   html.printing-note .print-target .doc-inner { max-width: none !important; }
-  html.printing-note .print-target button, html.printing-note .print-target .btn, html.printing-note .print-target textarea { display: none !important; }
+  html.printing-note .print-target button, html.printing-note .print-target .btn, html.printing-note .print-target input, html.printing-note .print-target select { display: none !important; }
+  html.printing-note .print-target textarea { display: block !important; width: 100% !important; field-sizing: content; border: 0 !important; background: transparent !important; color: #000 !important; box-shadow: none !important; resize: none !important; padding: 0 !important; }
 }
 .print-only { display: none; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

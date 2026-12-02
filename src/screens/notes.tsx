@@ -11,7 +11,7 @@ import { type Frontmatter, parseFrontmatter, setKeys } from '../lib/frontmatter'
 import { renderMarkdown, renderMarkdownCached } from '../md/render';
 import { memo } from 'preact/compat';
 import { type DiagramEmbed, embedName, resolveDiagramEmbed } from '../diagrams/embed';
-import { compatibleMarkdown, htmlToMarkdown, markdownToDocx } from '../notes/io';
+import { compatibleMarkdown, htmlToMarkdown, markdownToDocx, markdownToPdf } from '../notes/io';
 import { saveImage } from '../notes/images';
 import { ImageBar } from '../notes/imagebar';
 import { EditorBar, type Action, type BarState } from '../notes/editorbar';
@@ -1391,7 +1391,7 @@ function ShareNote(p: { path: string; title: string; text: string; doc: () => HT
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [converted, setConverted] = useState<string[]>([]);
-  const prep = async (kind: 'md' | 'docx') => {
+  const prep = async (kind: 'md' | 'docx' | 'pdf') => {
     setBusy(true);
     try {
       const md = compatibleMarkdown(p.text, { links, colors });
@@ -1401,11 +1401,19 @@ function ShareNote(p: { path: string; title: string; text: string; doc: () => HT
         setConverted(converted);
         return setFile(new File([blob], `${p.title}.docx`, { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }));
       }
+      if (kind === 'pdf') {
+        const converted: string[] = [];
+        const blob = await markdownToPdf(p.text, p.title, async (n) => { const r = await resolveMedia(app.vault, n); return r ? app.vault.read(r) : null; }, { convert: convertForExport, converted });
+        setConverted(converted);
+        return setFile(new File([blob], `${p.title}.pdf`, { type: 'application/pdf' }));
+      }
       const media = mediaRefs(p.text);
       if (!media.length) return setFile(new File([md], `${p.title}.md`, { type: 'text/markdown' }));
       const files: { path: string; data: Uint8Array }[] = [{ path: `${p.title}.md`, data: new TextEncoder().encode(md) }];
       for (const m of media) { const r = await resolveMedia(app.vault, m); if (r) files.push({ path: r, data: await app.vault.read(r) }); }
       setFile(new File([(await buildZip(files, APP_VERSION)) as BlobPart], `${p.title}.zip`, { type: 'application/zip' }));
+    } catch (e) {
+      app.toast(errMsg(e));
     } finally {
       setBusy(false);
     }
@@ -1436,8 +1444,17 @@ function ShareNote(p: { path: string; title: string; text: string; doc: () => HT
     if (typeof window.print !== 'function') return app.toast(tr('notes.pdf_imprimir'));
     printed.current = true;
     const restore = restoreRef.current;
-    addEventListener('afterprint', restore, { once: true });
-    setTimeout(restore, 120_000); // por si el navegador no avisa al terminar de imprimir (iOS)
+    let done = false;
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const run = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(t);
+      removeEventListener('afterprint', run);
+      restore();
+    };
+    addEventListener('afterprint', run, { once: true });
+    t = setTimeout(run, 120_000); // por si el navegador no avisa al terminar de imprimir (iOS)
     markPrint(p.doc()); // solo esta nota, en papel claro (también desde un panel)
     try { window.print(); } catch (e) { app.toast(errMsg(e)); }
     p.onClose();
@@ -1450,6 +1467,7 @@ function ShareNote(p: { path: string; title: string; text: string; doc: () => HT
         <div class="row wrap">
           <button type="button" class="btn" disabled={busy} onClick={() => prep('md')}>{tr('notes.preparar_md')}{mediaRefs(p.text).length ? tr('notes.zip_con_medios') : ''}</button>
           <button type="button" class="btn" disabled={busy} onClick={() => prep('docx')}>{tr('notes.preparar_docx')}</button>
+          <button type="button" class="btn" disabled={busy} onClick={() => prep('pdf')}>{tr('notes.preparar_pdf')}</button>
           <button type="button" class="btn" disabled={!printReady} aria-busy={!printReady} onClick={printNow}>{printReady ? tr('notes.pdf_imprimir') : tr('backup.preparando')}</button>
         </div>
         {file && <button type="button" class="btn primary" onClick={async () => { const r = await deliver(file); if (r !== 'cancelled') (app.toast(tr('notes.nota_exportada')), p.onClose()); }}><Share size={18} />{' '}{tr('notes.guardar_name', { name: file.name })}</button>}
