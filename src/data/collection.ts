@@ -130,40 +130,74 @@ function serializeStates(states: Map<string, CardState>, key: string, at: number
   return JSON.stringify({ v: 2, key, at, head: fnvHex(fnv), cards: Object.fromEntries(states) });
 }
 
+function decodeBytes(bytes: Uint8Array): string {
+  try {
+    return decodeText(bytes, true);
+  } catch {
+    return new TextDecoder('windows-1252').decode(bytes);
+  }
+}
+
 export async function loadCollection(vault: VaultAdapter, params: SrsParams, now = Date.now()): Promise<Collection> {
-  const files = (await walk(vault, 'decks')).filter((f) => f.path.endsWith('.md'));
+  const [deckFiles, { states, log, bad, at: logAt, fnv: logFnv }, trash, archiveRaw] = await Promise.all([
+    walk(vault, 'decks'),
+    // el historial primero: un ID nuevo nunca reutiliza el de una tarjeta archivada o en la papelera
+    loadStates(vault, params),
+    trashTexts(vault),
+    readTextOr(vault, ARCHIVE, '{}').catch(() => '{}'),
+  ]);
+  const files = deckFiles.filter((f) => f.path.endsWith('.md'));
   const decks: Deck[] = [];
-  // el historial primero: un ID nuevo nunca reutiliza el de una tarjeta archivada o en la papelera
-  const { states, log, bad, at: logAt, fnv: logFnv } = await loadStates(vault, params);
   const taken = new Set<string>(log.map((e) => noteIdOf(e.id)));
-  for (const t of await trashTexts(vault)) for (const n of parseDeck(t).notes) if (n.id) taken.add(n.id);
+  for (const t of trash) for (const n of parseDeck(t).notes) if (n.id) taken.add(n.id);
   let idsAdded = 0;
   const texts: [string, string][] = [];
   // un mazo ilegible se omite en esta sesión (sin archivar sus tarjetas ni reescribir nada); se avisa
   const unreadable: string[] = [];
-  for (const f of files) {
-    try { texts.push([f.path, await readTextOr(vault, f.path, '')]); } catch { unreadable.push(f.path); }
+  const paths = files.map((f) => f.path);
+  let batch: Uint8Array[] | null = null;
+  if (paths.length && vault.readMany) {
+    try {
+      const res = await vault.readMany(paths);
+      if (res.length === paths.length) batch = res;
+    } catch {
+      batch = null;
+    }
   }
-  for (const [, t] of texts) for (const n of parseDeck(t).notes) if (n.id) taken.add(n.id);
-  for (const [path, original] of texts) {
-    if (!original.trim()) continue; // vacío (p. ej. lo dejó «Deshacer» del Asistente): no es un mazo
-    let text = original;
-    let fixed = ensureIds(text, taken);
-    if (fixed.added.length) {
-      // se relee justo antes de escribir: un guardado del editor entre la lectura y aquí no se pisa con texto viejo
-      const now = await readTextOr(vault, path, original);
-      if (now !== original) fixed = ensureIds(now, taken);
-      text = fixed.text;
-      idsAdded += fixed.added.length;
+  for (let i = 0; i < paths.length; i++) {
+    const path = paths[i]!;
+    const bytes = batch?.[i];
+    if (bytes) {
+      try { texts.push([path, decodeBytes(bytes)]); continue; } catch { /* fallback individual */ }
+    }
+    try { texts.push([path, await readTextOr(vault, path, '')]); } catch { unreadable.push(path); }
+  }
+  const parsedDecks = texts.map(([path, original]) => {
+    const parsed0 = original.trim() ? parseDeck(original) : null;
+    if (parsed0) for (const n of parsed0.notes) if (n.id) taken.add(n.id);
+    return { path, original, parsed0 };
+  });
+  for (const { path, original, parsed0 } of parsedDecks) {
+    if (!parsed0) continue; // vacío (p. ej. lo dejó «Deshacer» del Asistente): no es un mazo
+    let p = parsed0;
+    if (parsed0.missingIds > 0) {
+      let fixed = ensureIds(original, taken);
       if (fixed.added.length) {
-        await vault.write(path, text);
-        // el editor abierto de ese mazo recibe los IDs: si tiene cambios sin guardar, se le añaden (su guardado no los quita)
-        const open = noteStore.peek(path);
-        if (open !== null && noteStore.pending(path)) noteStore.set(vault, path, carryIds(open, text));
-        else await noteStore.refresh(vault, path);
+        // se relee justo antes de escribir: un guardado del editor entre la lectura y aquí no se pisa con texto viejo
+        const cur = await readTextOr(vault, path, original);
+        if (cur !== original) fixed = ensureIds(cur, taken);
+        const text = fixed.text;
+        idsAdded += fixed.added.length;
+        if (fixed.added.length) {
+          await vault.write(path, text);
+          // el editor abierto de ese mazo recibe los IDs: si tiene cambios sin guardar, se le añaden (su guardado no los quita)
+          const open = noteStore.peek(path);
+          if (open !== null && noteStore.pending(path)) noteStore.set(vault, path, carryIds(open, text));
+          else await noteStore.refresh(vault, path);
+        }
+        p = parseDeck(text);
       }
     }
-    const p = parseDeck(text);
     const rel = path.slice('decks/'.length, -3);
     const folder = rel.includes('/') ? rel.slice(0, rel.lastIndexOf('/')) : '';
     const name = typeof p.data.deck === 'string' && p.data.deck ? p.data.deck : rel.split('/').pop()!;
@@ -191,7 +225,7 @@ export async function loadCollection(vault: VaultAdapter, params: SrsParams, now
   // Archivo: IDs con historial que ya no están en ningún mazo
   let archive: Record<string, number> = {};
   try {
-    archive = JSON.parse(await readTextOr(vault, ARCHIVE, '{}')) as Record<string, number>;
+    archive = JSON.parse(archiveRaw) as Record<string, number>;
   } catch {
     archive = {};
   }

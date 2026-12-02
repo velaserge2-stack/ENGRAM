@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { getLang, t } from '../i18n';
+import { getLang, loadLang, setLang, t } from '../i18n';
 import { useApp } from '../state';
 import { Crear, Instalar, captureInstall } from './access';
 import { Landing } from './landing';
@@ -17,7 +17,7 @@ export default function Bienvenida() {
   const [page, setPage] = useState<Page>(pageOf);
   const [dark, setDark] = useState(false); // claro por defecto; no se guarda
   const lang = getLang();
-  const chrome: Chrome = { dark, setDark, lang, setLang: (l) => app.update({ lang: l }) };
+  const chrome: Chrome = { dark, setDark, lang, setLang: async (l) => { await loadLang(l); setLang(l); app.update({ lang: l }); } };
   useEffect(() => {
     const on = () => { setPage(pageOf()); document.getElementById('bv-root')?.scrollTo(0, 0); };
     addEventListener('hashchange', on);

@@ -1,4 +1,4 @@
-import { getLang, setLang, t, type Lang } from '../i18n';
+import { getLang, loadLang, setLang, t, type Lang } from '../i18n';
 import { Check, HelpCircle, RotateCcw, Zap, Lock, Minimize2, Maximize2, X, FileText, BookOpen, Plus, Inbox, Sparkles } from 'lucide-preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { Background } from '../lib/settings';
@@ -37,7 +37,7 @@ export function Design() {
       <PageTitle title={t('design.diseno_cristal')} sub={t('design.todos_los_componentes_sobre_los_5')}>
         <Segmented label={t('design.fondo_de_prueba')} value={bg} onChange={setBg} options={TEST_BGS.map(([k]) => [k, k[0]!.toUpperCase() + k.slice(1)])} />
         <Segmented label={t('deck.modo')} value={mode} onChange={setMode} options={[['dark', t('design.oscuro')], ['light', t('design.claro')]]} />
-        <Segmented<Lang> label={t('design.idioma_de_prueba')} value={getLang()} onChange={(l) => { setLang(l); app.update({ lang: l }, true); }} options={[['es', 'ES'], ['en', 'EN'], ['fr', 'FR'], ['xx', t('design.pseudo')]]} />
+        <Segmented<Lang> label={t('design.idioma_de_prueba')} value={getLang()} onChange={async (l) => { await loadLang(l); setLang(l); app.update({ lang: l }, true); }} options={[['es', 'ES'], ['en', 'EN'], ['fr', 'FR'], ['xx', t('design.pseudo')]]} />
       </PageTitle>
       <div class="grid hoy">
         <DeckPanel />

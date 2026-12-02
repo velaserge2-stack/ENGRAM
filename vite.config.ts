@@ -54,5 +54,5 @@ export default defineConfig({
     rollupOptions: { output: { chunkFileNames: 'assets/c-[hash].js', ...(process.env.ENGRAMA_PROD === '1' ? { minify: { compress: { dropConsole: true, dropDebugger: true } } } : {}) } },
   },
   plugins: [serviceWorker()],
-  test: { include: ['tests/**/*.test.ts'], environment: 'node' },
+  test: { include: ['tests/**/*.test.ts'], environment: 'node', setupFiles: ['tests/setup-i18n.ts'] },
 } as never);

@@ -1,4 +1,4 @@
-import { t as tr, deviceLang, firstDayOfWeek, LANGS, setLang } from '../i18n';
+import { t as tr, deviceLang, firstDayOfWeek, LANGS, loadLang, setLang } from '../i18n';
 import { Check, ChevronLeft, ChevronsDownUp, ChevronsUpDown, Crop, FolderOpen, ImagePlus, Trash2 } from 'lucide-preact';
 import { useContext, useEffect, useRef, useState } from 'preact/hooks';
 import { DEFAULT_FRAMING, framingStyle, FRAMING_PATH, normFraming, parseFramings, type Framing } from '../lib/framing';
@@ -22,7 +22,6 @@ import type { ComponentChildren, FunctionComponent } from 'preact';
 import { FSAccessBackend } from '../vault/fsaccess';
 import { rememberFolder } from '../vault/open';
 import { readTextOr, walk } from '../vault/util';
-import { APP_VERSION } from './backup';
 import { InstallSteps } from './install';
 
 /** Lee un número entero acotado; vacío o inválido conserva el valor actual (y repone el campo). */
@@ -311,7 +310,7 @@ export function SettingsScreen(props: { focus?: string | null } = {}) {
     tinta: s.inkFinger === 'pencil' ? tr('ink.solo_pencil') : s.inkFinger === 'scroll' ? tr('ink.dedo_desplaza') : tr('ink.dedo_dibuja'),
     instalar: isStandalone() ? tr('settings.engrama_esta_instalada') : tr('settings.sum_no_instalada'),
     mas: tr('settings.pagina_de_diseno'),
-    acerca: `${tr('settings.engrama')} ${APP_VERSION}`,
+    acerca: `${tr('settings.engrama')} ${__APP_VERSION__}`,
   };
   return (
     <FoldCtx.Provider value={fold}>
@@ -327,7 +326,7 @@ export function SettingsScreen(props: { focus?: string | null } = {}) {
 
       <Group id="idioma" summary={sum.idioma} title={tr('settings.idioma')} footer={tr('settings.idioma_nota')}>
         <div class="row-i">
-          <Segmented label={tr('settings.idioma')} value={s.lang === 'xx' ? '' : s.lang} onChange={(v) => { setLang(v || deviceLang()); app.update({ lang: v, weekStartsMonday: firstDayOfWeek() === 1 }, true); }}
+          <Segmented label={tr('settings.idioma')} value={s.lang === 'xx' ? '' : s.lang} onChange={async (v) => { const next = v || deviceLang(); await loadLang(next); setLang(next); app.update({ lang: v, weekStartsMonday: firstDayOfWeek() === 1 }, true); }}
             options={[['', tr('settings.idioma_auto', { lang: LANGS.find((x) => x.id === deviceLang())!.name })], ...LANGS.map((x) => [x.id, x.name] as [typeof x.id, string])]} />
         </div>
       </Group>
@@ -473,7 +472,7 @@ export function SettingsScreen(props: { focus?: string | null } = {}) {
       <Group id="acerca" summary={sum.acerca} title={tr('settings.acerca_de')}>
         <div class="row" style={{ padding: '14px 18px', gap: '16px' }}>
           <img class="brand-logo" src="brand/logo-256.png" width="72" height="72" alt={tr('settings.logo_de_engrama')} style={{ borderRadius: '18px' }} />
-          <div><div style={{ fontWeight: 500, fontSize: 'var(--t-3)' }}>{tr('settings.engrama')}</div><div class="foot">{tr('settings.version_app_version_sin_servidores_sin', { APP_VERSION: APP_VERSION })}</div><div class="foot">{tr('app.desarrollador')}</div></div>
+          <div><div style={{ fontWeight: 500, fontSize: 'var(--t-3)' }}>{tr('settings.engrama')}</div><div class="foot">{tr('settings.version_app_version_sin_servidores_sin', { APP_VERSION: __APP_VERSION__ })}</div><div class="foot">{tr('app.desarrollador')}</div></div>
         </div>
       </Group>
       <div style={{ height: '24px' }} />

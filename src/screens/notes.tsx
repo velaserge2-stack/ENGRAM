@@ -286,8 +286,11 @@ function NoteTree(props: { data: NotesData; current: string | null; onNew: () =>
     },
   });
   const over = (k: string) => (pd.drag && pd.drag.over === k && pd.drag.item !== k ? ' drop-over' : '');
+  const { tree, loose, daily } = useMemo<ReturnType<typeof buildTree>>(
+    () => (props.data ? buildTree(props.data.notes, props.data.folders) : { tree: [], loose: [], daily: [] }),
+    [props.data],
+  );
   if (!props.data) return <aside class="glass panel tree"><p class="t2">{tr('deck.cargando')}</p></aside>;
-  const { tree, loose, daily } = buildTree(props.data.notes, props.data.folders);
   const tog = (k: string) => setClosed((s) => { const n = new Set(s); n.has(k) ? n.delete(k) : n.add(k); return n; });
   const link = (n: NoteMeta, lvl: number) => picking ? (
     <label class={`lvl${lvl} pick-row`}><input type="checkbox" class="pick" checked={picking.has(n.path)} onChange={() => setPicking((s) => { const x = new Set(s); x.has(n.path) ? x.delete(n.path) : x.add(n.path); return x; })} /><FileText size={16} /> <span class="ellipsis">{n.title}</span></label>
@@ -443,15 +446,24 @@ function NotesHome(props: { data: NotesData; onNew: () => void; ui: NotesUI; set
   const [materia, setMateria] = useState('');
   const [since, setSince] = useState<'todo' | '7' | '30'>('todo');
   const [tag, setTag] = useState('');
+  const { allRows, materias } = useMemo(() => {
+    if (!props.data) return { allRows: [] as { n: NoteMeta; fecha: string; tags: string[] }[], materias: [] as string[] };
+    const { notes, texts } = props.data;
+    const allRows = notes.filter((n) => n.materia !== DAILY).map((n) => {
+      const fm = parseFrontmatter(texts.get(n.path) ?? '').data;
+      return { n, fecha: typeof fm.fecha === 'string' ? fm.fecha : '', tags: Array.isArray(fm.tags) ? fm.tags.map(String) : [] };
+    });
+    const materias = [...new Set(notes.map((n) => n.materia).filter((m) => m && m !== DAILY))];
+    return { allRows, materias };
+  }, [props.data]);
+  const rows = useMemo(() => {
+    const now = Date.now();
+    return allRows
+      .filter((r) => (!materia || r.n.materia === materia) && (!tag || r.tags.includes(tag)) && (since === 'todo' || (r.fecha && Date.parse(r.fecha) > now - Number(since) * 86_400_000)))
+      .sort((a, b) => b.fecha.localeCompare(a.fecha));
+  }, [allRows, materia, tag, since]);
   if (!props.data) return <p class="t2">{tr('deck.cargando')}</p>;
-  const { notes, texts } = props.data;
-  const now = Date.now();
-  const rows = notes.filter((n) => n.materia !== DAILY).map((n) => {
-    const fm = parseFrontmatter(texts.get(n.path) ?? '').data;
-    return { n, fecha: typeof fm.fecha === 'string' ? fm.fecha : '', tags: Array.isArray(fm.tags) ? fm.tags.map(String) : [] };
-  }).filter((r) => (!materia || r.n.materia === materia) && (!tag || r.tags.includes(tag)) && (since === 'todo' || (r.fecha && Date.parse(r.fecha) > now - Number(since) * 86_400_000)))
-    .sort((a, b) => b.fecha.localeCompare(a.fecha));
-  const materias = [...new Set(notes.map((n) => n.materia).filter((m) => m && m !== DAILY))];
+  const { notes } = props.data;
   return (
     <section class="stack">
       <PageTitle title={tr('notes.notas')} sub={tr('notes.n_notas_materia_tema_notas', { n: notes.length })}>
@@ -825,7 +837,7 @@ function NoteEditor(props: { path: string; data: NotesData; ui: NotesUI; setUi: 
     el?.classList.add('img-sel');
     if (el !== imgEl) setImgEl(el);
     if (imgSel && !el && Date.now() - imgSel.at > 2000) setImgSel(null);
-  });
+  }, [text, mode, editing, painted, imgSel, find, props.data]);
   const settled = useSettled(text, props.path);
   const settledBody = useMemo(() => (settled === null ? '' : parseFrontmatter(settled).body), [settled]);
   const cov = useMemo(() => {
@@ -1332,7 +1344,7 @@ function BlockInput(p: { onMount?: () => void; caretEnd?: boolean; value: string
 
 function Links(p: { path: string; title: string; data: NonNullable<NotesData> }) {
   const back = p.data.idx.backlinks.get(p.path) ?? [];
-  const unlinked = unlinkedMentions(p.title, p.path, p.data.texts);
+  const unlinked = useMemo(() => unlinkedMentions(p.title, p.path, p.data.texts), [p.title, p.path, p.data.texts]);
   const l = (x: string) => <a class="note" style={{ display: 'block', minHeight: '32px' }} href={href('notas', ...x.split('/').slice(1))}>{noteMeta(x).title}</a>;
   return (
     <div class="stack-s">

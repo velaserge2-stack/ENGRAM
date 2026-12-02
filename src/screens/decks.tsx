@@ -1,10 +1,9 @@
 import { locale, t } from '../i18n';
 import { BookOpen, Download, FilePlus2, FolderInput, FolderOutput, Import, PackageOpen, Pause as PauseIcon, Pencil, Settings2, Layers, Trash2, ListChecks, RotateCcw } from 'lucide-preact';
-import { useRef, useState } from 'preact/hooks';
+import { useMemo, useRef, useState } from 'preact/hooks';
 import { inFolder, listTrash, purgeTrash, restoreTrash, trashDecks, trashPlan, withSubdecks, type TrashEntry } from '../data/decktrash';
 import type { Deck } from '../data/collection';
 import { createDeck, mediaRefs, resolveMedia, setDeckMeta, stateOp } from '../data/ops';
-import { buildZip } from '../io/zip';
 import { deliver } from '../io/share';
 import { srsParams, studyLimits } from '../lib/settings';
 import { deckCounts, newIntroducedToday, type Counts } from '../srs/queue';
@@ -14,7 +13,6 @@ import { Popover } from '../ui/overlay';
 import { usePressDrag } from '../ui/pressdrag';
 import { type MoveItems, MoveDecksSheet, useMoveTo } from './move';
 import { readTextOr } from '../vault/util';
-import { APP_VERSION } from './backup';
 
 export function deckEmoji(app: ReturnType<typeof useApp>, d: Deck): string {
   return (typeof d.data.emoji === 'string' && d.data.emoji) || app.settings.deckEmoji[d.path] || '';
@@ -73,12 +71,15 @@ export function DeckPanel(props: { title?: string; select?: { keys: Set<string>;
   const [AnkiSheet, setAnkiSheet] = useState<null | typeof import('../io/apkgexport/sheet').ExportAnkiSheet>(null);
   const openExport = () => void import('../io/apkgexport/sheet').then((m) => setAnkiSheet(() => m.ExportAnkiSheet), () => app.toast(t('share.error')));
   const drag = pd.drag ? { ...pd.drag, n: pd.drag.item } : null;
+  const nodes = useMemo(() => {
+    if (!col) return [];
+    const now = Date.now();
+    const lim = studyLimits(app.settings);
+    const intro = newIntroducedToday(col, now, lim);
+    const counts = new Map(col.decks.map((d) => [d.path, deckCounts(col, d, now, lim, intro)]));
+    return tree(col.decks, counts);
+  }, [col, app.tick, col?.log.length, app.settings]);
   if (!col) return <section class="glass panel" aria-busy="true"><p class="t2">{t('decks.cargando_mazos')}</p></section>;
-  const now = Date.now();
-  const lim = studyLimits(app.settings);
-  const intro = newIntroducedToday(col, now, lim);
-  const counts = new Map(col.decks.map((d) => [d.path, deckCounts(col, d, now, lim, intro)]));
-  const nodes = tree(col.decks, counts);
 
   const itemsOf = (n: Node): MoveItems => (n.deck ? { decks: [n.deck], folders: [] } : { decks: [], folders: [n.key] });
   const fullOf = (n: Node) => (n.deck ? n.deck.full : n.key);
@@ -165,7 +166,8 @@ export function DeckPanel(props: { title?: string; select?: { keys: Set<string>;
       const p = await resolveMedia(app.vault, m);
       if (p) files.push({ path: p, data: await app.vault.read(p) });
     }
-    const zip = await buildZip(files, APP_VERSION);
+    const { buildZip } = await import('../io/zip');
+    const zip = await buildZip(files, __APP_VERSION__);
     setPendingFile(new File([zip as BlobPart], `${d.name}.zip`, { type: 'application/zip' }));
   };
 

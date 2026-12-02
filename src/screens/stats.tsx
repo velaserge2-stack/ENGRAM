@@ -1,6 +1,6 @@
 import { t } from '../i18n';
 import { Info } from 'lucide-preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import { useExtra } from '../data/extra';
 import { dayKey } from '../lib/days';
 import { srsParams } from '../lib/settings';
@@ -26,24 +26,29 @@ export function Stats() {
   // analítica (carril A): se carga al entrar
   const [An, setAn] = useState<null | typeof import('./analitica')>(null);
   useEffect(() => { void import('./analitica').then(setAn, () => {}); }, []);
-  if (!col) return <p class="t2">{t('deck.cargando')}</p>;
-  const now = Date.now();
-  const today = dayKey(now, s.timeZone, s.dayStartHour);
-  const act = activity(col.log, data?.extra ?? { pomodoro: [], exams: [] }, s.timeZone, s.dayStartHour);
-  const ret = trueRetention(col.log, now);
-  const acc = accuracy(col.log, now);
-  const eff = efficiency(act, today);
-  const nl = newLearned(col, now);
-  const fc = forecast(col, now, s.timeZone, s.dayStartHour);
-  const avg = avgDaily(act, today);
-  const cons = consistency(act, today);
-  const live = [...col.states].filter(([k, st]) => col.byCid.has(k) && st.card.state !== State.New);
   const sEdges = [0, 1, 3, 7, 14, 30, 60, 120, 365];
-  const sHist = histogram(live.map(([, st]) => st.card.stability), sEdges);
   const dEdges = [1, 2, 3, 4, 5, 6, 7, 8, 9];
-  const dHist = histogram(live.map(([, st]) => st.card.difficulty), dEdges);
-  const work = workloadEstimate(live.map(([, st]) => st), [0.85, 0.9, 0.95], s.fsrsW ?? undefined);
-  const risk = atRisk(col, now, srsParams(s)).slice(0, 12);
+  const calc = useMemo(() => {
+    if (!col) return null;
+    const now = Date.now();
+    const today = dayKey(now, s.timeZone, s.dayStartHour);
+    const act = activity(col.log, data?.extra ?? { pomodoro: [], exams: [] }, s.timeZone, s.dayStartHour);
+    const ret = trueRetention(col.log, now);
+    const acc = accuracy(col.log, now);
+    const eff = efficiency(act, today);
+    const nl = newLearned(col, now);
+    const fc = forecast(col, now, s.timeZone, s.dayStartHour);
+    const avg = avgDaily(act, today);
+    const cons = consistency(act, today);
+    const live = [...col.states].filter(([k, st]) => col.byCid.has(k) && st.card.state !== State.New);
+    const sHist = histogram(live.map(([, st]) => st.card.stability), sEdges);
+    const dHist = histogram(live.map(([, st]) => st.card.difficulty), dEdges);
+    const work = workloadEstimate(live.map(([, st]) => st), [0.85, 0.9, 0.95], s.fsrsW ?? undefined);
+    const risk = atRisk(col, now, srsParams(s)).slice(0, 12);
+    return { today, act, ret, acc, eff, nl, fc, avg, cons, sHist, dHist, work, risk };
+  }, [col, app.tick, col?.log.length, data, s]);
+  if (!col || !calc) return <p class="t2">{t('deck.cargando')}</p>;
+  const { today, act, ret, acc, eff, nl, fc, avg, cons, sHist, dHist, work, risk } = calc;
   const short = (d: string) => `${Number(d.slice(8))}/${Number(d.slice(5, 7))}`;
   return (
     <>
