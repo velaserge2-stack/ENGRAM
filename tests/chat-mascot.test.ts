@@ -1,11 +1,27 @@
 // @vitest-environment happy-dom
-import { describe, expect, it, vi } from 'vitest';
-import { render, h } from 'preact';
-import { Mascot, MASCOT_NAME, type MascotState } from '../src/chat/mascot';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { render, h, type ComponentChild } from 'preact';
+import { act } from 'preact/test-utils';
+import { Mascot, MASCOT_NAME, mascotState, pulseMascot, useMascotState, type MascotState } from '../src/chat/mascot';
 import type { RoleId } from '../src/chat/roles';
 
 const STATES: readonly MascotState[] = ['idle', 'listening', 'thinking', 'responding', 'error', 'joy', 'sleep'];
 const MODES: readonly RoleId[] = ['tutor', 'examinador', 'investigador', 'creador', 'analista'];
+
+let cleanups: (() => void)[] = [];
+afterEach(() => {
+  while (cleanups.length) cleanups.pop()!();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+function mount(vnode: ComponentChild) {
+  const box = document.createElement('div');
+  document.body.appendChild(box);
+  cleanups.push(() => { render(null, box); box.remove(); });
+  act(() => { render(vnode, box); });
+  return box;
+}
 
 describe('Mascot', () => {
   it.each(STATES)('renderiza %s: decorativa, sin imágenes ni enlaces', (s) => {
@@ -105,3 +121,132 @@ describe('Mascot', () => {
     expect(clouds[1]!.getAttribute('stroke')).toBe(`url(#${lins[1]})`);
   });
 });
+
+describe('Mascot · Fase 3 (interactividad, pulsos, sleep y árbitro)', () => {
+  it('mascotState soporta pulse (joy/error) y sleep con prioridad correcta', () => {
+    const m = (role: 'user' | 'assistant' | 'error', text = '') => ({ id: 1, role, text });
+    expect(mascotState(false, [], { busy: false }, { pulse: 'joy', sleep: true })).toBe('joy');
+    expect(mascotState(true, [], { busy: false }, { pulse: 'joy' })).toBe('joy');
+    expect(mascotState(false, [], { busy: false }, { pulse: 'error' })).toBe('error');
+    expect(mascotState(false, [], { busy: false }, { sleep: true })).toBe('sleep');
+    expect(mascotState(true, [], { busy: false }, { sleep: true })).toBe('listening');
+    expect(mascotState(false, [m('user', 'hi'), m('assistant', '')], { busy: true }, { pulse: 'joy' })).toBe('thinking');
+    expect(mascotState(false, [m('user', 'hi'), m('assistant', 'ok')], { busy: true }, { pulse: 'joy' })).toBe('responding');
+    expect(mascotState(false, [m('error')], { busy: false }, { pulse: 'joy' })).toBe('error');
+  });
+
+  it('useMascotState pasa a sleep tras 60s, pausa con document.hidden y limpia timers al desmontar', () => {
+    vi.useFakeTimers();
+    let hidden = false;
+    const origDesc = Object.getOwnPropertyDescriptor(document, 'hidden');
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
+    cleanups.push(() => {
+      if (origDesc) Object.defineProperty(document, 'hidden', origDesc);
+      else delete (document as { hidden?: boolean }).hidden;
+    });
+
+    const Probe = ({ typing = false, pomoBreak = false }: { typing?: boolean; pomoBreak?: boolean }) => {
+      const s = useMascotState(typing, { pomoBreak });
+      return h('span', { 'data-s': s });
+    };
+
+    const box = mount(h(Probe, { typing: false, pomoBreak: false }));
+    const read = () => box.querySelector('span')!.getAttribute('data-s');
+    expect(read()).toBe('idle');
+
+    // Ocultar pestaña limpia timer: avanzar 120s no duerme
+    act(() => { vi.advanceTimersByTime(30_000); });
+    expect(read()).toBe('idle');
+    hidden = true;
+    act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+    act(() => { vi.advanceTimersByTime(120_000); });
+    expect(read()).toBe('idle');
+
+    // Al volver visible reinicia los 60s
+    hidden = false;
+    act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+    act(() => { vi.advanceTimersByTime(59_000); });
+    expect(read()).toBe('idle');
+    act(() => { vi.advanceTimersByTime(1_000); });
+    expect(read()).toBe('sleep');
+
+    // Actividad despierta y pomoBreak duerme de inmediato
+    act(() => { window.dispatchEvent(new Event('pointerdown')); });
+    expect(read()).toBe('idle');
+    act(() => { render(h(Probe, { pomoBreak: true }), box); });
+    expect(read()).toBe('sleep');
+
+    // Limpieza al desmontar
+    act(() => { render(null, box); });
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('pulseMascot("joy") activa joy temporalmente y vuelve a idle', () => {
+    vi.useFakeTimers();
+    const Probe = () => h('span', { 'data-s': useMascotState(false) });
+    const box = mount(h(Probe, {}));
+    const read = () => box.querySelector('span')!.getAttribute('data-s');
+
+    expect(read()).toBe('idle');
+    act(() => { pulseMascot('joy', 1800); });
+    expect(read()).toBe('joy');
+    act(() => { vi.advanceTimersByTime(1799); });
+    expect(read()).toBe('joy');
+    act(() => { vi.advanceTimersByTime(1); });
+    expect(read()).toBe('idle');
+  });
+
+  it('3 toques seguidos activan .dizzy temporalmente; cambio de mode activa .swap', () => {
+    vi.useFakeTimers();
+    const box = mount(h(Mascot, { mode: 'tutor', size: 64 }));
+    const svg = () => box.querySelector('svg')!;
+
+    expect(svg().classList.contains('dizzy')).toBe(false);
+    expect(svg().classList.contains('swap')).toBe(false);
+
+    // 3 toques dentro de 1200ms -> .tap y .dizzy
+    act(() => { svg().dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+    expect(svg().classList.contains('tap')).toBe(true);
+    expect(svg().classList.contains('dizzy')).toBe(false);
+    act(() => {
+      vi.advanceTimersByTime(300);
+      svg().dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      vi.advanceTimersByTime(300);
+      svg().dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    expect(svg().classList.contains('dizzy')).toBe(true);
+    act(() => { vi.advanceTimersByTime(1800); });
+    expect(svg().classList.contains('dizzy')).toBe(false);
+    expect(svg().classList.contains('tap')).toBe(false);
+
+    // Cambio de mode -> .swap temporal (~850ms)
+    act(() => { render(h(Mascot, { mode: 'creador', size: 64 }), box); });
+    expect(svg().classList.contains('swap')).toBe(true);
+    act(() => { vi.advanceTimersByTime(850); });
+    expect(svg().classList.contains('swap')).toBe(false);
+  });
+
+  it('árbitro: 2 Mascot con animate=true -> como mucho 1 sin .still; seguimiento rAF en ±5px/±4px', () => {
+    const box = mount(h('div', null, h(Mascot, { size: 48, animate: true }), h(Mascot, { size: 64, animate: true })));
+    const svgs = [...box.querySelectorAll('svg')];
+    expect(svgs).toHaveLength(2);
+    const live = svgs.filter((s) => !s.classList.contains('still'));
+    expect(live.length).toBeLessThanOrEqual(1);
+    expect(live).toHaveLength(1);
+    expect(live[0]).toBe(svgs[1]); // size 64 > 48
+
+    const rafQueue: FrameRequestCallback[] = [];
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => { rafQueue.push(cb); return rafQueue.length; });
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+    cleanups.push(() => { vi.unstubAllGlobals(); });
+
+    // Múltiples pointermove programan 1 solo rAF pendiente y acotan --lx/--ly a ±5px / ±4px
+    window.dispatchEvent(new PointerEvent('pointermove', { clientX: 9999, clientY: -9999 }));
+    window.dispatchEvent(new PointerEvent('pointermove', { clientX: 5000, clientY: -5000 }));
+    expect(rafQueue).toHaveLength(1);
+    rafQueue[0]!(16);
+    expect(live[0]!.style.getPropertyValue('--lx')).toBe('5.00px');
+    expect(live[0]!.style.getPropertyValue('--ly')).toBe('-4.00px');
+  });
+});
+

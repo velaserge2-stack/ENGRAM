@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useReducer } from 'preact/hooks';
+import { useEffect, useId, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'preact/hooks';
 import { getStatus, messages, subscribe } from './history';
 import type { Level, RoleId } from './roles';
 import './mascot.css';
@@ -7,6 +7,38 @@ import './mascot.css';
 export const MASCOT_NAME = 'GREX';
 
 export type MascotState = 'idle' | 'listening' | 'thinking' | 'responding' | 'error' | 'joy' | 'sleep';
+type PulseKind = 'joy' | 'error';
+
+let activePulse: PulseKind | null = null;
+let pulseTimer: ReturnType<typeof setTimeout> | undefined;
+const pulseSubs = new Set<() => void>();
+
+/** Dispara un pulso temporal ('joy' | 'error') en la mascota y notifica a los suscriptores. */
+export function pulseMascot(kind: PulseKind, ms = 1800): void {
+  if (pulseTimer !== undefined) clearTimeout(pulseTimer);
+  activePulse = kind;
+  pulseSubs.forEach((f) => f());
+  pulseTimer = setTimeout(() => {
+    pulseTimer = undefined;
+    activePulse = null;
+    pulseSubs.forEach((f) => f());
+  }, ms);
+}
+
+/** Estado de la mascota: error si el turno falló · responding con texto en curso · thinking sin texto aún · pulse · listening con foco o texto en el campo · sleep · idle. */
+export function mascotState(
+  typing: boolean,
+  msgs = messages(),
+  st = getStatus(),
+  opts?: { pulse?: PulseKind | null; sleep?: boolean },
+): MascotState {
+  const last = msgs[msgs.length - 1];
+  if (!st.busy && last?.role === 'error') return 'error';
+  if (st.busy) return last?.role === 'assistant' && last.text ? 'responding' : 'thinking';
+  if (opts?.pulse) return opts.pulse;
+  if (typing) return 'listening';
+  return opts?.sleep ? 'sleep' : 'idle';
+}
 
 export interface MascotProps {
   state?: MascotState;
@@ -19,19 +51,119 @@ export interface MascotProps {
   onTap?: () => void;
 }
 
-/** Estado de la mascota: error si el turno falló · responding con texto en curso · thinking sin texto aún · listening con foco o texto en el campo · idle. */
-export function mascotState(typing: boolean, msgs = messages(), st = getStatus()): MascotState {
-  const last = msgs[msgs.length - 1];
-  if (!st.busy && last?.role === 'error') return 'error';
-  if (st.busy) return last?.role === 'assistant' && last.text ? 'responding' : 'thinking';
-  return typing ? 'listening' : 'idle';
+const isDocHidden = () => typeof document !== 'undefined' && Boolean(document.hidden);
+
+/** Se actualiza con el historial (turnos aunque el panel esté cerrado), pulsos e inactividad. */
+export function useMascotState(typing = false, opts?: { pomoBreak?: boolean; idleMs?: number }): MascotState {
+  const pomoBreak = Boolean(opts?.pomoBreak);
+  const idleMs = opts?.idleMs ?? 60_000;
+  const [, rawBump] = useReducer((n: number) => n + 1, 0);
+  const bump = () => rawBump(0);
+  const [sleep, setSleep] = useState(pomoBreak);
+  const sleepRef = useRef(sleep);
+  sleepRef.current = sleep;
+  const typingRef = useRef(typing);
+  typingRef.current = typing;
+  const idleMsRef = useRef(idleMs);
+  idleMsRef.current = idleMs;
+  const prevPomo = useRef(pomoBreak);
+  const sleepTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  const clearSleepTimer = () => {
+    if (sleepTimerRef.current !== undefined) {
+      clearTimeout(sleepTimerRef.current);
+      sleepTimerRef.current = undefined;
+    }
+  };
+
+  const armSleepTimer = () => {
+    clearSleepTimer();
+    if (isDocHidden() || typingRef.current || sleepRef.current) return;
+    sleepTimerRef.current = setTimeout(() => {
+      sleepTimerRef.current = undefined;
+      sleepRef.current = true;
+      setSleep(true);
+    }, idleMsRef.current);
+  };
+
+  const wake = () => {
+    if (sleepRef.current) {
+      sleepRef.current = false;
+      setSleep(false);
+    }
+    armSleepTimer();
+  };
+
+  useEffect(() => {
+    const onHist = () => { wake(); bump(); };
+    const onPulse = () => { wake(); bump(); };
+    const onVis = () => {
+      if (isDocHidden()) clearSleepTimer();
+      else armSleepTimer();
+    };
+    const unsubHist = subscribe(onHist);
+    pulseSubs.add(onPulse);
+    window.addEventListener('pointerdown', wake, { capture: true, passive: true });
+    window.addEventListener('keydown', wake, { capture: true, passive: true });
+    document.addEventListener('visibilitychange', onVis);
+    armSleepTimer();
+    return () => {
+      clearSleepTimer();
+      unsubHist();
+      pulseSubs.delete(onPulse);
+      window.removeEventListener('pointerdown', wake, true);
+      window.removeEventListener('keydown', wake, true);
+      document.removeEventListener('visibilitychange', onVis);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (typing) wake();
+    else armSleepTimer();
+  }, [typing]);
+
+  useEffect(() => {
+    if (prevPomo.current === pomoBreak) return;
+    prevPomo.current = pomoBreak;
+    if (pomoBreak) {
+      clearSleepTimer();
+      sleepRef.current = true;
+      setSleep(true);
+    } else {
+      wake();
+    }
+  }, [pomoBreak]);
+
+  useEffect(() => {
+    armSleepTimer();
+  }, [idleMs]);
+
+  return mascotState(typing, messages(), getStatus(), { pulse: activePulse, sleep });
 }
 
-/** Se actualiza con el historial (turnos aunque el panel esté cerrado). */
-export function useMascotState(typing = false): MascotState {
-  const [, bump] = useReducer((n: number) => n + 1, 0);
-  useEffect(() => subscribe(bump as () => void), []);
-  return mascotState(typing);
+// Árbitro de animación única: como mucho una mascota montada con animate!==false queda activa (conectada al DOM, mayor size, desempate más reciente).
+interface AnimEntry { id: number; size: number; seq: number; el: () => SVGSVGElement | null; bump: () => void }
+const activeAnim = new Map<number, AnimEntry>();
+let activeAnimId: number | null = null;
+let animIdSeq = 0;
+let animOrderSeq = 0;
+
+function pickActiveAnim(): void {
+  let best: AnimEntry | null = null;
+  let bestConn = false;
+  for (const e of activeAnim.values()) {
+    const conn = Boolean(e.el()?.isConnected);
+    if (!best || (conn && !bestConn) || (conn === bestConn && (e.size > best.size || (e.size === best.size && e.seq > best.seq)))) {
+      best = e;
+      bestConn = conn;
+    }
+  }
+  const nextId = best ? best.id : null;
+  if (nextId === activeAnimId) return;
+  const prevId = activeAnimId;
+  activeAnimId = nextId;
+  if (prevId !== null) activeAnim.get(prevId)?.bump();
+  if (nextId !== null) activeAnim.get(nextId)?.bump();
 }
 
 // Las animaciones se pausan con la pestaña oculta (clase en <html>; la lee mascot.css).
@@ -153,9 +285,116 @@ export function Mascot(p: MascotProps) {
     [],
   );
 
+  const svgRef = useRef<SVGSVGElement>(null);
+  const instId = useRef(++animIdSeq).current;
+  const [, rawBumpAnim] = useReducer((n: number) => n + 1, 0);
+  const bumpAnim = () => rawBumpAnim(0);
+
+  useLayoutEffect(() => {
+    if (!animate) return;
+    activeAnim.set(instId, { id: instId, size, seq: ++animOrderSeq, el: () => svgRef.current, bump: bumpAnim });
+    pickActiveAnim();
+    return () => {
+      activeAnim.delete(instId);
+      pickActiveAnim();
+    };
+  }, [instId, animate, size]);
+
+  const isLive = animate && activeAnimId === instId;
+
+  useEffect(() => {
+    const reduced =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!isLive || state === 'sleep' || state === 'joy' || reduced) return;
+
+    let rafId: number | null = null;
+    let px = 0;
+    let py = 0;
+    const flush = () => {
+      rafId = null;
+      const svg = svgRef.current;
+      if (!svg) return;
+      const r = svg.getBoundingClientRect();
+      const dx = px - (r.left + r.width / 2);
+      const dy = py - (r.top + r.height / 2);
+      const lx = Math.max(-5, Math.min(5, (dx / 120) * 5));
+      const ly = Math.max(-4, Math.min(4, (dy / 120) * 4));
+      svg.style.setProperty('--lx', `${lx.toFixed(2)}px`);
+      svg.style.setProperty('--ly', `${ly.toFixed(2)}px`);
+    };
+    const onPtr = (e: PointerEvent) => {
+      px = e.clientX ?? 0;
+      py = e.clientY ?? 0;
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(flush);
+    };
+    window.addEventListener('pointermove', onPtr, { passive: true });
+    window.addEventListener('pointerdown', onPtr, { passive: true });
+    return () => {
+      window.removeEventListener('pointermove', onPtr);
+      window.removeEventListener('pointerdown', onPtr);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      svgRef.current?.style.removeProperty('--lx');
+      svgRef.current?.style.removeProperty('--ly');
+    };
+  }, [isLive, state]);
+
+  const prevMode = useRef(mode);
+  const [swap, setSwap] = useState(false);
+  useEffect(() => {
+    if (prevMode.current === mode) return;
+    prevMode.current = mode;
+    setSwap(true);
+    const t = setTimeout(() => setSwap(false), 850);
+    return () => clearTimeout(t);
+  }, [mode]);
+
+  const [tap, setTap] = useState(false);
+  const [dizzy, setDizzy] = useState(false);
+  const tapTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const dizzyTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const tapCountRef = useRef(0);
+  const tapStartRef = useRef(-Infinity);
+
+  useEffect(() => () => {
+    if (tapTimerRef.current !== undefined) clearTimeout(tapTimerRef.current);
+    if (dizzyTimerRef.current !== undefined) clearTimeout(dizzyTimerRef.current);
+  }, []);
+
+  const handleClick = () => {
+    p.onTap?.();
+    setTap(true);
+    if (tapTimerRef.current !== undefined) clearTimeout(tapTimerRef.current);
+    tapTimerRef.current = setTimeout(() => {
+      tapTimerRef.current = undefined;
+      setTap(false);
+    }, 550);
+
+    const now = Date.now();
+    if (now - tapStartRef.current > 1200) {
+      tapStartRef.current = now;
+      tapCountRef.current = 1;
+    } else {
+      tapCountRef.current += 1;
+    }
+    if (tapCountRef.current >= 3) {
+      tapCountRef.current = 0;
+      tapStartRef.current = -Infinity;
+      setDizzy(true);
+      if (dizzyTimerRef.current !== undefined) clearTimeout(dizzyTimerRef.current);
+      dizzyTimerRef.current = setTimeout(() => {
+        dizzyTimerRef.current = undefined;
+        setDizzy(false);
+      }, 1800);
+    }
+  };
+
   return (
     <svg
-      class={`mascot grex${accent ? ' acento' : ''}${!animate ? ' still' : ''}`}
+      ref={svgRef}
+      class={`mascot grex${accent ? ' acento' : ''}${!isLive ? ' still' : ''}${swap ? ' swap' : ''}${tap ? ' tap' : ''}${dizzy ? ' dizzy' : ''}`}
       data-state={state}
       data-mode={mode}
       width={size}
@@ -164,7 +403,7 @@ export function Mascot(p: MascotProps) {
       aria-hidden="true"
       focusable="false"
       style={blink}
-      onClick={p.onTap}
+      onClick={handleClick}
     >
       <defs>
         <radialGradient id={`${id}b`} cx="40%" cy="32%" r="65%">
