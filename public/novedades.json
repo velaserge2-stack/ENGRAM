@@ -1,27 +1,39 @@
 {
-  "id": "2026-11-30g",
+  "id": "2026-12-02",
   "es": {
     "nuevo": [
-      "Simulacros: ya salen todos los que dejas a medias, cada uno con su «Continuar»"
+      "Bandeja (Inbox) activa: sube cualquier archivo o .zip y se organiza solo, con prompt para crear tu Vault con IA",
+      "Notas: ya puedes exportar cualquier nota directamente a archivo .pdf",
+      "Estadísticas: gráficas renovadas que siguen tu color de acento"
     ],
     "mejoro": [
-      "Empezar un simulacro nuevo ya no borra el que tenías a medias"
+      "Arranque mucho más rápido y ligero en toda la app",
+      "Asistente IA: consume menos tokens y sus barras de uso ya no saltan cada minuto",
+      "Guardado y movimiento de notas, espacios y carpetas más seguros"
     ]
   },
   "en": {
     "nuevo": [
-      "Mock exams: every unfinished one now shows up, each with its own “Continue”"
+      "Inbox enabled: drop any file or .zip to auto-organize it, plus a copyable prompt to build your Vault with AI",
+      "Notes: you can now export any note directly as a .pdf file",
+      "Statistics: refreshed charts that adapt to your accent color"
     ],
     "mejoro": [
-      "Starting a new mock exam no longer deletes the one you left unfinished"
+      "Faster, lighter startup across the whole app",
+      "AI Assistant: uses fewer tokens and usage bars no longer jump every minute",
+      "Safer saving and moving for notes, spaces, and folders"
     ]
   },
   "fr": {
     "nuevo": [
-      "Simulations : toutes celles en cours s’affichent, chacune avec son « Continuer »"
+      "Boîte de réception active : déposez tout fichier ou .zip pour le ranger automatiquement, avec prompt IA pour créer votre Vault",
+      "Notes : vous pouvez désormais exporter une note directement en fichier .pdf",
+      "Statistiques : graphiques repensés qui suivent votre couleur d’accent"
     ],
     "mejoro": [
-      "Lancer une nouvelle simulation n’efface plus celle laissée en cours"
+      "Démarrage bien plus rapide et léger dans toute l’application",
+      "Assistant IA : consomme moins de tokens et les barres d’usage ne sautent plus chaque minute",
+      "Sauvegarde et déplacement plus sûrs pour les notes, espaces et dossiers"
     ]
   }
 }

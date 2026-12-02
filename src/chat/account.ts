@@ -41,8 +41,8 @@ export async function fetchAcct(p: ProviderId, key: string, signal: AbortSignal,
   } catch { return null; }
 }
 
-/** Fracción gastada (solo OpenRouter con tope). */
+/** Fracción gastada (OpenRouter con tope, o Kimi agotado). */
 export const acctPct = (a: Acct | undefined): number | undefined =>
-  a?.kind === 'or' && a.limit && a.remaining !== undefined ? Math.min(1, Math.max(0, 1 - a.remaining / a.limit)) : undefined;
+  a?.kind === 'or' && a.limit !== undefined ? (a.limit <= 0 ? 1 : a.usage !== undefined ? Math.min(1, Math.max(0, a.usage / a.limit)) : a.remaining !== undefined ? Math.min(1, Math.max(0, 1 - a.remaining / a.limit)) : undefined) : a?.kind === 'kimi' && a.balance <= 0 ? 1 : undefined;
 
 export const money = (v: number): string => '$' + (Math.abs(v) < 10 ? v.toFixed(2) : v.toFixed(1));

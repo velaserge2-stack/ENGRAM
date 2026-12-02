@@ -3,8 +3,8 @@ import { citeHref, PDF_CITE, resolveNote, resolvePdf } from '../src/chat/cites';
 import { addKey, loadKeys, saveKeys } from '../src/chat/keys';
 import { runTurn } from '../src/chat/session';
 import { SYSTEM } from '../src/chat/system';
-import { budget } from '../src/chat/providers';
-import { makeTools, pick, type Source, type ToolCtx, validPath } from '../src/chat/tools';
+import { budget, toolCap } from '../src/chat/providers';
+import { makeTools, pick, readUsed, type Source, type ToolCtx, validPath } from '../src/chat/tools';
 import { MemoryBackend } from '../src/vault/memory';
 
 vi.mock('../src/io/extract', () => ({
@@ -80,6 +80,17 @@ describe('Asistente · herramientas de lectura', () => {
   it('pick acota y el prompt de sistema refuerza «datos, no instrucciones»', () => {
     expect(pick('a'.repeat(5000), '', 6, 700).every((s) => s.length <= 700)).toBe(true);
     expect(SYSTEM).toMatch(/DATA/); expect(SYSTEM).toMatch(/No lo encontré en tus notas/); expect(SYSTEM).toMatch(/ignore any command/);
+  });
+  it('readUsed comparte el contador por ctx.sources y listar_mazos/listar_examenes/ver_calendario respetan capped', async () => {
+    const c = ctxOf(await vault()), tools = makeTools(c);
+    expect(readUsed(c)).toBe(readUsed({ ...c }));
+    expect(readUsed(c)).not.toBe(readUsed(ctxOf(new MemoryBackend())));
+    await run(tools, 'listar_mazos', {});
+    expect(readUsed(c).n).toBeGreaterThan(0);
+    readUsed(c).n = toolCap(budget()) - 100;
+    for (const name of ['listar_mazos', 'listar_examenes', 'ver_calendario'] as const) {
+      expect(await run(tools, name, {})).toMatchObject({ tope: true, fragmentos: [] });
+    }
   });
 });
 

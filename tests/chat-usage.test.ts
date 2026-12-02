@@ -34,7 +34,17 @@ describe('chat usage', () => {
     let u = record(emptyUsage(), 'a', 0, T);
     u = setHdr(u, 'a', { remainingReq: 5, limitReq: 100, resetAt: T + 1000 });
     expect(bar(u, 'a', L, T).pct).toBeCloseTo(0.95);
-    expect(bar(u, 'a', L, T + 2000).pct).toBeCloseTo(0.1); // cabecera vencida → local (1/10 por minuto)
+    expect(bar(u, 'a', L, T + 2000).pct).toBeCloseTo(0.01); // cabecera vencida → cuota diaria local (1/100)
+  });
+  it('pico de 1 min >=70 % activa burst sin hacer saltar pct ni caer tras 60 s', () => {
+    const u = record(emptyUsage(), 'a', 700, T, 'openai', 3); // 3/100 req día (3 %), 700/1000 tok min (70 %)
+    const during = bar(u, 'a', { rpm: 10, rpd: 100, tpm: 1000 }, T, 0.7);
+    expect(during.pct).toBeCloseTo(0.03);
+    expect(during.show).toBe(false);
+    expect(during.burst).toBeCloseTo(0.7);
+    const after = bar(u, 'a', { rpm: 10, rpd: 100, tpm: 1000 }, T + 60_000, 0.7);
+    expect(after.pct).toBeCloseTo(0.03);
+    expect(after.burst).toBeUndefined();
   });
   it('proveedores con host exacto', () => {
     expect(Object.values(PROVIDERS).map((p) => p.host).sort()).toEqual(['api.cerebras.ai', 'api.deepseek.com', 'api.groq.com', 'api.mistral.ai', 'api.moonshot.ai', 'api.openai.com', 'api.together.xyz', 'api.tokenrouter.com', 'api.x.ai', 'generativelanguage.googleapis.com', 'integrate.api.nvidia.com', 'openrouter.ai']);

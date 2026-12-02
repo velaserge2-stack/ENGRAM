@@ -73,6 +73,8 @@ describe('ajustes desde el Asistente', () => {
     expect(l.ajustes.some((x: { ruta: string }) => x.ruta === 'addon.tasks')).toBe(true);
     expect(l.ajustes.find((x: { ruta: string }) => x.ruta === 'fondo').valores).toContain('guardado:mi-foto');
     expect(l.atajos.length).toBeGreaterThan(3);
+    expect(l.atajos.length).toBeLessThanOrEqual(12);
+    expect(l.atajos.every((a: { id: string }) => a.id.startsWith('global.') || a.id.startsWith('chat.'))).toBe(true);
   });
   it('«pon el fondo azul» → color sólido; fondo integrado; guardado por nombre; sin subir archivos', async () => {
     const a = app(defaultSettings());

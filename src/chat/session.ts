@@ -3,7 +3,7 @@ import type { ModelMessage, ToolSet } from 'ai';
 import { classify, decide, redact, type Detail, type Kind } from './errors';
 import { loadKeys, markKey, pickKey, saveKeys } from './keys';
 import { trimMessages } from './history';
-import { budget, loadCore, loadModel, modelOf, setActive } from './providers';
+import { budget, loadCore, loadModel, modelOf, setActive, SYS_TOKENS } from './providers';
 import { fromHeaders, loadUsage, record, saveUsage, setHdr } from './usage';
 
 const MAX_WAIT_MS = 60_000;
@@ -59,6 +59,11 @@ async function run(o: TurnOpts): Promise<TurnResult> {
   const skip = new Set<string>();
   let rotated = false, waited = new Set<string>(), halved = false, notools = false; // halved: ya se reintentó con la mitad de salida (400 por max_tokens)
   let last: { code: Kind; message: string; detail?: Detail } | null = null;
+  const lastUser = o.messages.findLast((m) => m.role === 'user');
+  const lastUserChars = !lastUser ? 0 : typeof lastUser.content === 'string'
+    ? lastUser.content.length
+    : lastUser.content.reduce((a, p) => a + (p.type === 'text' ? p.text.length : 0), 0);
+  const simple = !o.tools || (o.messages.length <= 2 && lastUserChars <= 160);
   const fail = (code: 'nokey' | Kind, message: string, detail?: Detail): TurnResult => ({ ok: false, code, message: redact(message, store.keys.map((k) => k.key)), rotated, detail });
 
   for (;;) {
@@ -79,9 +84,37 @@ async function run(o: TurnOpts): Promise<TurnResult> {
       const r = core.streamText({
         model, system: notools ? o.system + ' En esta conversación no tienes herramientas: no digas que buscaste, leíste o cambiaste notas, tarjetas o mazos.' : o.system, messages: trimMessages(o.messages, b.histTokens), tools: notools ? undefined : o.tools,
         stopWhen: core.stepCountIs(b.steps),
-        // último paso sin herramientas: obliga a cerrar con texto
-        prepareStep: ({ stepNumber }) => (stepNumber >= b.steps - 1 ? { toolChoice: 'none' as const } : undefined),
-        ...(k.provider === 'gemini' ? { providerOptions: { google: { thinkingConfig: { thinkingBudget: Math.min(4096, Math.max(1024, maxOut >> 3)), includeThoughts: false } } } } : {}), maxRetries: 0, maxOutputTokens: maxOut, abortSignal: ac.signal,
+        // último paso (o límite alcanzado) sin herramientas: obliga a cerrar con texto; compacta resultados antiguos
+        prepareStep: ({ stepNumber, steps, messages }) => {
+          const prev = steps[steps.length - 1];
+          const inp = prev?.usage.inputTokens;
+          const stopTools = stepNumber >= b.steps - 1
+            || Boolean(prev?.toolResults.some((tr) => tr.output != null && typeof tr.output === 'object' && (tr.output as { tope?: unknown }).tope === true))
+            || (typeof inp === 'number' && Number.isFinite(inp) && inp >= SYS_TOKENS + b.histTokens * 2);
+
+          let compacted: ModelMessage[] | undefined;
+          const lastTool = messages.findLastIndex((m) => m.role === 'tool');
+          if (lastTool > 0 && messages.slice(0, lastTool).some((m) => m.role === 'tool')) {
+            let changed = false;
+            const next = messages.map((m, i) => {
+              if (m.role !== 'tool' || i >= lastTool) return m;
+              let msgChanged = false;
+              const content = m.content.map((p) => {
+                if (p.type !== 'tool-result') return p;
+                const raw = p.output.type === 'text' ? p.output.value : p.output.type === 'json' ? JSON.stringify(p.output.value) ?? '' : '';
+                if (raw.length <= 240) return p;
+                msgChanged = true; changed = true;
+                return { ...p, output: { type: 'text' as const, value: raw.slice(0, 200) + '… [compactado]' } };
+              });
+              return msgChanged ? { ...m, content } : m;
+            });
+            if (changed) compacted = next;
+          }
+
+          if (!stopTools && !compacted) return undefined;
+          return { ...(compacted ? { messages: compacted } : {}), ...(stopTools ? { toolChoice: 'none' as const } : {}) };
+        },
+        ...(k.provider === 'gemini' ? { providerOptions: { google: { thinkingConfig: { thinkingBudget: simple ? (/pro/i.test(modelOf('gemini')) ? 128 : 0) : Math.min(2048, Math.max(512, maxOut >> 3)), includeThoughts: false } } } } : {}), maxRetries: 0, maxOutputTokens: maxOut, abortSignal: ac.signal,
         onError: ({ error }) => { err = err ?? error; },
       });
       for await (const part of r.fullStream) {

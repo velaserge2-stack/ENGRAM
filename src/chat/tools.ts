@@ -126,8 +126,11 @@ export function capped<I, O>(run: (i: I) => Promise<O>, used: { n: number }, ctx
   }
 }
 
+const reads = new WeakMap<object, { n: number }>();
+export const readUsed = (ctx: { sources: object }): { n: number } => { let u = reads.get(ctx.sources); if (!u) reads.set(ctx.sources, (u = { n: 0 })); return u; };
+
 export function makeTools(ctx: ToolCtx): ToolSet {
-  const { vault } = ctx, used = { n: 0 };
+  const { vault } = ctx, used = readUsed(ctx);
   return {
     buscar_notas: tool({
       description: 'Busca en las notas del usuario. Devuelve fragmentos con su fuente. Úsala primero en cualquier pregunta de estudio.',
@@ -195,7 +198,7 @@ export function makeTools(ctx: ToolCtx): ToolSet {
     listar_mazos: tool({
       description: 'Lista los mazos de tarjetas con su número de tarjetas.',
       inputSchema: jsonSchema<Record<string, never>>({ type: 'object', properties: {}, additionalProperties: false }),
-      execute: async () => ({ mazos: (ctx.col?.decks ?? []).slice(0, 60).map((d) => ({ nombre: d.full, tarjetas: d.cards.length })) }),
+      execute: capped(async () => ({ mazos: (ctx.col?.decks ?? []).slice(0, 60).map((d) => ({ nombre: d.full, tarjetas: d.cards.length })) }), used, ctx),
     }),
     leer_mazo: tool({
       description: 'Lee tarjetas de un mazo (pregunta → respuesta). Con `consulta` devuelve las más relevantes.',
@@ -212,17 +215,17 @@ export function makeTools(ctx: ToolCtx): ToolSet {
     listar_examenes: tool({
       description: 'Lista los exámenes próximos (fecha y temas) y los bancos de preguntas de simulacros.',
       inputSchema: jsonSchema<Record<string, never>>({ type: 'object', properties: {}, additionalProperties: false }),
-      execute: async () => {
+      execute: capped(async () => {
         const ex = [], bancos = [];
         for (const f of (await walk(vault, 'exams')).filter((x) => x.path.endsWith('.md')).slice(0, 40)) { const e = parseExam(f.path, await readTextOr(vault, f.path, '')); ex.push({ nombre: e.name, fecha: e.date, temas: e.topics.slice(0, 10) }); }
         for (const f of (await walk(vault, 'exams-bank')).filter((x) => x.path.endsWith('.md')).slice(0, 40)) bancos.push({ nombre: f.name.replace(/\.md$/, ''), preguntas: parseBankMarkdown(await readTextOr(vault, f.path, ''), f.name).questions.length });
         return { examenes: ex.sort((a, b) => a.fecha.localeCompare(b.fecha)), bancos };
-      },
+      }, used, ctx),
     }),
     ver_calendario: tool({
       description: 'Eventos del calendario entre dos fechas AAAA-MM-DD (máx. 62 días; por defecto hoy y 7 días).',
       inputSchema: jsonSchema<{ desde?: string; hasta?: string }>({ type: 'object', properties: { desde: str, hasta: str }, additionalProperties: false }),
-      execute: async ({ desde, hasta }) => {
+      execute: capped(async ({ desde, hasta }: { desde?: string; hasta?: string }) => {
         const from = isDay(desde) ? desde : ctx.today;
         let to = isDay(hasta) ? hasta : dayOf(Date.parse(from) + 7 * 864e5);
         if (to < from) to = from;
@@ -232,7 +235,7 @@ export function makeTools(ctx: ToolCtx): ToolSet {
         for (const f of (await walk(vault, 'calendar')).filter((x) => x.path.endsWith('.ics'))) blocks.push(...fromICS(await readTextOr(vault, f.path, '').catch(() => ''), f.name));
         const ev = blocks.flatMap((b) => occurrences(b, from, to, dayOf).map((o) => ({ fecha: o.date, hora: b.allDay ? 'todo el día' : new Date(o.start).toTimeString().slice(0, 5), titulo: b.title, tipo: b.kind ?? 'otro', materia: b.subject }))).sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
         return { aviso: AVISO, desde: from, hasta: to, eventos: ev.slice(0, 40), mas: Math.max(0, ev.length - 40) };
-      },
+      }, used, ctx),
     }),
   };
 }

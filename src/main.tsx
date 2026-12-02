@@ -18,14 +18,16 @@ const demo = new URLSearchParams(location.search).get('demo') === '1' && window.
 async function boot() {
   trackKeyboard();
   trackPhone();
+  const initLang = deviceLang();
+  await loadLang(initLang);
+  setLang(initLang);
   const d = demo ? await (await import('./demo/boot')).openDemo() : null;
   if (!d) registerSW();
   const opened = d?.opened ?? (await openVault());
   const settings = d?.settings ?? (await loadSettings(opened.vault));
   if (perf.on) void import('./lib/perfhooks').then((m) => m.install(opened.vault)); // solo con ?perf
-  const l = settings.lang || deviceLang();
-  await loadLang(l);
-  setLang(l);
+  const l = settings.lang || initLang;
+  if (l !== initLang) { await loadLang(l); setLang(l); }
   langSet = true;
   applyTheme(settings);
   if (settings.welcomeDone && !d) void requestPersist();

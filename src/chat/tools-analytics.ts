@@ -9,7 +9,7 @@ import type { SrsParams } from '../srs/engine';
 import { readTextOr, walk } from '../vault/util';
 import { budget } from './providers';
 import { MAX_TURN, turnCount, type Proposal } from './proposal';
-import { capped } from './tools';
+import { capped, readUsed } from './tools';
 import type { WriteCtx } from './tools-write';
 
 export interface AnalyticsCtx extends WriteCtx {
@@ -33,7 +33,7 @@ function fit<T extends Record<string, unknown>>(out: T, key: keyof T): T {
 }
 
 export function makeAnalyticsTools(ctx: AnalyticsCtx): ToolSet {
-  const used = { n: 0 };
+  const used = readUsed(ctx);
   let proposed = false;
   const turn = turnCount(ctx); // tope compartido con el resto de herramientas que proponen
   const now = () => (ctx.now ?? Date.now)();
