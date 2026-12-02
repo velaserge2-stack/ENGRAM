@@ -50,16 +50,16 @@ export function Stats() {
       <PageTitle title={t('spaces.estadisticas')} sub={t('stats.size_tarjetas_n_repasos_en_total', { size: col.byCid.size, n: col.log.filter((e) => e.rating).length })}>
         <button type="button" class="btn" onClick={() => setHow(true)}><Info size={18} />{' '}{t('stats.como_se_calcula')}</button>
       </PageTitle>
-      <div class="stack">
+      <div class="stack stats-shadcn">
         <div class="grid cards3">
-          <section class="glass panel center stack-s"><h3>{t('stats.retencion_real')}</h3><Ring value={ret.value ?? 0} label={t('stats.retencion_real')} text={pct(ret.value)} /><p class="foot">{t('stats.n_repasos_de_maduras_30_dias', { n: ret.n })}{' '}{Math.round(s.retention * 100)} %</p></section>
+          <section class="glass panel center stack-s"><h3>{t('stats.retencion_real')}</h3><Ring value={ret.value ?? 0} label={t('stats.retencion_real')} text={pct(ret.value)} class="prog" /><p class="foot">{t('stats.n_repasos_de_maduras_30_dias', { n: ret.n })}{' '}{Math.round(s.retention * 100)} %</p></section>
           <section class="glass panel stack-s">
             <h3 class="center">{t('stats.precision_y_eficiencia')}</h3>
-            <div class="kv"><span class="k">{t('design.precision')}</span><span class="v">{pct(acc.value)}</span></div><Bar value={acc.value ?? 0} label={t('design.precision')} />
-            <div class="kv"><span class="k">{t('stats.eficiencia')}</span><span class="v">{eff.value === null ? '—' : t('stats.eficiencia_vs', { a: Math.round(eff.secToday), b: Math.round(eff.median) })}</span></div><Bar value={eff.value ?? 0} label={t('stats.eficiencia')} outline={eff.value === null} />
+            <div class="kv"><span class="k">{t('design.precision')}</span><span class="v">{pct(acc.value)}</span></div><Bar value={acc.value ?? 0} label={t('design.precision')} class="prog" />
+            <div class="kv"><span class="k">{t('stats.eficiencia')}</span><span class="v">{eff.value === null ? '—' : t('stats.eficiencia_vs', { a: Math.round(eff.secToday), b: Math.round(eff.median) })}</span></div><Bar value={eff.value ?? 0} label={t('stats.eficiencia')} outline={eff.value === null} class="prog" />
             <p class="foot">{act.get(today)?.cards ? t('stats.p_tarjetas_min_hoy', { p: (act.get(today)!.cards / Math.max(1, act.get(today)!.ms / 60000)).toFixed(1) }) : t('stats.sin_repasos_hoy')}</p>
           </section>
-          <section class="glass panel center stack-s"><h3>{t('today.nuevas_aprendidas')}</h3><Ring value={nl.value ?? 0} label={t('today.nuevas_aprendidas')} text={pct(nl.value)} /><p class="foot">{t('stats.de_n_nuevas_introducidas_en_30', { n: nl.n })}</p></section>
+          <section class="glass panel center stack-s"><h3>{t('today.nuevas_aprendidas')}</h3><Ring value={nl.value ?? 0} label={t('today.nuevas_aprendidas')} text={pct(nl.value)} class="prog" /><p class="foot">{t('stats.de_n_nuevas_introducidas_en_30', { n: nl.n })}</p></section>
         </div>
         <section class="glass panel"><div class="panel-h"><h2>{t('stats.pronostico_de_30_dias')}</h2><span class="foot">{t('stats.solido_carga_alta_gt_1_5')}</span></div>
           <Bars data={fc.map((x) => ({ label: short(x.day), n: x.n, hi: avg > 0 && x.n > 1.5 * avg }))} label={t('stats.repasos_previstos_por_dia')} />

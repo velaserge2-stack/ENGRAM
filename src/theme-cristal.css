@@ -211,13 +211,19 @@ button.pill, a.pill { border: var(--hair) solid var(--border); }
 .heat .c.future { visibility: hidden; } .heat .c.today { box-shadow: 0 0 0 1.5px var(--t1); }
 .legend { display: inline-flex; align-items: center; gap: 3px; font-size: var(--t-foot); color: var(--t2); }
 .legend .c { width: 11px; }
+.stats-shadcn .heat .c, .stats-shadcn .legend .c { border-radius: 4px; background: var(--fill); }
+.stats-shadcn .c[data-l="1"] { background: color-mix(in srgb, var(--accent, var(--t1)) 24%, transparent) !important; }
+.stats-shadcn .c[data-l="2"] { background: color-mix(in srgb, var(--accent, var(--t1)) 46%, transparent) !important; }
+.stats-shadcn .c[data-l="3"] { background: color-mix(in srgb, var(--accent, var(--t1)) 72%, transparent) !important; }
+.stats-shadcn .c[data-l="4"] { background: var(--accent, var(--t1)) !important; }
 
 /* pomodoro */
 .pomo .time { font-size: 2.5rem; font-weight: 300; letter-spacing: -0.02em; text-align: center; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .pomo .phase { text-align: center; font-size: var(--t-note); color: var(--t2); }
 .pomo .ctrls { display: flex; justify-content: center; gap: 14px; margin: 12px 0 10px; }
-.ring { display: block; margin: 0 auto; }
-.ring .track { stroke: var(--fill); } .ring .val { stroke: var(--t1); transition: stroke-dashoffset .5s var(--ease); }
+.ring { display: block; margin: 0 auto; --ring-c: var(--t1); }
+.ring .track { stroke: var(--fill); } .ring .val { transition: stroke-dashoffset .5s var(--ease); }
+.stats-shadcn .ring { --ring-c: var(--accent, var(--t1)); }
 .mini-pomo { font-variant-numeric: tabular-nums; }
 
 /* barras y anillos (sin color: grosor, trazo, trama) */
@@ -225,10 +231,34 @@ button.pill, a.pill { border: var(--hair) solid var(--border); }
 .bar > i { display: block; height: 100%; background: var(--t1); border-radius: 5px; }
 .bar.outline { background: transparent; border: 1px solid var(--border-strong); }
 .bar.outline > i { background: repeating-linear-gradient(45deg, var(--t1) 0 2px, transparent 2px 6px); }
+.stats-shadcn .bar, .acc-progreso .bar.prog { border-radius: 999px; }
+.stats-shadcn .bar > i, .acc-progreso .bar.prog > i { border-radius: 999px; transition: width .35s ease; }
+.stats-shadcn .bar:not(.outline) > i { background: linear-gradient(90deg, color-mix(in srgb, var(--accent, var(--t1)) 72%, transparent), var(--accent, var(--t1))); }
+.chart-wrap { position: relative; width: 100%; }
 .chart { width: 100%; height: auto; display: block; }
-.chart .axis { stroke: var(--line); } .chart text { fill: var(--t2); font-size: 10px; }
-.chart .l1 { stroke: var(--t1); fill: none; stroke-width: 2; } .chart .l2 { stroke: var(--t2); fill: none; stroke-width: 1.5; stroke-dasharray: 4 3; }
-.chart .b1 { fill: var(--t1); opacity: .85; } .chart .b2 { fill: url(#trama); stroke: var(--t2); stroke-width: .5; }
+.chart .grid-line { stroke: var(--line); stroke-dasharray: 3 3; stroke-width: 1; }
+.chart .axis { stroke: var(--line); stroke-width: 1; }
+.chart text { font-size: 11px; fill: var(--t3); font-variant-numeric: tabular-nums; }
+.chart .l1 { fill: none; stroke: var(--accent, var(--t1)); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.chart .l2 { fill: none; stroke: var(--t2); stroke-width: 1.6; stroke-dasharray: 4 4; stroke-linecap: round; }
+.chart .b1 { fill: var(--accent, var(--t1)); }
+.chart .b2 { fill: color-mix(in srgb, var(--accent, var(--t1)) 58%, transparent); }
+.chart .bar-hit { fill: transparent; transition: fill .12s ease; }
+.chart .bar-hit.on, .chart .bar-hit.active { fill: var(--fill-2); }
+.chart .crosshair { stroke: var(--border-strong); stroke-dasharray: 2 2; stroke-width: 1; }
+.chart-tip {
+  position: absolute; pointer-events: none; z-index: 10;
+  background: var(--glass-flat);
+  border: var(--hair) solid var(--border-strong);
+  box-shadow: var(--hilite), 0 10px 26px rgba(0, 0, 0, .22);
+  border-radius: 12px; padding: 7px 10px;
+  max-width: min(240px, calc(100% - 16px));
+  font-size: 12px; line-height: 1.4; color: var(--t1);
+  white-space: nowrap; font-variant-numeric: tabular-nums;
+  transform: translate(-50%, -100%);
+}
+.chart-tip .sw, .chart-legend .sw { width: 8px; height: 8px; border-radius: 2px; display: inline-block; flex: none; }
+.chart-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 12px; color: var(--t2); }
 
 /* ───────── listas agrupadas ───────── */
 .group-h { font-size: var(--t-note); color: var(--t2); text-transform: uppercase; letter-spacing: .03em; padding: 12px 18px 4px; font-weight: 700; }
@@ -562,8 +592,8 @@ pre.preview { background: var(--fill-2); border: var(--hair) solid var(--line); 
 /* ───────── acento opcional: solo en los usos activados (html.acc-*) ───────── */
 .acc-nav .seg-nav .slider { background: var(--accent-fill); }
 .acc-nav .seg-nav a[aria-current="page"] { color: var(--accent-fg); }
-.acc-progreso .ring.prog .val { stroke: var(--accent); }
-.acc-progreso .bar.prog > i { background: var(--accent); }
+.acc-progreso .ring.prog { --ring-c: var(--accent, var(--t1)); }
+.acc-progreso .bar.prog:not(.outline) > i { background: linear-gradient(90deg, color-mix(in srgb, var(--accent, var(--t1)) 72%, transparent), var(--accent, var(--t1))); }
 .acc-progreso .bar.prog.outline > i { background: repeating-linear-gradient(45deg, var(--accent) 0 2px, transparent 2px 6px); }
 .acc-enlaces .doc .md a, .acc-enlaces .doc .md a.wl { color: var(--accent); text-decoration-color: var(--accent); }
 .acc-seleccion ::selection { background: color-mix(in srgb, var(--accent-fill) 40%, transparent); }
