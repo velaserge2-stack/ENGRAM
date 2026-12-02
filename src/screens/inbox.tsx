@@ -1,6 +1,7 @@
 import { errMsg, t, tn } from '../i18n';
-import { Archive, Camera, Check, FileUp, FolderUp, Inbox as InboxIcon, Replace, Sparkles, Undo2 } from 'lucide-preact';
-import { useRef, useState } from 'preact/hooks';
+import { Archive, Camera, Check, Copy, FileUp, FolderUp, Inbox as InboxIcon, Replace, Sparkles, Undo2 } from 'lucide-preact';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import VAULT_PROMPT from './vault-prompt.md?raw';
 import { parseFrontmatter, rewriteDoc } from '../lib/frontmatter';
 import { loadSettings, SETTINGS_PATH } from '../lib/settings';
 import { applyPlan, buildPlan, fromFileList, gather, mergeLog, runApkgFile, runApkgWorker, undoImport, type ApplyResult } from '../io/import';
@@ -61,6 +62,32 @@ export function Inbox() {
   const [cur, setCur] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [last, setLast] = useState<LastImport | null>(null);
+  const [copied, setCopied] = useState(false);
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(copyTimer.current), []);
+  const copyPrompt = async () => {
+    let ok = false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(VAULT_PROMPT);
+        ok = true;
+      }
+    } catch { /* fallback a textarea */ }
+    if (!ok) {
+      const ta = document.createElement('textarea');
+      ta.value = VAULT_PROMPT;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+      document.body.appendChild(ta);
+      ta.select();
+      try { ok = document.execCommand('copy'); } finally { ta.remove(); }
+    }
+    if (!ok) return;
+    setCopied(true);
+    clearTimeout(copyTimer.current);
+    copyTimer.current = setTimeout(() => setCopied(false), 2000);
+    app.toast(t('inbox.ia_vault_copiado'));
+  };
   const take = async (list: FileList | File[] | null) => {
     if (busy || !list?.length) return;
     setBusy(true);
@@ -148,6 +175,24 @@ export function Inbox() {
           )}
         </section>
       )}
+      <section class="glass panel stack-s" style={{ marginBottom: '14px' }}>
+        <div class="row wrap">
+          <div class="row grow" style={{ gap: '8px' }}>
+            <Sparkles size={18} aria-hidden="true" />
+            <b>{t('inbox.ia_vault_titulo')}</b>
+          </div>
+          <button type="button" class="btn small primary" onClick={() => void copyPrompt()}>
+            {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+            {' '}{copied ? t('inbox.ia_vault_copiado') : t('inbox.ia_vault_copiar')}
+          </button>
+        </div>
+        <p class="t2 note" style={{ margin: 0 }}>{t('inbox.ia_vault_desc')}</p>
+        <ol class="note t2" style={{ margin: 0, paddingLeft: '1.25rem', display: 'grid', gap: '2px' }}>
+          <li>{t('inbox.ia_vault_p1')}</li>
+          <li>{t('inbox.ia_vault_p2')}</li>
+          <li>{t('inbox.ia_vault_p3')}</li>
+        </ol>
+      </section>
       {!data ? <p class="t2">{t('deck.cargando')}</p> : item ? <Process key={item.id} item={item} tree={data.tree} onDone={(next) => setCur(next ? data.items.find((x) => x.id !== item.id)?.id ?? null : null)} /> : data.items.length === 0 ? (
         <Empty icon={<InboxIcon size={44} />} title={t('inbox.bandeja_vacia')}>{t('inbox.exporta_de_plaud_el_resumen_y')}</Empty>
       ) : (
