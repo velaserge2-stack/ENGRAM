@@ -100,7 +100,8 @@ export async function send(text: string, env?: Omit<ToolCtx, 'sources'>, opts: S
       const sig = `${opts.ctx!.kind}|${opts.ctx!.ref}|${cx.label}|${opts.ctx!.page ?? ''}|${fingerprint(cx.body)}`;
       const prevCtx = [...prev].reverse().find((m) => m.ctxSig === sig && m.ctx);
       const shortHead = `[DATOS · contexto abierto vigente: «${cx.label}»]\n\n`;
-      if (prevCtx && trimMessages([...history.slice(0, -1), { ...last, content: `${shortHead}${last.content}` }], budget().histTokens).some((m) => typeof m.content === 'string' && m.content.includes(prevCtx.ctx!))) {
+      const minHist = Math.min(budget().histTokens, ...loadKeys().keys.filter((x) => x.status !== 'invalid').map((x) => budget(x.provider).histTokens));
+      if (prevCtx && trimMessages([...history.slice(0, -1), { ...last, content: `${shortHead}${last.content}` }], minHist).some((m) => typeof m.content === 'string' && m.content.includes(prevCtx.ctx!))) {
         last.content = `${shortHead}${last.content}`;
       } else {
         const ctx = ctxUser(cx.label, cx.body);

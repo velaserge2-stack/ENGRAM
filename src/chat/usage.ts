@@ -85,6 +85,8 @@ export function fromHeaders(p: ProviderId, h: H, now = Date.now()): HdrQuota | n
 
 export interface Bar { pct: number; level: 'ok' | 'near' | 'full'; show: boolean; label: string; burst?: number }
 
+const tokResetOf = (h: HdrQuota) => h.tokAt ?? (h.at !== undefined ? h.at + 60_000 : h.resetAt);
+
 export function bar(u: Usage, id: string, limits: Limits, now: number, warnAt = 0.8, p?: ProviderId): Bar {
   const h = u.hdr?.[id];
   const k = u.perKey[id];
@@ -92,8 +94,7 @@ export function bar(u: Usage, id: string, limits: Limits, now: number, warnAt = 
   // cada cifra de Groq vale hasta su propio reinicio: los tokens por minuto se recargan antes que las peticiones del día
   const reqOk = !!h && h.remainingReq !== undefined && !!h.limitReq && (h.reqAt ?? h.resetAt) > now;
   const hasTokHdr = !!h && h.remainingTok !== undefined && !!h.limitTok;
-  const tokReset = h ? (h.tokAt ?? (h.at !== undefined ? h.at + 60_000 : h.resetAt)) : 0;
-  const tokOk = hasTokHdr && tokReset > now;
+  const tokOk = hasTokHdr && tokResetOf(h!) > now;
   if (reqOk) {
     pct = Math.max(pct, 1 - h!.remainingReq! / h!.limitReq!);
   } else if (k && k.day === dayOf(now, p)) {
@@ -103,9 +104,11 @@ export function bar(u: Usage, id: string, limits: Limits, now: number, warnAt = 
   if (ap !== undefined) pct = Math.max(pct, ap);
   pct = Math.min(1, Math.max(0, pct));
   const level = pct >= 1 ? 'full' : pct >= warnAt ? 'near' : 'ok';
-  const burstRaw = hasTokHdr
-    ? (tokOk ? 1 - h!.remainingTok! / h!.limitTok! : 0)
-    : (k && k.min.t === Math.floor(now / 60_000) ? Math.max(limits.rpm ? k.min.req / limits.rpm : 0, limits.tpm ? k.min.tok / limits.tpm : 0) : 0);
+  const burstRaw = hasTokHdr && tokOk
+    ? 1 - h!.remainingTok! / h!.limitTok!
+    : (k && k.min.t === Math.floor(now / 60_000) && (!hasTokHdr || k.min.t > Math.floor((h?.at ?? 0) / 60_000))
+      ? Math.max(limits.rpm ? k.min.req / limits.rpm : 0, limits.tpm ? k.min.tok / limits.tpm : 0)
+      : 0);
   const burst = burstRaw >= warnAt ? Math.min(1, burstRaw) : undefined;
   return { pct, level, show: level !== 'ok', label: Math.round(pct * 100) + ' %', ...(burst !== undefined ? { burst } : {}) };
 }
@@ -121,7 +124,7 @@ export function realLine(u: Usage, id: string, p: ProviderId, now = Date.now()):
     const parts: string[] = [];
     // pasado su reinicio, la cifra vuelve al tope
     const req = h.remainingReq !== undefined && h.limitReq && h.reqAt !== undefined && h.reqAt <= now ? h.limitReq : h.remainingReq;
-    const tok = h.remainingTok !== undefined && h.limitTok && h.tokAt !== undefined && h.tokAt <= now ? h.limitTok : h.remainingTok;
+    const tok = h.remainingTok !== undefined && h.limitTok && tokResetOf(h) <= now ? h.limitTok : h.remainingTok;
     if (req !== undefined) parts.push(h.limitReq ? t('chat.real_req_de', { n: int(req), de: int(h.limitReq) }) : t('chat.real_req', { n: int(req) }));
     if (tok !== undefined) parts.push(t('chat.real_tok', { n: int(tok) }));
     return parts.length ? parts.join(' · ') + (h.at ? ' · ' + hhmm(h.at) : '') : null;
