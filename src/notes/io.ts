@@ -200,6 +200,389 @@ export async function markdownToDocx(md: string, title: string, loadImage: (name
   return d.Packer.toBlob(doc);
 }
 
+const WINANSI_MAP: Record<string, string> = {
+  '→': '->', '←': '<-', '↔': '<->', '⇒': '=>', '⇐': '<=',
+  '≤': '<=', '≥': '>=', '≠': '!=', '≈': '~=', '±': '+/-',
+  '•': '-', '◦': '-', '▪': '-',
+  '“': '"', '”': '"', '„': '"', '‘': "'", '’': "'", '‚': "'",
+  '—': '--', '–': '-', '…': '...',
+  '☐': '[ ]', '☑': '[x]', '✓': '[x]', '✔': '[x]', '✗': '[x]', '✘': '[x]',
+};
+
+/** Sustituye caracteres fuera de WinAnsi para que pdf-lib no lance al medir o dibujar texto. */
+function winAnsi(s: string): string {
+  const norm = s.normalize('NFC').replace(/\r/g, '').replace(/\t/g, '  ').replace(/[\u200B-\u200D\uFE0E\uFE0F]/g, '');
+  let out = '';
+  for (const ch of norm) {
+    const mapped = WINANSI_MAP[ch];
+    if (mapped !== undefined) { out += mapped; continue; }
+    const cp = ch.codePointAt(0)!;
+    out += cp === 0x0a || (cp >= 0x20 && cp <= 0x7e) || (cp >= 0xa0 && cp <= 0xff) || cp === 0x20ac ? ch : '?';
+  }
+  return out;
+}
+
+export async function markdownToPdf(
+  md: string,
+  title: string,
+  loadImage: (name: string) => Promise<Uint8Array | null>,
+  opts: DocxOpts = {},
+): Promise<Blob> {
+  const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib');
+  const MarkdownIt = (await import('markdown-it')).default;
+  const tokens = new MarkdownIt({ html: false, linkify: true }).parse(md.replace(/^---\n[\s\S]*?\n---\n/, ''), {});
+
+  const pdf = await PDFDocument.create();
+  if (title.trim()) pdf.setTitle(winAnsi(title.trim()));
+  pdf.setCreator('Engrama');
+  const fReg = await pdf.embedFont(StandardFonts.Helvetica);
+  const fBold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const fItal = await pdf.embedFont(StandardFonts.HelveticaOblique);
+  const fMono = await pdf.embedFont(StandardFonts.Courier);
+
+  const W = 595.28, H = 841.89, M = 50, USABLE = W - 2 * M;
+  let page = pdf.addPage([W, H]);
+  let y = H - M;
+  const newPage = () => { page = pdf.addPage([W, H]); y = H - M; };
+  const ensureSpace = (need: number) => { if (y - need < M) newPage(); };
+
+  type RGB = ReturnType<typeof rgb>;
+  type PDFFont = typeof fReg;
+  type Align = 'centro' | 'der' | 'justificado' | null;
+  interface Span { text: string; font: PDFFont; color: RGB; size?: number; highlight?: boolean; underline?: boolean }
+  interface Piece { text: string; font: PDFFont; color: RGB; size: number; w: number; highlight?: boolean; underline?: boolean }
+
+  const BLACK = rgb(0.1, 0.11, 0.13);
+  const MUTED = rgb(0.45, 0.48, 0.52);
+  const hexRgb = (h: string) => rgb(parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255);
+  const pickFont = (bold: boolean, italic: boolean, mono = false) => (mono ? fMono : bold ? fBold : italic ? fItal : fReg);
+
+  function wrapSpans(spans: Span[], maxW: number, baseSize: number): Piece[][] {
+    const lines: Piece[][] = [];
+    let cur: Piece[] = [], curW = 0;
+    const flush = () => {
+      while (cur.length && !cur[cur.length - 1]!.text.trim()) curW -= cur.pop()!.w;
+      lines.push(cur);
+      cur = [];
+      curW = 0;
+    };
+    for (const sp of spans) {
+      const sz = sp.size ?? baseSize;
+      const segs = winAnsi(sp.text).split('\n');
+      for (let si = 0; si < segs.length; si++) {
+        if (si > 0) flush();
+        for (const tok of segs[si]!.split(/( +)/).filter(Boolean)) {
+          if (!tok.trim() && cur.length === 0) continue;
+          const w = sp.font.widthOfTextAtSize(tok, sz);
+          if (cur.length > 0 && curW + w > maxW && tok.trim()) flush();
+          if (w > maxW && tok.trim()) {
+            for (const ch of tok) {
+              const cw = sp.font.widthOfTextAtSize(ch, sz);
+              if (cur.length > 0 && curW + cw > maxW) flush();
+              cur.push({ text: ch, font: sp.font, color: sp.color, size: sz, w: cw, highlight: sp.highlight, underline: sp.underline });
+              curW += cw;
+            }
+          } else {
+            if (!tok.trim() && cur.length === 0) continue;
+            cur.push({ text: tok, font: sp.font, color: sp.color, size: sz, w, highlight: sp.highlight, underline: sp.underline });
+            curW += w;
+          }
+        }
+      }
+    }
+    if (cur.length > 0 || lines.length === 0) flush();
+    return lines;
+  }
+
+  function drawLine(line: Piece[], x: number, maxW: number, lh: number, baseSize: number, align: Align, lastLine: boolean, quoteDepth: number) {
+    ensureSpace(lh);
+    for (let q = 0; q < quoteDepth; q++) {
+      page.drawRectangle({ x: M + q * 14 + 3, y: y - lh + 2, width: 2, height: lh, color: rgb(0.6, 0.64, 0.7) });
+    }
+    const tw = line.reduce((a, p) => a + p.w, 0);
+    const spaces = align === 'justificado' && !lastLine ? line.filter((p) => !p.text.trim()).length : 0;
+    const extraSpace = spaces > 0 && maxW > tw ? (maxW - tw) / spaces : 0;
+    let cx = align === 'centro' ? x + Math.max(0, (maxW - tw) / 2) : align === 'der' ? x + Math.max(0, maxW - tw) : x;
+    const ty = y - baseSize * 0.88;
+    for (const p of line) {
+      const pw = !p.text.trim() && extraSpace ? p.w + extraSpace : p.w;
+      if (p.highlight && p.text.trim()) {
+        page.drawRectangle({ x: cx, y: ty - 2, width: pw, height: p.size + 2, color: rgb(1, 0.96, 0.62) });
+      }
+      if (p.text.trim()) {
+        page.drawText(p.text, { x: cx, y: ty, size: p.size, font: p.font, color: p.color });
+      }
+      if (p.underline && p.text.trim()) {
+        page.drawLine({ start: { x: cx, y: ty - 1.5 }, end: { x: cx + pw, y: ty - 1.5 }, thickness: 0.6, color: p.color });
+      }
+      cx += pw;
+    }
+    y -= lh;
+  }
+
+  function drawLines(spans: Span[], optsDraw: { x: number; maxW: number; size: number; lh: number; align?: Align; quoteDepth?: number; prefix?: string }) {
+    const lines = wrapSpans(spans, optsDraw.maxW, optsDraw.size);
+    lines.forEach((line, idx) => {
+      if (idx === 0 && optsDraw.prefix) {
+        ensureSpace(optsDraw.lh);
+        page.drawText(winAnsi(optsDraw.prefix), { x: optsDraw.x - 14, y: y - optsDraw.size * 0.88, size: optsDraw.size, font: fBold, color: BLACK });
+      }
+      drawLine(line, optsDraw.x, optsDraw.maxW, optsDraw.lh, optsDraw.size, optsDraw.align ?? null, idx === lines.length - 1, optsDraw.quoteDepth ?? 0);
+    });
+  }
+
+  async function drawImageEmbed(inner: string, xBase: number, maxW: number, forceCenter: boolean): Promise<boolean> {
+    const e = parseEmbed(inner);
+    if (!IMG_EXT.test(e.name)) return false;
+    let data = await loadImage(e.name);
+    if (!data) return false;
+    const ext = e.name.split('.').pop()?.toLowerCase() ?? '';
+    let type: 'jpg' | 'png' | undefined = ext === 'jpg' || ext === 'jpeg' ? 'jpg' : ext === 'png' ? 'png' : undefined;
+    if (!type) {
+      const c = await opts.convert?.(data, e.name);
+      if (!c) return false;
+      ({ data, type } = c);
+      opts.converted?.push(e.name);
+    }
+    let img;
+    try {
+      img = type === 'png' ? await pdf.embedPng(data) : await pdf.embedJpg(data);
+    } catch {
+      return false;
+    }
+    const dims = imageSize(data) ?? { w: img.width, h: img.height };
+    let w = e.w ? (e.w.unit === '%' ? (maxW * e.w.v) / 100 : Math.min(maxW, e.w.v)) : Math.min(maxW, dims.w);
+    let h = (w * dims.h) / dims.w;
+    const maxH = H - 2 * M;
+    if (h > maxH) { w = (w * maxH) / h; h = maxH; }
+    ensureSpace(h + 6);
+    const ix = e.align === 'centro' || forceCenter ? xBase + (maxW - w) / 2 : e.align === 'der' ? xBase + maxW - w : xBase;
+    page.drawImage(img, { x: ix, y: y - h, width: w, height: h });
+    y -= h + 8;
+    return true;
+  }
+
+  function parseTextParts(s: string, state: { bold: boolean; italic: boolean; link: boolean; baseSize: number }, alignOut: { align: Align }): Span[] {
+    const al = /[ \t]*\{\.(centro|der|justificado)\}[ \t]*$/.exec(s);
+    if (al) { alignOut.align = al[1] as Align; s = s.slice(0, al.index); }
+    const out: Span[] = [];
+    const parts = s.split(/(==[^=]+==|\+\+\S[^+\n]*?\+\+|\[[^\]\n]+\]\{(?:\.[a-z]+\s*)+\}|\[\[[^\]]+\]\])/g).filter(Boolean);
+    for (const p of parts) {
+      let m: RegExpExecArray | null;
+      const font = pickFont(state.bold, state.italic);
+      const col = state.link ? rgb(0.04, 0.44, 0.85) : BLACK;
+      if ((m = /^==([^=]+)==$/.exec(p))) out.push({ text: m[1]!, font, color: col, highlight: true });
+      else if ((m = /^\+\+(\S[^+\n]*?)\+\+$/.exec(p))) out.push({ text: m[1]!, font, color: col, underline: true });
+      else if ((m = /^\[([^\]]+)\]\{((?:\.[a-z]+\s*)+)\}$/.exec(p))) {
+        const cs = m[2]!.split(/\s+/).filter(Boolean).map((c) => c.slice(1));
+        const cName = cs.find((c) => COLORS[c]);
+        const szScale = cs.map((c) => SIZE_EM[c]).find(Boolean);
+        out.push({ text: m[1]!, font, color: cName ? hexRgb(COLORS[cName]!) : col, ...(szScale ? { size: Math.round(state.baseSize * szScale * 10) / 10 } : {}) });
+      } else if ((m = /^\[\[([^\]|]+)(?:\|([^\]]+))?\]\]$/.exec(p))) {
+        out.push({ text: m[2] ?? m[1]!, font, color: rgb(0.04, 0.44, 0.85), underline: true });
+      } else {
+        out.push({ text: p, font, color: col, underline: state.link });
+      }
+    }
+    return out;
+  }
+
+  function inlineToPlain(inline: Tok): string {
+    const state = { bold: false, italic: false, link: false, baseSize: 11 };
+    const alignOut: { align: Align } = { align: null };
+    return (inline.children ?? []).map((c) => (c.type === 'text' ? parseTextParts(c.content, state, alignOut).map((s) => s.text).join('') : c.type === 'code_inline' ? c.content : c.type === 'softbreak' || c.type === 'hardbreak' ? ' ' : '')).join('');
+  }
+
+  async function renderInlineBlock(inline: Tok, cfg: { x: number; maxW: number; size: number; lh: number; bold?: boolean; quoteDepth?: number; prefix?: string; spaceAfter?: number; forceAlign?: Align }) {
+    const state = { bold: !!cfg.bold, italic: false, link: false, baseSize: cfg.size };
+    const alignOut: { align: Align } = { align: cfg.forceAlign ?? null };
+    let buf: Span[] = [];
+    let prefixPending = cfg.prefix;
+    const flushText = () => {
+      if (!buf.length) return;
+      drawLines(buf, { x: cfg.x, maxW: cfg.maxW, size: cfg.size, lh: cfg.lh, align: alignOut.align, quoteDepth: cfg.quoteDepth, prefix: prefixPending });
+      buf = [];
+      prefixPending = undefined;
+    };
+
+    for (const c of inline.children ?? []) {
+      if (c.type === 'text') {
+        for (const part of c.content.split(/(!\[\[[^\]\n]+\]\])/)) {
+          if (!part) continue;
+          const m = /^!\[\[([^\]\n]+)\]\]$/.exec(part);
+          if (m) {
+            flushText();
+            if (!(await drawImageEmbed(m[1]!, cfg.x, cfg.maxW, alignOut.align === 'centro'))) {
+              buf.push(...parseTextParts(part, state, alignOut));
+            }
+          } else {
+            buf.push(...parseTextParts(part, state, alignOut));
+          }
+        }
+      } else if (c.type === 'image') {
+        const src = String(c.attrGet('src') ?? '');
+        flushText();
+        if (src && !/^(?:https?:|data:)/i.test(src) && await drawImageEmbed(src, cfg.x, cfg.maxW, alignOut.align === 'centro')) continue;
+        const alt = c.content || String(c.attrGet('alt') ?? '') || src;
+        if (alt) buf.push({ text: alt, font: pickFont(state.bold, state.italic), color: MUTED });
+      } else if (c.type === 'strong_open') state.bold = true;
+      else if (c.type === 'strong_close') state.bold = false;
+      else if (c.type === 'em_open') state.italic = true;
+      else if (c.type === 'em_close') state.italic = false;
+      else if (c.type === 'link_open') state.link = true;
+      else if (c.type === 'link_close') state.link = false;
+      else if (c.type === 'code_inline') buf.push({ text: c.content, font: fMono, color: BLACK, size: Math.max(8, cfg.size - 1) });
+      else if (c.type === 'softbreak') buf.push({ text: ' ', font: pickFont(state.bold, state.italic), color: BLACK });
+      else if (c.type === 'hardbreak') buf.push({ text: '\n', font: pickFont(state.bold, state.italic), color: BLACK });
+    }
+    flushText();
+    if (cfg.spaceAfter) y -= cfg.spaceAfter;
+  }
+
+  function inlineToSpans(inline: Tok, boldDefault = false): Span[] {
+    const state = { bold: boldDefault, italic: false, link: false, baseSize: 9.5 };
+    const alignOut: { align: Align } = { align: null };
+    const out: Span[] = [];
+    for (const c of inline.children ?? []) {
+      if (c.type === 'text') out.push(...parseTextParts(c.content, state, alignOut));
+      else if (c.type === 'strong_open') state.bold = true;
+      else if (c.type === 'strong_close') state.bold = false;
+      else if (c.type === 'em_open') state.italic = true;
+      else if (c.type === 'em_close') state.italic = false;
+      else if (c.type === 'link_open') state.link = true;
+      else if (c.type === 'link_close') state.link = false;
+      else if (c.type === 'code_inline') out.push({ text: c.content, font: fMono, color: BLACK, size: 8.5 });
+      else if (c.type === 'softbreak' || c.type === 'hardbreak') out.push({ text: ' ', font: fReg, color: BLACK });
+    }
+    return out;
+  }
+
+  const trimmedTitle = title.trim();
+  const firstH1 = tokens[0]?.type === 'heading_open' && tokens[0].tag === 'h1' ? inlineToPlain(tokens[1]!).trim() : '';
+  if (trimmedTitle && trimmedTitle.toLowerCase() !== firstH1.toLowerCase()) {
+    drawLines([{ text: trimmedTitle, font: fBold, color: BLACK }], { x: M, maxW: USABLE, size: 22, lh: 28 });
+    y -= 8;
+  }
+
+  const H_SIZE = [22, 18, 15, 13, 11.5, 10.5];
+  const list: { ordered: boolean; count: number }[] = [];
+  let itemPrefixPending = false;
+  let quote = 0;
+
+  for (let i = 0; i < tokens.length; i++) {
+    const t = tokens[i]!;
+    if (t.type === 'heading_open') {
+      const lvl = Math.min(6, Math.max(1, Number(t.tag.slice(1))));
+      const sz = H_SIZE[lvl - 1]!;
+      if (y < H - M) y -= lvl <= 2 ? 8 : 5;
+      await renderInlineBlock(tokens[i + 1]!, { x: M, maxW: USABLE, size: sz, lh: sz * 1.3, bold: true, spaceAfter: 5 });
+      i += 2;
+    } else if (t.type === 'bullet_list_open' || t.type === 'ordered_list_open') {
+      list.push({ ordered: t.type === 'ordered_list_open', count: 0 });
+    } else if (t.type === 'bullet_list_close' || t.type === 'ordered_list_close') {
+      list.pop();
+      if (!list.length) y -= 4;
+    } else if (t.type === 'list_item_open') {
+      if (list.length) list[list.length - 1]!.count++;
+      itemPrefixPending = true;
+    } else if (t.type === 'blockquote_open') {
+      quote++;
+    } else if (t.type === 'blockquote_close') {
+      quote = Math.max(0, quote - 1);
+      if (!quote) y -= 4;
+    } else if (t.type === 'paragraph_open') {
+      const inline = tokens[i + 1]!;
+      const task = /^\[([ xX])\]\s/.exec(inline.content);
+      if (task && inline.children?.[0]?.type === 'text') {
+        inline.children[0].content = inline.children[0].content.replace(/^\[[ xX]\]\s/, task[1] === ' ' ? '[ ] ' : '[x] ');
+      }
+      let calloutPrefix = false;
+      const callout = quote && /^\[!(\w+)\][+-]?\s*/.exec(inline.content);
+      if (callout && inline.children?.[0]?.type === 'text') {
+        inline.children[0].content = inline.children[0].content.replace(/^\[!\w+\][+-]?\s*/, '');
+        calloutPrefix = true;
+      }
+      const qIndent = quote * 14;
+      const lIndent = list.length * 14;
+      const x = M + qIndent + lIndent;
+      const maxW = Math.max(80, USABLE - qIndent - lIndent);
+      const top = list[list.length - 1];
+      const prefix = itemPrefixPending && top ? (top.ordered ? `${top.count}. ` : '- ') : undefined;
+      itemPrefixPending = false;
+      if (calloutPrefix && callout) {
+        inline.children!.unshift({ type: 'strong_open', tag: 'strong', nesting: 1 } as Tok, { type: 'text', content: `${callout[1]!.toUpperCase()}: ` } as Tok, { type: 'strong_close', tag: 'strong', nesting: -1 } as Tok);
+      }
+      await renderInlineBlock(inline, { x, maxW, size: 11, lh: 15.5, quoteDepth: quote, prefix, spaceAfter: list.length ? 3 : 6 });
+      i += 2;
+    } else if (t.type === 'fence' || t.type === 'code_block') {
+      const padX = 8, cSize = 9, cLh = 13;
+      const codeLines = wrapSpans([{ text: t.content.replace(/\n$/, ''), font: fMono, color: BLACK, size: cSize }], USABLE - 2 * padX, cSize);
+      y -= 2;
+      for (const cl of codeLines) {
+        ensureSpace(cLh);
+        page.drawRectangle({ x: M, y: y - cLh, width: USABLE, height: cLh, color: rgb(0.95, 0.96, 0.97) });
+        const lineText = cl.map((p) => p.text).join('');
+        if (lineText) page.drawText(lineText, { x: M + padX, y: y - cSize * 0.92, size: cSize, font: fMono, color: BLACK });
+        y -= cLh;
+      }
+      y -= 6;
+    } else if (t.type === 'table_open') {
+      const rows: { header: boolean; cells: Span[][] }[] = [];
+      let cells: Span[][] = [];
+      let header = false;
+      for (i++; i < tokens.length && tokens[i]!.type !== 'table_close'; i++) {
+        const x = tokens[i]!;
+        if (x.type === 'thead_open') header = true;
+        else if (x.type === 'tbody_open') header = false;
+        else if (x.type === 'tr_open') cells = [];
+        else if (x.type === 'th_open' || x.type === 'td_open') cells.push(inlineToSpans(tokens[i + 1]!, header));
+        else if (x.type === 'tr_close') rows.push({ header, cells });
+      }
+      if (rows.length) {
+        const cols = Math.max(1, ...rows.map((r) => r.cells.length));
+        const colW = USABLE / cols, padX = 5, padY = 4, tSize = 9.5, tLh = 13;
+        for (const r of rows) {
+          const wrapped = Array.from({ length: cols }, (_, ci) => wrapSpans(r.cells[ci] ?? [], Math.max(20, colW - 2 * padX), tSize));
+          const rowH = Math.max(1, ...wrapped.map((ls) => ls.length)) * tLh + 2 * padY;
+          ensureSpace(rowH);
+          const rowTop = y;
+          for (let ci = 0; ci < cols; ci++) {
+            const cx = M + ci * colW;
+            page.drawRectangle({
+              x: cx,
+              y: rowTop - rowH,
+              width: colW,
+              height: rowH,
+              ...(r.header ? { color: rgb(0.93, 0.94, 0.96) } : {}),
+              borderColor: rgb(0.78, 0.8, 0.84),
+              borderWidth: 0.5,
+            });
+            let cy = rowTop - padY;
+            for (const line of wrapped[ci]!) {
+              let tx = cx + padX;
+              for (const p of line) {
+                if (p.text.trim()) page.drawText(p.text, { x: tx, y: cy - tSize * 0.88, size: p.size, font: p.font, color: p.color });
+                tx += p.w;
+              }
+              cy -= tLh;
+            }
+          }
+          y -= rowH;
+        }
+        y -= 6;
+      }
+    } else if (t.type === 'hr') {
+      ensureSpace(14);
+      y -= 6;
+      page.drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: 0.75, color: rgb(0.75, 0.77, 0.8) });
+      y -= 8;
+    }
+  }
+
+  const bytes = await pdf.save();
+  return new Blob([bytes as BlobPart], { type: 'application/pdf' });
+}
+
 /** HTML (de Word, de mammoth o pegado) → Markdown, con tablas e imágenes de la bóveda. */
 export async function htmlToMarkdown(html: string): Promise<string> {
   const TurndownService = (await import('turndown')).default;
