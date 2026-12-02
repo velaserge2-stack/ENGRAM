@@ -1,6 +1,6 @@
 import { locale, t, tn } from '../i18n';
 import { BarChart3, BookOpen, CalendarRange, CheckCheck, CheckSquare, StickyNote, Flame, GraduationCap, Layers, ListTodo, Share2, Target, Timer } from 'lucide-preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import { addonOn } from './addons';
 import { Minimizable, Tray, type TrayItem, useHoyTray } from '../ui/tray';
 import { fmt, remaining } from '../lib/pomodoro';
@@ -36,12 +36,15 @@ export function Today() {
   const { data } = useExtra();
   const now = Date.now();
   const today = dayKey(now, s.timeZone, s.dayStartHour);
-  const log = col?.log ?? [];
-  const tp = todayProgress(log, today, s.timeZone, s.dayStartHour);
-  const pend = col ? pending(col, now, studyLimits(s), log) : null;
-  const done = col ? doneToday(col, today, s.timeZone, s.dayStartHour) : null;
-  const act = activity(log, data?.extra ?? { pomodoro: [], exams: [] }, s.timeZone, s.dayStartHour);
-  const st = streaks(new Map([...act].map(([k, v]) => [k, v.cards])), today, s.streakMin);
+  const { tp, pend, done, act, st } = useMemo(() => {
+    const log = col?.log ?? [];
+    const tp = todayProgress(log, today, s.timeZone, s.dayStartHour);
+    const pend = col ? pending(col, now, studyLimits(s), log) : null;
+    const done = col ? doneToday(col, today, s.timeZone, s.dayStartHour) : null;
+    const act = activity(log, data?.extra ?? { pomodoro: [], exams: [] }, s.timeZone, s.dayStartHour);
+    const st = streaks(new Map([...act].map(([k, v]) => [k, v.cards])), today, s.streakMin);
+    return { tp, pend, done, act, st };
+  }, [col, app.tick, col?.log.length, data, s.timeZone, s.dayStartHour, s.newPerDay, s.reviewLimit, s.recoveryThreshold, s.leechThreshold, s.streakMin]);
   const evening = new Date().getHours() >= 18;
   const tray = useHoyTray();
   const profile = useProfile();

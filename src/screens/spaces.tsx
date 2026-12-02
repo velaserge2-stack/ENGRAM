@@ -747,7 +747,6 @@ function FilePicker(p: { exts: string[]; dir: string; onPick: (path: string) => 
 }
 
 function PanelBody(p: { panel: Panel; onArg: (a: string) => void }) {
-  const app = useApp();
   const a = p.panel.arg;
   switch (p.panel.type) {
     case 'pdf': {
@@ -766,12 +765,18 @@ function PanelBody(p: { panel: Panel; onArg: (a: string) => void }) {
     case 'estudio': return <div style={{ padding: '12px' }}><Study filter={a || null} embedded /></div>;
     case 'pomodoro': return <div style={{ padding: '12px' }}><PomodoroPanel compact /></div>;
     case 'simulacro': return <div style={{ padding: '12px' }}><SimEmbed /></div>;
-    case 'stats': {
-      const s = app.settings;
-      const tp = todayProgress(app.col?.log ?? [], dayKey(Date.now(), s.timeZone, s.dayStartHour), s.timeZone, s.dayStartHour);
-      return <div class="stack-s" style={{ padding: '16px' }}><div class="kv"><span class="k">{tr('spaces.estudiadas_hoy')}</span><span class="v">{tp.studied}</span></div><div class="kv"><span class="k">{tr('heatmap.minutos')}</span><span class="v">{tp.minutes}</span></div><div class="kv"><span class="k">{tr('today.aciertos')}</span><span class="v">{tp.studied ? `${tp.correct} %` : '—'}</span></div><a class="foot" href="#/estadisticas">{tr('spaces.ver_estadisticas')}</a></div>;
-    }
+    case 'stats': return <StatsTile />;
   }
+}
+
+function StatsTile() {
+  const app = useApp();
+  const s = app.settings;
+  const tp = useMemo(
+    () => todayProgress(app.col?.log ?? [], dayKey(Date.now(), s.timeZone, s.dayStartHour), s.timeZone, s.dayStartHour),
+    [app.col?.log, app.col?.log.length, app.tick, s.timeZone, s.dayStartHour],
+  );
+  return <div class="stack-s" style={{ padding: '16px' }}><div class="kv"><span class="k">{tr('spaces.estudiadas_hoy')}</span><span class="v">{tp.studied}</span></div><div class="kv"><span class="k">{tr('heatmap.minutos')}</span><span class="v">{tp.minutes}</span></div><div class="kv"><span class="k">{tr('today.aciertos')}</span><span class="v">{tp.studied ? `${tp.correct} %` : '—'}</span></div><a class="foot" href="#/estadisticas">{tr('spaces.ver_estadisticas')}</a></div>;
 }
 
 /** Elegir una nota existente (con buscador) o crear una nueva de verdad en la bóveda (E14). */
@@ -802,8 +807,10 @@ function DeckPick(p: { onPick: (a: string) => void }) {
 /** Tema = carpeta de submazos (decks/<carpeta>/) o etiqueta (tag:x). */
 function TopicPick(p: { onPick: (a: string) => void }) {
   const app = useApp();
-  const folders = [...new Set(app.col?.decks.flatMap((d) => d.folder.split('/').map((_, i, a) => a.slice(0, i + 1).join('/'))).filter(Boolean) ?? [])].sort();
-  const tags = [...new Set([...app.settings.tagList, ...(app.col?.decks.flatMap((d) => d.tags) ?? [])])].sort();
+  const { folders, tags } = useMemo(() => ({
+    folders: [...new Set(app.col?.decks.flatMap((d) => d.folder.split('/').map((_, i, a) => a.slice(0, i + 1).join('/'))).filter(Boolean) ?? [])].sort(),
+    tags: [...new Set([...app.settings.tagList, ...(app.col?.decks.flatMap((d) => d.tags) ?? [])])].sort(),
+  }), [app.col?.decks, app.settings.tagList]);
   return (
     <div class="stack-s" style={{ padding: '14px' }}>
       {folders.map((f) => <button type="button" class="opt note" style={{ fontSize: 'var(--t-note)' }} onClick={() => p.onPick(`decks/${f}/`)}>📁 {f}</button>)}

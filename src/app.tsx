@@ -1,7 +1,6 @@
-import { t, deviceLang, getLang, setLang } from './i18n';
+import { t, deviceLang, getLang, loadLang, setLang } from './i18n';
 import { perf } from './lib/perf';
 import { ensureAvatar } from './lib/avatargen';
-import { PerfHud } from './ui/perfhud';
 import { Archive, Ellipsis, Inbox, Pause, Play, Plus, RefreshCw, Search, ShieldAlert, TriangleAlert } from 'lucide-preact';
 import { Popover } from './ui/overlay';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -10,11 +9,8 @@ import { loadCollection, type Collection } from './data/collection';
 import { createAutosave } from './lib/autosave';
 import { backupDue, mergeSettings, serializeSettings, SETTINGS_PATH, type Settings, srsParams } from './lib/settings';
 import { TABS } from './nav';
-import { BackupSheet } from './screens/backup';
-import { ImportSheet } from './screens/import';
 import { Screen } from './screens/router';
 import { showLanding } from './welcome/gate';
-import { Welcome } from './screens/welcome';
 import { ExamSheet } from './screens/exams';
 import { type AppCtx, Ctx, go, useApp as ctxHook, useRoute } from './state';
 import { applyTheme, onSchemeChange, resolvedMode, watchFrames } from './theme';
@@ -35,7 +31,6 @@ import { PhoneTabBar } from './ui/phonebar';
 import { usePhone } from './ui/kit';
 import { Avatar, useProfile } from './ui/avatar';
 import { addonOn } from './screens/addons';
-import { AmbientController, AmbientPlayer, MiniAmbient } from './screens/ambient';
 import { Headphones } from 'lucide-preact';
 import { Sheet } from './ui/kit';
 import { GlobalKeys, keymap, ShortcutSheet } from './ui/keys';
@@ -47,6 +42,13 @@ const AddCardSheet = lazy(() => import('./screens/deck').then((m) => ({ default:
 const ChatHost = lazy(() => import('./chat/panel'));
 const Bienvenida = lazy(() => import('./welcome'));
 const Palette = lazy(() => import('./screens/palette').then((m) => ({ default: m.Palette })));
+const BackupSheet = lazy(() => import('./screens/backup').then((m) => ({ default: m.BackupSheet })));
+const ImportSheet = lazy(() => import('./screens/import').then((m) => ({ default: m.ImportSheet })));
+const Welcome = lazy(() => import('./screens/welcome').then((m) => ({ default: m.Welcome })));
+const AmbientController = lazy(() => import('./screens/ambient').then((m) => ({ default: m.AmbientController })));
+const AmbientPlayer = lazy(() => import('./screens/ambient').then((m) => ({ default: m.AmbientPlayer })));
+const MiniAmbient = lazy(() => import('./screens/ambient').then((m) => ({ default: m.MiniAmbient })));
+const PerfHud = lazy(() => import('./ui/perfhud').then((m) => ({ default: m.PerfHud })));
 const DAY = 86_400_000;
 
 export function App(props: { opened: OpenedVault; initialSettings: Settings; hasData: boolean }) {
@@ -130,7 +132,7 @@ export function App(props: { opened: OpenedVault; initialSettings: Settings; has
     // recuperación a media sesión (diario recuperado, descartado o corrupto)
     vault.onRecovery = (r) => toast(r.journalCorrupt ? t('vault.recuperacion_corrupta') : t('vault.recuperacion', { rec: r.recovered.length, desc: r.discarded.length }));
     // primera apertura: un avatar al azar en el perfil (foto o emoji propios tienen prioridad)
-    ensureAvatar(vault).then((made) => made && setVersion((v) => v + 1), () => {});
+    ensureAvatar(vault).then((made) => made && setNotesVersion((v) => v + 1), () => {});
     const lost = takePendingSaves();
     if (lost.length) toast(t('vault.pending_save', { paths: lost.map((p) => p.split('/').pop()!.replace(/\.md$/, '')).join(', ') }));
     if (vault.kind === 'memory') toast(t('vault.memory'), { label: t('vault.reintentar'), run: () => location.reload() });
@@ -214,6 +216,8 @@ export function App(props: { opened: OpenedVault; initialSettings: Settings; has
       });
     },
     replaceSettings(next) {
+      const target = next.lang || deviceLang();
+      if (target !== getLang()) void loadLang(target).then(() => setLang(target));
       setSettings(next);
       saver.schedule(next);
       void saver.flush();
@@ -262,9 +266,9 @@ export function App(props: { opened: OpenedVault; initialSettings: Settings; has
       <Ctx.Provider value={ctx}>
         {bg}
         <div class="app">
-          <Welcome />
+          <Suspense fallback={null}><Welcome /></Suspense>
         </div>
-        {sheet === 'import' && <ImportSheet onClose={() => setSheet(null)} />}
+        {sheet === 'import' && <Suspense fallback={null}><ImportSheet onClose={() => setSheet(null)} /></Suspense>}
         {toastMsg && <div class="toast glass strong" role="status">{toastMsg}</div>}
       </Ctx.Provider>
     );
@@ -324,22 +328,22 @@ export function App(props: { opened: OpenedVault; initialSettings: Settings; has
           <Screen route={route} />
         </main>
       </div>
-      {sheet === 'import' && <ImportSheet onClose={() => setSheet(null)} />}
-      {sheet === 'backup' && <BackupSheet onClose={() => setSheet(null)} />}
+      {sheet === 'import' && <Suspense fallback={null}><ImportSheet onClose={() => setSheet(null)} /></Suspense>}
+      {sheet === 'backup' && <Suspense fallback={null}><BackupSheet onClose={() => setSheet(null)} /></Suspense>}
       {sheet === 'add' && <Suspense fallback={null}><AddCardSheet deckPath={sheetArg} onClose={() => setSheet(null)} /></Suspense>}
       {sheet === 'exam' && <ExamSheet path={sheetArg} onClose={() => setSheet(null)} />}
       {sheet === 'palette' && <Suspense fallback={null}><Palette mode={sheetArg} onClose={() => setSheet(null)} /></Suspense>}
       {phone && <PhoneTabBar tab={tabId} />}
       <GlobalKeys run={runGlobal} />
       {keysHelp && <ShortcutSheet onClose={() => setKeysHelp(false)} />}
-      {addonOn(settings, 'ambient') && <AmbientController />}
-      {addonOn(settings, 'ambient') && phone && <MiniAmbient floating />}
+      {addonOn(settings, 'ambient') && <Suspense fallback={null}><AmbientController /></Suspense>}
+      {addonOn(settings, 'ambient') && phone && <Suspense fallback={null}><MiniAmbient floating /></Suspense>}
       {addonOn(settings, 'assistant') && <Suspense fallback={null}><ChatHost /></Suspense>}
-      {sheet === 'ambient' && <Sheet title={t('addons.n_ambient')} onClose={() => setSheet(null)}><AmbientPlayer /></Sheet>}
+      {sheet === 'ambient' && <Sheet title={t('addons.n_ambient')} onClose={() => setSheet(null)}><Suspense fallback={null}><AmbientPlayer /></Suspense></Sheet>}
       {toastMsg && <div class="toast glass strong" role="status" aria-live="polite">{toastMsg}{toastAct && <>{' '}<button type="button" class="btn small toast-act" onClick={() => { const a = toastAct; setToast(null); setToastAct(null); a.run(); }}>{toastAct.label}</button></>}</div>}
       <TooltipLayer />
       <div class="dev-sign" aria-hidden="true">{t('app.desarrollador')}</div>
-      {perf.on && <PerfHud />}
+      {perf.on && <Suspense fallback={null}><PerfHud /></Suspense>}
     </Ctx.Provider>
   );
 }
@@ -384,7 +388,7 @@ function TopBar(props: { tab: string }) {
       <button type="button" class="pill glass mini-pomo" onClick={() => (p.state.running ? p.pause() : p.start())} aria-label={p.state.running ? t('app.pausar_enfoque') : t('app.iniciar_enfoque')} data-tip={p.state.running ? t('app.pausar_enfoque') : t('app.iniciar_enfoque')}>
         {p.state.running ? <Pause size={16} /> : <Play size={16} />} {mm}
       </button>
-      {addonOn(app.settings, 'ambient') && !phoneBar && <MiniAmbient inbar />}
+      {addonOn(app.settings, 'ambient') && !phoneBar && <Suspense fallback={null}><MiniAmbient inbar /></Suspense>}
       <button type="button" class="pill glass" onClick={() => app.openSheet('palette')} aria-label={t('app.buscar_k')}>
         <Search size={18} />
       </button>

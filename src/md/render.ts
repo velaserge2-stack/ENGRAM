@@ -36,6 +36,8 @@ function engine(): MD {
   };
   // ==resaltado==, [texto]{.color}, [[wikilink]], ![[embed]]
   md.inline.ruler.before('emphasis', 'engrama', (state: StateInline, silent: boolean) => {
+    const ch = state.src.charCodeAt(state.pos);
+    if (ch !== 61 && ch !== 43 && ch !== 33 && ch !== 91) return false;
     const src = state.src.slice(state.pos);
     let m: RegExpExecArray | null;
     if ((m = /^==([^=\n]+)==/.exec(src))) {

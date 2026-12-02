@@ -3,10 +3,6 @@
  * usuario no se traduce. `t('clave', { n })` interpola {n}; `tn()` usa Intl.PluralRules
  * con claves `.one` / `.other`. `xx` es un pseudo-idioma (+40 %) para probar desbordes.
  */
-import es from './es.json';
-import en from './en.json';
-import fr from './fr.json';
-
 export type Lang = 'es' | 'en' | 'fr' | 'xx';
 export const LANGS: { id: Exclude<Lang, 'xx'>; name: string }[] = [
   { id: 'es', name: 'Español' },
@@ -14,10 +10,25 @@ export const LANGS: { id: Exclude<Lang, 'xx'>; name: string }[] = [
   { id: 'fr', name: 'Français' },
 ];
 
-const TABLES: Record<Exclude<Lang, 'xx'>, Record<string, string>> = { es, en, fr };
+const TABLES: Partial<Record<Exclude<Lang, 'xx'>, Record<string, string>>> = {};
+const LOADERS: Record<Exclude<Lang, 'xx'>, () => Promise<{ default: Record<string, string> }>> = {
+  es: () => import('./es.json'),
+  en: () => import('./en.json'),
+  fr: () => import('./fr.json'),
+};
 const LOCALE: Record<Lang, string> = { es: 'es-MX', en: 'en-US', fr: 'fr-FR', xx: 'es-MX' };
 
 let lang: Lang = 'es';
+
+export async function loadLang(l: Lang): Promise<void> {
+  const k: Exclude<Lang, 'xx'> = l === 'xx' ? 'es' : l;
+  if (TABLES[k]) return;
+  try {
+    TABLES[k] = (await LOADERS[k]()).default;
+  } catch {
+    if (k !== 'es') await loadLang('es');
+  }
+}
 
 /** Idioma del dispositivo si es uno de los tres; si no, español. */
 export function deviceLang(): Exclude<Lang, 'xx'> {
@@ -58,7 +69,7 @@ function pseudo(s: string): string {
 
 export function raw(key: string): string | undefined {
   const table = lang === 'xx' ? TABLES.es : TABLES[lang];
-  const s = table[key] ?? TABLES.es[key];
+  const s = table?.[key] ?? TABLES.es?.[key];
   return s === undefined ? undefined : lang === 'xx' ? pseudo(s) : s;
 }
 
@@ -68,9 +79,13 @@ export function t(key: string, params?: Record<string, unknown>): string {
   return s.replace(/\{(\w+)\}/g, (m, k: string) => (k in params ? fmtParam(params[k]) : m));
 }
 
+const numFmtCache = new Map<string, Intl.NumberFormat>();
 function fmtParam(v: unknown): string {
-  if (typeof v === 'number') return new Intl.NumberFormat(locale(), { maximumFractionDigits: 2, useGrouping: 'min2' } as Intl.NumberFormatOptions).format(v);
-  return String(v ?? '');
+  if (typeof v !== 'number') return String(v ?? '');
+  const loc = locale();
+  let fmt = numFmtCache.get(loc);
+  if (!fmt) numFmtCache.set(loc, (fmt = new Intl.NumberFormat(loc, { maximumFractionDigits: 2, useGrouping: 'min2' } as Intl.NumberFormatOptions)));
+  return fmt.format(v);
 }
 
 let pluralCache: Intl.PluralRules | null = null;

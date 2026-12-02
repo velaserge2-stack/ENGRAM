@@ -126,13 +126,18 @@ const MAX_TS = Date.UTC(2200, 0, 1);
 export function parseLog(text: string): { entries: LogEntry[]; bad: number } {
   const entries: LogEntry[] = [];
   let bad = 0;
-  for (const line of text.split('\n')) {
+  for (let pos = 0; pos < text.length; ) {
+    const nl = text.indexOf('\n', pos);
+    const end = nl < 0 ? text.length : nl;
+    const line = text.slice(pos, end);
+    pos = end + 1;
     if (!line.trim()) continue;
     try {
       const e = JSON.parse(line) as LogEntry;
+      const r = e.rating;
       // exactamente una de: calificación 1–4 u operación conocida
       const ok = typeof e.id === 'string' && Number.isFinite(e.ts) && e.ts >= 0 && e.ts < MAX_TS
-        && (e.rating === undefined ? typeof e.op === 'string' && OPS.has(e.op) : [1, 2, 3, 4].includes(e.rating) && e.op === undefined);
+        && (r === undefined ? typeof e.op === 'string' && OPS.has(e.op) : (r === 1 || r === 2 || r === 3 || r === 4) && e.op === undefined);
       if (ok) {
         // campos informativos con un tipo raro (p. ej. "ms":"abc") se descartan: no entran en FSRS y no deben dar NaN
         for (const k of ['ms', 'due_before', 'ivl', 'state'] as const) if (e[k] !== undefined && !Number.isFinite(e[k])) delete e[k];

@@ -13,7 +13,7 @@ import { parseFrontmatter, stringifyFrontmatter, type Frontmatter } from '../lib
 import { basename, dirname } from '../vault/paths';
 import { batch } from '../vault/safe';
 import type { VaultAdapter } from '../vault/types';
-import { readTextOr, walk } from '../vault/util';
+import { decodeText, readTextOr, walk } from '../vault/util';
 
 export const DAILY = 'Diario';
 /** Archivo vacío que mantiene viva una carpeta sin notas: `notes/<Materia>[/<Tema>]/.carpeta`. */
@@ -143,19 +143,57 @@ export interface LinkIndex {
   titles: Map<string, string>;
 }
 
+function decodeBytes(bytes: Uint8Array): string {
+  try {
+    return decodeText(bytes, true);
+  } catch {
+    return new TextDecoder('windows-1252').decode(bytes);
+  }
+}
+
 /** `known`: textos ya leídos (p. ej. de la caché de `textcache.ts`); los que falten se leen del disco. */
 export async function linkIndex(vault: VaultAdapter, notes: NoteMeta[], known?: Map<string, string>): Promise<{ idx: LinkIndex; texts: Map<string, string> }> {
   const titles = new Map(notes.map((n) => [n.title.toLowerCase(), n.path]));
-  const backlinks = new Map<string, string[]>();
+  const sets = new Map<string, Set<string>>();
   const texts = new Map<string, string>();
+  const missing: string[] = [];
+  for (const n of notes) if (!known?.has(n.path)) missing.push(n.path);
+  const fetched = new Map<string, string>();
+  if (missing.length) {
+    let batch: Uint8Array[] | null = null;
+    if (vault.readMany) {
+      try {
+        const res = await vault.readMany(missing);
+        if (res.length === missing.length) batch = res;
+      } catch {
+        batch = null;
+      }
+    }
+    if (batch) {
+      for (let i = 0; i < missing.length; i++) {
+        const bytes = batch[i];
+        fetched.set(missing[i]!, bytes ? decodeBytes(bytes) : await readTextOr(vault, missing[i]!, '').catch(() => ''));
+      }
+    } else {
+      await Promise.all(missing.map(async (p) => {
+        fetched.set(p, await readTextOr(vault, p, '').catch(() => '')); // solo lectura (lista, grafo, búsqueda)
+      }));
+    }
+  }
   for (const n of notes) {
-    const t = known?.get(n.path) ?? (await readTextOr(vault, n.path, '').catch(() => '')); // solo lectura (lista, grafo, búsqueda)
+    const t = known?.get(n.path) ?? fetched.get(n.path) ?? '';
     texts.set(n.path, t);
     for (const l of wikilinks(t)) {
       const target = titles.get(l.toLowerCase().replace(/\.md$/, ''));
-      if (target && target !== n.path) backlinks.set(target, [...new Set([...(backlinks.get(target) ?? []), n.path])]);
+      if (target && target !== n.path) {
+        let s = sets.get(target);
+        if (!s) sets.set(target, (s = new Set()));
+        s.add(n.path);
+      }
     }
   }
+  const backlinks = new Map<string, string[]>();
+  for (const [k, s] of sets) backlinks.set(k, [...s]);
   return { idx: { backlinks, titles }, texts };
 }
 

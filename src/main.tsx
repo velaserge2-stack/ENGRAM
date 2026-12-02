@@ -1,7 +1,7 @@
 import { render } from 'preact';
 import { App } from './app';
 import { loadSettings } from './lib/settings';
-import { deviceLang, errMsg, setLang, t } from './i18n';
+import { deviceLang, errMsg, loadLang, setLang, t } from './i18n';
 import { perf } from './lib/perf';
 import { requestPersist } from './lib/storage';
 import { registerSW } from './sw-register';
@@ -23,7 +23,9 @@ async function boot() {
   const opened = d?.opened ?? (await openVault());
   const settings = d?.settings ?? (await loadSettings(opened.vault));
   if (perf.on) void import('./lib/perfhooks').then((m) => m.install(opened.vault)); // solo con ?perf
-  setLang(settings.lang || deviceLang());
+  const l = settings.lang || deviceLang();
+  await loadLang(l);
+  setLang(l);
   langSet = true;
   applyTheme(settings);
   if (settings.welcomeDone && !d) void requestPersist();
@@ -34,10 +36,14 @@ async function boot() {
   if (d) void import('./demo/boot').then((m) => m.announce());
 }
 
-boot().catch((e) => {
+boot().catch(async (e) => {
   console.error(e);
   const root = document.getElementById('app')!;
-  if (!langSet) setLang(deviceLang());
+  if (!langSet) {
+    const l = deviceLang();
+    await loadLang(l).catch(() => {});
+    setLang(l);
+  }
   root.innerHTML = '<div style="padding:40px;font-family:system-ui"><h1></h1><p></p></div>';
   root.querySelector('h1')!.textContent = t('main.no_se_pudo_abrir_la_boveda');
   root.querySelector('p')!.textContent = errMsg(e);
