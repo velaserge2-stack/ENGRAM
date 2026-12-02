@@ -41,7 +41,16 @@ export function loadPrefs(): Prefs {
   if (isDemo()) return memPrefs;
   try { return normPrefs(JSON.parse(('localStorage' in globalThis && localStorage.getItem(KEY)) || 'null')); } catch { return DEFAULT_PREFS; }
 }
-export function savePrefs(p: Prefs): void { if (isDemo()) { memPrefs = p; return; } try { if ('localStorage' in globalThis) localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* sin almacenamiento */ } }
+const prefListeners = new Set<(p: Prefs) => void>();
+export function subscribePrefs(fn: (p: Prefs) => void): () => void {
+  prefListeners.add(fn);
+  return () => { prefListeners.delete(fn); };
+}
+export function savePrefs(p: Prefs): void {
+  if (isDemo()) memPrefs = p;
+  else try { if ('localStorage' in globalThis) localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* sin almacenamiento */ }
+  for (const fn of prefListeners) fn(p);
+}
 
 /** ¿Pide convertir una clase/fuente completa en material? (activa convertir_clase fuera del rol Creador.) */
 export const wantsConvert = (text: string): boolean => /\b(clase|lecture|class|cours|temario|syllabus)\b/i.test(text.normalize('NFD').replace(/\p{M}/gu, ''));

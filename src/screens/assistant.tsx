@@ -14,7 +14,7 @@ import { normModel, type ChatLimits } from '../lib/settings';
 import { useApp } from '../state';
 import { AddKeySheet } from '../chat/addkey';
 import { useTick } from '../chat/tick';
-import { Row } from '../ui/kit';
+import { Row, Switch } from '../ui/kit';
 import { usePressDrag } from '../ui/pressdrag';
 
 const IDS = Object.keys(PROVIDERS) as ProviderId[];
@@ -215,6 +215,10 @@ export function AssistantBody() {
 
       <Row k={t('chat.estilo')} sub={t('chat.estilo_sub')}>
         <select aria-label={t('chat.estilo')} value={s.chat.estilo} onChange={(e) => app.update({ chat: { ...s.chat, estilo: (e.target as HTMLSelectElement).value === 'b' ? 'b' : 'a' } })}><option value="a">{t('chat.estilo_a')}</option><option value="b">{t('chat.estilo_b')}</option></select>
+      </Row>
+
+      <Row k={t('chat.mascot_accent')} sub={t('chat.mascot_accent_sub')}>
+        <Switch label={t('chat.mascot_accent')} checked={!!s.chat.mascotAccent} onChange={(v) => app.update({ chat: { ...s.chat, mascotAccent: v } })} />
       </Row>
 
       <div class="row-i"><div class="k"><strong>{t('chat.privacidad')}</strong>
