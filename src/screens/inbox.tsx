@@ -1,16 +1,15 @@
 import { errMsg, t, tn } from '../i18n';
-import { Archive, Camera, Check, FileUp, Inbox as InboxIcon, Replace, Sparkles } from 'lucide-preact';
-import { useRef, useState } from 'preact/hooks';
-import { extractText } from '../io/extract';
-import { parseFrontmatter, rewriteDoc, stringifyFrontmatter } from '../lib/frontmatter';
-import { docxToMarkdown, pdfToMarkdown } from '../notes/io';
-import { saveImage } from '../notes/images';
-import { STREAM_FROM } from '../io/import';
-import { buildTree, classNoteFromPlaud, glossarySuggestions, listNotes, localDate, newNoteText, notePath, plaudGroupKey, plaudKind, type PlaudKind, replaceAll, suggestPlace } from '../notes/model';
+import { Archive, Camera, Check, Copy, FileUp, FolderUp, Inbox as InboxIcon, Replace, Sparkles, Undo2 } from 'lucide-preact';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import VAULT_PROMPT from './vault-prompt.md?raw';
+import { parseFrontmatter, rewriteDoc } from '../lib/frontmatter';
+import { loadSettings, SETTINGS_PATH } from '../lib/settings';
+import { applyPlan, buildPlan, fromFileList, gather, mergeLog, runApkgFile, runApkgWorker, undoImport, type ApplyResult } from '../io/import';
+import { buildTree, glossarySuggestions, listNotes, notePath, type PlaudKind, replaceAll, suggestPlace } from '../notes/model';
 import { freePath } from '../notes/create';
 import { go, href, useApp, useAsync } from '../state';
 import { Empty, PageTitle } from '../ui/kit';
-import { extname, withSuffix } from '../vault/paths';
+import { withSuffix } from '../vault/paths';
 import { readTextOr, walk } from '../vault/util';
 import { PromptSheet } from './notes';
 
@@ -41,91 +40,81 @@ async function loadItems(vault: ReturnType<typeof useApp>['vault']): Promise<Ite
   return out.sort((a, b) => a.created - b.created);
 }
 
-/** Recibe archivos (Plaud, fotos, PDF, DOCX, notas) y los agrupa en elementos de la bandeja. */
-async function intake(vault: ReturnType<typeof useApp>['vault'], files: File[], tree: ReturnType<typeof buildTree>['tree'], toast: (m: string) => void): Promise<number> {
-  const groups = new Map<string, File[]>();
-  for (const f of files) {
-    const k = /\.(jpe?g|png|heic|webp)$/i.test(f.name) && !/mind ?map|mapa/i.test(f.name) ? `foto:${f.name}` : plaudGroupKey(f.name);
-    (groups.get(k) ?? groups.set(k, []).get(k)!).push(f);
-  }
-  let n = 0;
-  for (const [key, fs] of groups) {
-    const id = `${Date.now().toString(36)}${(n++).toString(36)}`;
-    const item: Item = { id, title: '', created: Date.now(), kind: 'nota', files: [], materia: '', tema: '', draft: '', step: 0 };
-    const parts: { kind: PlaudKind; name: string; text?: string; media?: string }[] = [];
-    for (const f of fs) {
-      const ext = extname(f.name);
-      const path = `inbox/${id}/${f.name.replace(/[\\/]/g, '_')}`;
-      // Prompt 11: binario grande (PDF, Word, audio) → por trozos, sin leerlo entero; queda adjunto
-      if (f.size >= STREAM_FROM && /^(pdf|docx|mp3|wav|m4a)$/.test(ext)) {
-        await vault.writeStream(path, f);
-        item.files.push({ name: f.name, kind: ext === 'pdf' || ext === 'docx' ? 'doc' : 'audio', path });
-        parts.push({ kind: ext === 'pdf' || ext === 'docx' ? 'otro' : 'audio', name: f.name, text: ext === 'pdf' || ext === 'docx' ? t('inbox.grande_adjunto') : undefined });
-        continue;
-      }
-      const bytes = new Uint8Array(await f.arrayBuffer());
-      if (/^(jpe?g|png|heic|webp|gif)$/.test(ext)) {
-        let media: string;
-        try { media = await saveImage(vault, f, f.name); } catch (err) { toast(errMsg(err)); continue; }
-        item.files.push({ name: f.name, kind: 'img', path: `media/${media}`, media });
-        parts.push({ kind: key.startsWith('foto:') ? 'otro' : 'mapa', name: f.name, media });
-        continue;
-      }
-      await vault.write(path, bytes);
-      let kind: PlaudKind = plaudKind(f.name);
-      let text: string | undefined;
-      if (['md', 'txt', 'srt'].includes(ext)) text = new TextDecoder().decode(bytes);
-      else if (ext === 'docx') {
-        const r = await docxToMarkdown(bytes);
-        for (const im of r.images) await vault.write(`media/${im.name}`, im.data);
-        text = r.md;
-      } else if (ext === 'pdf') {
-        const r = await pdfToMarkdown(bytes);
-        text = r.scanned ? t('inbox.pdf_escaneado_sin_texto_queda_adjunto') : r.md;
-      } else if (ext === 'mp3' || ext === 'wav' || ext === 'm4a') {
-        kind = 'audio';
-      } else text = (await extractText(f.name, bytes)).text;
-      if (text) kind = plaudKind(f.name, text);
-      if (ext === 'pdf' || ext === 'docx') item.files.push({ name: f.name, kind: 'doc', path });
-      else item.files.push({ name: f.name, kind, path });
-      parts.push({ kind, name: f.name, text, media: kind === 'audio' ? f.name : undefined });
-    }
-    const base = fs[0]!.name.replace(/\.[^.]+$/, '').replace(/[_-]?(summary|resumen|transcript|transcripci[oó]n|mind ?map)$/i, '').trim();
-    item.title = base || t('inbox.sin_titulo');
-    const sug = suggestPlace(item.title, tree);
-    item.materia = sug?.materia ?? '';
-    item.tema = sug?.tema ?? '';
-    const isPlaud = parts.some((p) => p.kind === 'transcripcion' || p.kind === 'audio') || (parts.length > 1 && parts.some((p) => p.kind === 'resumen'));
-    if (key.startsWith('foto:')) {
-      item.kind = 'foto';
-      item.draft = newNoteText('', '', item.title, 'Clase').replace('## Imágenes\n', `## Imágenes\n${parts.map((p) => `![[${p.media}]]`).join('\n')}\n`);
-    } else if (isPlaud) {
-      item.kind = 'plaud';
-      item.draft = classNoteFromPlaud(item.title, parts);
-    } else {
-      item.kind = item.files.some((x) => x.kind === 'doc') ? 'documento' : 'nota';
-      const t = parts.map((p) => p.text ?? '').join('\n\n');
-      item.draft = /^---\n/.test(t) ? t : stringifyFrontmatter({ fecha: localDate(), tags: [] }, `# ${item.title}\n\n${t}\n`);
-    }
-    await vault.write(META(id), JSON.stringify(item));
-  }
-  return groups.size;
-}
+type LastImport = {
+  res: ApplyResult;
+  warnings: string[];
+  failures: { name: string; code: string; message: string }[];
+};
+
+const AREAS = [
+  { prefix: 'notes/', label: () => t('notes.notas'), href: '#/notas' },
+  { prefix: 'decks/', label: () => t('decks.mazos'), href: '#/mazos' },
+  { prefix: 'docs/', label: () => t('pdfs.pdfs'), href: '#/pdfs' },
+  { prefix: 'exams/', label: () => t('calendar.examenes'), href: '#/examenes' },
+  { prefix: 'exams-bank/', label: () => t('calendar.simulacros'), href: '#/simulacros' },
+  { prefix: 'calendar/', label: () => t('calendar.calendario'), href: '#/calendario' },
+  { prefix: 'media/', label: () => t('import.k_media'), href: null },
+] as const;
 
 export function Inbox() {
   const app = useApp();
   const { data } = useAsync(async () => ({ items: await loadItems(app.vault), tree: buildTree(await listNotes(app.vault)).tree }), [app.version, app.notesVersion]);
   const [cur, setCur] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const take = async (list: ArrayLike<File> | null) => {
-    if (!list?.length) return;
-    const files = Array.from(list);
+  const [last, setLast] = useState<LastImport | null>(null);
+  const [copied, setCopied] = useState(false);
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(copyTimer.current), []);
+  const copyPrompt = async () => {
+    let ok = false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(VAULT_PROMPT);
+        ok = true;
+      }
+    } catch { /* fallback a textarea */ }
+    if (!ok) {
+      const ta = document.createElement('textarea');
+      ta.value = VAULT_PROMPT;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+      document.body.appendChild(ta);
+      ta.select();
+      try { ok = document.execCommand('copy'); } finally { ta.remove(); }
+    }
+    if (!ok) return;
+    setCopied(true);
+    clearTimeout(copyTimer.current);
+    copyTimer.current = setTimeout(() => setCopied(false), 2000);
+    app.toast(t('inbox.ia_vault_copiado'));
+  };
+  const take = async (list: FileList | File[] | null) => {
+    if (busy || !list?.length) return;
     setBusy(true);
     try {
-      const tree = data?.tree ?? buildTree(await listNotes(app.vault)).tree;
-      const n = await intake(app.vault, files, tree, app.toast);
+      const g = await gather(fromFileList(list), {
+        apkg: (b, n) => runApkgWorker(b, true, n),
+        apkgFile: (f, n) => runApkgFile(f, true, n),
+      });
+      const plan = await buildPlan(app.vault, g.files);
+      const res = await applyPlan(app.vault, plan, (i) => (i.status === 'conflict' ? (g.fromVaultZip ? 'replace' : 'duplicate') : 'replace'));
+      if (g.log.length) {
+        try {
+          await mergeLog(app.vault, g.log);
+        } catch (e) {
+          app.toast(t('app.error_de_almacenamiento', { e: errMsg(e) }));
+        }
+      }
+      if (res.written.includes(SETTINGS_PATH)) {
+        app.replaceSettings({ ...(await loadSettings(app.vault)), welcomeDone: true });
+      }
       app.changed();
-      app.toast(t('inbox.n_p_en_la_bandeja', { n: n, p: tn('plural.itemsword', n) }));
+      setLast({ res, warnings: g.warnings, failures: g.failures });
+      if (res.written.length === 0 && (g.warnings.length || g.failures.length)) {
+        app.toast(g.failures[0]?.message || g.warnings[0]!);
+      } else {
+        app.toast(t('import.n_archivos_importados', { n: res.written.length }));
+      }
     } catch (e) {
       app.toast(t('import.no_se_pudo_leer_message', { message: errMsg(e) }));
     } finally {
@@ -133,15 +122,77 @@ export function Inbox() {
     }
   };
   const item = data?.items.find((i) => i.id === cur) ?? null;
+  const msgs = last ? [...new Set([...last.failures.map((f) => (f.name ? `${f.name}: ${f.message}` : f.message)), ...last.warnings])] : [];
   return (
     <>
       <PageTitle title={t('app.bandeja')} sub={t('inbox.todo_lo_que_entra_llega_aqui')}>
         <label class="btn"><Camera size={18} />{' '}{t('inbox.foto')}<input type="file" accept="image/*" capture="environment" hidden multiple onChange={(e) => take((e.target as HTMLInputElement).files)} /></label>
-        <label class="btn primary"><FileUp size={18} />{' '}{t('inbox.anadir_archivos')}<input type="file" hidden multiple accept=".md,.txt,.srt,.docx,.pdf,.mp3,.wav,.m4a,image/*" onChange={(e) => { const el = e.target as HTMLInputElement; const l = [...(el.files ?? [])]; el.value = ''; void take(l); }} /></label>
+        <label class="btn primary"><FileUp size={18} />{' '}{t('inbox.anadir_archivos')}<input type="file" hidden multiple onChange={(e) => { const el = e.target as HTMLInputElement; const l = [...(el.files ?? [])]; el.value = ''; void take(l); }} /></label>
+        <label class="btn"><FolderUp size={18} />{' '}{t('import.elegir_carpeta')}<input type="file" hidden multiple {...{ webkitdirectory: '' }} onChange={(e) => { const el = e.target as HTMLInputElement; const l = [...(el.files ?? [])]; el.value = ''; void take(l); }} /></label>
       </PageTitle>
       <div class="drop glass" style={{ marginBottom: '14px' }} onDragOver={(e) => e.preventDefault()} onDrop={(e) => (e.preventDefault(), void take(e.dataTransfer?.files ?? null))}>
         {busy ? t('inbox.procesando') : t('inbox.suelta_aqui_archivos_de_plaud_resumen')}
       </div>
+      {last && (
+        <section class="glass panel stack-s" style={{ marginBottom: '14px' }}>
+          <div class="row wrap">
+            <b class="grow">{t('import.n_archivos_importados', { n: last.res.written.length })}</b>
+            <button
+              type="button"
+              class="btn small"
+              disabled={busy}
+              onClick={async () => {
+                await undoImport(app.vault, last.res);
+                app.changed();
+                setLast(null);
+                app.toast(t('import.importacion_deshecha'));
+              }}
+            >
+              <Undo2 size={16} aria-hidden="true" />{' '}{t('import.deshacer_importacion')}
+            </button>
+          </div>
+          {last.res.written.length > 0 && (
+            <div class="row wrap">
+              {AREAS.map((a) => {
+                const n = last.res.written.filter((p) => p.startsWith(a.prefix)).length;
+                if (!n) return null;
+                return a.href
+                  ? <a key={a.prefix} class="chip" href={a.href}>{a.label()}: {n}</a>
+                  : <span key={a.prefix} class="chip">{a.label()}: {n}</span>;
+              })}
+            </div>
+          )}
+          {!!last.res.failed?.length && (
+            <p role="status" style={{ margin: 0, fontSize: 'var(--t-note)' }}>
+              <b>{t('import.medios_omitidos', { n: last.res.failed.length })}</b>{' '}
+              <span data-user-content style={{ wordBreak: 'break-all' }}>{last.res.failed.slice(0, 5).join(', ')}{last.res.failed.length > 5 ? '…' : ''}</span>
+            </p>
+          )}
+          {msgs.length > 0 && (
+            <ul style={{ margin: 0, fontSize: 'var(--t-note)' }}>
+              {msgs.slice(0, 10).map((m, i) => <li key={i}>{m}</li>)}
+            </ul>
+          )}
+        </section>
+      )}
+      <section class="glass panel stack-s" style={{ marginBottom: '14px' }}>
+        <div class="row wrap">
+          <div class="row grow" style={{ gap: '8px' }}>
+            <Sparkles size={18} aria-hidden="true" />
+            <b>{t('inbox.ia_vault_titulo')}</b>
+          </div>
+          <button type="button" class="btn small primary" onClick={() => void copyPrompt()}>
+            {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+            {' '}{copied ? t('inbox.ia_vault_copiado') : t('inbox.ia_vault_copiar')}
+          </button>
+        </div>
+        <p class="t2 note" style={{ margin: 0 }}>{t('inbox.ia_vault_desc')}</p>
+        <ol class="note t2" style={{ margin: 0, paddingLeft: '1.25rem', display: 'grid', gap: '2px' }}>
+          <li>{t('inbox.ia_vault_p1')}</li>
+          <li>{t('inbox.ia_vault_p2')}</li>
+          <li>{t('inbox.ia_vault_p3')}</li>
+        </ol>
+      </section>
       {!data ? <p class="t2">{t('deck.cargando')}</p> : item ? <Process key={item.id} item={item} tree={data.tree} onDone={(next) => setCur(next ? data.items.find((x) => x.id !== item.id)?.id ?? null : null)} /> : data.items.length === 0 ? (
         <Empty icon={<InboxIcon size={44} />} title={t('inbox.bandeja_vacia')}>{t('inbox.exporta_de_plaud_el_resumen_y')}</Empty>
       ) : (
