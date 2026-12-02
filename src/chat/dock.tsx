@@ -6,6 +6,7 @@ import { useApp } from '../state';
 import { getStatus, messages } from './history';
 import { loadKeys, pickKey } from './keys';
 import { Mascot, MASCOT_NAME, type MascotState } from './mascot';
+import type { Level, RoleId } from './roles';
 import { PROVIDERS } from './providers';
 import { stop } from './turn';
 import { DictButton, VoiceMsg } from './dictbtn';
@@ -43,7 +44,7 @@ function UsageStrip() {
 
 /** Pastilla del Asistente (una fila, 440×54): texto · ⚡ · Dictar · minimizar · GREX. Tocar el texto o a GREX abre el chat; «Dictar» lo abre ya dictando.
  *  Reposo, trabajando (estado + Detener) y error. «Acciones rápidas» sale con el cursor, el foco o ⚡. */
-export function Dock(p: { ms: MascotState; avatarRef: Ref<HTMLButtonElement>; onOpen: () => void; onQuick: (text: string) => void; onMin: () => void }) {
+export function Dock(p: { ms: MascotState; avatarRef: Ref<HTMLButtonElement>; onOpen: () => void; onQuick: (text: string) => void; onMin: () => void; mode?: RoleId; socratic?: boolean; level?: Level; accent?: boolean; animate?: boolean }) {
   const dictating = useDict().state === 'listening';
   const root = useRef<HTMLDivElement>(null);
   const [q, setQ] = useState(false), [edit, setEdit] = useState(false), [mode, setMode] = useState<'acc' | 'mod'>('acc'), [, bump] = useState(0);
@@ -83,7 +84,7 @@ export function Dock(p: { ms: MascotState; avatarRef: Ref<HTMLButtonElement>; on
           : <DictButton variant="pill" onStart={p.onOpen} />}
         <button type="button" class="gx-ib" aria-label={t('dock.minimizar')} onClick={p.onMin}><Minus size={20} aria-hidden="true" /></button>
         <button ref={p.avatarRef} type="button" class="gx-avatar" aria-label={t('chat.p_abrir')} aria-haspopup="dialog" onClick={p.onOpen}>
-          <Mascot size={34} state={p.ms} />
+          <Mascot size={34} state={p.ms} mode={p.mode} socratic={p.socratic} level={p.level} accent={p.accent} animate={p.animate} />
         </button>
       </div>
       <UsageStrip />
@@ -94,10 +95,10 @@ export function Dock(p: { ms: MascotState; avatarRef: Ref<HTMLButtonElement>; on
 }
 
 /** Minimizada: solo GREX en un cuadrito de vidrio, abajo a la derecha; un toque abre la pastilla. */
-export function DockMini(p: { ms: MascotState; btnRef: Ref<HTMLButtonElement>; onRestore: () => void }) {
+export function DockMini(p: { ms: MascotState; btnRef: Ref<HTMLButtonElement>; onRestore: () => void; mode?: RoleId; socratic?: boolean; level?: Level; accent?: boolean; animate?: boolean }) {
   return (
     <button ref={p.btnRef} type="button" class={`gx-mini glass strong${getStatus().busy ? ' work' : ''}`} aria-label={t('dock.restaurar')} onClick={p.onRestore}>
-      <Mascot size={44} state={p.ms} />
+      <Mascot size={44} state={p.ms} mode={p.mode} socratic={p.socratic} level={p.level} accent={p.accent} animate={p.animate} />
     </button>
   );
 }
