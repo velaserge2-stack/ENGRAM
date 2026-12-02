@@ -42,11 +42,11 @@ export function mountShowcase(el) {
       'div',
       { id: 'mascot-showcase', style: { display: 'flex', flexDirection: 'column', gap: '18px', padding: '20px', background: '#fff', minHeight: '100vh', boxSizing: 'border-box' } },
       row('modes', 'Fila 1 · Modos (72 px) + variantes + simplificada (24 / 32 px)', [
-        ...MODES.map((mode) => card(mode, { mode, size: 72 })),
-        card('socratic', { mode: 'tutor', socratic: true, size: 72 }),
-        card('clinica', { mode: 'tutor', level: 'clinica', size: 72 }),
-        card('24 px', { mode: 'tutor', size: 24 }),
-        card('32 px', { mode: 'analista', size: 32 }),
+        ...MODES.map((mode) => card(mode, { mode, size: 72, animate: false })),
+        card('socratic', { mode: 'tutor', socratic: true, size: 72, animate: false }),
+        card('clinica', { mode: 'tutor', level: 'clinica', size: 72, animate: false }),
+        card('24 px', { mode: 'tutor', size: 24, animate: false }),
+        card('32 px', { mode: 'analista', size: 32, animate: false }),
       ]),
       row('states', 'Fila 2 · 7 estados (64 px)', STATES.map((state) => card(state, { state, size: 64 }))),
       row('accent', 'Monocromo vs Acento (--accent: #34c759)', [

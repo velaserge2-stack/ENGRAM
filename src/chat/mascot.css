@@ -17,7 +17,8 @@
 .grex .feat { fill: var(--feat); }
 .grex .shine { fill: #fff; }
 .grex .cheek { fill: var(--cheek); }
-.grex .smile, .grex .frown, .grex .sad path { fill: none; stroke: var(--feat); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.grex .smile, .grex .frown, .grex .sad path { stroke: var(--feat); stroke-linecap: round; stroke-linejoin: round; }
+.grex .frown, .grex .sad path { fill: none; stroke-width: 2.4; }
 .grex .dots { fill: var(--feat); }
 
 .grex .dots,
@@ -61,6 +62,7 @@
 
 .grex.dizzy .dizzy { opacity: 1; }
 .grex.dizzy .eyes { opacity: 0; }
+.grex.dizzy :is(.happy, .sad) { opacity: 0; }
 
 /* Transiciones y animaciones (solo transform/opacity) */
 .grex:not(.still) .root { transition: transform .4s cubic-bezier(.3, 1.5, .5, 1); }
@@ -103,6 +105,8 @@
 .grex:not(.still)[data-state="joy"] .confetti > *:nth-child(2) { animation-delay: .2s; }
 .grex:not(.still)[data-state="joy"] .confetti > *:nth-child(3) { animation-delay: .4s; }
 .grex:not(.still)[data-state="joy"] .confetti > *:nth-child(4) { animation-delay: .6s; }
+.grex:not(.still)[data-state="joy"] .confetti > *:nth-child(5) { animation-delay: .8s; }
+.grex:not(.still)[data-state="joy"] .confetti > *:nth-child(6) { animation-delay: 1s; }
 
 .grex:not(.still)[data-state="error"] .sweat { animation: g-sweat 1.6s ease-in-out infinite; }
 
@@ -119,9 +123,9 @@
 .grex:not(.still) .spark { animation: g-twinkle 2.4s ease-in-out infinite; }
 .grex:not(.still) .sweep { animation: g-sweep 3.2s ease-in-out infinite; }
 .grex:not(.still) .nudge { animation: g-nudge 3s ease-in-out infinite; }
-.grex:not(.still) .bars > * { transform-origin: 50% 100%; animation: g-bars 1.2s ease-in-out infinite; }
-.grex:not(.still) .bars > *:nth-child(2) { animation-delay: .2s; }
-.grex:not(.still) .bars > *:nth-child(3) { animation-delay: .4s; }
+.grex:not(.still) .bars > .accf { transform-origin: 50% 100%; animation: g-bars 1.2s ease-in-out infinite; }
+.grex:not(.still) .bars > .accf:nth-child(2) { animation-delay: .2s; }
+.grex:not(.still) .bars > .accf:nth-child(3) { animation-delay: .4s; }
 .grex:not(.still) .qm { animation: g-float 2.8s ease-in-out infinite; }
 
 .grex:not(.still).swap .acc { animation: g-drop .45s cubic-bezier(.3, 1.5, .5, 1); }
@@ -132,9 +136,11 @@
 html.light-mode .grex[data-state="idle"] .body,
 html.light-mode .grex[data-state="idle"] .look,
 html.light-mode .grex[data-state="idle"] .root,
+html.light-mode .grex .blink,
+html.light-mode .grex .sweep,
 html.light-mode .grex .tassel,
 html.light-mode .grex .spark,
-html.light-mode .grex .bars > *,
+html.light-mode .grex .bars > .accf,
 html.light-mode .grex .qm,
 html.light-mode .grex .steth { animation: none; }
 
@@ -156,7 +162,7 @@ html.mascot-hidden .grex * { animation-play-state: paused !important; }
 @keyframes g-talk { from { transform: scale(.75, .55); } to { transform: scale(1.05, 1.15); } }
 @keyframes g-nod { 0%, 100% { transform: rotate(0deg) translateY(0); } 50% { transform: rotate(-2deg) translateY(1px); } }
 @keyframes g-joy { 0%, 100% { transform: translateY(0) scale(1); } 40% { transform: translateY(-4px) scale(.97, 1.04); } 70% { transform: translateY(0) scale(1.04, .96); } }
-@keyframes g-conf { 0%, 100% { transform: translateY(0) rotate(0deg); opacity: 1; } 50% { transform: translateY(-3px) rotate(16deg); opacity: .65; } }
+@keyframes g-conf { 0% { transform: translate(0, 0); opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(var(--cx, 0px), var(--cy, -24px)); opacity: 0; } }
 @keyframes g-wobble { 0%, 100% { transform: rotate(0deg); } 20% { transform: rotate(-8deg); } 40% { transform: rotate(7deg); } 60% { transform: rotate(-5deg); } 80% { transform: rotate(3deg); } }
 @keyframes g-sweat { 0% { transform: translateY(-1px); opacity: .3; } 50% { transform: translateY(2px); opacity: 1; } 100% { transform: translateY(4px); opacity: 0; } }
 @keyframes g-z { 0% { transform: translate(0, 2px) scale(.85); opacity: .2; } 50% { transform: translate(1.5px, -2px) scale(1); opacity: 1; } 100% { transform: translate(3px, -5px) scale(1.08); opacity: 0; } }

@@ -67,6 +67,8 @@ export function useMascotState(typing = false, opts?: { pomoBreak?: boolean; idl
   const idleMsRef = useRef(idleMs);
   idleMsRef.current = idleMs;
   const prevPomo = useRef(pomoBreak);
+  const pomoBreakRef = useRef(!!opts?.pomoBreak);
+  pomoBreakRef.current = pomoBreak;
   const sleepTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const clearSleepTimer = () => {
@@ -101,18 +103,19 @@ export function useMascotState(typing = false, opts?: { pomoBreak?: boolean; idl
       if (isDocHidden()) clearSleepTimer();
       else armSleepTimer();
     };
+    const onAct = () => { if (!pomoBreakRef.current) wake(); };
     const unsubHist = subscribe(onHist);
     pulseSubs.add(onPulse);
-    window.addEventListener('pointerdown', wake, { capture: true, passive: true });
-    window.addEventListener('keydown', wake, { capture: true, passive: true });
+    window.addEventListener('pointerdown', onAct, { capture: true, passive: true });
+    window.addEventListener('keydown', onAct, { capture: true, passive: true });
     document.addEventListener('visibilitychange', onVis);
     armSleepTimer();
     return () => {
       clearSleepTimer();
       unsubHist();
       pulseSubs.delete(onPulse);
-      window.removeEventListener('pointerdown', wake, true);
-      window.removeEventListener('keydown', wake, true);
+      window.removeEventListener('pointerdown', onAct, true);
+      window.removeEventListener('keydown', onAct, true);
       document.removeEventListener('visibilitychange', onVis);
     };
   }, []);
@@ -217,17 +220,17 @@ function Accessory({ mode, small }: { mode: RoleId; small: boolean }) {
         <polygon class="accf" points="102,16 142,30 102,44 62,30" fill="#2a2c33" stroke="#1b1c1f" stroke-width="2" stroke-linejoin="round" />
         <circle class="accf" cx="102" cy="30" r="3" fill="#2a2c33" />
         {!small && (
-          <>
+          <g class="tassel">
             <path class="accs" d="M102 30 q22 2 28 12 v14" fill="none" stroke="#2a2c33" stroke-width="2.4" stroke-linecap="round" />
             <ellipse class="accf" cx="130" cy="58" rx="3.5" ry="5.5" fill="#2a2c33" />
-          </>
+          </g>
         )}
       </g>
     );
   }
   if (mode === 'investigador') {
     return (
-      <g class="lupa">
+      <g class="lupa sweep">
         <line class="accs" x1="141" y1="123" x2="164" y2="146" stroke="#2a2c33" stroke-width={small ? 8 : 7} stroke-linecap="round" />
         <circle class="accs" cx="122" cy="104" r="26" fill="rgba(255,255,255,.16)" stroke="#2a2c33" stroke-width={small ? 5.5 : 4.2} />
         {!small && <path d="M106 90 a18 18 0 0 1 20 -6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".8" />}
@@ -290,17 +293,18 @@ export function Mascot(p: MascotProps) {
   const [, rawBumpAnim] = useReducer((n: number) => n + 1, 0);
   const bumpAnim = () => rawBumpAnim(0);
 
+  const isLive = animate && activeAnimId === instId;
+
   useLayoutEffect(() => {
     if (!animate) return;
     activeAnim.set(instId, { id: instId, size, seq: ++animOrderSeq, el: () => svgRef.current, bump: bumpAnim });
     pickActiveAnim();
+    if (isLive !== (activeAnimId === instId)) bumpAnim();
     return () => {
       activeAnim.delete(instId);
       pickActiveAnim();
     };
   }, [instId, animate, size]);
-
-  const isLive = animate && activeAnimId === instId;
 
   useEffect(() => {
     const reduced =
@@ -423,6 +427,7 @@ export function Mascot(p: MascotProps) {
 
       <ellipse class="shadow" cx="100" cy="166" rx="64" ry="7" fill="#000" opacity=".4" />
 
+      <g class="root">
       <g class="body">
         <path class="cloud" d={CLOUD_PATH} fill={`url(#${id}b)`} stroke={`url(#${id}s)`} stroke-width="2" />
         {!small && (
@@ -512,6 +517,7 @@ export function Mascot(p: MascotProps) {
             <text x="166" y="46" text-anchor="middle" font-size="20" font-weight="700" font-family="system-ui, sans-serif" fill="#1b1c1f">?</text>
           </g>
         )}
+      </g>
       </g>
     </svg>
   );

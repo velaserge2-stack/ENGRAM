@@ -114,7 +114,7 @@ try {
     await ctx.close();
   }
 } finally {
-  await browser.close();
+  await browser?.close();
   await server.close();
 }
 

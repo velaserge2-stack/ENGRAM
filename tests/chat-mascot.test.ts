@@ -35,6 +35,10 @@ describe('Mascot', () => {
     expect(svg.getAttribute('height')).toBe(String(Math.round(72 * 0.95)));
     expect(svg.classList.contains('mascot')).toBe(true);
     expect(svg.classList.contains('grex')).toBe(true);
+    expect(svg.querySelector('g.root > g.body')).not.toBeNull();
+    expect(svg.querySelector('g.root > g.fx')).not.toBeNull();
+    expect(svg.querySelector('defs')!.parentElement).toBe(svg);
+    expect(svg.querySelector('ellipse.shadow')!.parentElement).toBe(svg);
     expect(svg.querySelector('.eyes .look .blinkg.blink .pupils')).not.toBeNull();
     expect(svg.querySelector('.fx .dots')).not.toBeNull();
     expect(svg.querySelector('.fx .sweat')).not.toBeNull();
@@ -63,8 +67,11 @@ describe('Mascot', () => {
     expect(svg.getAttribute('data-mode')).toBe(m);
     expect(svg.querySelector('.smile')!.getAttribute('d')).toBeTruthy();
     if (m === 'tutor') expect(svg.querySelectorAll('.acc circle.accs')).toHaveLength(2);
-    if (m === 'examinador') expect(svg.querySelector('.acc polygon.accf')).not.toBeNull();
-    if (m === 'investigador') expect(svg.querySelector('.acc .lupa')).not.toBeNull();
+    if (m === 'examinador') {
+      expect(svg.querySelector('.acc polygon.accf')).not.toBeNull();
+      expect(svg.querySelector('.acc .tassel')).not.toBeNull();
+    }
+    if (m === 'investigador') expect(svg.querySelector('.acc .lupa.sweep')).not.toBeNull();
     if (m === 'creador') {
       expect(svg.querySelector('.smile')!.getAttribute('fill')).toBe('#1b1c1f');
       expect(svg.querySelectorAll('.acc .spark')).toHaveLength(2);
@@ -170,10 +177,15 @@ describe('Mascot · Fase 3 (interactividad, pulsos, sleep y árbitro)', () => {
     act(() => { vi.advanceTimersByTime(1_000); });
     expect(read()).toBe('sleep');
 
-    // Actividad despierta y pomoBreak duerme de inmediato
+    // Actividad despierta y pomoBreak duerme de inmediato (y bloquea wake por pointerdown/keydown)
     act(() => { window.dispatchEvent(new Event('pointerdown')); });
     expect(read()).toBe('idle');
     act(() => { render(h(Probe, { pomoBreak: true }), box); });
+    expect(read()).toBe('sleep');
+    act(() => {
+      window.dispatchEvent(new Event('pointerdown'));
+      window.dispatchEvent(new Event('keydown'));
+    });
     expect(read()).toBe('sleep');
 
     // Limpieza al desmontar
@@ -247,6 +259,19 @@ describe('Mascot · Fase 3 (interactividad, pulsos, sleep y árbitro)', () => {
     rafQueue[0]!(16);
     expect(live[0]!.style.getPropertyValue('--lx')).toBe('5.00px');
     expect(live[0]!.style.getPropertyValue('--ly')).toBe('-4.00px');
+
+    // Al reducir size del activo (64 -> 32), el otro (48) pasa a ser el único sin .still ni listener pointermove
+    act(() => { render(h('div', null, h(Mascot, { size: 48, animate: true }), h(Mascot, { size: 32, animate: true })), box); });
+    const svgs2 = [...box.querySelectorAll('svg')];
+    const live2 = svgs2.filter((s) => !s.classList.contains('still'));
+    expect(live2).toHaveLength(1);
+    expect(live2[0]).toBe(svgs2[0]);
+    expect(svgs2[1]!.style.getPropertyValue('--lx')).toBe('');
+    window.dispatchEvent(new PointerEvent('pointermove', { clientX: 9999, clientY: -9999 }));
+    expect(rafQueue).toHaveLength(2);
+    rafQueue[1]!(32);
+    expect(svgs2[0]!.style.getPropertyValue('--lx')).toBe('5.00px');
+    expect(svgs2[1]!.style.getPropertyValue('--lx')).toBe('');
   });
 });
 
