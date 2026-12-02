@@ -1,6 +1,6 @@
 import { t } from '../i18n';
 import { type ComponentChildren, createContext, type JSX } from 'preact';
-import { useContext, useEffect, useRef, useState } from 'preact/hooks';
+import { useContext, useEffect, useId, useRef, useState } from 'preact/hooks';
 import { Portal, useLayer } from './overlay';
 import { isPhone, trackPhone } from '../theme';
 import { ChevronDown, X } from 'lucide-preact';
@@ -154,22 +154,31 @@ export function Ring(props: { value: number; size?: number; label: string; text?
   const s = props.size ?? 96;
   const r = s / 2 - 7;
   const c = 2 * Math.PI * r;
-  const v = Math.max(0, Math.min(1, props.value));
+  const raw = Number.isFinite(props.value) ? props.value : 0;
+  const v = Math.max(0, Math.min(1, raw));
+  const gid = `ring-${useId()}`;
   return (
     <svg class={`ring ${props.class ?? ''}`} width={s} height={s} viewBox={`0 0 ${s} ${s}`} role="img" aria-label={`${props.label}: ${props.text ?? Math.round(v * 100) + ' %'}`}>
-      <circle class="track" cx={s / 2} cy={s / 2} r={r} fill="none" stroke-width="7" />
-      <circle class="val" cx={s / 2} cy={s / 2} r={r} fill="none" stroke-width="7" stroke-linecap="round" stroke-dasharray={c} stroke-dashoffset={c * (1 - v)} transform={`rotate(-90 ${s / 2} ${s / 2})`} />
-      <text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" style={{ fill: 'var(--t1)', fontSize: `${s / 5}px`, fontWeight: 600 }}>
+      <defs>
+        <linearGradient id={gid} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="var(--ring-c, var(--t1))" stop-opacity="0.68" />
+          <stop offset="100%" stop-color="var(--ring-c, var(--t1))" stop-opacity="1" />
+        </linearGradient>
+      </defs>
+      <circle class="track" cx={s / 2} cy={s / 2} r={r} fill="none" stroke="var(--fill)" stroke-width="8" />
+      <circle class="val" cx={s / 2} cy={s / 2} r={r} fill="none" stroke={`url(#${gid})`} stroke-width="8" stroke-linecap="round" stroke-dasharray={c} stroke-dashoffset={c * (1 - v)} transform={`rotate(-90 ${s / 2} ${s / 2})`} style={v === 0 ? { opacity: 0 } : undefined} />
+      <text class="num" x="50%" y="50%" text-anchor="middle" dominant-baseline="central" style={{ fill: 'var(--t1)', fontSize: `${s / 5}px`, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
         {props.text ?? `${Math.round(v * 100)}%`}
       </text>
     </svg>
   );
 }
 
-export function Bar(props: { value: number; label: string; outline?: boolean }) {
-  const v = Math.max(0, Math.min(1, props.value));
+export function Bar(props: { value: number; label: string; outline?: boolean; class?: string }) {
+  const raw = Number.isFinite(props.value) ? props.value : 0;
+  const v = Math.max(0, Math.min(1, raw));
   return (
-    <div class={`bar${props.outline ? ' outline' : ''}`} role="meter" aria-label={props.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(v * 100)}>
+    <div class={`bar${props.outline ? ' outline' : ''}${props.class ? ` ${props.class}` : ''}`} role="meter" aria-label={props.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(v * 100)}>
       <i style={{ width: `${v * 100}%` }} />
     </div>
   );
