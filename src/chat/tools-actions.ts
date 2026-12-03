@@ -10,7 +10,8 @@ import { parseTasks, TASKS_PATH } from '../tasks/parse';
 import { readTextOr, walk } from '../vault/util';
 import { applySticky, applyTask, newStickyText, type Act, type StickyOp, writes } from './actions';
 import { one } from './make';
-import { MAX_PROPOSALS, isBad, type Bad, type Proposal } from './proposal';
+import { budget } from './providers';
+import { isBad, turnCount, type Bad, type Proposal } from './proposal';
 import type { WriteCtx } from './tools-write';
 
 export interface ActionCtx extends WriteCtx {
@@ -175,13 +176,15 @@ export function buildSticky(on: boolean, files: { path: string; text: string }[]
 // ───────── herramientas ─────────
 export function makeActionTools(ctx: ActionCtx): ToolSet {
   let n = 0;
+  const turn = turnCount(ctx);
   const out = (p: Proposal | Bad) => {
     if (isBad(p)) {
       if (p.error === 'addon') return { error: `El add-on «${p.detail}» está apagado: no se propone nada. Dile al usuario que lo encienda en Ajustes > Add-ons.` };
       return { error: `No válido (${p.error}${p.detail ? ': ' + p.detail : ''}). Corrige y vuelve a intentar, o díselo al usuario.` };
     }
-    if (n >= MAX_PROPOSALS) return { error: `Límite alcanzado: ya hay ${MAX_PROPOSALS} propuestas en este turno. No propongas más.` };
-    n++;
+    const maxP = budget().maxProposals, maxT = budget().maxTurn;
+    if (n >= maxP || turn.n >= maxT) return { error: `Límite alcanzado: ya hay ${Math.min(n, maxP)} propuestas en este turno. No propongas más.` };
+    n++; turn.n++;
     ctx.propose(p);
     return { estado: writes(p.accion!) ? 'PROPUESTA mostrada al usuario; no se ha guardado nada hasta que pulse Aceptar (se puede deshacer).' : 'PROPUESTA mostrada al usuario; no se ha hecho nada hasta que pulse Aceptar.', resumen: p.resumen };
   };

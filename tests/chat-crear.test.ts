@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { loadCollection } from '../src/data/collection';
 import { DEFAULT_PARAMS } from '../src/srs/engine';
 import { makeWriteTools, type WriteCtx } from '../src/chat/tools-write';
-import { applyProposal, forgetProposals, isBad, type Proposal, revalidate, undoProposal, wantsWrite } from '../src/chat/proposal';
+import { budget } from '../src/chat/providers';
+import { applyProposal, forgetProposals, isBad, mergeProposal, type Proposal, revalidate, undoProposal, wantsWrite } from '../src/chat/proposal';
 import { buildDiagram, buildExamDate, buildNote } from '../src/chat/make';
 import { parseExam } from '../src/lib/exams';
 import { parseFrontmatter } from '../src/lib/frontmatter';
@@ -74,7 +75,7 @@ describe('Asistente · crear nota', () => {
     expect(diagramKindOf(p.contenido)).toBe('nota');
     expect(parseFrontmatter(p.contenido).data.origen).toBe('ia');
     expect(parseFrontmatter(p.contenido).body).toContain('Hola');
-    expect(isBad(await buildNote(ex(v), { titulo: 'T', contenido: 'x'.repeat(20001) }, NOW))).toBe(true);
+    expect(isBad(await buildNote(ex(v), { titulo: 'T', contenido: 'x'.repeat(budget().writeChars + 1) }, NOW))).toBe(true);
     expect(isBad(await buildNote(ex(v), { titulo: 'T', contenido: '  ' }, NOW))).toBe(true);
     expect(isBad(await buildNote(ex(v), { titulo: '///', contenido: 'x' }, NOW))).toBe(true);
     expect(isBad(await buildNote(ex(v), { titulo: 'T', contenido: 'x', materia: 'Diario' }, NOW))).toBe(true);
@@ -200,7 +201,7 @@ describe('Asistente · registrar examen', () => {
 });
 
 describe('Asistente · herramientas y rutas', () => {
-  it('sin permiso no proponen; con permiso, MAX_PROPOSALS y nada escrito sin Aceptar', async () => {
+  it('sin permiso no proponen; con permiso, budget().maxProposals y nada escrito sin Aceptar', async () => {
     const v = await setup(), before = await snap(v);
     const got: Proposal[] = [];
     const col = await loadCollection(v, DEFAULT_PARAMS, Date.now());
@@ -213,8 +214,24 @@ describe('Asistente · herramientas y rutas', () => {
     expect(got.map((p) => p.destino)).toEqual(['notes/A.md', 'notes/A (2).md']); // reserva dentro del turno
     expect((await run(t, 'crear_diagrama', { tipo: 'mapa', titulo: 'M', fuente: 'Raíz\n    - mal' })).error).toMatch(/línea 2/);
     expect((await run(t, 'crear_diagrama', { tipo: 'mapa', titulo: 'M', fuente: MAPA })).estado).toMatch(/PROPUESTA/);
+    while (got.length < budget().maxProposals) await run(t, 'crear_nota', { titulo: `Extra ${got.length}`, contenido: 'z' });
     expect((await run(t, 'registrar_examen', { ...{ nombre: 'E', fecha: '2026-12-01', temas: ['Bio'] } })).error).toMatch(/Límite/);
     expect(await snap(v)).toEqual(before);
+  });
+  it('mergeProposal fusiona nota larga (crear_nota + anadir_a_nota > 20k chars)', async () => {
+    const v = await setup();
+    const parte1 = 'A'.repeat(16_000);
+    const parte2 = 'B'.repeat(6000);
+    const nota = ok(await buildNote(ex(v), { titulo: 'Larga', contenido: parte1 }, NOW));
+    const edicion: Proposal = { tipo: 'edicion', destino: nota.destino, antes: nota.contenido, contenido: `${nota.contenido.trimEnd()}\n\n${parte2}\n`, items: [`+ ${parte2}`], resumen: 'Larga', reversible: true };
+    const merged = mergeProposal(nota, edicion);
+    expect(merged).not.toBeNull();
+    expect(merged!.tipo).toBe('nota');
+    expect(merged!.contenido.length).toBeGreaterThan(20_000);
+    expect(merged!.contenido).toContain(parte1);
+    expect(merged!.contenido).toContain(parte2);
+    await applyProposal(v, null, merged!, ++ids);
+    expect((await snap(v))[nota.destino]).toBe(merged!.contenido);
   });
   it('ruta hostil rechazada al aplicar', async () => {
     const v = await setup(), before = await snap(v);

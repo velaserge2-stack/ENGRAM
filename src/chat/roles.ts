@@ -75,11 +75,30 @@ export function composeSystem(prefs: Prefs, o: { writes: boolean; dels: boolean;
 
 /** Escritura «pegajosa»: SOLO un «sí / hazlo / dale» exacto (≤ 3 palabras) cuando el último mensaje del asistente es una pregunta que ofrece crear o editar. */
 const YES = /^(si|si claro|dale|hazlo|hazla|ok|okay|adelante|va|yes|do it|go ahead|oui)[.!\s]*$/;
+const CONT = /^(continua|sigue|mas|resto|falta|continue|more|next|suite)\b/;
 const OFFER = /\b(crear|creo|cre[ae]r?|proponer|propongo|editar|edito|agregar|anadir|anado|etiquetar|etiquete|modificar|modifico|create|propose|edit|tag|proposer|creer|modifier|ajouter)\b/;
-export function stickyWrite(q: string, prev: { assistant?: string; proposed?: boolean }): boolean {
+export function stickyWrite(q: string, prev?: string | { assistant?: string; proposed?: boolean; incomplete?: boolean }): boolean {
   const n = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
-  const u = n(q), a = n(prev.assistant ?? '');
+  const p = typeof prev === 'string' ? { assistant: prev } : (prev ?? {});
+  const u = n(q), a = n(p.assistant ?? '');
+  if (p.incomplete && (CONT.test(u) || YES.test(u))) return true;
   return u.split(/\s+/).length <= 3 && YES.test(u) && a.endsWith('?') && OFFER.test(a);
+}
+
+/** Detecta pedidos de tandas grandes (preguntas ≥ 20, tarjetas ≥ 30 o nota larga) para activar contexto amplio y seguimiento. */
+export function detectBatchIntent(q: string): { amplio: boolean; target?: { kind: 'preguntas' | 'tarjetas' | 'nota'; count: number } } {
+  const u = q.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const maxN = (re: RegExp) => {
+    let best = 0;
+    for (const m of u.matchAll(re)) { const n = Number(m[1]); if (Number.isFinite(n) && n > best) best = n; }
+    return best;
+  };
+  const nq = maxN(/(\d+)\s*(?:preguntas|reactivos|questions)\b/g);
+  if (nq >= 20) return { amplio: true, target: { kind: 'preguntas', count: nq } };
+  const nc = maxN(/(\d+)\s*(?:tarjetas|ankis?|flashcards?|cards?|cartes)\b/g);
+  if (nc >= 30) return { amplio: true, target: { kind: 'tarjetas', count: nc } };
+  if (/\b(?:nota\s+(?:larga|completa|extensa|detallada)|long\s+note|note\s+complete)\b/.test(u)) return { amplio: true, target: { kind: 'nota', count: 1 } };
+  return { amplio: false };
 }
 
 type Group = 'nota' | 'tarjeta' | 'examen' | 'evento' | 'ajuste';

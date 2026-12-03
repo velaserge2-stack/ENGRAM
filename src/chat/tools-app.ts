@@ -11,7 +11,8 @@ import { setKeys } from '../lib/frontmatter';
 import { readTextOr } from '../vault/util';
 import { editProposal } from './tools-edit';
 import { pick } from './delete';
-import { isBad, MAX_PROPOSALS, MAX_TURN, turnCount, type Bad, type Proposal } from './proposal';
+import { budget } from './providers';
+import { isBad, turnCount, type Bad, type Proposal } from './proposal';
 import type { WriteCtx } from './tools-write';
 
 type Val = string | number | boolean | null | undefined;
@@ -165,7 +166,8 @@ export function makeAppTools(ctx: WriteCtx, deps: AppDeps): ToolSet {
   const NO = { error: 'El usuario no pidió cambiar nada: no se propone nada.' };
   const out = (p: Proposal | Bad) => {
     if (isBad(p)) return { error: `No válido (${p.error}${p.detail ? ': ' + p.detail : ''}).` };
-    if (n >= MAX_PROPOSALS || turn.n >= MAX_TURN) return { error: 'Límite alcanzado: ya hay 3 propuestas en este turno.' };
+    const maxP = budget().maxProposals, maxT = budget().maxTurn;
+    if (n >= maxP || turn.n >= maxT) return { error: `Límite alcanzado: ya hay ${Math.min(n, maxP)} propuestas en este turno.` };
     n++; turn.n++; ctx.propose(p);
     return { estado: 'PROPUESTA mostrada al usuario; no se ha cambiado nada hasta que pulse Aceptar.', resumen: p.resumen };
   };

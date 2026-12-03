@@ -15,7 +15,7 @@ import type { Proposal } from './proposal';
 
 type Bad = { error: string; detail?: string };
 const bad = (x: unknown): x is Bad => typeof x === 'object' && x !== null && 'error' in x;
-/** Tope por llamada: `budget().writeChars` (20 000 en normal; hasta 100 000 en amplio). Tras «Editar» vale el mayor de todos. */
+/** Tope por llamada: `budget().writeChars` (hasta 150 000 en amplio). Tras «Editar» vale `MAX_WRITE`. */
 const MAX_NOTE = MAX_WRITE;
 const DIAGRAMS: readonly DiagramKind[] = ['mapa', 'flujo', 'diagrama'];
 

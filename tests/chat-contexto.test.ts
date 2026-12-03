@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { classify } from '../src/chat/errors';
 import { trimMessages } from '../src/chat/history';
 import { addKey, loadKeys, saveKeys } from '../src/chat/keys';
-import { BUDGET, budget, estTokens, SYS_TOKENS, setModels, toolCap, type CtxMode, type ProviderId } from '../src/chat/providers';
+import { activeProvider, BUDGET, budget, estTokens, MAX_WRITE, setActive, SYS_TOKENS, setModels, toolCap, type CtxMode, type ProviderId } from '../src/chat/providers';
 import { runTurn } from '../src/chat/session';
 import { makeTools, type ToolCtx } from '../src/chat/tools';
 import { defaultSettings, mergeSettings, serializeSettings } from '../src/lib/settings';
@@ -31,16 +31,26 @@ describe('presupuestos por proveedor y modo', () => {
   it('amplio >= normal en todo y todo es positivo', () => {
     for (const p of PROVS) {
       const n = BUDGET[p].normal, a = BUDGET[p].amplio;
-      for (const k of ['maxOut', 'steps', 'histTokens', 'noteChars', 'writeChars'] as const) { expect(n[k]).toBeGreaterThan(0); expect(a[k]).toBeGreaterThanOrEqual(n[k]); }
-      expect(a.frag.n).toBeGreaterThanOrEqual(n.frag.n); expect(a.pdf.pages).toBeGreaterThanOrEqual(n.pdf.pages);
+      for (const k of ['maxOut', 'steps', 'histTokens', 'noteChars', 'writeChars', 'batchC', 'batchQ', 'maxProposals', 'maxTurn'] as const) {
+        expect(n[k]).toBeGreaterThan(0);
+        expect(a[k]).toBeGreaterThanOrEqual(n[k]);
+      }
+      expect(a.frag.n).toBeGreaterThanOrEqual(n.frag.n); expect(a.frag.chars).toBeGreaterThanOrEqual(n.frag.chars);
+      expect(a.pdf.files).toBeGreaterThanOrEqual(n.pdf.files); expect(a.pdf.pages).toBeGreaterThanOrEqual(n.pdf.pages); expect(a.pdf.chars).toBeGreaterThanOrEqual(n.pdf.chars);
     }
   });
-  it('Gemini amplio y budget() sigue el modo', () => {
-    expect(BUDGET.gemini.amplio).toMatchObject({ maxOut: 32_768, steps: 12, histTokens: 200_000, frag: { n: 16, chars: 2000 }, noteChars: 60_000, pdf: { files: 5, pages: 200 }, writeChars: 100_000 });
+  it('Gemini amplio/normal, MAX_WRITE=150_000, budget() y activeProvider()', () => {
+    expect(MAX_WRITE).toBe(150_000);
+    expect(Math.max(...PROVS.flatMap((p) => MODES.map((m) => BUDGET[p][m].writeChars)))).toBe(MAX_WRITE);
+    expect(BUDGET.gemini.amplio).toMatchObject({ maxOut: 65_536, steps: 16, histTokens: 200_000, frag: { n: 16, chars: 2000 }, noteChars: 80_000, pdf: { files: 6, pages: 250, chars: 2000 }, writeChars: 150_000, batchC: 100, batchQ: 60, maxProposals: 12, maxTurn: 20 });
     setModels({}, 'amplio');
-    expect(budget('gemini').maxOut).toBe(32_768);
+    expect(budget('gemini').maxOut).toBe(65_536);
     setModels({}, 'normal');
-    expect(budget('gemini').maxOut).toBe(8192);
+    expect(budget('gemini').maxOut).toBe(16_384);
+    setActive('kimi');
+    expect(activeProvider()).toBe('kimi');
+    setActive('gemini');
+    expect(activeProvider()).toBe('gemini');
   });
   it('Groq nunca supera su tope (salida ≤ 8192 y total estimado ≤ ~10 000 tokens, 6 pasos)', () => {
     for (const m of MODES) {
@@ -88,7 +98,7 @@ describe('historial por tokens', () => {
 describe('herramientas con presupuesto', () => {
   async function vault() {
     const v = new MemoryBackend();
-    const body = Array.from({ length: 400 }, (_, i) => `Párrafo ${i} sobre mitosis y división.`).join('\n');
+    const body = Array.from({ length: 600 }, (_, i) => `Párrafo ${i} sobre mitosis y división.`).join('\n');
     await v.write('notes/Bio/Larga.md', enc(`---\ntipo: clase\n---\n# Larga\n\n${body}\n`));
     await v.write('docs/Fisio.pdf', enc('%PDF-fake'));
     return v;
