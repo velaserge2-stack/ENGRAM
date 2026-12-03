@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applySticky, applyTask, runAct, writes } from '../src/chat/actions';
 import { applyProposal, forgetProposals, isBad, undoProposal, type Bad, type Proposal } from '../src/chat/proposal';
+import { budget } from '../src/chat/providers';
 import { buildGo, buildPomo, buildSound, buildStudy, buildSticky, buildTask, makeActionTools, sectionOf, wantsAction, type ActionCtx } from '../src/chat/tools-actions';
 import { MemoryBackend } from '../src/vault/memory';
 import { SafeVault } from '../src/vault/safe';
@@ -162,11 +163,11 @@ describe('herramientas y ejecución', () => {
     const tl = makeActionTools(c) as Record<string, any>;
     expect((await run(tl, 'tareas', { accion: 'crear', texto: 'x' })).error).toContain('apagado');
     expect((await run(tl, 'stickies', { accion: 'crear', texto: 'x' })).error).toContain('apagado');
+    const lim = budget().maxProposals;
     expect(await run(tl, 'pomodoro', { accion: 'iniciar', minutos: 25 })).toHaveProperty('estado');
-    await run(tl, 'ir_a', { seccion: 'notas' });
-    await run(tl, 'ir_a', { seccion: 'mazos' });
+    for (let i = 1; i < lim; i++) await run(tl, 'ir_a', { seccion: i % 2 ? 'notas' : 'mazos' });
     expect((await run(tl, 'ir_a', { seccion: 'hoy' })).error).toContain('Límite');
-    expect(got).toHaveLength(3);
+    expect(got).toHaveLength(lim);
   });
   it('runAct: temporizador y navegación llaman a la app; sonido sin audio falla claro', () => {
     const calls: unknown[][] = [];

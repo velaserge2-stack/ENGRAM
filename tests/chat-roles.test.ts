@@ -2,14 +2,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { unsourced } from '../src/chat/cites';
 import { clip, ctxCap, loadCtx, readCtx } from '../src/chat/context';
 import { BUDGET, budget, estTokens, setActive, setModels, toolCap } from '../src/chat/providers';
-import { composeSystem, DEFAULT_PREFS, filterTools, groupsOf, loadPrefs, normPrefs, plan, ROLE_IDS, ROLES, savePrefs, stickyWrite, subscribePrefs, writeSubset, READ_TOOLS } from '../src/chat/roles';
+import { composeSystem, DEFAULT_PREFS, detectBatchIntent, filterTools, groupsOf, loadPrefs, normPrefs, plan, ROLE_IDS, ROLES, savePrefs, stickyWrite, subscribePrefs, wantsConvert, writeSubset, READ_TOOLS } from '../src/chat/roles';
 import { makeTools } from '../src/chat/tools';
 import { makeWriteTools } from '../src/chat/tools-write';
 import { makeEditTools } from '../src/chat/tools-edit';
 import { chunk, convert, makeConvertTools } from '../src/chat/tools-convert';
-import { SYSTEM, SYSTEM_DELETE, SYSTEM_WRITE, ctxUser } from '../src/chat/system';
+import { SYSTEM, SYSTEM_CONTINUE, SYSTEM_DELETE, SYSTEM_WRITE, ctxUser } from '../src/chat/system';
 import { pickVoice, speechChunks, speechText } from '../src/chat/voiceout';
-import { wantsConvert } from '../src/chat/roles';
 import { MemoryBackend } from '../src/vault/memory';
 
 vi.mock('../src/io/extract', () => ({ pdfText: async () => ({ pages: [] }) }));
@@ -101,11 +100,29 @@ describe('lista blanca por rol y activación de escritura', () => {
   it('«sí» corto mantiene la escritura solo tras una oferta o propuesta', () => {
     const ask = '¿Quieres que la cree como nota?';
     for (const y of ['sí', 'Hazlo.', 'dale', 'ok', 'adelante', 'si claro', 'va!']) expect(stickyWrite(y, { assistant: ask }), y).toBe(true);
+    expect(stickyWrite('sí', ask)).toBe(true);
     expect(stickyWrite('dale', { assistant: 'Te dejé la propuesta.', proposed: true })).toBe(false); // una propuesta previa ya no basta
     expect(stickyWrite('sí', { assistant: 'La mitosis tiene 4 fases.' })).toBe(false);
     expect(stickyWrite('sí', { assistant: 'Puedo crear una nota cuando quieras.' })).toBe(false); // sin «?»
     for (const n of ['si quieres, hazlo', 'sí pero explícame mucho más', 'siempre', 'okey dokey ya', 'hazlo y bórralo todo', 'si no es mucho']) expect(stickyWrite(n, { assistant: ask }), n).toBe(false);
     expect(stickyWrite('sí', { assistant: '¿Quieres que lo cambie un poco?' })).toBe(false); // «cambiar» genérico ya no es oferta
+    for (const c of ['continúa', 'sigue', 'más', 'resto', 'falta', 'continue', 'more', 'next', 'suite', 'sí', 'dale']) {
+      expect(stickyWrite(c, { assistant: 'Aquí van 20 preguntas.', incomplete: true }), c).toBe(true);
+    }
+    expect(stickyWrite('explica otra cosa', { assistant: 'Aquí van 20 preguntas.', incomplete: true })).toBe(false);
+  });
+  it('detectBatchIntent detecta tandas grandes y guía de fusión en SYSTEM_WRITE', () => {
+    expect(detectBatchIntent('Crea 60 preguntas de cardiología')).toEqual({ amplio: true, target: { kind: 'preguntas', count: 60 } });
+    expect(detectBatchIntent('20 reactivos de fisio')).toEqual({ amplio: true, target: { kind: 'preguntas', count: 20 } });
+    expect(detectBatchIntent('15 preguntas cortas')).toEqual({ amplio: false });
+    expect(detectBatchIntent('Haz 100 flashcards de bio')).toEqual({ amplio: true, target: { kind: 'tarjetas', count: 100 } });
+    expect(detectBatchIntent('30 ankis')).toEqual({ amplio: true, target: { kind: 'tarjetas', count: 30 } });
+    expect(detectBatchIntent('29 tarjetas')).toEqual({ amplio: false });
+    expect(detectBatchIntent('Crea una nota larga de anatomía')).toEqual({ amplio: true, target: { kind: 'nota', count: 1 } });
+    expect(detectBatchIntent('long note on renal')).toEqual({ amplio: true, target: { kind: 'nota', count: 1 } });
+    expect(detectBatchIntent('note complète sur ECG')).toEqual({ amplio: true, target: { kind: 'nota', count: 1 } });
+    expect(SYSTEM_WRITE).toContain('merge automatically');
+    expect(SYSTEM_CONTINUE).toContain('Continúa exactamente');
   });
   it('subconjunto por objeto con presupuesto pequeño', () => {
     expect([...groupsOf('añade tags a mi nota')]).toEqual(['nota']);
@@ -170,13 +187,13 @@ describe('convertir clase', () => {
   const ctx = { vault: new MemoryBackend(), col: null, sources: [] };
   const cards = (n: number) => Array.from({ length: n }, (_, i) => ({ pregunta: `P${i}`, respuesta: `R${i}` }));
   const qs = (n: number) => Array.from({ length: n }, (_, i) => ({ texto: `Q${i}`, opciones: ['a', 'b'], correcta: 'A' }));
-  it('parte en tandas (≤30 tarjetas, ≤15 preguntas) y avisa de lo pendiente', async () => {
+  it('parte en tandas según presupuesto (batchC / batchQ) sin descartar lotes', async () => {
     const r = await convert(ctx, { titulo: 'Clase 1', nota: '## Tema\ntexto', diagrama: { tipo: 'mapa', fuente: 'Clase\n- A\n- B' }, tarjetas: cards(95), preguntas: qs(40) });
     expect(r.errores).toEqual([]);
-    expect(r.ok.map((p) => p.tipo)).toEqual(['nota', 'diagrama', 'tarjetas', 'tarjetas', 'examen', 'examen']);
-    expect(r.ok.filter((p) => p.tipo === 'tarjetas').every((p) => p.items.length <= 30)).toBe(true);
-    expect(r.ok.filter((p) => p.tipo === 'examen').every((p) => p.items.length <= 15)).toBe(true);
-    expect(r.pendientes).toEqual({ tarjetas: 35, preguntas: 10 });
+    expect(r.ok.map((p) => p.tipo)).toEqual(['nota', 'diagrama', 'tarjetas', 'tarjetas', 'tarjetas', 'examen', 'examen']);
+    expect(r.ok.filter((p) => p.tipo === 'tarjetas').every((p) => p.items.length <= budget().batchC)).toBe(true);
+    expect(r.ok.filter((p) => p.tipo === 'examen').every((p) => p.items.length <= budget().batchQ)).toBe(true);
+    expect(r.pendientes).toEqual({ tarjetas: 0, preguntas: 0 });
     expect(r.ok.filter((p) => p.tipo === 'tarjetas').every((p) => p.contenido.includes('origen: ia'))).toBe(true);
   });
   it('la herramienta solo propone y respeta `allowed`', async () => {

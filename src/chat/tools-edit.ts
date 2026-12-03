@@ -4,7 +4,7 @@ import { jsonSchema, tool, type ToolSet } from 'ai';
 import { parseDeck, replaceBlock } from '../cards/parse';
 import { headOf, parseFrontmatter, setKeys } from '../lib/frontmatter';
 import { parseExam } from '../lib/exams';
-import { listNotes } from '../notes/model';
+import { listNotes, safeSegment } from '../notes/model';
 import { noteStore } from '../notes/store';
 import { clampMinutes, parseBankMarkdown, serializeBank } from '../sim/parse';
 import type { VaultAdapter } from '../vault/types';
@@ -13,7 +13,7 @@ import { fingerprint, pick } from './delete';
 import { cutAviso, diffLines } from './diff';
 import { checkExamFile, one, topicOptions } from './make';
 import { budget } from './providers';
-import { MAX_PROPOSALS, MAX_QUESTIONS, MAX_TURN, turnCount, buildExam, isBad, type Bad, type Proposal, type QIn } from './proposal';
+import { turnCount, buildExam, isBad, mergeProposal, type Bad, type Proposal, type QIn } from './proposal';
 import type { WriteCtx } from './tools-write';
 
 const str = { type: 'string' } as const;
@@ -91,32 +91,63 @@ export function makeEditTools(ctx: WriteCtx): ToolSet {
   const NO = { error: 'El usuario no pidió crear ni modificar nada: no se propone nada.' };
   const out = (p: Proposal | Bad) => {
     if (isBad(p)) return { error: `No válido (${p.error}${p.detail ? ': ' + p.detail : ''}). ${p.error === 'varios' ? 'Pide al usuario que precise cuál.' : p.error === 'noexiste' ? 'Díselo al usuario; no inventes otro nombre.' : 'Corrige y vuelve a intentar.'}` };
-    if (n >= MAX_PROPOSALS || turn.n >= MAX_TURN) return { error: `Límite alcanzado: ya hay ${Math.min(n, MAX_PROPOSALS)} propuestas en este turno. No propongas más.` };
+    const prev = ctx.pending?.(p.destino);
+    if (prev) {
+      const merged = mergeProposal(prev, p);
+      if (!merged) return { error: 'largo: no se pudo fusionar con la propuesta pendiente del turno (supera el límite o es incompatible).' };
+      if (ctx.onMerge) ctx.onMerge(merged);
+      else ctx.propose(merged);
+      return { estado: 'PROPUESTA actualizada (fusionada con la pendiente del turno); no se ha guardado nada hasta que pulse Aceptar.', resumen: merged.resumen, ...(merged.aviso ? { aviso: merged.aviso } : {}) };
+    }
+    const maxP = budget().maxProposals, maxT = budget().maxTurn;
+    if (n >= maxP || turn.n >= maxT) return { error: `Límite alcanzado: ya hay ${Math.min(n, maxP)} propuestas en este turno. No propongas más.` };
     n++; turn.n++; ctx.propose(p);
-    return { estado: 'PROPUESTA mostrada al usuario con el cambio exacto; no se ha guardado nada hasta que pulse Aceptar.', resumen: p.resumen };
+    return { estado: 'PROPUESTA mostrada al usuario con el cambio exacto; no se ha guardado nada hasta que pulse Aceptar.', resumen: p.resumen, ...(p.aviso ? { aviso: p.aviso } : {}) };
   };
   const run = <I,>(f: (i: I) => Promise<Proposal | Bad>) => async (i: I) => (ctx.allowed() ? out(await f(i)) : NO);
-  const noteEdit = async (q: string, change: (t: string) => string | Bad): Promise<Proposal | Bad> => {
+  const pendingBy = (prefix: string, q: string, kinds: readonly Proposal['tipo'][]): Proposal | undefined => {
+    const raw = String(q ?? '').trim();
+    if (!raw || !ctx.pending) return undefined;
+    const cleanQ = raw.replace(new RegExp(`^${prefix}`), '').replace(/\.md$/i, '');
+    const segPath = cleanQ.split('/').map((s) => safeSegment(one(s, 120))).filter(Boolean).join('/');
+    for (const c of new Set([raw, `${prefix}${cleanQ}.md`, ...(segPath ? [`${prefix}${segPath}.md`] : [])])) {
+      const p = ctx.pending(c);
+      if (p && kinds.includes(p.tipo)) return p;
+    }
+    return undefined;
+  };
+  const noteEdit = async (q: string, change: (t: string) => string | Bad, allowPending = false): Promise<Proposal | Bad> => {
     const nt = await noteOf(ctx.vault, q);
-    if ('error' in nt) return nt;
-    const r = change(nt.text);
-    return typeof r === 'string' ? editProposal(nt.path, nt.text, r, nt.title) : r;
+    if ('error' in nt) {
+      if (nt.error === 'noexiste' && allowPending) {
+        const pend = pendingBy('notes/', q, ['nota', 'edicion']);
+        if (pend) {
+          const r = change(pend.contenido);
+          return typeof r === 'string' ? editProposal(pend.destino, pend.contenido, r, pend.destino.replace(/^notes\/|\.md$/g, '')) : r;
+        }
+      }
+      return nt;
+    }
+    const pend = allowPending ? ctx.pending?.(nt.path) : undefined;
+    const base = pend && (pend.tipo === 'edicion' || pend.tipo === 'nota') ? pend.contenido : nt.text;
+    const r = change(base);
+    return typeof r === 'string' ? editProposal(nt.path, base, r, nt.title) : r;
   };
   return {
     anadir_a_nota: tool({
       description: 'Propone AÑADIR texto (Markdown) a una nota que ya existe: al final, o al final de la sección con ese encabezado. No guarda: el usuario revisa el cambio y acepta.',
       inputSchema: jsonSchema<{ nota: string; texto: string; bajo_encabezado?: string }>({ type: 'object', properties: { nota: { ...str, description: 'Título o ruta exacta' }, texto: str, bajo_encabezado: { ...str, description: 'Opcional: encabezado de la sección' } }, required: ['nota', 'texto'], additionalProperties: false }),
-      execute: run(({ nota, texto, bajo_encabezado }) => noteEdit(nota, (t) => appendToNote(t, texto, bajo_encabezado))),
+      execute: run(({ nota, texto, bajo_encabezado }) => noteEdit(nota, (t) => appendToNote(t, texto, bajo_encabezado), true)),
     }),
     editar_nota: tool({
       description: 'Propone REEMPLAZAR un fragmento exacto del cuerpo de una nota (copiado tal cual de lo que leíste). Falla si no existe o aparece varias veces. Muestra el cambio; el usuario acepta.',
       inputSchema: jsonSchema<{ nota: string; buscar: string; reemplazar: string }>({ type: 'object', properties: { nota: str, buscar: { ...str, description: 'Fragmento exacto actual' }, reemplazar: { ...str, description: 'Texto nuevo (vacío = quitar el fragmento)' } }, required: ['nota', 'buscar', 'reemplazar'], additionalProperties: false }),
-      execute: run(({ nota, buscar, reemplazar }) => noteEdit(nota, (t) => replaceInNote(t, buscar, reemplazar))),
+      execute: run(({ nota, buscar, reemplazar }) => noteEdit(nota, (t) => replaceInNote(t, buscar, reemplazar), true)),
     }),
     etiquetar_nota: tool({
       description: 'Propone añadir o quitar etiquetas (tags) en el frontmatter de una nota existente.',
       inputSchema: jsonSchema<{ nota: string; anadir?: string[]; quitar?: string[] }>({ type: 'object', properties: { nota: str, anadir: { type: 'array', items: str }, quitar: { type: 'array', items: str } }, required: ['nota'], additionalProperties: false }),
-      execute: run(({ nota, anadir, quitar }) => noteEdit(nota, (t) => retag(t, anadir, quitar))),
+      execute: run(({ nota, anadir, quitar }) => noteEdit(nota, (t) => retag(t, anadir, quitar), true)),
     }),
     editar_tarjeta: tool({
       description: 'Propone cambiar la pregunta/respuesta (o el cloze) de UNA tarjeta existente, conservando su ID y su historial de repaso. Se identifica por mazo + texto de la pregunta (o su ID).',
@@ -142,25 +173,36 @@ export function makeEditTools(ctx: WriteCtx): ToolSet {
       }),
     }),
     anadir_preguntas_a_banco: tool({
-      description: 'Propone AÑADIR preguntas de opción múltiple (máx. 15) a un banco de simulacro que ya existe. No guarda: el usuario revisa y acepta.',
+      description: 'Propone AÑADIR preguntas de opción múltiple a un banco de simulacro existente (o recién creado en este turno). No guarda: el usuario revisa y acepta.',
       inputSchema: jsonSchema<{ banco: string; preguntas: QIn[] }>({ type: 'object', properties: { banco: str, preguntas: { type: 'array', items: { type: 'object', properties: { texto: str, opciones: { type: 'array', items: str }, correcta: str, explicacion: str, tema: str }, required: ['texto', 'opciones', 'correcta'], additionalProperties: false } } }, required: ['banco', 'preguntas'], additionalProperties: false }),
       execute: run(async ({ banco, preguntas }) => {
         const f = await fileOf(ctx.vault, 'exams-bank', banco);
-        if ('error' in f) return f;
+        let path: string, baseText: string;
+        if ('error' in f) {
+          if (f.error !== 'noexiste') return f;
+          const pend = pendingBy('exams-bank/', banco, ['examen', 'edicion']);
+          if (!pend) return f;
+          path = pend.destino; baseText = pend.contenido;
+        } else {
+          const pend = ctx.pending?.(f.path);
+          path = f.path;
+          baseText = pend && (pend.tipo === 'examen' || pend.tipo === 'edicion') ? pend.contenido : f.text;
+        }
         // las preguntas nuevas se validan con el mismo constructor que «crear_examen» y se reanudan tras las existentes
-        const built = buildExam('x', undefined, (preguntas ?? []).slice(0, MAX_QUESTIONS));
+        const built = buildExam('x', undefined, preguntas ?? []);
         if (isBad(built)) return built;
-        const old = parseBankMarkdown(f.text, ''), add = parseBankMarkdown(built.contenido, '').questions;
+        const old = parseBankMarkdown(baseText, ''), add = parseBankMarkdown(built.contenido, '').questions;
         // el serializador numera por posición: se serializa banco+nuevas y se toma solo la cola que las nuevas añaden
         const ser = (qs: typeof add) => parseFrontmatter(serializeBank({ ...old, minutes: clampMinutes(old.minutes ?? 60), questions: qs.map((q, i) => ({ ...q, n: i + 1 })) })).body;
         const head = ser(old.questions), full = ser([...old.questions, ...add]);
         if (!full.startsWith(head)) return { error: 'formato', detail: 'No se pudo numerar las preguntas nuevas.' } as Bad;
         const body = full.slice(head.length).trim();
-        const next = setKeys(f.text.replace(/\s*$/, '') + '\n\n' + body + '\n', { origen: 'ia' });
+        const next = setKeys(baseText.replace(/\s*$/, '') + '\n\n' + body + '\n', { origen: 'ia' });
         const chk = parseBankMarkdown(next, '');
         if (chk.questions.length !== old.questions.length + add.length || chk.questions.some((q) => q.problems.length)) return { error: 'formato', detail: 'El banco no queda válido con esas preguntas.' } as Bad;
         // gancho carril B: si existe src/sim/review.ts, aquí pasaría cada pregunta por su revisión una a una
-        return editProposal(f.path, f.text, next, `+${add.length} → ${f.path.replace(/^exams-bank\/|\.md$/g, '')}`);
+        const ep = editProposal(path, baseText, next, `+${add.length} → ${path.replace(/^exams-bank\/|\.md$/g, '')}`);
+        return !isBad(ep) && built.aviso ? { ...ep, aviso: built.aviso, ...(built.datos ? { datos: built.datos } : {}) } : ep;
       }),
     }),
     modificar_examen: tool({

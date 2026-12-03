@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { add, append, clear, generation, getStatus, messages, remove, setStatus, subscribe, toModel, trimMessages } from '../src/chat/history';
+import { add, append, clear, generation, getStatus, messages, patch, remove, setStatus, subscribe, toModel, trimMessages, trimMessagesWithMeta } from '../src/chat/history';
 import { ACTIONS, conflicts, defaultConfig, resolve } from '../src/lib/keys';
 import { defaultChat, mergeSettings } from '../src/lib/settings';
 
@@ -50,6 +50,32 @@ describe('Asistente · historial en memoria', () => {
       { role: 'assistant', content: 'ok' },
       { role: 'user', content: 'siguiente' },
     ]);
+  });
+  it('trimMessagesWithMeta devuelve el conteo exacto de omitidos', () => {
+    const m = Array.from({ length: 20 }, (_, i) => ({ role: (i % 2 ? 'assistant' : 'user') as 'user' | 'assistant', content: `m${i} ` + 'x'.repeat(200) }));
+    const noTrim = trimMessagesWithMeta(m, 10_000);
+    expect(noTrim).toEqual({ messages: m, omitted: 0 });
+    const trimmed = trimMessagesWithMeta(m, 300);
+    expect(trimmed.omitted).toBeGreaterThan(0);
+    expect(trimmed.messages[0]!.role).toBe('user');
+    expect(String(trimmed.messages[0]!.content)).toContain(`Se omitieron ${trimmed.omitted} mensajes antiguos`);
+  });
+  it('OLD_REPLY adaptativo escala entre 600 y 2400 según budgetTokens', () => {
+    const u = (c: string) => ({ role: 'user' as const, content: c }), a = (c: string) => ({ role: 'assistant' as const, content: c });
+    const low = trimMessages([u('p1'), a('r'.repeat(2000)), u('p2'), a('s'), u('p3')], 400);
+    expect(String(low[1]!.content).length).toBe(604); // floor 600 + ' […]'
+    const mid = trimMessages([u('p1'), a('r'.repeat(8000)), u('p2'), a('s'), u('p3')], 1500);
+    expect(String(mid[1]!.content).length).toBe(1654); // Math.floor(1500 * 1.1) = 1650 + ' […]'
+    const high = trimMessages([u('p1'), a('r'.repeat(13000)), u('p2'), a('s'), u('p3')], 3000);
+    expect(String(high[1]!.content).length).toBe(2404); // cap 2400 + ' […]'
+  });
+  it('patch guarda incomplete y progress en Msg', () => {
+    const a = add('assistant', 'parcial');
+    patch(a.id, { incomplete: true, progress: { kind: 'preguntas', done: 3, target: 10, dest: 'Bio.md' } });
+    expect(messages()[0]).toMatchObject({
+      incomplete: true,
+      progress: { kind: 'preguntas', done: 3, target: 10, dest: 'Bio.md' },
+    });
   });
 });
 

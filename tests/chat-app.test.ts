@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { budget } from '../src/chat/providers';
 import { wantsWrite } from '../src/chat/proposal';
 import { groupsOf, writeSubset } from '../src/chat/roles';
 import { applySetting, buildSetting, buildSettings, CATALOG, makeAppTools } from '../src/chat/tools-app';
@@ -132,12 +133,15 @@ describe('ajustes desde el Asistente', () => {
     const base = { vault: new MemoryBackend(), col: null, today: '2026-03-01', sources, allowed: () => true, propose: (p: unknown) => got.push(p) } as never;
     const app2 = makeAppTools(base, { settings: defaultSettings(), lists: () => LISTS });
     const wr = (await import('../src/chat/tools-write')).makeWriteTools(base);
+    const maxT = budget().maxTurn, half = Math.floor(maxT / 2);
     const ev = (i: number) => run(wr, 'agregar_evento', { titulo: `E${i}`, fecha: '2026-03-02', inicio: '09:00', fin: '10:00' });
-    for (let i = 0; i < 3; i++) await ev(i);
-    await run(app2, 'cambiar_ajuste', { ruta: 'pomo.work', valor: 41 }); await run(app2, 'cambiar_ajuste', { ruta: 'pomo.short', valor: 6 }); await run(app2, 'cambiar_ajuste', { ruta: 'pomo.long', valor: 16 });
-    expect(got).toHaveLength(6); // 3 + 3; el séptimo ya no cabe
-    expect(await run(app2, 'cambiar_ajuste', { ruta: 'pomo.every', valor: 3 })).toHaveProperty('error');
-    expect(got).toHaveLength(6);
+    for (let i = 0; i < half; i++) await ev(i);
+    const sets: [string, unknown][] = [['pomo.work', 41], ['pomo.short', 6], ['pomo.long', 16], ['pomo.every', 3], ['nuevas_por_dia', 25], ['retencion', 0.95], ['tema', 'dark']];
+    for (const [ruta, valor] of sets.slice(0, maxT - half)) await run(app2, 'cambiar_ajuste', { ruta, valor });
+    expect(got).toHaveLength(maxT);
+    const [extraR, extraV] = sets[maxT - half]!;
+    expect(await run(app2, 'cambiar_ajuste', { ruta: extraR, valor: extraV })).toHaveProperty('error');
+    expect(got).toHaveLength(maxT);
   });
   it('nuevas por día de UN mazo va al frontmatter del mazo con diff', async () => {
     const v = new MemoryBackend();

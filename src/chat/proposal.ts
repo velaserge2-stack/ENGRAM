@@ -3,7 +3,7 @@
 import { ensureIds, noteIdOf, parseDeck } from '../cards/parse';
 import type { Collection } from '../data/collection';
 import { addEvent, atMinutes, blankEvent, CAL, editOccurrence } from '../lib/calendar-edit';
-import { parseFrontmatter, setKeys, stringifyFrontmatter } from '../lib/frontmatter';
+import { headOf, parseFrontmatter, rewriteDoc, setKeys, stringifyFrontmatter } from '../lib/frontmatter';
 import { fromICS, KINDS, occurrences, type EventKind, type StudyBlock, toICS } from '../lib/ics';
 import type { DiagramKind } from '../diagrams/types';
 import { safeSegment, trash } from '../notes/model';
@@ -16,6 +16,7 @@ import { type Act, stickyPathOk, writeAct, writes } from './actions';
 import { applyDelete, fingerprint, safeDeleteDest } from './delete';
 import { cutAviso, diffLines } from './diff';
 import { checkExamEdit, checkNoteFile, one } from './make';
+import { budget, MAX_WRITE } from './providers';
 import { tracked, undo, type Entry } from './undo';
 
 type Kind = 'tarjetas' | 'examen' | 'evento' | 'borrar' | 'nota' | 'diagrama' | 'fecha' | 'edicion' | 'ajuste' | 'accion' | 'objetivos';
@@ -51,7 +52,7 @@ export interface Proposal {
   /** objetivos: nuevas/día por mazo (`antes` = `new_per_day` actual o null) */
   cambios?: { path: string; antes: number | null; despues: number }[];
   /** borrar: cifras para la tarjeta de confirmación (se traducen en la interfaz) */
-  datos?: Record<string, number>;
+  datos?: Record<string, string | number>;
 }
 export type Bad = { error: string; detail?: string };
 export const isBad = (x: unknown): x is Bad => typeof x === 'object' && x !== null && 'error' in x;
@@ -118,7 +119,9 @@ export function buildCards(col: Collection | null, mazo: string, cards: CardIn[]
   const dest = resolveDeck(col, String(mazo ?? ''));
   if (isBad(dest)) return dest;
   const src = fuente ? one(fuente, 300) : '';
-  const blocks = (Array.isArray(cards) ? cards : []).slice(0, MAX_CARDS).flatMap((c) => {
+  const all = Array.isArray(cards) ? cards : [];
+  const cap = budget()?.batchC || MAX_CARDS;
+  const blocks = all.slice(0, cap).flatMap((c) => {
     const q = one(c?.pregunta), a = one(c?.respuesta), cl = one(c?.cloze);
     const b = cl ? `Cloze: ${cl}` : q && a ? `Q:: ${q}\nA:: ${a}` : '';
     return b ? [b + (src ? ` <!-- src: ${src} -->` : '')] : [];
@@ -128,7 +131,8 @@ export function buildCards(col: Collection | null, mazo: string, cards: CardIn[]
   if (!good.length) return { error: 'vacio' };
   const v = validateCards(good.join('\n\n'));
   if (isBad(v)) return v;
-  return { tipo: 'tarjetas', destino: dest.path, mazo: dest.mazo, contenido: v.contenido, items: v.items, resumen: `${v.items.length} → ${dest.mazo}` };
+  const aviso = all.length > cap ? 'chat.aviso_lote_tarjetas' : undefined;
+  return { tipo: 'tarjetas', destino: dest.path, mazo: dest.mazo, contenido: v.contenido, items: v.items, resumen: `${v.items.length} → ${dest.mazo}`, ...(aviso ? { aviso, datos: { n: v.items.length, total: all.length } } : {}) };
 }
 
 // ───────── examen (banco de simulacro) ─────────
@@ -145,8 +149,10 @@ const KEYS = ['A', 'B', 'C', 'D', 'E', 'F'];
 export function buildExam(nombre: string, minutos: number | undefined, qs: QIn[]): Proposal | Bad {
   const name = one(nombre, 120), seg = safeSegment(name);
   if (!seg) return { error: 'nombre' };
+  const all = Array.isArray(qs) ? qs : [];
+  const cap = budget()?.batchQ || MAX_QUESTIONS;
   const questions: Question[] = [];
-  for (const q of (Array.isArray(qs) ? qs : []).slice(0, MAX_QUESTIONS)) {
+  for (const q of all.slice(0, cap)) {
     const options = (Array.isArray(q?.opciones) ? q.opciones : []).slice(0, 6).map((o, i) => ({ key: KEYS[i]!, text: one(o, 300) }));
     const ans = (Array.isArray(q?.correcta) ? q.correcta : [q?.correcta]).map((c) => (/^\d$/.test(String(c)) ? KEYS[Number(c) - 1] : String(c ?? '').trim().toUpperCase())).filter((k): k is string => !!k);
     const f = finalize({ n: questions.length + 1, case: one(q?.caso), text: one(q?.texto), options, answer: [...new Set(ans)], explanation: one(q?.explicacion), topic: one(q?.tema, 120) });
@@ -156,7 +162,113 @@ export function buildExam(nombre: string, minutos: number | undefined, qs: QIn[]
   const contenido = serializeBank({ name, minutes: clampMinutes(minutos ?? 60), shuffle: true, questions }).replace('\n---\n', '\norigen: ia\n---\n');
   const v = validateBank(contenido); // ida y vuelta por el parser real
   if (isBad(v) || !questions.length) return isBad(v) ? v : { error: 'vacio' };
-  return { tipo: 'examen', destino: `exams-bank/${seg}.md`, contenido, items: v.items, resumen: `${v.items.length} → ${name}` };
+  const aviso = all.length > cap ? 'chat.aviso_lote_preguntas' : undefined;
+  return { tipo: 'examen', destino: `exams-bank/${seg}.md`, contenido, items: v.items, resumen: `${v.items.length} → ${name}`, ...(aviso ? { aviso, datos: { n: v.items.length, total: all.length } } : {}) };
+}
+
+// ───────── fusión por destino en el mismo turno ─────────
+function appendMergeNote(prev: Proposal, next: Proposal): string | null {
+  let contenido: string;
+  if (next.antes !== undefined && next.antes === prev.contenido) {
+    contenido = next.contenido;
+  } else if (next.antes !== undefined && next.contenido.startsWith(next.antes.trimEnd())) {
+    const delta = next.contenido.slice(next.antes.trimEnd().length).trim();
+    contenido = delta ? `${prev.contenido.replace(/\s*$/, '')}\n\n${delta}\n` : prev.contenido;
+  } else if (next.contenido.startsWith(prev.contenido.trimEnd())) {
+    contenido = next.contenido;
+  } else {
+    if (next.antes !== undefined) return null;
+    const body = (headOf(next.contenido) !== null ? parseFrontmatter(next.contenido).body : next.contenido).trim();
+    contenido = body ? `${prev.contenido.replace(/\s*$/, '')}\n\n${body}\n` : prev.contenido;
+  }
+  return contenido.length > MAX_WRITE ? null : contenido;
+}
+
+export function mergeProposal(prev: Proposal, next: Proposal): Proposal | null {
+  if (prev.destino !== next.destino) return null;
+  if (prev.tipo === 'tarjetas' && next.tipo === 'tarjetas') {
+    const seen = new Set<string>(), raws: string[] = [];
+    const keyOf = (front: string, raw: string) => norm((front || raw).replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, ' '));
+    for (const src of [prev.contenido, next.contenido]) {
+      for (const note of parseDeck(src.trim()).notes) {
+        if (note.errors.length || note.type === 'io') continue;
+        const k = keyOf(note.front, note.raw);
+        if (!k || seen.has(k)) continue;
+        seen.add(k);
+        raws.push(note.raw);
+      }
+    }
+    if (!raws.length) return null;
+    const v = validateCards(raws.join('\n\n'));
+    if (isBad(v)) return null;
+    const mazo = prev.mazo ?? next.mazo ?? prev.destino;
+    const out: Proposal = { ...prev, mazo, contenido: v.contenido, items: v.items, resumen: `${v.items.length} → ${mazo}` };
+    if (next.aviso) { out.aviso = next.aviso; if (next.datos) out.datos = next.datos; else delete out.datos; }
+    else { delete out.aviso; delete out.datos; }
+    return out;
+  }
+  if (prev.tipo === 'examen' && (next.tipo === 'examen' || next.tipo === 'edicion') && prev.destino.startsWith('exams-bank/')) {
+    const pb = parseBankMarkdown(prev.contenido, ''), nb = parseBankMarkdown(next.contenido, '');
+    const seen = new Set<string>(), merged: Question[] = [];
+    for (const q of [...pb.questions, ...nb.questions]) {
+      const k = norm(q.text.replace(/\s+/g, ' '));
+      if (!k || seen.has(k)) continue;
+      seen.add(k);
+      merged.push({ ...q, n: merged.length + 1 });
+    }
+    if (!merged.length) return null;
+    let contenido = serializeBank({ name: pb.name || nb.name, minutes: clampMinutes(pb.minutes), shuffle: pb.shuffle, questions: merged });
+    if (parseFrontmatter(prev.contenido).data.origen === 'ia' || parseFrontmatter(next.contenido).data.origen === 'ia') contenido = setKeys(contenido, { origen: 'ia' });
+    const v = validateBank(contenido);
+    if (isBad(v)) return null;
+    const aviso = next.aviso && !/^asist2\.aviso_(diff_largo|linea_larga)$/.test(next.aviso) ? next.aviso : undefined;
+    const out: Proposal = { ...prev, tipo: prev.tipo, huella: prev.huella, contenido, items: v.items, resumen: `${v.items.length} → ${v.name || pb.name}` };
+    if (aviso) { out.aviso = aviso; if (next.datos) out.datos = next.datos; else delete out.datos; }
+    else { delete out.aviso; delete out.datos; }
+    return out;
+  }
+  if (prev.tipo === 'edicion' && next.tipo === 'edicion') {
+    const editOut = (out: Proposal, items: string[]): Proposal => {
+      const nextAviso = next.aviso && !/^asist2\.aviso_(diff_largo|linea_larga)$/.test(next.aviso) ? next.aviso : undefined;
+      if (nextAviso) { out.aviso = nextAviso; if (next.datos) out.datos = next.datos; else delete out.datos; }
+      else { const cut = cutAviso(items); if (cut) { out.aviso = cut; delete out.datos; } else { delete out.aviso; delete out.datos; } }
+      return out;
+    };
+    if (prev.destino.startsWith('exams-bank/')) {
+      const pb = parseBankMarkdown(prev.contenido, ''), nb = parseBankMarkdown(next.contenido, '');
+      const seen = new Set<string>(), merged: Question[] = [];
+      for (const q of [...pb.questions, ...nb.questions]) {
+        const k = norm(q.text.replace(/\s+/g, ' '));
+        if (!k || seen.has(k)) continue;
+        seen.add(k);
+        merged.push({ ...q, n: merged.length + 1 });
+      }
+      if (!merged.length) return null;
+      const body = parseFrontmatter(serializeBank({ name: pb.name || nb.name, minutes: clampMinutes(pb.minutes), shuffle: pb.shuffle, questions: merged })).body;
+      const contenido = rewriteDoc(prev.contenido, body, { origen: 'ia' });
+      const chk = parseBankMarkdown(contenido, '');
+      if (chk.questions.length !== merged.length || chk.questions.some((q) => q.problems.length)) return null;
+      const items = diffLines(prev.antes ?? '', contenido);
+      const oldN = prev.antes !== undefined ? parseBankMarkdown(prev.antes, '').questions.length : 0;
+      const added = merged.length - oldN, label = prev.destino.replace(/^exams-bank\/|\.md$/g, '');
+      return editOut({ ...prev, contenido, items, resumen: added > 0 ? `+${added} → ${label}` : `${merged.length} → ${label}` }, items);
+    }
+    if (prev.destino.startsWith('notes/')) {
+      const contenido = appendMergeNote(prev, next);
+      if (contenido === null) return null;
+      const items = diffLines(prev.antes ?? '', contenido);
+      return editOut({ ...prev, contenido, items }, items);
+    }
+    return null;
+  }
+  if (prev.tipo === 'nota' && next.tipo === 'edicion' && prev.destino.startsWith('notes/')) {
+    const contenido = appendMergeNote(prev, next);
+    if (contenido === null) return null;
+    const nextAviso = next.aviso && !/^asist2\.aviso_(diff_largo|linea_larga)$/.test(next.aviso) ? next.aviso : undefined;
+    const aviso = nextAviso ?? prev.aviso;
+    return { ...prev, tipo: 'nota', contenido, ...(aviso ? { aviso } : {}) };
+  }
+  return null;
 }
 
 // ───────── calendario ─────────

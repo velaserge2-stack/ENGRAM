@@ -3,7 +3,8 @@ import { loadCollection } from '../src/data/collection';
 import { DEFAULT_PARAMS } from '../src/srs/engine';
 import { parseDeck } from '../src/cards/parse';
 import { makeWriteTools } from '../src/chat/tools-write';
-import { applyProposal, type Bad, buildCards, buildEvent, buildExam, forgetProposals, isBad, MAX_PROPOSALS, type Proposal, undoProposal, wantsWrite } from '../src/chat/proposal';
+import { budget } from '../src/chat/providers';
+import { applyProposal, type Bad, buildCards, buildEvent, buildExam, forgetProposals, isBad, mergeProposal, type Proposal, undoProposal, wantsWrite } from '../src/chat/proposal';
 import { tracked, undo } from '../src/chat/undo';
 import { CAL } from '../src/lib/calendar-edit';
 import { fromICS } from '../src/lib/ics';
@@ -76,11 +77,12 @@ describe('cola de escritura', () => {
 describe('tope de propuestas y wantsWrite', () => {
   it('rechaza las propuestas después del tope', async () => {
     const got: Proposal[] = [];
+    const maxP = budget().maxProposals;
     const tools = makeWriteTools({ vault: new MemoryBackend(), col: null, today: '2026-03-01', sources: [], allowed: () => true, propose: (p) => got.push(p) });
     const res = [];
-    for (let i = 0; i < MAX_PROPOSALS + 2; i++) res.push(await (tools.agregar_evento as any).execute({ titulo: `E${i}`, fecha: '2026-03-02', inicio: '09:00', fin: '10:00' }, { toolCallId: 't', messages: [] })); // eslint-disable-line @typescript-eslint/no-explicit-any
-    expect(got).toHaveLength(MAX_PROPOSALS);
-    expect(res.slice(MAX_PROPOSALS).every((r) => /Límite/.test(r.error))).toBe(true);
+    for (let i = 0; i < maxP + 2; i++) res.push(await (tools.agregar_evento as any).execute({ titulo: `E${i}`, fecha: '2026-03-02', inicio: '09:00', fin: '10:00' }, { toolCallId: 't', messages: [] })); // eslint-disable-line @typescript-eslint/no-explicit-any
+    expect(got).toHaveLength(maxP);
+    expect(res.slice(maxP).every((r) => /Límite/.test(r.error))).toBe(true);
   });
   it('falsos positivos y positivos', () => {
     for (const s of ['hazme un resumen', 'el programa de la materia', 'cambia el color', 'make it shorter', 'add more detail', 'explícame cómo se crea una proteína', '']) expect(wantsWrite(s), s).toBe(false);
@@ -120,5 +122,64 @@ describe('.ics y exámenes', () => {
     expect((await loadCollection(v, DEFAULT_PARAMS)).decks.map((d) => d.full)).toEqual(['Bio']);
     await applyProposal(v, null, p, ids++);
     expect(dec(await v.read('decks/Nuevo.md'))).toMatch(/^---\ndeck: Nuevo/);
+  });
+});
+
+describe('mergeProposal y aviso de lote (cero recortes silenciosos)', () => {
+  const mkQ = (i: number) => ({ texto: `Pregunta número ${i}`, opciones: ['Op A', 'Op B'], correcta: 'A' });
+  const mkC = (i: number) => ({ pregunta: `Frente ${i}`, respuesta: `Dorso ${i}` });
+
+  it('fusiona 60 preguntas en 3 lotes de 20 con deduplicación y renumeración 1..60 en 1 propuesta', () => {
+    const b1 = ok(buildExam('Macro', 60, Array.from({ length: 20 }, (_, i) => mkQ(i + 1))));
+    const b2 = ok(buildExam('Macro', 60, [mkQ(1), ...Array.from({ length: 20 }, (_, i) => mkQ(i + 21))])); // 1 repetida + 20 nuevas
+    const b3 = ok(buildExam('Macro', 60, [mkQ(25), ...Array.from({ length: 20 }, (_, i) => mkQ(i + 41))])); // 1 repetida + 20 nuevas
+    const m12 = mergeProposal(b1, b2);
+    expect(m12).not.toBeNull();
+    const m123 = mergeProposal(m12!, b3);
+    expect(m123).not.toBeNull();
+    expect(m123!.tipo).toBe('examen');
+    expect(m123!.items).toHaveLength(60);
+    const parsed = parseBankMarkdown(m123!.contenido, '');
+    expect(parsed.questions).toHaveLength(60);
+    expect(parsed.questions.map((q) => q.n)).toEqual(Array.from({ length: 60 }, (_, i) => i + 1));
+    expect(m123!.resumen).toBe('60 → Macro');
+  });
+
+  it('fusiona 100 tarjetas en lotes con deduplicación en 1 propuesta', () => {
+    const all = Array.from({ length: 100 }, (_, i) => (i === 99 ? { cloze: 'La {{c1::mitocondria}} produce ATP' } : mkC(i + 1)));
+    const b1 = ok(buildCards(null, 'Fisiología', all.slice(0, 35), 'notes/Fisio.md'));
+    const b2 = ok(buildCards(null, 'Fisiología', [all[0]!, ...all.slice(35, 70)], 'notes/Fisio.md'));
+    const b3 = ok(buildCards(null, 'Fisiología', [{ pregunta: '  frente 1  ', respuesta: 'otro' }, all[99]!, ...all.slice(70, 99)], 'notes/Fisio.md'));
+    const b4 = ok(buildCards(null, 'Fisiología', [{ cloze: 'la  {{c1::mitocondria}}  produce  atp' }], 'notes/Fisio.md'));
+    let acc = b1;
+    for (const next of [b2, b3, b4]) {
+      const m = mergeProposal(acc, next);
+      expect(m).not.toBeNull();
+      acc = m!;
+    }
+    expect(acc.tipo).toBe('tarjetas');
+    expect(acc.items).toHaveLength(100);
+    expect(parseDeck(acc.contenido).notes).toHaveLength(100);
+    expect(acc.resumen).toBe('100 → Fisiología');
+  });
+
+  it('aviso explícito cuando se excede el tope del lote en buildCards, buildExam y tools-write', async () => {
+    const { batchC, batchQ } = budget();
+    const c = ok(buildCards(null, 'Bio', Array.from({ length: batchC + 5 }, (_, i) => mkC(i + 1))));
+    expect(c.items).toHaveLength(batchC);
+    expect(c.aviso).toBe('chat.aviso_lote_tarjetas');
+    expect(c.datos).toEqual({ n: batchC, total: batchC + 5 });
+
+    const q = ok(buildExam('Lote', 30, Array.from({ length: batchQ + 4 }, (_, i) => mkQ(i + 1))));
+    expect(q.items).toHaveLength(batchQ);
+    expect(q.aviso).toBe('chat.aviso_lote_preguntas');
+    expect(q.datos).toEqual({ n: batchQ, total: batchQ + 4 });
+
+    const got: Proposal[] = [];
+    const tools = makeWriteTools({ vault: new MemoryBackend(), col: null, today: '2026-03-01', sources: [], allowed: () => true, propose: (p) => got.push(p) });
+    const rc = await (tools.crear_tarjetas as any).execute({ mazo: 'Bio', tarjetas: Array.from({ length: batchC + 3 }, (_, i) => mkC(i + 1)) }, { toolCallId: 't', messages: [] }); // eslint-disable-line @typescript-eslint/no-explicit-any
+    expect(rc.aviso).toBeTruthy();
+    const re = await (tools.crear_examen as any).execute({ nombre: 'Lote2', preguntas: Array.from({ length: batchQ + 2 }, (_, i) => mkQ(i + 1)) }, { toolCallId: 't', messages: [] }); // eslint-disable-line @typescript-eslint/no-explicit-any
+    expect(re.aviso).toBeTruthy();
   });
 });

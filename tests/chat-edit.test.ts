@@ -2,8 +2,11 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { parseDeck } from '../src/cards/parse';
 import { loadCollection } from '../src/data/collection';
 import { diffLines } from '../src/chat/diff';
-import { applyProposal, forgetProposals, revalidate, undoProposal, wantsWrite, type Proposal } from '../src/chat/proposal';
-import { appendToNote, editProposal, makeEditTools, replaceInNote, retag } from '../src/chat/tools-edit';
+import { applyProposal, buildCards, buildExam, forgetProposals, mergeProposal, revalidate, undoProposal, wantsWrite, type Proposal } from '../src/chat/proposal';
+import { budget, MAX_WRITE } from '../src/chat/providers';
+import { makeEditTools, appendToNote, editProposal, replaceInNote, retag } from '../src/chat/tools-edit';
+import { makeConvertTools } from '../src/chat/tools-convert';
+import { makeWriteTools, type WriteCtx } from '../src/chat/tools-write';
 import { parseFrontmatter } from '../src/lib/frontmatter';
 import { DEFAULT_PARAMS } from '../src/srs/engine';
 import { parseBankMarkdown } from '../src/sim/parse';
@@ -151,5 +154,140 @@ describe('activación de escritura', () => {
     expect(wantsWrite('¿qué es la mitosis?')).toBe(false);
     expect(wantsWrite('explícame las ondas del ECG')).toBe(false);
     expect(wantsWrite('puedes explicarme la mitosis')).toBe(false);
+  });
+});
+
+describe('fusión en el mismo turno vía ctx.pending', () => {
+  const mkPendingCtx = async (): Promise<{ got: Proposal[]; ctx: WriteCtx }> => {
+    const list: Proposal[] = [];
+    const ctx: WriteCtx = {
+      vault: v,
+      col: await loadCollection(v, DEFAULT_PARAMS),
+      today: '2026-03-01',
+      sources: [],
+      allowed: () => true,
+      propose: (p) => list.push(p),
+      pending: (dest) => list.find((x) => x.destino === dest),
+      onMerge: (p) => { const i = list.findIndex((x) => x.destino === p.destino); if (i >= 0) list[i] = p; else list.push(p); },
+    };
+    return { got: list, ctx };
+  };
+  const q = (i: number) => ({ texto: `Pregunta nueva ${i}`, opciones: ['A1', 'B2'], correcta: 'A' });
+
+  it('crear_examen + anadir_preguntas_a_banco en el mismo turno produce 1 propuesta examen y se aplica al aceptar', async () => {
+    const { got: list, ctx } = await mkPendingCtx();
+    const w = makeWriteTools(ctx), e = makeEditTools(ctx);
+    await run(w, 'crear_examen', { nombre: 'NuevoSim', preguntas: [q(1), q(2)] });
+    const r2 = await run(e, 'anadir_preguntas_a_banco', { banco: 'NuevoSim', preguntas: [q(3), q(4)] });
+    expect(r2.estado).toMatch(/fusionada/);
+    expect(list).toHaveLength(1);
+    expect(list[0]!.tipo).toBe('examen');
+    expect(list[0]!.items).toHaveLength(4);
+    await applyProposal(v, null, list[0]!, 901);
+    const b = parseBankMarkdown(dec(await v.read('exams-bank/NuevoSim.md')), '');
+    expect(b.questions.map((x) => x.n)).toEqual([1, 2, 3, 4]);
+  });
+
+  it('crear_nota + anadir_a_nota (>20k chars) en el mismo turno se fusiona y se aplica sin choque', async () => {
+    const { got: list, ctx } = await mkPendingCtx();
+    const w = makeWriteTools(ctx), e = makeEditTools(ctx);
+    await run(w, 'crear_nota', { titulo: 'LargaTurno', contenido: 'A'.repeat(16_000) });
+    const r2 = await run(e, 'anadir_a_nota', { nota: 'LargaTurno', texto: 'B'.repeat(6000) });
+    expect(r2.estado).toMatch(/fusionada/);
+    expect(list).toHaveLength(1);
+    expect(list[0]!.tipo).toBe('nota');
+    expect(list[0]!.contenido.length).toBeGreaterThan(20_000);
+    await applyProposal(v, null, list[0]!, 902);
+    expect(dec(await v.read('notes/LargaTurno.md'))).toBe(list[0]!.contenido);
+  });
+
+  it('dos anadir_preguntas_a_banco al mismo banco existente conservan la huella original del disco', async () => {
+    const { got: list, ctx } = await mkPendingCtx();
+    const e = makeEditTools(ctx);
+    await run(e, 'anadir_preguntas_a_banco', { banco: 'Cardio', preguntas: [q(10)] });
+    const huella0 = list[0]!.huella;
+    await run(e, 'anadir_preguntas_a_banco', { banco: 'Cardio', preguntas: [q(11)] });
+    expect(list).toHaveLength(1);
+    expect(list[0]!.huella).toBe(huella0);
+    await applyProposal(v, null, list[0]!, 903);
+    const b = parseBankMarkdown(dec(await v.read('exams-bank/Cardio.md')), '');
+    expect(b.questions.map((x) => x.n)).toEqual([1, 2, 3]);
+  });
+
+  it('anadir_preguntas_a_banco devuelve aviso explícito si excede budget().batchQ', async () => {
+    const { got: list, ctx } = await mkPendingCtx();
+    const e = makeEditTools(ctx);
+    const cap = budget().batchQ;
+    const r = await run(e, 'anadir_preguntas_a_banco', { banco: 'Cardio', preguntas: Array.from({ length: cap + 3 }, (_, i) => q(i + 1)) });
+    expect(r.aviso).toBe('chat.aviso_lote_preguntas');
+    expect(list[0]!.aviso).toBe(r.aviso);
+    expect(list[0]!.datos).toEqual({ n: cap, total: cap + 3 });
+  });
+
+  it('dos ediciones seguidas (anadir_a_nota + editar_nota) NO duplican el cuerpo de la nota', async () => {
+    const { got: list, ctx } = await mkPendingCtx();
+    const e = makeEditTools(ctx);
+    await run(e, 'anadir_a_nota', { nota: 'ECG', texto: 'Onda U: inconstante.' });
+    const r2 = await run(e, 'editar_nota', { nota: 'ECG', buscar: 'auricular', reemplazar: 'de las aurículas' });
+    expect(r2.estado).toMatch(/fusionada/);
+    expect(list).toHaveLength(1);
+    expect(list[0]!.contenido.match(/## Ondas/g)).toHaveLength(1);
+    expect(list[0]!.contenido).toContain('de las aurículas');
+    expect(list[0]!.contenido).toContain('Onda U: inconstante.');
+    await applyProposal(v, null, list[0]!, 904);
+    expect(dec(await v.read('notes/ECG.md'))).toBe(list[0]!.contenido);
+  });
+
+  it('appendMergeNote rechaza reemplazo sobre base distinta y out() no crea segunda propuesta si supera MAX_WRITE', async () => {
+    const { got: list, ctx } = await mkPendingCtx();
+    const e = makeEditTools(ctx);
+    ctx.propose({ tipo: 'nota', destino: 'notes/TopeNota.md', contenido: 'A'.repeat(MAX_WRITE - 50), items: [], resumen: 'TopeNota' });
+    const r2 = await run(e, 'anadir_a_nota', { nota: 'TopeNota', texto: 'B'.repeat(200) });
+    expect(r2.error).toMatch(/largo/);
+    expect(list).toHaveLength(1);
+
+    const p1 = editProposal('notes/ECG.md', NOTE, NOTE.replace('Regular.', 'Irregular.'), 'ECG') as Proposal;
+    const p2 = editProposal('notes/ECG.md', NOTE, NOTE.replace('auricular', 'sinusal'), 'ECG') as Proposal;
+    expect(mergeProposal(p1, p2)).toBeNull();
+  });
+
+  it('mergeProposal limpia aviso anterior cuando el último lote no trae aviso y filtra avisos de diff en examen', () => {
+    const capC = budget().batchC, capQ = budget().batchQ;
+    const c1 = buildCards(null, 'Bio', Array.from({ length: capC + 2 }, (_, i) => ({ pregunta: `P${i}`, respuesta: `R${i}` }))) as Proposal;
+    const c2 = buildCards(null, 'Bio', [{ pregunta: 'Pextra', respuesta: 'Rextra' }]) as Proposal;
+    const cm = mergeProposal(c1, c2)!;
+    expect(cm.aviso).toBeUndefined();
+    expect(cm.datos).toBeUndefined();
+
+    const ex1 = buildExam('Sim', 30, Array.from({ length: capQ + 2 }, (_, i) => q(i + 1))) as Proposal;
+    const edDiff: Proposal = { tipo: 'edicion', destino: ex1.destino, contenido: (buildExam('Sim', 30, [q(999)]) as Proposal).contenido, antes: '', huella: '0:0', items: [], resumen: '+1 → Sim', aviso: 'asist2.aviso_diff_largo' };
+    const em = mergeProposal(ex1, edDiff)!;
+    expect(em.aviso).toBeUndefined();
+    expect(em.datos).toBeUndefined();
+  });
+
+  it('convertir_clase fusiona preguntas sin Parte N, continúa en maxTurn si puede fusionar y cuenta nota/diagrama en pendientes', async () => {
+    const { got: list, ctx } = await mkPendingCtx();
+    const conv = makeConvertTools(ctx);
+    const capQ = budget().batchQ;
+    const qs = Array.from({ length: capQ + 2 }, (_, i) => q(i + 1));
+    const r = await run(conv, 'convertir_clase', { titulo: 'ClaseSim', preguntas: qs });
+    expect(r.pendientes).toEqual({ tarjetas: 0, preguntas: 0 });
+    expect(list.filter((p) => p.tipo === 'examen')).toHaveLength(1);
+    expect(list[0]!.items).toHaveLength(capQ + 2);
+    expect(list[0]!.destino).toBe('exams-bank/ClaseSim.md');
+
+    const { got: list2, ctx: ctx2 } = await mkPendingCtx();
+    const conv2 = makeConvertTools(ctx2);
+    const maxT = budget().maxTurn, maxP = budget().maxProposals;
+    let wf = makeWriteTools(ctx2), inF = 0;
+    await run(wf, 'crear_tarjetas', { mazo: 'Clase2', tarjetas: [{ pregunta: 'P0', respuesta: 'R0' }] }); inF++;
+    for (let i = 1; i < maxT; i++) {
+      if (inF >= maxP) { wf = makeWriteTools(ctx2); inF = 0; }
+      await run(wf, 'crear_nota', { titulo: `N${i}`, contenido: 'x' }); inF++;
+    }
+    const r2 = await run(conv2, 'convertir_clase', { titulo: 'Clase2', nota: 'Contenido', tarjetas: [{ pregunta: 'P1', respuesta: 'R1' }] });
+    expect(r2.pendientes).toEqual({ tarjetas: 0, preguntas: 0, notas: 1 });
+    expect(list2.find((p) => p.destino === 'decks/Clase2.md')!.items).toHaveLength(2);
   });
 });

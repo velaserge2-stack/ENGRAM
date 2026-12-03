@@ -2,7 +2,8 @@
 // PROPUESTA que la interfaz muestra en una vista previa; se escribe únicamente cuando el usuario pulsa «Aceptar» (preview.tsx).
 // Solo se ofrecen si el último mensaje del usuario pide crear/agregar/modificar (`wantsWrite`) y cada una lo vuelve a comprobar.
 import { jsonSchema, tool, type ToolSet } from 'ai';
-import { MAX_PROPOSALS, MAX_QUESTIONS, MAX_TURN, turnCount, buildCards, buildEvent, buildEventEdit, buildExam, isBad, type CardIn, type EventFields, type Proposal, type QIn } from './proposal';
+import { budget } from './providers';
+import { turnCount, buildCards, buildEvent, buildEventEdit, buildExam, isBad, mergeProposal, type CardIn, type EventFields, type Proposal, type QIn } from './proposal';
 import { buildDeleteBank, buildDeleteDeck, buildDeleteEvent, buildDeleteNote, MAX_DELETES, named } from './delete';
 import { buildDiagram, buildExamDate, buildNote, type DiagIn, type ExamIn, type NoteIn } from './make';
 import type { ToolCtx } from './tools';
@@ -13,6 +14,10 @@ export interface WriteCtx extends ToolCtx {
   propose: (p: Proposal) => void;
   /** último mensaje del usuario (borrar: el objetivo debe aparecer ahí) */
   userText?: string;
+  /** propuesta pendiente en este turno para `dest` (fusión o edición encadenada) */
+  pending?: (dest: string) => Proposal | undefined;
+  /** notifica al integrador cuando se fusionó sobre una propuesta pendiente */
+  onMerge?: (p: Proposal) => void;
 }
 const str = { type: 'string' } as const;
 const NO = { error: 'El usuario no pidió crear ni modificar nada: no se propone nada.' };
@@ -22,18 +27,27 @@ export function makeWriteTools(ctx: WriteCtx): ToolSet {
   let n = 0; // propuestas de ESTA fábrica en este turno
   const turn = turnCount(ctx);
   const reserved = new Set<string>(); // rutas ya propuestas en este turno (dos notas con el mismo título no chocan)
-  const free = async (p: string) => reserved.has(p) || ctx.vault.exists(p);
+  const free = async (p: string) => reserved.has(p) || Boolean(ctx.pending?.(p)) || ctx.vault.exists(p);
   const out = (p: Proposal | { error: string; detail?: string }) => {
     if (isBad(p)) return { error: `No válido (${p.error}${p.detail ? ': ' + p.detail : ''}). ${['exists', 'pasada', 'temas', 'fecha'].includes(p.error) ? 'No lo cambies por tu cuenta: díselo al usuario y pregúntale.' : 'Corrige y vuelve a intentar.'}` };
-    if (n >= MAX_PROPOSALS || turn.n >= MAX_TURN) return { error: `Límite alcanzado: ya hay ${Math.min(n, MAX_PROPOSALS)} propuestas en este turno. No propongas más; dile al usuario que pida el resto después de revisar estas.` };
+    const prev = ctx.pending?.(p.destino);
+    const merged = prev ? mergeProposal(prev, p) : null;
+    if (merged) {
+      reserved.add(merged.destino);
+      if (ctx.onMerge) ctx.onMerge(merged);
+      else ctx.propose(merged);
+      return { estado: 'PROPUESTA actualizada (fusionada con la pendiente del turno); no se ha guardado nada hasta que pulse Aceptar.', resumen: merged.resumen, ...(merged.aviso ? { aviso: merged.aviso } : {}) };
+    }
+    const maxP = budget().maxProposals, maxT = budget().maxTurn;
+    if (n >= maxP || turn.n >= maxT) return { error: `Límite alcanzado: ya hay ${Math.min(n, maxP)} propuestas en este turno. No propongas más; dile al usuario que pida el resto después de revisar estas.` };
     n++; turn.n++;
     reserved.add(p.destino);
     ctx.propose(p);
-    return { estado: 'PROPUESTA mostrada al usuario; no se ha guardado nada hasta que pulse Aceptar.', resumen: p.resumen };
+    return { estado: 'PROPUESTA mostrada al usuario; no se ha guardado nada hasta que pulse Aceptar.', resumen: p.resumen, ...(p.aviso ? { aviso: p.aviso } : {}) };
   };
   return {
     crear_tarjetas: tool({
-      description: 'Propone tarjetas nuevas para un mazo (existente o nuevo). Úsala tras leer notas o PDF. No guarda: el usuario revisa y acepta. Máx. 30.',
+      description: 'Propone tarjetas nuevas para un mazo (existente o nuevo). Úsala tras leer notas o PDF. No guarda: el usuario revisa y acepta.',
       inputSchema: jsonSchema<{ mazo: string; tarjetas: CardIn[]; fuente?: string }>({ type: 'object', properties: { mazo: str, tarjetas: { type: 'array', items: { type: 'object', properties: { pregunta: str, respuesta: str, cloze: { ...str, description: 'Alternativa: frase con huecos {{c1::texto}}' } }, additionalProperties: false } }, fuente: { ...str, description: 'Ruta de la nota de origen devuelta por una herramienta (opcional)' } }, required: ['mazo', 'tarjetas'], additionalProperties: false }),
       execute: async ({ mazo, tarjetas, fuente }) => {
         if (!ctx.allowed()) return NO;
@@ -41,16 +55,15 @@ export function makeWriteTools(ctx: WriteCtx): ToolSet {
       },
     }),
     crear_examen: tool({
-      description: 'Propone un banco de preguntas de opción múltiple (simulacro) nuevo. No guarda: el usuario revisa y acepta. Máx. 15 preguntas por llamada: para más, propón varios bancos («… · Parte 1», «… · Parte 2»).',
+      description: 'Propone un banco de preguntas de opción múltiple (simulacro) nuevo. No guarda: el usuario revisa y acepta. Si excede el lote, devuelve aviso con las pendientes.',
       inputSchema: jsonSchema<{ nombre: string; minutos?: number; preguntas: QIn[] }>({ type: 'object', properties: { nombre: str, minutos: { type: 'number' }, preguntas: { type: 'array', items: { type: 'object', properties: { texto: str, opciones: { type: 'array', items: str }, correcta: { ...str, description: 'Letra A–F de la opción correcta' }, explicacion: str, tema: str }, required: ['texto', 'opciones', 'correcta'], additionalProperties: false } } }, required: ['nombre', 'preguntas'], additionalProperties: false }),
       execute: async ({ nombre, minutos, preguntas }) => {
         if (!ctx.allowed()) return NO;
-        const r = out(buildExam(nombre, minutos, preguntas));
-        return preguntas.length > MAX_QUESTIONS && !('error' in r) ? { ...r, aviso: `Solo se tomaron las primeras ${MAX_QUESTIONS} preguntas. Díselo al usuario y ofrece proponer el resto como otra parte.` } : r;
+        return out(buildExam(nombre, minutos, preguntas));
       },
     }),
     crear_nota: tool({
-      description: 'Propone una NOTA nueva (Markdown) en la sección Notas. Solo si el usuario pidió crear una nota; úsala tras leer sus fuentes. No guarda: el usuario revisa y acepta. Nunca sobrescribe (si el título existe, añade « (2)»). Máx. 20 000 caracteres (hasta 100 000 si el contexto es «amplio»; si no cabe, créala por partes).',
+      description: 'Propone una NOTA nueva (Markdown) en la sección Notas. Solo si el usuario pidió crear una nota; úsala tras leer sus fuentes. No guarda: el usuario revisa y acepta. Nunca sobrescribe (si el título existe, añade « (2)»). Si supera el límite del proveedor, créala por partes.',
       inputSchema: jsonSchema<NoteIn>({ type: 'object', properties: { titulo: str, contenido: { ...str, description: 'Markdown; sin frontmatter' }, materia: { ...str, description: 'Opcional; sin materia queda en «Sin clasificar»' }, tema: { ...str, description: 'Opcional' }, tags: { type: 'array', items: str } }, required: ['titulo', 'contenido'], additionalProperties: false }),
       execute: async (a) => (ctx.allowed() ? out(await buildNote(free, a)) : NO),
     }),

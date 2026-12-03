@@ -34,7 +34,7 @@ export const BASE: Partial<Record<ProviderId, string>> = {
 
 // ───────── Presupuestos de contexto por proveedor y modo (Ajustes → Asistente → «Contexto») ─────────
 export type CtxMode = 'normal' | 'amplio';
-interface Budget {
+export interface Budget {
   /** tokens de salida pedidos (`maxOutputTokens`) */ maxOut: number;
   /** pasos modelo↔herramientas por turno */ steps: number;
   /** presupuesto del historial enviado, en tokens (≈ caracteres / 4) */ histTokens: number;
@@ -42,6 +42,10 @@ interface Budget {
   /** máximo de caracteres que devuelve `leer_nota` por llamada */ noteChars: number;
   /** PDF: archivos revisados, páginas leídas por archivo y caracteres por fragmento */ pdf: { files: number; pages: number; chars: number };
   /** máximo de caracteres de una nota/diagrama que se puede proponer */ writeChars: number;
+  /** tarjetas por lote */ batchC: number;
+  /** preguntas por lote */ batchQ: number;
+  /** máximo de propuestas por turno */ maxProposals: number;
+  /** máximo de turnos/operaciones por turno */ maxTurn: number;
 }
 /** Tokens estimados de la instrucción de sistema + esquemas de herramientas (para comprobar el tope de Groq). */
 export const SYS_TOKENS = 1500;
@@ -55,60 +59,61 @@ export const toolCap = (b: Budget): number => b.histTokens * 4;
 //   Los siete nuevos: nunca por encima de kimi; cerebras (contexto corto en su nivel gratuito) y nvidia/together, más bajos.
 export const BUDGET: Record<ProviderId, Record<CtxMode, Budget>> = {
   gemini: {
-    normal: { maxOut: 8192, steps: 6, histTokens: 24_000, frag: { n: 8, chars: 1000 }, noteChars: 12_000, pdf: { files: 3, pages: 60, chars: 1000 }, writeChars: 20_000 },
-    amplio: { maxOut: 32_768, steps: 12, histTokens: 200_000, frag: { n: 16, chars: 2000 }, noteChars: 60_000, pdf: { files: 5, pages: 200, chars: 2000 }, writeChars: 100_000 },
+    normal: { maxOut: 16_384, steps: 8, histTokens: 32_000, frag: { n: 8, chars: 1000 }, noteChars: 16_000, pdf: { files: 3, pages: 80, chars: 1200 }, writeChars: 40_000, batchC: 40, batchQ: 25, maxProposals: 6, maxTurn: 10 },
+    amplio: { maxOut: 65_536, steps: 16, histTokens: 200_000, frag: { n: 16, chars: 2000 }, noteChars: 80_000, pdf: { files: 6, pages: 250, chars: 2000 }, writeChars: 150_000, batchC: 100, batchQ: 60, maxProposals: 12, maxTurn: 20 },
   },
   groq: {
-    normal: { maxOut: 3072, steps: 6, histTokens: 2000, frag: { n: 4, chars: 600 }, noteChars: 3000, pdf: { files: 2, pages: 40, chars: 600 }, writeChars: 20_000 },
-    amplio: { maxOut: 4096, steps: 6, histTokens: 2000, frag: { n: 5, chars: 700 }, noteChars: 4000, pdf: { files: 2, pages: 60, chars: 700 }, writeChars: 20_000 },
+    normal: { maxOut: 3072, steps: 6, histTokens: 2000, frag: { n: 4, chars: 600 }, noteChars: 3000, pdf: { files: 2, pages: 40, chars: 600 }, writeChars: 12_000, batchC: 12, batchQ: 6, maxProposals: 4, maxTurn: 6 },
+    amplio: { maxOut: 4096, steps: 6, histTokens: 2000, frag: { n: 5, chars: 700 }, noteChars: 4000, pdf: { files: 2, pages: 60, chars: 700 }, writeChars: 16_000, batchC: 15, batchQ: 8, maxProposals: 6, maxTurn: 8 },
   },
   openrouter: {
-    normal: { maxOut: 4096, steps: 6, histTokens: 12_000, frag: { n: 6, chars: 800 }, noteChars: 8000, pdf: { files: 3, pages: 60, chars: 800 }, writeChars: 20_000 },
-    amplio: { maxOut: 8192, steps: 8, histTokens: 32_000, frag: { n: 10, chars: 1200 }, noteChars: 24_000, pdf: { files: 3, pages: 100, chars: 1200 }, writeChars: 40_000 },
+    normal: { maxOut: 8192, steps: 8, histTokens: 16_000, frag: { n: 6, chars: 800 }, noteChars: 10_000, pdf: { files: 3, pages: 60, chars: 800 }, writeChars: 30_000, batchC: 25, batchQ: 15, maxProposals: 6, maxTurn: 10 },
+    amplio: { maxOut: 16_384, steps: 12, histTokens: 48_000, frag: { n: 10, chars: 1200 }, noteChars: 32_000, pdf: { files: 4, pages: 120, chars: 1200 }, writeChars: 60_000, batchC: 50, batchQ: 30, maxProposals: 12, maxTurn: 20 },
   },
   kimi: {
-    normal: { maxOut: 8192, steps: 6, histTokens: 16_000, frag: { n: 8, chars: 1000 }, noteChars: 12_000, pdf: { files: 3, pages: 60, chars: 1000 }, writeChars: 20_000 },
-    amplio: { maxOut: 16_384, steps: 10, histTokens: 48_000, frag: { n: 12, chars: 1500 }, noteChars: 40_000, pdf: { files: 4, pages: 120, chars: 1500 }, writeChars: 60_000 },
+    normal: { maxOut: 8192, steps: 8, histTokens: 24_000, frag: { n: 8, chars: 1000 }, noteChars: 16_000, pdf: { files: 3, pages: 80, chars: 1000 }, writeChars: 40_000, batchC: 35, batchQ: 20, maxProposals: 6, maxTurn: 10 },
+    amplio: { maxOut: 32_768, steps: 14, histTokens: 96_000, frag: { n: 14, chars: 1600 }, noteChars: 50_000, pdf: { files: 5, pages: 160, chars: 1600 }, writeChars: 100_000, batchC: 80, batchQ: 45, maxProposals: 12, maxTurn: 20 },
   },
   nvidia: {
-    normal: { maxOut: 4096, steps: 6, histTokens: 12_000, frag: { n: 6, chars: 800 }, noteChars: 8000, pdf: { files: 3, pages: 60, chars: 800 }, writeChars: 20_000 },
-    amplio: { maxOut: 8192, steps: 8, histTokens: 32_000, frag: { n: 10, chars: 1200 }, noteChars: 24000, pdf: { files: 3, pages: 100, chars: 1200 }, writeChars: 40_000 },
+    normal: { maxOut: 4096, steps: 8, histTokens: 16_000, frag: { n: 6, chars: 800 }, noteChars: 10_000, pdf: { files: 3, pages: 60, chars: 800 }, writeChars: 24_000, batchC: 25, batchQ: 15, maxProposals: 6, maxTurn: 10 },
+    amplio: { maxOut: 16_384, steps: 12, histTokens: 48_000, frag: { n: 10, chars: 1200 }, noteChars: 32_000, pdf: { files: 4, pages: 120, chars: 1200 }, writeChars: 60_000, batchC: 50, batchQ: 30, maxProposals: 12, maxTurn: 20 },
   },
   mistral: {
-    normal: { maxOut: 8192, steps: 6, histTokens: 16_000, frag: { n: 8, chars: 1000 }, noteChars: 12000, pdf: { files: 3, pages: 60, chars: 1000 }, writeChars: 20_000 },
-    amplio: { maxOut: 16_384, steps: 10, histTokens: 48_000, frag: { n: 12, chars: 1500 }, noteChars: 40000, pdf: { files: 4, pages: 120, chars: 1500 }, writeChars: 60_000 },
+    normal: { maxOut: 8192, steps: 8, histTokens: 20_000, frag: { n: 8, chars: 1000 }, noteChars: 14_000, pdf: { files: 3, pages: 60, chars: 1000 }, writeChars: 35_000, batchC: 35, batchQ: 20, maxProposals: 6, maxTurn: 10 },
+    amplio: { maxOut: 16_384, steps: 14, histTokens: 64_000, frag: { n: 12, chars: 1500 }, noteChars: 40_000, pdf: { files: 4, pages: 140, chars: 1500 }, writeChars: 80_000, batchC: 70, batchQ: 40, maxProposals: 12, maxTurn: 20 },
   },
   cerebras: {
-    normal: { maxOut: 4096, steps: 6, histTokens: 8000, frag: { n: 5, chars: 700 }, noteChars: 6000, pdf: { files: 2, pages: 40, chars: 700 }, writeChars: 20_000 },
-    amplio: { maxOut: 8192, steps: 6, histTokens: 16_000, frag: { n: 8, chars: 1000 }, noteChars: 12000, pdf: { files: 3, pages: 60, chars: 1000 }, writeChars: 20_000 },
+    normal: { maxOut: 4096, steps: 8, histTokens: 8000, frag: { n: 5, chars: 700 }, noteChars: 6000, pdf: { files: 2, pages: 40, chars: 700 }, writeChars: 24_000, batchC: 20, batchQ: 12, maxProposals: 6, maxTurn: 10 },
+    amplio: { maxOut: 8192, steps: 10, histTokens: 24_000, frag: { n: 8, chars: 1000 }, noteChars: 16_000, pdf: { files: 3, pages: 80, chars: 1000 }, writeChars: 40_000, batchC: 35, batchQ: 20, maxProposals: 10, maxTurn: 16 },
   },
   deepseek: {
-    normal: { maxOut: 8192, steps: 6, histTokens: 16_000, frag: { n: 8, chars: 1000 }, noteChars: 12000, pdf: { files: 3, pages: 60, chars: 1000 }, writeChars: 20_000 },
-    amplio: { maxOut: 16_384, steps: 10, histTokens: 48_000, frag: { n: 12, chars: 1500 }, noteChars: 40000, pdf: { files: 4, pages: 120, chars: 1500 }, writeChars: 60_000 },
+    normal: { maxOut: 8192, steps: 8, histTokens: 20_000, frag: { n: 8, chars: 1000 }, noteChars: 14_000, pdf: { files: 3, pages: 60, chars: 1000 }, writeChars: 35_000, batchC: 35, batchQ: 20, maxProposals: 6, maxTurn: 10 },
+    amplio: { maxOut: 8192, steps: 14, histTokens: 64_000, frag: { n: 12, chars: 1500 }, noteChars: 40_000, pdf: { files: 4, pages: 140, chars: 1500 }, writeChars: 80_000, batchC: 70, batchQ: 40, maxProposals: 12, maxTurn: 20 },
   },
   together: {
-    normal: { maxOut: 4096, steps: 6, histTokens: 12_000, frag: { n: 6, chars: 800 }, noteChars: 8000, pdf: { files: 3, pages: 60, chars: 800 }, writeChars: 20_000 },
-    amplio: { maxOut: 8192, steps: 8, histTokens: 32_000, frag: { n: 10, chars: 1200 }, noteChars: 24000, pdf: { files: 3, pages: 100, chars: 1200 }, writeChars: 40_000 },
+    normal: { maxOut: 4096, steps: 8, histTokens: 16_000, frag: { n: 6, chars: 800 }, noteChars: 10_000, pdf: { files: 3, pages: 60, chars: 800 }, writeChars: 24_000, batchC: 25, batchQ: 15, maxProposals: 6, maxTurn: 10 },
+    amplio: { maxOut: 16_384, steps: 12, histTokens: 48_000, frag: { n: 10, chars: 1200 }, noteChars: 32_000, pdf: { files: 4, pages: 120, chars: 1200 }, writeChars: 60_000, batchC: 50, batchQ: 30, maxProposals: 12, maxTurn: 20 },
   },
   openai: {
-    normal: { maxOut: 8192, steps: 6, histTokens: 16_000, frag: { n: 8, chars: 1000 }, noteChars: 12000, pdf: { files: 3, pages: 60, chars: 1000 }, writeChars: 20_000 },
-    amplio: { maxOut: 16_384, steps: 10, histTokens: 48_000, frag: { n: 12, chars: 1500 }, noteChars: 40000, pdf: { files: 4, pages: 120, chars: 1500 }, writeChars: 60_000 },
+    normal: { maxOut: 8192, steps: 8, histTokens: 20_000, frag: { n: 8, chars: 1000 }, noteChars: 14_000, pdf: { files: 3, pages: 60, chars: 1000 }, writeChars: 35_000, batchC: 35, batchQ: 20, maxProposals: 6, maxTurn: 10 },
+    amplio: { maxOut: 16_384, steps: 14, histTokens: 64_000, frag: { n: 12, chars: 1500 }, noteChars: 40_000, pdf: { files: 4, pages: 140, chars: 1500 }, writeChars: 80_000, batchC: 70, batchQ: 40, maxProposals: 12, maxTurn: 20 },
   },
   xai: {
-    normal: { maxOut: 8192, steps: 6, histTokens: 16_000, frag: { n: 8, chars: 1000 }, noteChars: 12000, pdf: { files: 3, pages: 60, chars: 1000 }, writeChars: 20_000 },
-    amplio: { maxOut: 16_384, steps: 10, histTokens: 48_000, frag: { n: 12, chars: 1500 }, noteChars: 40000, pdf: { files: 4, pages: 120, chars: 1500 }, writeChars: 60_000 },
+    normal: { maxOut: 8192, steps: 8, histTokens: 20_000, frag: { n: 8, chars: 1000 }, noteChars: 14_000, pdf: { files: 3, pages: 60, chars: 1000 }, writeChars: 35_000, batchC: 35, batchQ: 20, maxProposals: 6, maxTurn: 10 },
+    amplio: { maxOut: 16_384, steps: 14, histTokens: 64_000, frag: { n: 12, chars: 1500 }, noteChars: 40_000, pdf: { files: 4, pages: 140, chars: 1500 }, writeChars: 80_000, batchC: 70, batchQ: 40, maxProposals: 12, maxTurn: 20 },
   },
   tokenrouter: {
-    normal: { maxOut: 8192, steps: 6, histTokens: 16_000, frag: { n: 8, chars: 1000 }, noteChars: 12000, pdf: { files: 3, pages: 60, chars: 1000 }, writeChars: 20_000 },
-    amplio: { maxOut: 16_384, steps: 10, histTokens: 48_000, frag: { n: 12, chars: 1500 }, noteChars: 40000, pdf: { files: 4, pages: 120, chars: 1500 }, writeChars: 60_000 },
+    normal: { maxOut: 8192, steps: 8, histTokens: 20_000, frag: { n: 8, chars: 1000 }, noteChars: 14_000, pdf: { files: 3, pages: 60, chars: 1000 }, writeChars: 35_000, batchC: 35, batchQ: 20, maxProposals: 6, maxTurn: 10 },
+    amplio: { maxOut: 16_384, steps: 14, histTokens: 64_000, frag: { n: 12, chars: 1500 }, noteChars: 40_000, pdf: { files: 4, pages: 140, chars: 1500 }, writeChars: 80_000, batchC: 70, batchQ: 40, maxProposals: 12, maxTurn: 20 },
   },
 };
 let mode: CtxMode = 'normal', active: ProviderId = 'gemini';
 /** El proveedor de la clave en uso (lo fija la sesión antes de cada intento; las herramientas lo leen al ejecutarse). */
 export const setActive = (p: ProviderId): void => { active = p; };
+export const activeProvider = (): ProviderId => active;
 export const budget = (p: ProviderId = active, m: CtxMode = mode): Budget => BUDGET[p][m];
 /** Tope de la nota escrita por el asistente tras «Editar» (el mayor de todos los modos). */
-export const MAX_WRITE = 100_000;
+export const MAX_WRITE = 150_000;
 
 export function loadCore(): Promise<typeof import('ai')> {
   return import('ai');

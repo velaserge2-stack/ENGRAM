@@ -1,7 +1,7 @@
 // Vista previa de una propuesta de escritura del Asistente: Aceptar escribe (por SafeVault), Editar revalida, Cancelar no escribe.
 // Todo se pinta como TEXTO (Preact escapa); nada de innerHTML. El deshacer queda visible hasta «Nueva conversación».
 import { Check, Pencil, Trash2, Undo2, X } from 'lucide-preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { t, tn } from '../i18n';
 import { dayKey } from '../lib/days';
 import { parseFrontmatter } from '../lib/frontmatter';
@@ -50,6 +50,7 @@ function WritePreview({ m }: { m: Msg }) {
   const p = m.proposal!;
   const st = m.pstate ?? 'pending';
   const [edit, setEdit] = useState(false);
+  const [full, setFull] = useState(false);
   const [text, setText] = useState('');
   const [ev, setEv] = useState<EventFields | null>(null);
   const [err, setErr] = useState('');
@@ -102,11 +103,14 @@ function WritePreview({ m }: { m: Msg }) {
 
   const title = p.tipo === 'accion' ? t(`acc2.t_${p.accion!.k}`) : p.tipo === 'evento' ? t(p.op ? 'chat.pv_t_evento_mod' : 'chat.pv_t_evento') : t(TITLE[p.tipo as keyof typeof TITLE], { dest: p.mazo ?? p.destino.replace(/^.*\//, '').replace(/\.md$/, '') });
   const busy = st === 'saving';
+  const noteBody = p.tipo === 'nota' ? parseFrontmatter(p.contenido).body : '';
+  const longNote = noteBody.length > NOTE_PEEK;
+  const noteHtml = useMemo(() => (noteBody ? renderMarkdown(full || !longNote ? noteBody : noteBody.slice(0, NOTE_PEEK)) : ''), [noteBody, full, longNote]);
   return (
     <section ref={root} class="chat-pv" tabIndex={-1} aria-label={title} aria-live="polite">
       <b class="chat-pv-t" data-user-content>{title}</b>
       {(st === 'pending' || st === 'saving') && <p class="foot">{t('chat.pv_aviso')}</p>}
-      {p.aviso && (st === 'pending' || st === 'saving') && <p class="chat-pv-err" role="alert">{t(p.aviso)}</p>}
+      {p.aviso && <p class="chat-pv-err" role="status">{p.aviso.startsWith('chat.') || p.aviso.startsWith('asist2.') ? t(p.aviso, p.datos) : p.aviso}</p>}
       {edit ? (
         <div class="stack-s">
           {p.tipo === 'evento' && ev
@@ -121,10 +125,15 @@ function WritePreview({ m }: { m: Msg }) {
       ) : (
         <>
           {NEWFILE.has(p.tipo) && <p class="foot" data-user-content>{t('chat.pv_ruta', { ruta: p.destino })}</p>}
-          {p.tipo === 'nota' && <div class="chat-pv-md md" tabIndex={0} role="region" aria-label={t('chat.pv_vista_nota')} data-user-content dangerouslySetInnerHTML={{ __html: renderMarkdown(parseFrontmatter(p.contenido).body.slice(0, NOTE_PEEK)) }} />}
-          {p.tipo === 'nota' && parseFrontmatter(p.contenido).body.length > NOTE_PEEK && <p class="chat-pv-err" role="alert">{t('chat.pv_nota_larga', { n: parseFrontmatter(p.contenido).body.length - NOTE_PEEK })}</p>}
+          {p.tipo === 'nota' && <div class="chat-pv-md md" tabIndex={0} role="region" aria-label={t('chat.pv_vista_nota')} data-user-content dangerouslySetInnerHTML={{ __html: noteHtml }} />}
+          {p.tipo === 'nota' && longNote && (
+            <>
+              {!full && <p class="chat-pv-err" role="alert">{t('chat.pv_nota_larga', { n: noteBody.length - NOTE_PEEK })}</p>}
+              <button type="button" class="btn small" aria-expanded={full} onClick={() => setFull((v) => !v)}>{full ? t('chat.ver_menos') : t('chat.ver_completa')}</button>
+            </>
+          )}
           {p.tipo === 'diagrama' && <><DiagramPeek kind={p.diag ?? 'mapa'} src={parseFrontmatter(p.contenido).body} /><details><summary>{t('chat.pv_codigo')}</summary><pre class="chat-pv-code" tabIndex={0} data-user-content>{parseFrontmatter(p.contenido).body}</pre></details></>}
-          {p.tipo === 'fecha' && <p class="foot" data-user-content>{t('chat.pv_faltan', { n: `${p.datos?.dias ?? 0} ${tn('plural.daysword', p.datos?.dias ?? 0)}`, fecha: p.items[1] ?? '' })}</p>}
+          {p.tipo === 'fecha' && <p class="foot" data-user-content>{t('chat.pv_faltan', { n: `${p.datos?.dias ?? 0} ${tn('plural.daysword', Number(p.datos?.dias ?? 0))}`, fecha: p.items[1] ?? '' })}</p>}
           {(p.tipo === 'fecha' || !NEWFILE.has(p.tipo)) && <ul class="chat-pv-list" data-user-content>{p.items.map((x, i) => <li key={i}>{x}</li>)}</ul>}
         </>
       )}

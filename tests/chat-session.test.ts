@@ -111,6 +111,49 @@ describe('chat session', () => {
     const r = await runTurn({ ...base, fetch: f });
     expect(JSON.stringify(r)).not.toContain(SK1);
   });
+  it('finishReason stop/length y corte por pasos calculan truncated', async () => {
+    const rStop = await runTurn({ ...base, fetch: fake(sse('Hola')).f });
+    expect(rStop).toMatchObject({ ok: true, finishReason: 'stop', truncated: false });
+
+    const lenResp = new Response(
+      chunk({ role: 'assistant', content: 'Cortado' }) +
+      `data: ${JSON.stringify({ id: '1', object: 'chat.completion.chunk', created: 1, model: 'm', choices: [{ index: 0, delta: {}, finish_reason: 'length' }] })}\n\ndata: [DONE]\n\n`,
+      { status: 200, headers: { 'content-type': 'text/event-stream' } },
+    );
+    const rLen = await runTurn({ ...base, fetch: fake(lenResp).f });
+    expect(rLen).toMatchObject({ ok: true, finishReason: 'length', truncated: true });
+
+    let n = 0;
+    const tools = { t: tool({ description: 't', inputSchema: jsonSchema({ type: 'object' }), execute: async () => ({ ok: 1 }) }) };
+    const stepResp = (ev: string) => new Response(ev + 'data: [DONE]\n\n', { status: 200, headers: { 'content-type': 'text/event-stream' } });
+    const fx = (async () => {
+      n++;
+      if (n < BUDGET.groq.normal.steps) {
+        return stepResp(
+          chunk({ role: 'assistant', tool_calls: [{ index: 0, id: `c${n}`, type: 'function', function: { name: 't', arguments: '{}' } }] }) +
+          `data: ${JSON.stringify({ id: '1', object: 'chat.completion.chunk', created: 1, model: 'm', choices: [{ index: 0, delta: {}, finish_reason: 'tool_calls' }] })}\n\n`,
+        );
+      }
+      return stepResp(
+        chunk({ role: 'assistant', content: 'Parcial' }) +
+        `data: ${JSON.stringify({ id: '1', object: 'chat.completion.chunk', created: 1, model: 'm', choices: [{ index: 0, delta: {}, finish_reason: 'tool_calls' }] })}\n\n`,
+      );
+    }) as unknown as typeof fetch;
+    const rSteps = await runTurn({ ...base, tools, fetch: fx });
+    expect(rSteps).toMatchObject({ ok: true, text: 'Parcial', finishReason: 'tool-calls', truncated: true });
+  });
+  it('aborted con texto emitido devuelve partial: true', async () => {
+    const ac = new AbortController();
+    const enc = new TextEncoder();
+    const fx = ((_u: unknown, init?: RequestInit) => Promise.resolve(new Response(new ReadableStream({
+      start(ctrl) {
+        ctrl.enqueue(enc.encode(chunk({ role: 'assistant', content: 'Inicio' })));
+        init?.signal?.addEventListener('abort', () => { try { ctrl.close(); } catch { /* ya cerrado */ } }, { once: true });
+      },
+    }), { status: 200, headers: { 'content-type': 'text/event-stream' } }))) as typeof fetch;
+    const r = await runTurn({ ...base, signal: ac.signal, fetch: fx, onText: () => ac.abort() });
+    expect(r).toMatchObject({ ok: false, code: 'aborted', partial: true });
+  });
 });
 
 describe('poda intra-turno y thinkingBudget', () => {
@@ -236,10 +279,10 @@ describe('poda intra-turno y thinkingBudget', () => {
     // Simple en Pro -> 128
     setModels({ gemini: 'gemini-2.5-pro' }, 'normal');
     await runTurn({ ...base, tools, fetch: fx });
-    // Complejo con tools (>160 chars) en normal (maxOut=8192 -> 1024)
+    // Complejo con tools (>160 chars) en normal (maxOut=16384 -> tope 2048)
     setModels({ gemini: 'gemini-flash-latest' }, 'normal');
     await runTurn({ messages: [{ role: 'user', content: 'x'.repeat(161) }], tools, sleep: async () => {}, fetch: fx });
-    // Complejo con tools (>2 msgs) en amplio (maxOut=32768 -> tope 2048)
+    // Complejo con tools (>2 msgs) en amplio (maxOut=65536 -> tope 2048)
     setModels({ gemini: 'gemini-flash-latest' }, 'amplio');
     await runTurn({
       messages: [
@@ -252,7 +295,7 @@ describe('poda intra-turno y thinkingBudget', () => {
       fetch: fx,
     });
 
-    expect(budgets).toEqual([0, 0, 128, 1024, 2048]);
+    expect(budgets).toEqual([0, 0, 128, 2048, 2048]);
   });
 });
 

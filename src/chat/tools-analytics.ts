@@ -8,7 +8,7 @@ import { parseExam, type Exam } from '../lib/exams';
 import type { SrsParams } from '../srs/engine';
 import { readTextOr, walk } from '../vault/util';
 import { budget } from './providers';
-import { MAX_TURN, turnCount, type Proposal } from './proposal';
+import { turnCount, type Proposal } from './proposal';
 import { capped, readUsed } from './tools';
 import type { WriteCtx } from './tools-write';
 
@@ -134,7 +134,8 @@ export function makeAnalyticsTools(ctx: AnalyticsCtx): ToolSet {
         if (!ctx.allowed()) return { error: 'El usuario no pidió cambiar nada: no se propone nada.' };
         if (!ctx.col) return empty();
         if (proposed) return { error: 'Ya hay una propuesta de objetivos en este turno.' };
-        if (turn.n >= MAX_TURN) return { error: 'Límite alcanzado: ya hay 6 propuestas en este turno.' };
+        const maxT = budget().maxTurn;
+        if (turn.n >= maxT) return { error: `Límite alcanzado: ya hay ${maxT} propuestas en este turno.` };
         const only = Array.isArray(mazos) && mazos.length ? new Set(mazos.map(String)) : null;
         const cambios = (await goalsNow())
           .filter((g) => g.newLeft > 0 && (!only || only.has(g.deck)))

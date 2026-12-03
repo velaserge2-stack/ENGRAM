@@ -29,8 +29,8 @@ interface TurnOpts {
   sleep?: (ms: number, signal?: AbortSignal) => Promise<void>;
 }
 type TurnResult =
-  | { ok: true; text: string; alias: string; keyId?: string; rotated: boolean; tokens: number }
-  | { ok: false; code: 'busy' | 'nokey' | Kind; message: string; rotated: boolean; detail?: Detail };
+  | { ok: true; text: string; alias: string; keyId?: string; rotated: boolean; tokens: number; finishReason?: string; truncated?: boolean }
+  | { ok: false; code: 'busy' | 'nokey' | Kind; message: string; rotated: boolean; detail?: Detail; partial?: boolean };
 
 let inflight = false;
 export const busy = (): boolean => inflight;
@@ -64,7 +64,7 @@ async function run(o: TurnOpts): Promise<TurnResult> {
     ? lastUser.content.length
     : lastUser.content.reduce((a, p) => a + (p.type === 'text' ? p.text.length : 0), 0);
   const simple = !o.tools || (o.messages.length <= 2 && lastUserChars <= 160);
-  const fail = (code: 'nokey' | Kind, message: string, detail?: Detail): TurnResult => ({ ok: false, code, message: redact(message, store.keys.map((k) => k.key)), rotated, detail });
+  const fail = (code: 'nokey' | Kind, message: string, detail?: Detail, partial?: boolean): TurnResult => ({ ok: false, code, message: redact(message, store.keys.map((k) => k.key)), rotated, detail, ...(partial ? { partial: true } : {}) });
 
   for (;;) {
     const k = pickKey(store.keys, now(), skip);
@@ -139,13 +139,16 @@ async function run(o: TurnOpts): Promise<TurnResult> {
         let reqs = 1; // un turno hace una petición HTTP por paso
         try { reqs = Math.max(1, (await r.steps).length); } catch { /* una */ }
         saveUsage(setHdr(record(loadUsage(), k.id, tokens, t, k.provider, reqs), k.id, fromHeaders(k.provider, headers, t)));
+        let why = '';
+        try { why = String((await r.finishReason) ?? '').toLowerCase(); } catch { /* sin motivo */ }
         if (!text.trim() && !o.produced?.()) {
-          let why = '', steps = 0;
-          try { why = String(await r.finishReason); steps = (await r.steps).length; } catch { /* sin motivo */ }
+          let steps = 0;
+          try { steps = (await r.steps).length; } catch { /* sin motivo */ }
           const msg = redact(`motivo: ${why || '?'} · pasos ${steps}${toolErr ? ' · ' + toolErr : ''}`, store.keys.map((x) => x.key));
           return fail('empty', 'empty', { msg });
         }
-        return { ok: true, text, alias: k.alias, keyId: k.id, rotated, tokens };
+        const truncated = why === 'length' || /max.?tokens/i.test(why) || (reqs >= b.steps && why !== 'stop');
+        return { ok: true, text, alias: k.alias, keyId: k.id, rotated, tokens, ...(why ? { finishReason: why } : {}), truncated };
       }
     } catch (e) { err = e; } finally { clearTimeout(timer); o.signal?.removeEventListener('abort', onAbort); }
 
@@ -166,7 +169,7 @@ async function run(o: TurnOpts): Promise<TurnResult> {
         store = markKey(loadKeys(), k.id, c.kind === 'auth' ? (st === 403 ? 'paused' : 'invalid') : 'exhausted', c.kind === 'auth' ? undefined : c.resetAt ?? now() + 3_600_000);
         saveKeys(store);
       }
-      if (text || stepped || d === 'fail') return fail(c.kind, message, detail);
+      if (text || stepped || d === 'fail') return fail(c.kind, message, detail, Boolean(text || o.produced?.()));
       skip.add(k.id); rotated = true;
       const next = pickKey(store.keys, now(), skip);
       if (next) o.onStatus?.({ code: 'rotated', alias: next.alias });
