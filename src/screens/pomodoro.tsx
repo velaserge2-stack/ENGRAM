@@ -36,6 +36,27 @@ function chime() {
     o.stop(t + d + 0.55);
   }
 }
+function buzzer() {
+  if (!audio) return;
+  try {
+    void audio.resume();
+    const t = audio.currentTime;
+    for (const d of [0, 0.28, 0.56]) {
+      const o = audio.createOscillator();
+      const g = audio.createGain();
+      o.type = 'square';
+      o.frequency.value = 600;
+      g.gain.setValueAtTime(0.0001, t + d);
+      g.gain.exponentialRampToValueAtTime(0.3, t + d + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.18);
+      o.connect(g).connect(audio.destination);
+      o.start(t + d);
+      o.stop(t + d + 0.2);
+    }
+  } catch {
+    /* audio bloqueado o contexto cerrado */
+  }
+}
 
 type WakeLock = { release(): Promise<void> };
 
@@ -85,7 +106,7 @@ export function usePomodoro(vault: VaultAdapter, s: Settings, toast: (m: string)
       if (r.finished) {
         commit(r.state);
         void log(r.session);
-        if (cfg.sound) chime();
+        if (cfg.sound) (r.finished !== 'work' ? buzzer : chime)();
         toast(r.finished === 'work' ? tr('pomodoro.pomodoro_terminado_toma_un_descanso') : tr('pomodoro.descanso_terminado'));
       }
     };
