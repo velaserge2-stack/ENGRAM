@@ -93,4 +93,9 @@ Notas · pestañas (rama notas-pestanas): varias notas abiertas con pestañas ar
 **Voz del chat** en la rama `voz-chat` (desde `main`; no unir sin confirmación; plan en `docs/voz/PLAN.md`): «Leer» habla dentro del gesto con la voz por defecto del sistema si no hay voz local (`src/chat/voiceout.ts`); dictado que arranca en `pointerup`/clic (Safari no cuenta `pointerdown`), `dictationMode` (`speech`|`system`: en PWA instalada de iOS/iPadOS o sin API se usa el dictado del teclado con el campo enfocado y ayuda por plataforma), watchdog de 6 s (`src/chat/voice.ts`, `dictbtn.tsx`). `node e2e/voz-leer.mjs`, `node e2e/voz-dictado.mjs`. Sin probar en Safari/iPad/Mac reales.
 
 ## Skills activas
-Auditoría (Prompt 13): ponytail, systematic-debugging (superpowers), webapp-testing, break-ui, security-review. Etapa 4b: code-simplifier y deslop pendientes (ver `docs/audit/LOG.md`). graphify no instalada (envía contenido a APIs externas si hay clave; ver LOG). Máx. 5–6 a la vez.
+Auditoría (Prompt 13): ponytail, systematic-debugging (superpowers), webapp-testing, break-ui, security-review. Etapa 4b: code-simplifier y deslop pendientes (ver `docs/audit/LOG.md`). Máx. 5–6 a la vez.
+
+## Regla obligatoria de Graphify
+- El grafo de conocimiento del repo vive en `graphify-out/` (`graph.json`, `GRAPH_REPORT.md`, `graph.html`, `manifest.json`), incluyendo nodos manuales de diseño CSS (`src/theme-cristal.css`, tipografía `"Helvetica Neue"`, radios, capas `--z-*` y medidas).
+- **Siempre que se modifique código o diseño en el repo**, ejecutar `export PATH=$HOME/.local/bin:$PATH && graphify update .` (incremental, AST-only, sin costo de API) antes de cerrar o abrir PR, e incluir `graphify-out/` actualizado en el commit.
+- **No correr `graphify rebuild`** desde cero (borraría los nodos CSS manuales; si se añade un archivo `.css` nuevo, agregarlo manualmente a `graphify-out/graph.json`).
