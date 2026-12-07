@@ -1,0 +1,66 @@
+{
+  "catalogVersion": 1,
+  "updatedAt": "2026-12-07T00:00:00Z",
+  "packages": [
+    {
+      "id": "cardio-ecg",
+      "title": "Cardiología y ECG Avanzado",
+      "subject": "Cardiología",
+      "summary": "Electrocardiografía clínica, arritmias, cardiopatía isquémica y casos interactivos de ECG.",
+      "version": "1.0.0",
+      "sizeBytes": 2457600,
+      "url": "nexus/packages/cardio-ecg.zip",
+      "counts": {
+        "notes": 45,
+        "cards": 120,
+        "questions": 80,
+        "events": 12
+      }
+    },
+    {
+      "id": "enarm-core",
+      "title": "ENARM Core 2026",
+      "subject": "Medicina General",
+      "summary": "Preparación integral para el Examen Nacional de Aspirantes a Residencias Médicas con guías de práctica clínica.",
+      "version": "1.0.0",
+      "sizeBytes": 5242880,
+      "url": "nexus/packages/enarm-core.zip",
+      "counts": {
+        "notes": 180,
+        "cards": 500,
+        "questions": 350,
+        "events": 40
+      }
+    },
+    {
+      "id": "farmacologia",
+      "title": "Farmacología Clínica Esencial",
+      "subject": "Farmacología",
+      "summary": "Mecanismos de acción, farmacocinética, interacciones medicamentosas y reacciones adversas frecuentes.",
+      "version": "1.0.0",
+      "sizeBytes": 3145728,
+      "url": "nexus/packages/farmacologia.zip",
+      "counts": {
+        "notes": 60,
+        "cards": 210,
+        "questions": 150,
+        "events": 18
+      }
+    },
+    {
+      "id": "pediatria",
+      "title": "Pediatría y Neonatología",
+      "subject": "Pediatría",
+      "summary": "Desarrollo infantil, patologías prevalentes en la infancia, esquemas de inmunización y urgencias pediátricas.",
+      "version": "1.0.0",
+      "sizeBytes": 3879731,
+      "url": "nexus/packages/pediatria.zip",
+      "counts": {
+        "notes": 75,
+        "cards": 190,
+        "questions": 120,
+        "events": 20
+      }
+    }
+  ]
+}

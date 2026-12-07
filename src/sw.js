@@ -31,6 +31,25 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== self.location.origin) return;
   // novedades de la barra de actualización: siempre de la red (la copia en caché sería la de la versión vieja)
   if (url.pathname.endsWith('/novedades.json')) { e.respondWith(fetch(req, { cache: 'no-store' })); return; }
+  // catálogo Nexus: network-first con fallback a caché y actualización offline
+  if (url.pathname.endsWith('/nexus/catalog.json')) {
+    e.respondWith(
+      caches.open(CACHE).then(async (cache) => {
+        try {
+          const res = await fetch(new Request(req, { cache: 'no-store' }));
+          if (res.ok) {
+            cache.put(req, res.clone());
+          }
+          return res;
+        } catch (err) {
+          const cached = await cache.match(req);
+          if (cached) return cached;
+          throw err;
+        }
+      })
+    );
+    return;
+  }
   if (req.mode === 'navigate') {
     // La app es de una sola página con ruteo por hash: siempre el index cacheado
     e.respondWith(caches.match('./', { cacheName: CACHE, ignoreSearch: true }).then((r) => r || fetch(req)));

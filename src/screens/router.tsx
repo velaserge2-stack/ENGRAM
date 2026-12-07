@@ -19,6 +19,7 @@ const Spaces = lazy(() => import('./spaces').then((m) => ({ default: m.Spaces })
 const Inbox = lazy(() => import('./inbox').then((m) => ({ default: m.Inbox })));
 const PdfsScreen = lazy(() => import('./pdfs').then((m) => ({ default: m.Pdfs })));
 const Profile = lazy(() => import('./profile').then((m) => ({ default: m.ProfileScreen })));
+const Nexus = lazy(() => import('./nexus').then((m) => ({ default: m.Nexus })));
 const Design = /* @__PURE__ */ lazy(() => import('./design').then((m) => ({ default: m.Design })));
 
 /** Ruta no disponible: vuelve a Hoy (sin dejar la entrada en el historial). */
@@ -46,6 +47,7 @@ export function Screen(props: { route: string[] }) {
     case 'bandeja': el = addonOn(app.settings, 'inbox') ? <Inbox /> : <GoHome />; break;
     case 'addons': el = <SettingsScreen focus="addons" />; break; // enlaces antiguos
     case 'perfil': el = <Profile />; break;
+    case 'nexus': el = <Nexus />; break;
     case 'pdfs': el = <PdfsScreen route={rest} />; break;
     case 'design': el = __DEBUG_ROUTES__ ? <Design key={location.hash} /> : <GoHome />; break;
     default: el = <Today />;
