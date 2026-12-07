@@ -1,23 +1,23 @@
 # Graph Report - ENGRAM  (2026-12-07)
 
 ## Corpus Check
-- 1135 files · ~1,140,297 words
+- 1135 files · ~1,140,378 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 34 file(s) not represented in the graph (top: (none) 19, .apkg 4, .xml 2)
 
 ## Summary
-- 11004 nodes · 26414 edges · 675 communities (522 shown, 153 thin omitted)
+- 11009 nodes · 26419 edges · 662 communities (508 shown, 154 thin omitted)
 - Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 1845 edges (avg confidence: 0.93)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `44c7b398`
+- Built from commit: `c7da7aaf`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- novedades.ts
-- voiceout.ts
+- t
+- conv.tsx
 - chat-security.test.ts
 - notes.tsx
 - parseDiagram
@@ -25,7 +25,7 @@
 - toolbar.tsx
 - canvas.tsx
 - delete.ts
-- vitest
+- util.ts
 - today.tsx
 - landing.tsx
 - verify-claim.mjs
@@ -36,9 +36,9 @@
 - sys
 - zip.ts
 - diagrams/parse.ts
-- mergeSettings
-- preview.tsx
-- proposal.ts
+- errors.ts
+- turn.ts
+- parseFrontmatter
 - SafeVault
 - spaces.tsx
 - format.ts
@@ -48,50 +48,50 @@
 - io.ts
 - tabsbar.tsx
 - turn.ts
-- map.ts
+- proposal.ts
 - validate.py
 - .claude/skills/brainstorming/scripts/server.cjs
 - voice.ts
 - evaluation.py
-- router.tsx
-- bundle.ts
+- settings.tsx
+- decks.tsx
 - vercel.mjs
 - PdfViewer
-- HandleFS
+- normalizePath
 - lib/render-report.mjs
 - dock.tsx
-- FSAccessBackend
+- main.tsx
 - scripts
 - import.ts
-- Auditoría · bitácora (Prompt 13)
+- cards/parse.ts
 - notes/model.ts
 - .agents/skills/brainstorming/scripts/server.cjs
 - support-topics.mjs
 - diagramtype.ts
-- Carril G · Rendimiento de la analítica
-- edges.ts
+- Batch
+- simulacros.tsx
 - lineOf
 - PDF Processing Advanced Reference
-- markdownToPdf
+- DiagramKind
 - query.ts
 - ink/model.ts
 - pdf.tsx
-- measure.ts
+- store.ts
 - RUTAS de trabajo (fichas para subagentes)
-- settings.tsx
-- notemove.tsx
+- keys.tsx
+- tools.ts
 - rendimiento.mjs
 - investigation-brief.mjs
 - Worst-Case Catalog
-- collection.ts
+- engine.ts
 - startServer
 - sanitizers/index.mjs
-- calendar.tsx
+- dayKey
 - lib/budget-summary.mjs
 - chat/usage.ts
 - search.ts
 - deploy
-- extract.ts
+- pick.ts
 - p14.mjs
 - workspace-resolver.mjs
 - dependencies
@@ -101,19 +101,19 @@
 - Decisiones y límites encontrados
 - p6.mjs
 - tabs.mjs
-- announce
+- settings.ts
 - gate-investigations.mjs
 - re
 - extract-claims.mjs
 - diagramas.mjs
-- index.ts
+- app.tsx
 - generate_review.py
 - ai-application.md
 - React View Transitions
-- actions.ts
+- package.json
 - ImageBar
 - tasks/tile.tsx
-- stickies/tile.tsx
+- frontmatter.ts
 - PDF Processing Guide
 - Vercel CLI with Tokens
 - vercel-optimize/SKILL.md
@@ -130,16 +130,16 @@
 - verify-and-regen.mjs
 - ics.ts
 - MAPA de lanzamiento (Engrama)
-- Convenciones y decisiones
+- editorbar.tsx
 - examenes2.mjs
 - dedup-recs.mjs
 - lib/reconcile-candidates.mjs
 - throttle.mjs
 - pdfs.tsx
 - PROMPT: "Engrama", PWA de tarjetas de estudio + notas, para Safari en iPad
-- Mejoras 2 — bloque E (lienzo conectado y simulacros)
+- finalize
 - analytics.ts
-- map.ts
+- apkgexport/sheet.tsx
 - Node/TypeScript MCP Server Implementation Guide (SDK v2)
 - ambient.ts
 - caveman-compress/README.md
@@ -148,14 +148,14 @@
 - 1. Mapa por carpeta
 - tools-actions.ts
 - Python MCP Server Implementation Guide
-- audit-notes-io.test.ts
+- panel.tsx
 - barra.mjs
-- profile.ts
+- profile.tsx
 - Rules
 - 5. Re-render Optimization
 - Changelog
 - ref_node_module
-- store.ts
+- vault-locked.test.ts
 - addChild
 - route-normalize.mjs
 - ambient.test.ts
@@ -169,7 +169,7 @@
 - extract_form_field_info.py
 - PROMPT 15: Arreglar el minimapa del lienzo (Espacios)
 - PROMPT 4: Mejoras y correcciones (debugs) para Engrama
-- t
+- deck.tsx
 - PROMPT NOTAS-PRO (v2) · Fotos con posición y tamaño + add-ons de notas tipo Obsidian
 - break-ui.mjs
 - share.mjs
@@ -201,7 +201,7 @@
 - Code Review Reception
 - Testing CLAUDE.md Skills Documentation
 - Testing Skills With Subagents
-- upload-guard.ts
+- noise.ts
 - ui-audit-integral.mjs
 - Prompt 11 — Rendimiento con PDF pesados y Lienzo (rama `perf-pdf-lienzo`)
 - Heights
@@ -218,7 +218,7 @@
 - Persuasion Principles for Skill Design
 - Writing Skills
 - CanvasView
-- chat-tools.test.ts
+- Los 17 puntos
 - env.d.ts
 - Cuello #3 · Abrir Notas leía las 2 000 notas
 - cavecrew/SKILL.md
@@ -228,7 +228,7 @@
 - .agents/skills/subagent-driven-development/SKILL.md
 - Using Git Worktrees
 - vercel-optimize
-- turbo-force-bypass.mjs
+- edge-heavy-import.mjs
 - Recommendations
 - pdfvisor.mjs
 - 7. JavaScript Performance
@@ -237,13 +237,13 @@
 - .claude/skills/subagent-driven-development/SKILL.md
 - Using Git Worktrees
 - Engrama · funciones (hoy)
-- simulacros.tsx
+- simextra.tsx
 - notes-perf.mjs
 - p7.mjs
 - phone.mjs
 - bloquec.mjs
 - chat.mjs
-- FDir
+- examedit.tsx
 - FDir
 - NoteEditor
 - Caveman Help
@@ -266,7 +266,7 @@
 - charts.tsx
 - p5.mjs
 - voz-leer.mjs
-- contract.mjs
+- p14.test.ts
 - p12.mjs
 - perf.mjs
 - ui-audit-notas.mjs
@@ -286,7 +286,7 @@
 - Prompt 5 — Pencil, PDFs, sonido ambiente y control por teclado/mando
 - thumbs.ts
 - ambient.tsx
-- Task
+- Fase actual
 - Brainstorming
 - caveman-commit
 - caveman-review
@@ -321,10 +321,10 @@
 - Fases 2–11 y tema Cristal (2026-11-11)
 - memo
 - MINI PROMPT: Mini reproductor unificado + que SÍ suene por los altavoces
-- Inventario · mejoras-ui (solo lectura)
+- paused.ts
 - p16.mjs
-- Fase 3 · Mover, importar y exportar (Prompt 21-B)
-- acciones.mjs
+- voz-dictado.mjs
+- rate-limit.mjs
 - .agents/skills/brainstorming/scripts/helper.js
 - Ponytail Help
 - framework-support.mjs
@@ -342,8 +342,8 @@
 - Prompt 21 · resultado (fase 8)
 - glass-perf.mjs
 - demo.mjs
-- queries.mjs
-- use-cache-date-stamp.mjs
+- R15 · CI, secretos y configuración de seguridad
+- Revisión (Opus) — rama `claude/awesome-cori-5d6jxf`
 - flows.mjs
 - Prompt 17 — Barra de herramientas del editor de notas (rama `barra-editor`, desde `main`)
 - Prompt 15 — Minimapa del lienzo (rama `fix-minimapa`, desde `main`)
@@ -365,7 +365,7 @@
 - PLAN de lanzamiento
 - R16 · Lighthouse y bundle
 - PROMPT 3: Mejoras 1 para Engrama (ya desplegada)
-- PROMPT 10: Corregir la importación de `.apkg` de Anki (formato nuevo) y errores visibles
+- smoke.mjs
 - 1. Eliminating Waterfalls
 - 2. Bundle Size Optimization
 - ref_node_fs
@@ -374,7 +374,7 @@
 - Clase 1 · ECG básico
 - {{titulo}}
 - updates
-- fix-nolookbehind.test.ts
+- 4. Client-Side Data Fetching
 - .agents/skills/brainstorming/scripts/stop-server.sh
 - caveman-stats
 - Executing Plans
@@ -387,9 +387,9 @@
 - external-api-slow.mjs
 - withRouteShapeWarnings
 - platform-bot-protection.mjs
-- edge-heavy-import.mjs
-- Etapa 2.4 · errores de lógica en `src/vault/`
-- platform-fluid-compute.mjs
+- FakeParam
+- isr-overrevalidation.mjs
+- missing-cache-headers.mjs
 - REFACTOR Phase: Close Loopholes (Stay Green)
 - .claude/skills/brainstorming/scripts/stop-server.sh
 - Executing Plans
@@ -397,7 +397,7 @@
 - Subagent-Driven Development
 - Red-Green-Refactor
 - REFACTOR Phase: Close Loopholes (Stay Green)
-- Etapa 2.5 · errores de lógica en `src/screens/`, `src/ui/`, `src/app.tsx`, `src/state.tsx` (2026-11-13)
+- Engrama
 - Mejoras 1 (rama `mejoras-1`, 2026-11-11)
 - Mini prompt — Rendimiento del vidrio y botón «Añadir examen» (rama `fix-glass`, desde `main`)
 - Estado · C · vista de diagramas
@@ -406,8 +406,7 @@
 - SyncAccess
 - pdf.mjs
 - reproductor.mjs
-- 8. Advanced Patterns
-- Auditoría · Etapa 1 · mapa del código
+- Mejoras 2 — bloque D (notas y mapa de calor)
 - Transition Types
 - cache-components-suspense-dedupe.mjs
 - Verificación independiente · notas-pestanas (3b903eb, 9508314)
@@ -434,15 +433,11 @@
 - .claude/skills/using-superpowers/SKILL.md
 - PROMPTS.md
 - Mejoras 2 — bloque C (ajustes y datos)
-- fflate
-- unoptimized-image.mjs
 - Mejoras 2 — bloque B (iPhone)
 - Protección de código (R10, alcance reducido: sin backend)
 - R12 · SEO (alcance reducido)
 - Asistente · 00 · Auditoría previa
-- middleware-heavy.mjs
-- observability-events-attribution.mjs
-- scanners/index.mjs
+- ref_node_path
 - The Task Loop
 - Answer Guidelines
 - ponytail-audit/SKILL.md
@@ -460,10 +455,8 @@
 - Ocean Depths
 - Sunset Boulevard
 - Tech Innovation
-- diagrams-export-ui.test.ts
-- Fase 1 · Base (2026-11-11)
 - winApi
-- Rendimiento · línea base (Fase 0, Prompt 21)
+- collection.ts
 - astro-edge-middleware-scope.md
 - astro-output-mode-and-isr.md
 - auth-preserving-parallelization.md
@@ -522,7 +515,6 @@
 - async-cheap-condition-before-await.md
 - Prefer Statically Analyzable Paths
 - server-hoist-static-io.md
-- tasks.mjs
 - Evaluation and iteration
 - Checklist for effective Skills
 - Common patterns
@@ -537,11 +529,9 @@
 - Skill Types
 - Etapa 4b · limpieza de texto sobrante
 - useHoyTray
-- Prompt 21-B (continuación, fases 3+)
 - Estado · E2E de diagramas (`npm run e2e:diagramas`)
 - Fase 8 · break-ui con datos hostiles
 - Fibrilación auricular.md
-- Notas-Pro — paquete 1 · Fase A: fotos (rama `notas-pro`, desde `main`)
 - .agents/skills/brainstorming/scripts/start-server.sh
 - Antigravity CLI (`agy`) Tool Mapping
 - Claude Code Tool Notes
@@ -667,9 +657,6 @@
 - landing/CONTRATO.md
 - voz/PLAN.md
 - examples/README.md
-- Estado · exportar diagramas (ola 5)
-- Arreglos
-- Mejoras 2 — bloque F (calendario)
 
 ## God Nodes (most connected - your core abstractions)
 1. `t()` - 502 edges
@@ -690,23 +677,23 @@
   docs/audit/MAPA.md → src/vault/fsaccess.ts
 - `3 · Minimizar todos los paneles` --references--> `SafeVault`  [INFERRED]
   docs/DECISIONS.md → src/vault/safe.ts
-- `Decisiones` --references--> `SafeVault`  [INFERRED]
-  docs/DECISIONS.md → src/vault/safe.ts
 - `9 Datos y privacidad` --references--> `SafeVault`  [INFERRED]
   docs/landing/FUNCIONES.md → src/vault/safe.ts
+- `2. Add-on «Sticky notes» (`sticky-notes`, apagado por defecto)` --references--> `SafeVault`  [INFERRED]
+  docs/PROMPTS.md → src/vault/safe.ts
 
 ## Import Cycles
 - 2-file cycle: `src/chat/delete.ts -> src/chat/proposal.ts -> src/chat/delete.ts`
 
-## Communities (675 total, 153 thin omitted)
+## Communities (662 total, 154 thin omitted)
 
-### Community 0 - "novedades.ts"
-Cohesion: 0.24
-Nodes (7): clean(), fetchNovedades(), Novedades, parseNovedades(), seen(), J, store
+### Community 0 - "t"
+Cohesion: 0.05
+Nodes (89): 0. Contexto y síntomas, 0. Lectura previa y reglas, runGlobal(), AskButton(), askEvent(), t(), localDay(), weekdayMon() (+81 more)
 
-### Community 1 - "voiceout.ts"
-Cohesion: 0.13
-Nodes (18): Answer(), stopOral(), dictLang(), isSpeaking(), pickVoice(), speak(), fail(), next() (+10 more)
+### Community 1 - "conv.tsx"
+Cohesion: 0.07
+Nodes (41): citeHref(), citeLabel(), norm(), PDF_CITE, resolveNote(), resolvePdf(), unsourced(), Answer() (+33 more)
 
 ### Community 2 - "chat-security.test.ts"
 Cohesion: 0.24
@@ -714,123 +701,123 @@ Nodes (7): base, ck(), getPage, hdrs, sse(), toolCall(), usage
 
 ### Community 3 - "notes.tsx"
 Cohesion: 0.04
-Nodes (63): Decisión de ubicación (la más simple y retrocompatible), 1. src/screens/notes.tsx y src/screens/notes-layout.css, 4. Ajustes de interfaz y cachés, 5. Menú contextual, pulsación larga, atajos, 6. Tests y e2e de notas, Mapa para pestañas de notas y renombrar (solo lectura), 0. Contexto y problema, 1. Formulario «Nueva nota» (+55 more)
+Nodes (62): Decisión de ubicación (la más simple y retrocompatible), 1. src/screens/notes.tsx y src/screens/notes-layout.css, 4. Ajustes de interfaz y cachés, 5. Menú contextual, pulsación larga, atajos, 6. Tests y e2e de notas, Mapa para pestañas de notas y renombrar (solo lectura), 0. Contexto y problema, 1. Formulario «Nueva nota» (+54 more)
 
 ### Community 4 - "parseDiagram"
-Cohesion: 0.04
-Nodes (64): 1.1 `mapa` (árbol por sangría), 1.2 `flujo` y `diagrama`, 1.3 Ejemplo mínimo, 1.4 Límites, 1.5 Errores, 1. Formato, Doble toque frente a paneo y pellizco, Estado P22 · Gestos y edición (ola 4, §2.2 y §2.6) (+56 more)
+Cohesion: 0.05
+Nodes (51): 1.1 `mapa` (árbol por sangría), 1.2 `flujo` y `diagrama`, 1.3 Ejemplo mínimo, 1.4 Límites, 1.5 Errores, 1. Formato, Doble toque frente a paneo y pellizco, Estado P22 · Gestos y edición (ola 4, §2.2 y §2.6) (+43 more)
 
 ### Community 5 - "export.ts"
-Cohesion: 0.04
-Nodes (87): Qué quedó, Escena única, Estado P22 · PDF fiel (exportación), Firmas para `export-ui.tsx` (no editado), Fragmentos (gzip, `npm run build`), Páginas, Regla de ajuste en Helvetica, Vectorial / raster (+79 more)
+Cohesion: 0.03
+Nodes (97): Decisiones, Estado · exportar diagramas (ola 5), No se probó, Qué quedó, Escena única, Estado P22 · PDF fiel (exportación), Firmas para `export-ui.tsx` (no editado), Fragmentos (gzip, `npm run build`) (+89 more)
 
 ### Community 6 - "toolbar.tsx"
-Cohesion: 0.04
-Nodes (81): Accessibility, Claves i18n nuevas (fallback es en el código con `raw(k) ?? …`), Estado · editor de diagramas (subagente D, interfaz), No se probó, Qué quedó, Estado P22 · Interfaz C (estilo, asas, fondo), Pendiente de integración, Qué quedó (+73 more)
+Cohesion: 0.03
+Nodes (99): Accessibility, Claves i18n nuevas (fallback es en el código con `raw(k) ?? …`), Estado · editor de diagramas (subagente D, interfaz), No se probó, Qué quedó, Estado P22 · Interfaz C (estilo, asas, fondo), Pendiente de integración, Qué quedó (+91 more)
 
 ### Community 7 - "canvas.tsx"
 Cohesion: 0.05
-Nodes (91): §P22.4 Flechas y paleta, §P22.7 Propiedad de archivos (olas 2–5); nadie edita un archivo que no es suyo, Estado · gestos del lienzo (`src/diagrams/canvas.tsx`, `gestures.ts`), No se pudo probar, Pruebas, Qué quedó, Rendimiento medido (Linux, Node; avisa sin fallar si ≥ 16 ms), boxCss() (+83 more)
+Nodes (83): §P22.7 Propiedad de archivos (olas 2–5); nadie edita un archivo que no es suyo, Estado · gestos del lienzo (`src/diagrams/canvas.tsx`, `gestures.ts`), No se pudo probar, Pruebas, Qué quedó, Rendimiento medido (Linux, Node; avisa sin fallar si ≥ 16 ms), boxCss(), CHIP_KEY (+75 more)
 
 ### Community 8 - "delete.ts"
-Cohesion: 0.08
-Nodes (55): Borrar (rama `asistente-borrar`; sustituye la regla «el asistente nunca borra»), 10 · Asistente (herramientas que escriben), Applied, applyDelete(), blockFp(), buildDeleteBank(), buildDeleteDeck(), buildDeleteEvent() (+47 more)
+Cohesion: 0.11
+Nodes (30): Borrar (rama `asistente-borrar`; sustituye la regla «el asistente nunca borra»), Applied, applyDelete(), blockFp(), buildDeleteEvent(), Cand, changed(), dayOf() (+22 more)
 
-### Community 9 - "vitest"
-Cohesion: 0.03
-Nodes (77): Descartado / correcto, Media, Plan 3 · Diario validado e importación (`d9e4d51`), 4 · Integridad completa al arrancar y tras cada cambio  (impacto medio-alto · M · Fase 4 · sonnet), vitest, Batch, dir(), file() (+69 more)
+### Community 9 - "util.ts"
+Cohesion: 0.05
+Nodes (63): Alta, Baja, Descartado / correcto, Etapa 2.4 · errores de lógica en `src/vault/`, Media, Para etapa 3, Raíz de «`readTextOr(…, '')` y luego escribir», 4 · Integridad completa al arrancar y tras cada cambio  (impacto medio-alto · M · Fase 4 · sonnet) (+55 more)
 
 ### Community 10 - "today.tsx"
-Cohesion: 0.08
-Nodes (38): ATTEMPTS, deleteAttempt(), insertLine(), loadExtra(), RemovedLine, removeLine(), duration(), fmt() (+30 more)
+Cohesion: 0.10
+Nodes (33): Baja, loadExtra(), RemovedLine, useExtra(), duration(), fmt(), initial(), mkSession() (+25 more)
 
 ### Community 11 - "landing.tsx"
-Cohesion: 0.08
-Nodes (35): 1 · Integridad en reposo (`c9598a8`, cuello #4), 2 · `dayKey` con desfase por hora UTC (`4f5ccc8`, cuello #7), 4 · Paquete inicial (`107b609`), Aplicadas, Descartadas, Rendimiento · Fase 2 · arranque y paquete (Prompt 21), Verificación, Lang (+27 more)
+Cohesion: 0.07
+Nodes (43): 1. Autenticación, lucide-preact, fmtParam(), getLang(), Lang, LANGS, LOADERS, loadLang() (+35 more)
 
 ### Community 12 - "verify-claim.mjs"
 Cohesion: 0.06
 Nodes (85): findRecContradictions(), asArray(), buildScriptHasMigrationSideEffect(), cacheInvalidationFileCache, cacheLifeNeedsContentFreshnessProof(), cleanHeaderValue(), compilePattern(), configContainsTag() (+77 more)
 
 ### Community 13 - "turn.ts"
-Cohesion: 0.05
-Nodes (67): Fase 3a · Herramientas de lectura y citas (sin escritura), base(), ChatCtx, clip(), ctxCap(), CtxKind, ctxLabel(), deckText() (+59 more)
+Cohesion: 0.07
+Nodes (46): Fase 3a · Herramientas de lectura y citas (sin escritura), base(), ChatCtx, clip(), ctxCap(), CtxKind, ctxLabel(), deckText() (+38 more)
 
 ### Community 14 - "background.tsx"
-Cohesion: 0.04
-Nodes (96): Comandos, Engrama, Mapa del código, Reglas no negociables, Skills activas, Stack, Baja, Prompt 19 · 1: «Compartir estadísticas» (+88 more)
+Cohesion: 0.05
+Nodes (81): src/share/ (3 archivos) · «Compartir estadísticas» (tarjeta PNG), Prompt 19 · 1: «Compartir estadísticas», 1. «Compartir estadísticas» (núcleo, siempre visible), Veredicto de las hipótesis del prompt, clamp(), DEFAULT_FRAMING, framedRect(), Framing (+73 more)
 
 ### Community 15 - "compress.py"
 Cohesion: 0.05
 Nodes (38): main(), AnthropicSdkUnavailable, backup_dir_for(), _body_candidate_error(), build_compress_prompt(), build_fix_prompt(), call_anthropic_sdk(), call_claude() (+30 more)
 
 ### Community 16 - "layout.ts"
-Cohesion: 0.07
-Nodes (30): Capas (`layoutLayered`), Estado del acomodo de diagramas (`src/diagrams/layout.ts`), Límites y pendientes, Medidas, Árbol (`layoutTree`), Estado P22 · UI de exportar (PDF), Estado P22 · Lógica 2 (medición, flechas, paleta), Diagramas · revisión de seguridad (+22 more)
+Cohesion: 0.06
+Nodes (43): Capas (`layoutLayered`), Estado del acomodo de diagramas (`src/diagrams/layout.ts`), Límites y pendientes, Medidas, Árbol (`layoutTree`), Estado P22 · UI de exportar (PDF), Estado P22 · Lógica 2 (medición, flechas, paleta), Diagramas · revisión de seguridad (+35 more)
 
 ### Community 17 - "sys"
 Cohesion: 0.05
 Nodes (25): call_opencode_cli(), get_bounding_box_messages(), RectAndField, create_validation_image(), extract_form_structure(), main(), aggregate_results(), calculate_stats() (+17 more)
 
 ### Community 18 - "zip.ts"
-Cohesion: 0.12
-Nodes (19): 5 · Respaldo  (impacto medio · M · Fase 7 · sonnet), 3b, B · zip por entradas con `Unzip` (descartado, revertido), Fase 7 · Memoria y ciclo de vida (Prompt 21-B), Pico de memoria (Chromium, `JSHeapUsedSize` del hilo principal por CDP), LIMITS, Limits, buildZip() (+11 more)
+Cohesion: 0.04
+Nodes (49): R08 · Validación de uploads (cliente), 5 · Respaldo  (impacto medio · M · Fase 7 · sonnet), 3a · Diario por lotes en SafeVault, 3b, A · `readMany` en el Worker de OPFS (conservado), Antes/después (estado final de la fase 3 contra `main`), Archivos nuevos sin renombrar (diario v4), B · zip por entradas con `Unzip` (descartado, revertido) (+41 more)
 
 ### Community 19 - "diagrams/parse.ts"
 Cohesion: 0.05
-Nodes (82): Decisiones dentro del contrato, Estado · gramática de diagramas (parse y serialize), Pendientes, Qué quedó, Desviaciones, Estado P22 · Lógica (ola 2), Firmas, Reglas aplicadas (+74 more)
+Nodes (86): Decisiones dentro del contrato, Estado · gramática de diagramas (parse y serialize), Pendientes, Qué quedó, Desviaciones, Estado P22 · Lógica (ola 2), Firmas, Reglas aplicadas (+78 more)
 
-### Community 20 - "mergeSettings"
-Cohesion: 0.11
-Nodes (22): Correcciones (Fase 1b), Classified, list(), listModels(), ListResult, MAX_PAGES, parseGemini(), parseGroq() (+14 more)
-
-### Community 21 - "preview.tsx"
+### Community 20 - "errors.ts"
 Cohesion: 0.08
-Nodes (45): Detail, add(), append(), clear(), emit(), generation(), Msg, msgs (+37 more)
+Nodes (32): Diagnóstico de errores (fix-asistente-probar), zod, Classified, classify(), classify0(), decide(), Decision, detailOf() (+24 more)
 
-### Community 22 - "proposal.ts"
-Cohesion: 0.03
-Nodes (174): Pendientes (2026-11-13), Correcciones (Parte A · revisión de la ruta de escritura), Fase 3b · Escritura con vista previa y deshacer (+ mascota), Block, blocks(), carryIds(), eolOf(), listItem() (+166 more)
+### Community 21 - "turn.ts"
+Cohesion: 0.09
+Nodes (47): Contexto por proveedor (rama `asistente-proveedores`), 3. Componentes: ¿se pueden renderizar solos?, Detail, add(), append(), clear(), emit(), generation() (+39 more)
+
+### Community 22 - "parseFrontmatter"
+Cohesion: 0.06
+Nodes (97): buildDeleteBank(), buildDeleteDeck(), buildDeleteNote(), fingerprint(), isBad(), pick(), proposal(), cutAviso() (+89 more)
 
 ### Community 23 - "SafeVault"
 Cohesion: 0.04
-Nodes (50): 1 · Subir por trozos (`SafeVault.writeStream`), Qué quedó, 3b. Opciones para mostrar pantallas reales, PROMPT 21: Optimización de rendimiento de Engrama (arranque, mover/importar, datos, búsqueda y memoria), 1 · Diario por archivo, en serie  (impacto alto · L · Fase 2 · opus), A · `readMany` en el Worker de OPFS (conservado), removeNew(), openDemo() (+42 more)
+Nodes (44): Alta, 2 · SafeVault y el diario, Plan 4 · Un solo escritor (`ae53d2b`), Decisiones, Fase 1 · Base (2026-11-11), Límites encontrados (navegadores), Pendiente de validar en iPad real, Qué quedó (+36 more)
 
 ### Community 24 - "spaces.tsx"
 Cohesion: 0.08
-Nodes (43): 0. Contexto y síntoma, ADD_ORDER, Dock(), add(), Grip, GRIPS, hit(), initialSizes() (+35 more)
+Nodes (41): ADD_ORDER, Dock(), add(), Grip, GRIPS, hit(), initialSizes(), live (+33 more)
 
 ### Community 25 - "format.ts"
-Cohesion: 0.06
-Nodes (64): Barra (`src/notes/editorbar.tsx`), B(), BarState, EditorBar(), mk(), keep, lab(), LinkPick() (+56 more)
+Cohesion: 0.08
+Nodes (47): activeMarks(), alignOf(), atoms(), bare(), blockRange(), cells(), clearFormat(), ColAlign (+39 more)
 
 ### Community 26 - "sim/parse.ts"
-Cohesion: 0.06
-Nodes (67): Etapa 2.3 · errores de lógica en `src/notes/`, `src/sim/`, `src/io/` y lógica pura de `md`, `share`, `tasks`, `stickies`, `ink`, `pdf` (2026-11-13), Media, Mejoras 2 — correcciones de la auditoría (antes del bloque B), Carriles (dueño único de archivos; cada uno en su worktree/rama), Estudio inteligente · plan (rama `estudio-inteligente`, desde `main`; no unir sin confirmación), Fases, Reglas anti-pisado, Attempt (+59 more)
+Cohesion: 0.14
+Nodes (26): Pendientes (2026-11-13), DistractorPanel(), Results(), AttemptLike, compare(), Comparison, DistractorRow, distractors() (+18 more)
 
 ### Community 27 - "Page"
-Cohesion: 0.09
-Nodes (14): Anti-pisado, Carriles (dueño único; cada uno en su worktree/rama), Fases, Hallazgos clave (auditoría), PDF + anotador + errores menores · plan (rama `pdf-mejoras`, desde `main`; no unir sin confirmación), RenderQueue, charBoxes(), freeCanvas() (+6 more)
+Cohesion: 0.10
+Nodes (12): Anti-pisado, Carriles (dueño único; cada uno en su worktree/rama), Fases, Hallazgos clave (auditoría), PDF + anotador + errores menores · plan (rama `pdf-mejoras`, desde `main`; no unir sin confirmación), RenderQueue, charBoxes(), freeCanvas() (+4 more)
 
 ### Community 28 - "apkg.ts"
-Cohesion: 0.10
-Nodes (30): Plan 12 · .apkg hostil (`6ff174f`), ApkgError, ApkgErrorCode, cap(), clipName(), convertApkg(), convertApkgBlob(), convertFiles() (+22 more)
+Cohesion: 0.05
+Nodes (54): 1. sql.js y fflate (importador), 4. i18n, 6. Referencias que NO existen (no inventar), Contrato · exportar mazos a .apkg (lectura del código), Plan 12 · .apkg hostil (`6ff174f`), Cambios, 0. Contexto y síntoma, ApkgError (+46 more)
 
 ### Community 29 - "io.ts"
 Cohesion: 0.05
-Nodes (49): Sintaxis (A3), markdown-it@^15.0.3, markdown-it, matchesWhere(), replaceNotAfter(), replaceWhere(), Align, ALIGN (+41 more)
+Nodes (61): Sintaxis (A3), markdown-it@^15.0.3, markdown-it, PdfText, Align, ALIGN, codeRanges(), Embed (+53 more)
 
 ### Community 30 - "tabsbar.tsx"
-Cohesion: 0.10
-Nodes (29): Bloqueantes, activateTab(), closeOthers(), closeRight(), closeTab(), emptyTabs(), MAX_TABS, moveTab() (+21 more)
+Cohesion: 0.09
+Nodes (31): Bloqueantes, activateTab(), closeOthers(), closeRight(), closeTab(), emptyTabs(), MAX_TABS, moveTab() (+23 more)
 
 ### Community 31 - "turn.ts"
-Cohesion: 0.08
-Nodes (53): 4 · Claves (`src/chat/keys.ts`), hasAcct(), AddKeySheet(), add(), CONSOLE, IDS, techLine(), addKey() (+45 more)
+Cohesion: 0.05
+Nodes (91): src/chat/ (19 archivos) + src/screens/assistant.tsx · Add-on «Asistente» (apagado por defecto), 4 · Claves (`src/chat/keys.ts`), 6 · Sesión (`src/chat/session.ts`), hasAcct(), AddKeySheet(), add(), CONSOLE, IDS (+83 more)
 
-### Community 32 - "map.ts"
-Cohesion: 0.15
-Nodes (23): AnkiCard, ankiId(), block(), Ctx, deckNameOf(), decodeURI_(), esc(), fieldsOf() (+15 more)
+### Community 32 - "proposal.ts"
+Cohesion: 0.05
+Nodes (75): Correcciones (Parte A · revisión de la ruta de escritura), Crear notas, diagramas y exámenes con fecha (rama `asistente-crear`), Fase 3b · Escritura con vista previa y deshacer (+ mascota), Asistente · crear notas, diagramas y exámenes (rama `asistente-crear`), 10 · Asistente (herramientas que escriben), stickyPathOk(), MAX_DELETES, named() (+67 more)
 
 ### Community 33 - "validate.py"
 Cohesion: 0.05
@@ -848,113 +835,113 @@ Nodes (29): Voz del chat (rama `voz-chat`), createDictation(), end(), Ctor, ctor
 Cohesion: 0.05
 Nodes (13): create_connection(), MCPConnection, MCPConnectionHTTP, MCPConnectionSSE, MCPConnectionStdio, agent_loop(), evaluate_single_task(), extract_xml_content() (+5 more)
 
-### Community 37 - "router.tsx"
-Cohesion: 0.12
-Nodes (23): InkToolbar(), InkSurface(), Design(), nav(), setBg(), setMode(), InkDemo(), TEST_BGS (+15 more)
+### Community 37 - "settings.tsx"
+Cohesion: 0.07
+Nodes (54): Sin reproducir / sospechas, firstDayOfWeek(), setLang(), InkSurface(), clearThumbs(), addonOn(), AddonsGroup(), Module (+46 more)
 
-### Community 38 - "bundle.ts"
-Cohesion: 0.26
-Nodes (8): Exportar Anki: un solo archivo (rama `anki-zip`, desde `main`; no unir sin confirmación), bundleZip(), containsFsrs(), historyCsv(), iso(), p2(), q(), STATES
+### Community 38 - "decks.tsx"
+Cohesion: 0.06
+Nodes (57): 2. Modelo, colección y ficheros, A · imports y parámetros sin uso (commit 1), Auditoría · Etapa 4 · reducción de código (ponytail), Resultado, Descartadas, Rendimiento · Fase 2 · arranque y paquete (Prompt 21), Verificación, CardRef (+49 more)
 
 ### Community 39 - "vercel.mjs"
 Cohesion: 0.09
 Nodes (52): isDailyQuotaExceeded(), aggregateServicesByName(), baselineStack(), categorizeError(), checkAuth(), checkCliVersion(), checkObservabilityPlusConfiguration(), classifyObservabilityPlusConfiguration() (+44 more)
 
 ### Community 40 - "PdfViewer"
-Cohesion: 0.15
-Nodes (20): Fallos previos encontrados, Para D/E, annotsPath(), NoteSheet(), Outline(), PdfViewer(), goTo(), histOf() (+12 more)
+Cohesion: 0.16
+Nodes (19): Fallos previos encontrados, Para D/E, annotsPath(), Outline(), PdfViewer(), goTo(), histOf(), markSelection() (+11 more)
 
-### Community 41 - "HandleFS"
-Cohesion: 0.17
-Nodes (6): HandleFS, next(), isNotFound(), NameCodec, splitPath(), script()
+### Community 41 - "normalizePath"
+Cohesion: 0.06
+Nodes (14): FSAccessBackend, HandleFS, next(), isNotFound(), NameCodec, OPFSBackend, normalizePath(), splitPath() (+6 more)
 
 ### Community 42 - "lib/render-report.mjs"
 Cohesion: 0.10
 Nodes (50): formatCandidateLabel(), formatKind(), formatPublicText(), formatRoute(), asArray(), assertValidObservations(), candidateForDisplay(), compactFinalText() (+42 more)
 
 ### Community 43 - "dock.tsx"
-Cohesion: 0.06
-Nodes (65): 3. Componentes: ¿se pueden renderizar solos?, GREX · Registro PROMPT 23 (`grex-mascota`), 3. Chat (Asistente), card(), MODES, mount(), mountShowcase(), row() (+57 more)
+Cohesion: 0.08
+Nodes (36): GREX · Registro PROMPT 23 (`grex-mascota`), 3. Chat (Asistente), card(), MODES, mount(), mountShowcase(), row(), STATES (+28 more)
 
-### Community 44 - "FSAccessBackend"
-Cohesion: 0.13
-Nodes (3): FSAccessBackend, idb(), storedFolder()
+### Community 44 - "main.tsx"
+Cohesion: 0.08
+Nodes (38): Reglas no negociables, Qué quedó, 1. Arranque, 2. Bóveda de ejemplo, 3b. Opciones para mostrar pantallas reales, 4. PWA e instalación, 5. i18n, tema y paquete, 6. Riesgos y lo que NO se debe romper (+30 more)
 
 ### Community 45 - "scripts"
 Cohesion: 0.04
 Nodes (53): scripts, bench:analitica, build, dev, e2e, e2e:acciones, e2e:adherencia, e2e:analista (+45 more)
 
 ### Community 46 - "import.ts"
-Cohesion: 0.09
-Nodes (29): Alta, Paquete de Anki que llega como `.zip` (probado con el archivo real del usuario), ApkgResult, ankiFile(), applyPlan(), dropBroken(), gather(), addApkg() (+21 more)
+Cohesion: 0.05
+Nodes (80): RFC-4180, Almacenamiento tras importar un .apkg (medición, Chromium), Arreglos, Alta, 5 · Importadores con archivos hostiles, 2. Flujos clave, 3. Zonas críticas (un error aquí puede perder datos), 4.1 Los 15 archivos más largos de src/ (líneas) (+72 more)
 
-### Community 47 - "Auditoría · bitácora (Prompt 13)"
-Cohesion: 0.06
-Nodes (32): 2 · SafeVault y el diario, Auditoría · 05 · Correcciones aplicadas, Plan 13 · Calendario (`7726d20`), Plan 2 · SafeVault tras un apply fallido (`005e132`), Plan 4 · Un solo escritor (`ae53d2b`), Plan 5 · appendLines (`65b2a6c`), Plan 9 · NoteStore sin carreras (`ba46c62`), 2026-11-13 · Menores notes/io/sim (+24 more)
+### Community 47 - "cards/parse.ts"
+Cohesion: 0.05
+Nodes (66): Alta, Baja, Etapa 2.2 · errores de lógica en `src/cards/`, `src/srs/`, `src/data/` (2026-11-13), Media, Media, 3 · Un solo documento en memoria (NoteStore), Menores · lib/data/vault/ui, Plan 6 · Historial robusto (`e902b2f`) (+58 more)
 
 ### Community 48 - "notes/model.ts"
-Cohesion: 0.09
-Nodes (44): Patrones repetidos, Crear notas, diagramas y exámenes con fecha (rama `asistente-crear`), Asistente · crear notas, diagramas y exámenes (rama `asistente-crear`), Prompt 19 · 3: add-on «Sticky notes», 2. src/notes/move.ts, model.ts, create.ts, 3 · Abrir Notas: lee 2 000 notas e indexa  (impacto alto · L · Fase 4 · opus), ParsedDeck, noteOf() (+36 more)
+Cohesion: 0.05
+Nodes (71): Baja, Etapa 2.3 · errores de lógica en `src/notes/`, `src/sim/`, `src/io/` y lógica pura de `md`, `share`, `tasks`, `stickies`, `ink`, `pdf` (2026-11-13), Media, Patrones repetidos, Menores · notes/io/sim (2026-11-13), Plan 1 · Lectura estricta (`5a2b1cf`), 3 · Abrir Notas: lee 2 000 notas e indexa  (impacto alto · L · Fase 4 · opus), plain() (+63 more)
 
 ### Community 49 - ".agents/skills/brainstorming/scripts/server.cjs"
 Cohesion: 0.06
 Nodes (46): bootstrapPage(), brandMarkup(), broadcast(), RFC-6455, clients, computeAcceptKey(), CONTENT_DIR, crypto (+38 more)
 
 ### Community 50 - "support-topics.mjs"
-Cohesion: 0.07
-Nodes (47): compareVersion(), HERE, isKnownUrl(), LIBRARY_PATH, libraryForStack(), loadLibrary(), lookupSkillRule(), lookupUrl() (+39 more)
+Cohesion: 0.08
+Nodes (46): compareVersion(), HERE, isKnownUrl(), LIBRARY_PATH, libraryForStack(), loadLibrary(), lookupSkillRule(), lookupUrl() (+38 more)
 
 ### Community 51 - "diagramtype.ts"
-Cohesion: 0.07
-Nodes (38): Búsqueda de nodos, Embed, Estado: embed `![[nota de diagrama]]` y búsqueda de nodos, Decisiones, Estado · D/E · tipos de nota e integración (parte de `notes.tsx`), NO se probó, Qué cambió, Estado P22 · Integración (fondo, alto, título, imprimir) (+30 more)
+Cohesion: 0.06
+Nodes (43): Búsqueda de nodos, Embed, Estado: embed `![[nota de diagrama]]` y búsqueda de nodos, Decisiones, Estado · D/E · tipos de nota e integración (parte de `notes.tsx`), NO se probó, Qué cambió, Estado P22 · Integración (fondo, alto, título, imprimir) (+35 more)
 
-### Community 52 - "Carril G · Rendimiento de la analítica"
-Cohesion: 0.50
-Nodes (3): Carril G · Rendimiento de la analítica, Cifras (ms), Quedó fuera
+### Community 52 - "Batch"
+Cohesion: 0.11
+Nodes (8): Batch, dir(), file(), notFound(), parentOf(), work(), workMix(), workOld()
 
-### Community 53 - "edges.ts"
-Cohesion: 0.15
-Nodes (17): Plan · Prompt 22 (mejoras del editor de diagramas) · rama `fix-diagramas`, add(), border(), Box, edgeGeometry(), headPath(), inside(), n1() (+9 more)
+### Community 53 - "simulacros.tsx"
+Cohesion: 0.10
+Nodes (32): Inbox(), copyPrompt(), kindLabel(), Attempt, BankRef, ConfirmSheet(), CreateSim(), start() (+24 more)
 
 ### Community 54 - "lineOf"
-Cohesion: 0.11
-Nodes (22): apply(), metadata, apply(), metadata, MODE_PATTERNS, isApplicable(), metadata, scan() (+14 more)
+Cohesion: 0.07
+Nodes (35): apply(), metadata, apply(), metadata, MODE_PATTERNS, isApplicable(), metadata, scan() (+27 more)
 
 ### Community 55 - "PDF Processing Advanced Reference"
 Cohesion: 0.04
 Nodes (46): 1. For Large PDFs, 2. For Text Extraction, 3. For Image Extraction, 4. For Form Filling, 5. Memory Management, Advanced Command-Line Operations, Advanced Encryption, Advanced Image Conversion (+38 more)
 
-### Community 56 - "markdownToPdf"
-Cohesion: 0.18
-Nodes (18): markdownToPdf(), drawImageEmbed(), drawLine(), drawLines(), ensureSpace(), hexRgb(), inlineToPlain(), inlineToSpans() (+10 more)
+### Community 56 - "DiagramKind"
+Cohesion: 0.13
+Nodes (16): DiagramCanvasProps, DiagramSelection, EditorProps, History, LIMIT, runEdits(), Step, Commit (+8 more)
 
 ### Community 57 - "query.ts"
-Cohesion: 0.18
-Nodes (13): 0. Lectura previa y reglas, normalizeAnswer(), cmp(), compile(), norm(), Pred, Row, rows() (+5 more)
+Cohesion: 0.31
+Nodes (8): cmp(), compile(), norm(), Pred, Row, rows(), search(), tokens()
 
 ### Community 58 - "ink/model.ts"
-Cohesion: 0.10
-Nodes (44): src/ink/ (4 archivos) · Motor de tinta (Apple Pencil, lápiz), drawingHeight(), COLOR_NAMES, InkLayer(), drawLive(), drawWide(), liveStyle(), repaint() (+36 more)
+Cohesion: 0.12
+Nodes (41): src/ink/ (4 archivos) · Motor de tinta (Apple Pencil, lápiz), drawingHeight(), COLOR_NAMES, InkLayer(), drawLive(), drawWide(), liveStyle(), repaint() (+33 more)
 
 ### Community 59 - "pdf.tsx"
-Cohesion: 0.09
-Nodes (38): Menores · notes/io/sim (2026-11-13), emptyInk(), Annots, annotsIssue(), CharBox, emptyAnnots(), emptyPage(), fin() (+30 more)
+Cohesion: 0.08
+Nodes (37): MAX_PAGES, emptyInk(), Annots, annotsIssue(), CharBox, emptyAnnots(), emptyPage(), fin() (+29 more)
 
-### Community 60 - "measure.ts"
-Cohesion: 0.13
-Nodes (20): SceneNode, styleOf(), Attrs, cache, defaultMeasurer(), estimate(), fontOf(), FS (+12 more)
+### Community 60 - "store.ts"
+Cohesion: 0.11
+Nodes (15): Para etapa 3 (análisis profundo), 6 · Workers y ciclo de vida en Safari, 7 · Calendario, Etapa 3 · críticos (2026-11-13), H, Autosaver, createAutosave(), onHide() (+7 more)
 
 ### Community 61 - "RUTAS de trabajo (fichas para subagentes)"
 Cohesion: 0.05
 Nodes (40): 0. Antes de publicar (en tu máquina), 1. Hosting y cabeceras, 2. Sustituir `TU-DOMINIO`, 3. Legales con abogado, 4. Google Business Profile (opcional; solo si hay negocio o presencia local), 5. Search Console, 6. Después: reactivar backend, cuentas y pagos (fuera de alcance hoy), Lista de lanzamiento (pasos del usuario) (+32 more)
 
-### Community 62 - "settings.tsx"
-Cohesion: 0.07
-Nodes (63): Baja, Etapa 2.1 · errores de lógica en `src/lib/` (2026-11-13), Revisado y descartado, firstDayOfWeek(), exampleFiles(), ActionDef, ACTIONS, bindingOf() (+55 more)
+### Community 62 - "keys.tsx"
+Cohesion: 0.15
+Nodes (34): ActionDef, ACTIONS, bindingOf(), conflicts(), defaultConfig(), hasModifier(), isTyping(), KeyConfig (+26 more)
 
-### Community 63 - "notemove.tsx"
-Cohesion: 0.21
-Nodes (17): NoteClash, noteFolders(), notesIndex, clean(), depth(), fileName(), MoveNotesSheet(), create() (+9 more)
+### Community 63 - "tools.ts"
+Cohesion: 0.06
+Nodes (53): AnalyticsCtx, fit(), HOR, makeAnalyticsTools(), attempts(), conf(), empty(), forecast() (+45 more)
 
 ### Community 64 - "rendimiento.mjs"
 Cohesion: 0.15
@@ -968,41 +955,41 @@ Nodes (38): absoluteBriefPath(), briefRoots(), buildBrief(), cachePolicyGuidance
 Cohesion: 0.06
 Nodes (30): Collections, Emails, URLs, identifiers, Environment, Images and media, Labels, titles, and copy from data, Numbers and money, People and names, States (+22 more)
 
-### Community 67 - "collection.ts"
-Cohesion: 0.03
-Nodes (145): 2. Modelo, colección y ficheros, Alta, Etapa 2.2 · errores de lógica en `src/cards/`, `src/srs/`, `src/data/` (2026-11-13), Media, Para etapa 3, Media, 1 · Determinismo de FSRS, 3 · Un solo documento en memoria (NoteStore) (+137 more)
+### Community 67 - "engine.ts"
+Cohesion: 0.06
+Nodes (68): src/screens/ (36 archivos) · Pantallas y hojas, src/srs/ (2 archivos) · FSRS, reproducción y cola, Carriles (dueño único de archivos; cada uno en su worktree/rama), Estudio inteligente · plan (rama `estudio-inteligente`, desde `main`; no unir sin confirmación), Fases, Reglas anti-pisado, ts-fsrs, simulate() (+60 more)
 
 ### Community 68 - "startServer"
 Cohesion: 0.16
 Nodes (11): browserLauncherForPlatform(), chmodOwnerOnly(), companionUrl(), generateToken(), initialToken(), maybeOpenBrowser(), preferredPort(), randomPort() (+3 more)
 
 ### Community 69 - "sanitizers/index.mjs"
-Cohesion: 0.07
-Nodes (26): applyDollarStrip(), stripDollarLiterals(), metadata, STRING_FIELDS, metadata, STRING_FIELDS, metadata, STRING_FIELDS (+18 more)
+Cohesion: 0.09
+Nodes (19): applyDollarStrip(), stripDollarLiterals(), metadata, STRING_FIELDS, metadata, STRING_FIELDS, metadata, STRING_FIELDS (+11 more)
 
-### Community 70 - "calendar.tsx"
-Cohesion: 0.04
-Nodes (134): Fase actual, Media, Menores · lib/data/vault/ui, Hallazgos clave de la auditoría, 7 · `dayKey` en Hoy y Estadísticas  (impacto medio, esfuerzo bajo · S · Fase 5 · sonnet), 3 · `profile.tsx` (`29c2a3c`), useExtra(), fmtParam() (+126 more)
+### Community 70 - "dayKey"
+Cohesion: 0.07
+Nodes (69): Etapa 2.1 · errores de lógica en `src/lib/` (2026-11-13), Media, Revisado y descartado, src/i18n/ (4 archivos) · Textos es/en/fr, Hallazgos clave de la auditoría, 2. Reglas estrictas, PROMPT 19 (revisión): «Compartir estadísticas» con @usuario, lugar y fuego de la racha, 7 · `dayKey` en Hoy y Estadísticas  (impacto medio, esfuerzo bajo · S · Fase 5 · sonnet) (+61 more)
 
 ### Community 71 - "lib/budget-summary.mjs"
 Cohesion: 0.31
 Nodes (11): buildBudgetSummary(), buildChatPreview(), buildExactChatMessage(), buildOptions(), buildPrintCheck(), buildQuestionPayload(), buildQuestionText(), renderBudgetSummaryMarkdown() (+3 more)
 
 ### Community 72 - "chat/usage.ts"
-Cohesion: 0.13
-Nodes (30): 6 · Sesión (`src/chat/session.ts`), Correcciones (Fase 1a, según el código real del SDK), Acct, ACCT_URL, acctPct(), fetchAcct(), money(), n() (+22 more)
+Cohesion: 0.15
+Nodes (23): `vercel contract --format json`, Acct, ACCT_URL, acctPct(), fetchAcct(), money(), n(), parseKimi() (+15 more)
 
 ### Community 73 - "search.ts"
-Cohesion: 0.14
-Nodes (23): 3. Índice de búsqueda, mapa, textcache y referencias, 10 · Nota de 5 MB: buscar y abrir  (impacto medio · S+M · Fase 5 · sonnet), rangesIn(), call(), mirror, Op, pending, Filters (+15 more)
+Cohesion: 0.08
+Nodes (32): 3. Índice de búsqueda, mapa, textcache y referencias, 10 · Nota de 5 MB: buscar y abrir  (impacto medio · S+M · Fase 5 · sonnet), DIAGRAM_READY, FindBar(), highlights(), HL, pendingFind, rangesIn() (+24 more)
 
 ### Community 74 - "deploy"
 Cohesion: 0.06
 Nodes (36): environment, if, needs, permissions, runs-on, steps, name, url (+28 more)
 
-### Community 75 - "extract.ts"
-Cohesion: 0.20
-Nodes (8): pdfjs(), PdfText, countGetPage(), fileOf(), FileSource, openPdfFile(), PDFDoc, PdfLib
+### Community 75 - "pick.ts"
+Cohesion: 0.21
+Nodes (18): byQ(), difficulty(), dueFailed(), MAX_WEIGHT, Pick, pickAdaptive(), pickDynamic(), pickExam() (+10 more)
 
 ### Community 76 - "p14.mjs"
 Cohesion: 0.06
@@ -1013,24 +1000,24 @@ Cohesion: 0.07
 Nodes (54): buildPackageLookup(), buildResolver(), DEFAULT_RESOLVE_OPTIONS, detectMonorepoRoot(), escapeRegExp(), expandParts(), expandResolvedSpecifier(), expandPureBarrel() (+46 more)
 
 ### Community 78 - "dependencies"
-Cohesion: 0.06
-Nodes (46): dependencies, ai@7.0.181, @ai-sdk/google@4.0.125, @ai-sdk/groq@4.0.86, @ai-sdk/openai-compatible@3.0.94, docx@^9.15.3, dompurify@^3.4.17, fflate@^0.8.3 (+38 more)
+Cohesion: 0.08
+Nodes (26): dependencies, ai@7.0.181, @ai-sdk/google@4.0.125, @ai-sdk/groq@4.0.86, @ai-sdk/openai-compatible@3.0.94, docx@^9.15.3, dompurify@^3.4.17, fflate@^0.8.3 (+18 more)
 
 ### Community 79 - "DrawingBlock.tsx"
-Cohesion: 0.14
-Nodes (22): 5. Cobertura (Vitest 5.1.0 + @vitest/coverage-v8 5.1.0, --no-save), createDrawing(), DRAW_RE, Drawing, DrawingBlock(), flush(), update(), jsonPath() (+14 more)
+Cohesion: 0.13
+Nodes (23): 5. Cobertura (Vitest 5.1.0 + @vitest/coverage-v8 5.1.0, --no-save), createDrawing(), DRAW_RE, Drawing, DrawingBlock(), flush(), update(), jsonPath() (+15 more)
 
 ### Community 80 - "Skill Creator"
 Cohesion: 0.06
 Nodes (34): Advanced: Blind comparison, Anatomy of a Skill, Capture Intent, Claude.ai-specific instructions, Communicating with the user, Cowork-Specific Instructions, Creating a skill, Description Optimization (+26 more)
 
 ### Community 81 - "view.tsx"
-Cohesion: 0.07
-Nodes (35): Estado P22 · Interfaz B (pintar: medición, color, flechas, chips), Al ABRIR una nota con diagrama (import de `mount.ts`), Antes / después, Aparte, solo al EDITAR / EXPORTAR (`import()` ya separados), Estado · presupuesto de carga de diagramas, Hallazgo, DiagramSelection, EdgeGeo (+27 more)
+Cohesion: 0.06
+Nodes (43): Estado P22 · Interfaz B (pintar: medición, color, flechas, chips), Al ABRIR una nota con diagrama (import de `mount.ts`), Antes / después, Aparte, solo al EDITAR / EXPORTAR (`import()` ya separados), Estado · presupuesto de carga de diagramas, Hallazgo, Plan · Prompt 22 (mejoras del editor de diagramas) · rama `fix-diagramas`, add() (+35 more)
 
 ### Community 82 - "Decisiones y límites encontrados"
-Cohesion: 0.06
-Nodes (32): 11 · Buscador en Notas, 12 · Mapa de adherencia, A1 · Mazos, submazos y tarjetas (`src/data/move.ts`, `src/screens/move.tsx`), A2 · Notas y temas (`src/notes/move.ts`, `src/screens/notemove.tsx`), Asistente · borrar (rama `asistente-borrar`), Asistente · contexto ampliable, Asistente · Fase 1b (configuración y Ajustes), Asistente · OpenRouter y Kimi (+24 more)
+Cohesion: 0.05
+Nodes (37): 13 · Espacios vacíos, 14 · Paneles conectados (una sola fuente), 16 · Clases y actividades con horas, Asistente · borrar (rama `asistente-borrar`), Asistente · contexto ampliable, Asistente · Fase 1b (configuración y Ajustes), Asistente · OpenRouter y Kimi, Asistente (Prompt 23) (+29 more)
 
 ### Community 83 - "p6.mjs"
 Cohesion: 0.20
@@ -1040,13 +1027,13 @@ Nodes (4): errors, pw, require, server
 Cohesion: 0.06
 Nodes (18): addPanel(), errors, newSpace(), only, pw, require, server, errors (+10 more)
 
-### Community 85 - "announce"
-Cohesion: 1.00
-Nodes (3): announce(), post(), wait()
+### Community 85 - "settings.ts"
+Cohesion: 0.08
+Nodes (38): Menores · lib/data/vault/ui (2026-11-13), defaultActions(), Marked(), Quick(), commit(), save(), useActions(), announce() (+30 more)
 
 ### Community 86 - "gate-investigations.mjs"
-Cohesion: 0.18
-Nodes (17): applyAuthDisqualifier(), AUTH_ROUTE_REGEX, isAuthRoute(), applyHardGates(), FLAGS_ENDPOINT, flagsEndpointReason(), isFlagsEndpointCandidate(), isWorkflowRuntimeEndpointCandidate() (+9 more)
+Cohesion: 0.13
+Nodes (23): applyAuthDisqualifier(), AUTH_ROUTE_REGEX, isAuthRoute(), CandidateContractError, candidateLabel(), nonEmptyString(), VALID_SCOPES, validateCandidate() (+15 more)
 
 ### Community 87 - "re"
 Cohesion: 0.08
@@ -1060,9 +1047,9 @@ Nodes (31): asArray(), cacheRecommendationFiles(), extractClaims(), isCacheCandi
 Cohesion: 0.07
 Nodes (16): Actualizado al editor nuevo (secciones 1–10, todas conservadas), Estado P22 · E2E (`e2e/diagramas.mjs`, Chromium; WebKit no existe en el contenedor), Fallos reales de la app, Nuevas (Prompt 22 §5, secciones 11–20; ventana 1180×820), Límites, Pruebas, ask(), click() (+8 more)
 
-### Community 90 - "index.ts"
-Cohesion: 0.03
-Nodes (123): 3. Pantalla Mazos y compartir, Sin reproducir / sospechas, 5. Convenciones existentes, Archivos sueltos de src/ (7 .ts/.tsx + sw + CSS), 5 · Riesgos, 2 · Capas y superposición, Antes de empezar (verificado), Barra de imagen (A4) (+115 more)
+### Community 90 - "app.tsx"
+Cohesion: 0.05
+Nodes (56): Archivos sueltos de src/ (7 .ts/.tsx + sw + CSS), 1. Barra superior, 8. Mapa de propiedad propuesto (6 agentes, sin solapes), preact, AddCardSheet, AmbientController, AmbientPlayer, App() (+48 more)
 
 ### Community 91 - "generate_review.py"
 Cohesion: 0.11
@@ -1076,21 +1063,21 @@ Nodes (25): AI application, Cross-references, Frequent gotchas, Priority pattern
 Cohesion: 0.06
 Nodes (31): Accessibility, Animation Triggers, Availability, Choosing Animation Style, Common Patterns, Composing Shared Elements with List Identity, Core Concepts, Critical Placement Rule (+23 more)
 
-### Community 94 - "actions.ts"
-Cohesion: 0.18
-Nodes (8): norm(), runAct(), StickyOp, TaskOp, wantsAction(), ambient, SoundId, PomoCtl
+### Community 94 - "package.json"
+Cohesion: 0.11
+Nodes (20): fzstd@^0.1.1, perfect-freehand@^1.2.3, description, devDependencies, happy-dom@^21.0.4, jsdom@^31.0.0, @types/markdown-it@^14.2.0, typescript@^7.0.2 (+12 more)
 
 ### Community 95 - "ImageBar"
 Cohesion: 0.31
 Nodes (6): ImageBar(), box(), onDown(), onUp(), pct(), setW()
 
 ### Community 96 - "tasks/tile.tsx"
-Cohesion: 0.18
-Nodes (28): applyTask(), addTask(), clean(), clearDone(), editTask(), group(), isOverdue(), lines() (+20 more)
+Cohesion: 0.13
+Nodes (33): Pi Tool Mapping, Subagents, Task lists, Pi Tool Mapping, Subagents, Task lists, addTask(), clean() (+25 more)
 
-### Community 97 - "stickies/tile.tsx"
-Cohesion: 0.18
-Nodes (23): applySticky(), newStickyText(), buildSticky(), COLORS, asNote(), bodyFor(), KNOWN, newStickyPath() (+15 more)
+### Community 97 - "frontmatter.ts"
+Cohesion: 0.11
+Nodes (29): PAGE(), appendMergeNote(), serializeExam(), ESC, fmt(), FMValue, headOf(), ParsedDoc (+21 more)
 
 ### Community 98 - "PDF Processing Guide"
 Cohesion: 0.07
@@ -1109,8 +1096,8 @@ Cohesion: 0.18
 Nodes (14): formatNumberLike(), formatSignal(), formatSignalPart(), formatSignalValue(), humanizeKey(), KIND_LABELS, normalizeObservedWindowUnits(), PUBLIC_ASSIGNMENT_LABELS (+6 more)
 
 ### Community 102 - "ref_node_path"
-Cohesion: 0.10
-Nodes (20): gate(), metadata, unique(), extractColdStarts(), gate(), metadata, DEFAULT_MAX_CODE_CANDIDATES, GATE_VERSION (+12 more)
+Cohesion: 0.08
+Nodes (27): gate(), metadata, unique(), extractColdStarts(), gate(), metadata, DEFAULT_MAX_CODE_CANDIDATES, GATE_VERSION (+19 more)
 
 ### Community 103 - "Stage 3: Reader Testing"
 Cohesion: 0.07
@@ -1133,8 +1120,8 @@ Cohesion: 0.07
 Nodes (27): 0. Rol y objetivo, 10. Sección de notas (tipo Obsidian), 10b. Notas: más intuitivas que Obsidian, con PDF, .md y .docx, 10c. Orden sin revoltijo y flujo de clases (prioridad del usuario), 10d. Espacios, paneles y lienzo infinito (con visores de PDF, DOCX y hojas), 11. Rendimiento, 12. Privacidad y seguridad, 13. Pruebas (+19 more)
 
 ### Community 108 - "providers.ts"
-Cohesion: 0.04
-Nodes (66): src/chat/ (19 archivos) + src/screens/assistant.tsx · Add-on «Asistente» (apagado por defecto), Diagnóstico de errores (fix-asistente-probar), Modelo elegible y «Ver modelos disponibles», ai, zod, classify(), classify0(), decide() (+58 more)
+Cohesion: 0.07
+Nodes (26): Modelo elegible y «Ver modelos disponibles», ai, run(), submit(), BASE, BUDGET, chosen, CtxMode (+18 more)
 
 ### Community 109 - "Node/TypeScript MCP Server Implementation Guide"
 Cohesion: 0.07
@@ -1149,16 +1136,16 @@ Cohesion: 0.17
 Nodes (23): summarizeClaimResults(), applyQualityFloor(), grade(), gradeRecommendation(), isAccountScope(), roundTo(), scoreActionability(), scoreEvidence() (+15 more)
 
 ### Community 112 - "ics.ts"
-Cohesion: 0.07
-Nodes (53): RFC-5545, toolCap(), blocks(), capped(), body(), cite(), clip(), dayOf() (+45 more)
+Cohesion: 0.09
+Nodes (38): RFC-5545, Plan 13 · Calendario (`7726d20`), 4 · Archivos: confirmados, corregidos y huecos, deleteOccurrence(), editOccurrence(), dateOnly(), esc(), exdateUtc() (+30 more)
 
 ### Community 113 - "MAPA de lanzamiento (Engrama)"
 Cohesion: 0.10
-Nodes (19): 0. Stack real detectado, 10. Dependencias, 11. Secretos e historial, 12. Protección de código (lógica valiosa en el bundle), 13. SEO y legales, 14. Rendimiento y Lighthouse, 15. Accesibilidad y contraste (condicionante de Lighthouse), 16. Comandos listos para correr (+11 more)
+Nodes (20): 0. Stack real detectado, 10. Dependencias, 11. Secretos e historial, 12. Protección de código (lógica valiosa en el bundle), 13. SEO y legales, 14. Rendimiento y Lighthouse, 15. Accesibilidad y contraste (condicionante de Lighthouse), 16. Comandos listos para correr (+12 more)
 
-### Community 114 - "Convenciones y decisiones"
-Cohesion: 0.12
-Nodes (13): 1. sql.js y fflate (importador), 4. i18n, 6. Referencias que NO existen (no inventar), Contrato · exportar mazos a .apkg (lectura del código), Convenciones y decisiones, Cambios, Causa real (reproducida, no supuesta), Límites conocidos (+5 more)
+### Community 114 - "editorbar.tsx"
+Cohesion: 0.18
+Nodes (16): B(), BarState, EditorBar(), mk(), keep, lab(), LinkPick(), Opts() (+8 more)
 
 ### Community 115 - "examenes2.mjs"
 Cohesion: 0.20
@@ -1169,8 +1156,8 @@ Cohesion: 0.18
 Nodes (25): affectedFiles(), appliesAlsoEntry(), cacheLifeIntent(), dedupEditTarget(), dedupeRecommendations(), dedupIntent(), firstAffectedFile(), fixShape() (+17 more)
 
 ### Community 117 - "lib/reconcile-candidates.mjs"
-Cohesion: 0.26
-Nodes (24): arrayAt(), deploymentRegressionDecision(), dropWithObservation(), formatInteger(), formatMs(), formatPct(), isrOverrevalidationDecision(), numberAt() (+16 more)
+Cohesion: 0.35
+Nodes (20): arrayAt(), deploymentRegressionDecision(), dropWithObservation(), formatInteger(), formatMs(), formatPct(), isrOverrevalidationDecision(), numberAt() (+12 more)
 
 ### Community 118 - "throttle.mjs"
 Cohesion: 0.12
@@ -1178,31 +1165,31 @@ Nodes (12): getMetricSemaphore, getMetricThrottle(), isRateLimited(), parsePosit
 
 ### Community 119 - "pdfs.tsx"
 Cohesion: 0.08
-Nodes (44): formatBytes(), StorageInfo, storageInfo(), APP_SUB, base(), countUses(), DELETABLE(), folderBreakdown() (+36 more)
+Nodes (42): LOCALE, pdfjs(), countGetPage(), perf, formatBytes(), StorageInfo, storageInfo(), APP_SUB (+34 more)
 
 ### Community 120 - "PROMPT: "Engrama", PWA de tarjetas de estudio + notas, para Safari en iPad"
 Cohesion: 0.08
 Nodes (26): 0. Rol y objetivo, 10. Sección de notas (tipo Obsidian), 10b. Notas: más intuitivas que Obsidian, con PDF, .md y .docx, 10c. Orden sin revoltijo y flujo de clases (prioridad del usuario), 10d. Espacios, paneles y lienzo infinito (con visores de PDF, DOCX y hojas), 11. Rendimiento, 12. Privacidad y seguridad, 13. Pruebas (+18 more)
 
-### Community 121 - "Mejoras 2 — bloque E (lienzo conectado y simulacros)"
-Cohesion: 0.50
-Nodes (4): 13 · Espacios vacíos, 14 · Paneles conectados (una sola fuente), 15 · Editor visual de exámenes, Mejoras 2 — bloque E (lienzo conectado y simulacros)
+### Community 121 - "finalize"
+Cohesion: 0.21
+Nodes (13): 15 · Editor visual de exámenes, ImportBank(), load(), save(), upd(), finalize(), letters(), parseBankCSV() (+5 more)
 
 ### Community 122 - "analytics.ts"
-Cohesion: 0.05
-Nodes (58): Qué cambió, AnalyticsCtx, fit(), HOR, makeAnalyticsTools(), attempts(), conf(), empty() (+50 more)
+Cohesion: 0.06
+Nodes (45): Carril G · Rendimiento de la analítica, Cifras (ms), Quedó fuera, Qué cambió, cached, cmp(), Confusion, confusions() (+37 more)
 
-### Community 123 - "map.ts"
-Cohesion: 0.08
-Nodes (30): sql.js@^1.16.0, sql.js, NoteType, SqlJs, AnkiNote, MapResult, ModelKey, MODELS (+22 more)
+### Community 123 - "apkgexport/sheet.tsx"
+Cohesion: 0.05
+Nodes (69): Convenciones y decisiones, Exportar Anki: un solo archivo (rama `anki-zip`, desde `main`; no unir sin confirmación), sql.js@^1.16.0, sql.js, NoteType, SqlJs, bundleZip(), containsFsrs() (+61 more)
 
 ### Community 124 - "Node/TypeScript MCP Server Implementation Guide (SDK v2)"
 Cohesion: 0.08
 Nodes (25): A Server in One Screen, Authentication, Calling the Upstream API, Complete Example, Implementation, Install, Migrating a v1 Server, More Features (+17 more)
 
 ### Community 125 - "ambient.ts"
-Cohesion: 0.08
-Nodes (33): applyBackground(), applyLive(), AudioError, bgFailed(), bufferFor(), buffers, Ctx, emit() (+25 more)
+Cohesion: 0.10
+Nodes (19): ambient, applyLive(), AudioError, bgFailed(), bufferFor(), buffers, Ctx, emit() (+11 more)
 
 ### Community 126 - "caveman-compress/README.md"
 Cohesion: 0.08
@@ -1214,31 +1201,31 @@ Nodes (24): Complexity and Depth, Core Requirements, Evaluation Examples, Evalua
 
 ### Community 128 - "Rules"
 Cohesion: 0.08
-Nodes (22): Animation, Content & Copy, Content Handling, Dark Mode & Theming, Focus States, Hover & Interactive States, Hydration Safety, Images (+14 more)
+Nodes (24): Animation, Anti-patterns (flag these), Content & Copy, Content Handling, Dark Mode & Theming, Focus States, Forms, Hover & Interactive States (+16 more)
 
 ### Community 129 - "1. Mapa por carpeta"
-Cohesion: 0.14
-Nodes (14): 1. Mapa por carpeta, Grafo de dependencias entre carpetas (resumen), src/cards/ (1 archivo) · Parser de mazos, src/data/ (5 archivos) · Colección y operaciones sobre datos, src/io/ (8 archivos) · Importar, exportar, compartir, Workers de .apkg, src/lib/ (25 archivos) · Ajustes, estadísticas, exámenes, sonido y utilidades, src/md/ (2 archivos) · Markdown seguro e incrustaciones de imagen, src/pdf/ (4 archivos) · Visor, anotaciones y biblioteca de PDF (+6 more)
+Cohesion: 0.15
+Nodes (13): 1. Mapa por carpeta, Grafo de dependencias entre carpetas (resumen), src/cards/ (1 archivo) · Parser de mazos, src/data/ (5 archivos) · Colección y operaciones sobre datos, src/io/ (8 archivos) · Importar, exportar, compartir, Workers de .apkg, src/lib/ (25 archivos) · Ajustes, estadísticas, exámenes, sonido y utilidades, src/md/ (2 archivos) · Markdown seguro e incrustaciones de imagen, src/pdf/ (4 archivos) · Visor, anotaciones y biblioteca de PDF (+5 more)
 
 ### Community 130 - "tools-actions.ts"
-Cohesion: 0.17
-Nodes (20): body(), buildGo(), buildPomo(), buildSound(), buildStudy(), buildTask(), find(), makeActionTools() (+12 more)
+Cohesion: 0.10
+Nodes (40): Act, applySticky(), applyTask(), newStickyText(), norm(), StickyOp, TaskOp, wantsAction() (+32 more)
 
 ### Community 131 - "Python MCP Server Implementation Guide"
 Cohesion: 0.09
 Nodes (23): Async/Await Best Practices, Code Best Practices, Code Composability and Reusability, Complete Example, Error Handling, Key Imports, MCP Python SDK and FastMCP, Overview (+15 more)
 
-### Community 132 - "audit-notes-io.test.ts"
-Cohesion: 0.21
-Nodes (9): RFC-4180, CsvMapping, flat(), rowsToBlocks(), escapeMarkers(), PDF_META, apkg(), Flaky (+1 more)
+### Community 132 - "panel.tsx"
+Cohesion: 0.19
+Nodes (13): readCtx(), DockMini(), ChatHost(), Conversation, ChatEvent, ChatState, Rest, step() (+5 more)
 
 ### Community 133 - "barra.mjs"
 Cohesion: 0.09
 Nodes (11): bar(), box(), btn(), errors, pw, require, sel(), server (+3 more)
 
-### Community 134 - "profile.ts"
-Cohesion: 0.24
-Nodes (14): @oreo-design/avatar, avatarUrl(), cache, ensureAvatar(), lib(), newSeed(), pick(), SEED_RE (+6 more)
+### Community 134 - "profile.tsx"
+Cohesion: 0.12
+Nodes (29): 1 · Integridad en reposo (`c9598a8`, cuello #4), 2 · `dayKey` con desfase por hora UTC (`4f5ccc8`, cuello #7), 3 · `profile.tsx` (`29c2a3c`), 4 · Paquete inicial (`107b609`), Aplicadas, @oreo-design/avatar, avatarUrl(), cache (+21 more)
 
 ### Community 135 - "Rules"
 Cohesion: 0.09
@@ -1253,36 +1240,36 @@ Cohesion: 0.10
 Nodes (20): [0.1.3](https://github.com/supabase/agent-skills/compare/v0.1.2...v0.1.3) (2026-06-02), [0.1.4](https://github.com/supabase/agent-skills/compare/v0.1.3...v0.1.4) (2026-06-05), [0.1.5](https://github.com/supabase/agent-skills/compare/v0.1.4...v0.1.5) (2026-07-10), [0.1.6](https://github.com/supabase/agent-skills/compare/v0.1.5...supabase-v0.1.6) (2026-07-30), [0.1.7](https://github.com/supabase/agent-skills/compare/v0.1.6...supabase-v0.1.7) (2026-08-12), [0.1.8](https://github.com/supabase/agent-skills/compare/v0.1.7...supabase-v0.1.8) (2026-09-24), [0.1.9](https://github.com/supabase/agent-skills/compare/v0.1.8...supabase-v0.1.9) (2026-09-28), Bug Fixes (+12 more)
 
 ### Community 138 - "ref_node_module"
-Cohesion: 0.05
-Nodes (25): pw, require, server, now, pw, q, require, server (+17 more)
+Cohesion: 0.06
+Nodes (21): now, pw, q, require, server, zip, pw, require (+13 more)
 
-### Community 139 - "store.ts"
-Cohesion: 0.08
-Nodes (29): Para etapa 3 (análisis profundo), Plan 1 · Lectura estricta (`5a2b1cf`), 6. Bug «no puedo borrar/modificar», Autosaver, createAutosave(), onHide(), onPageHide(), run() (+21 more)
+### Community 139 - "vault-locked.test.ts"
+Cohesion: 0.12
+Nodes (21): 2. Mini reproductor `MiniAmbient`, 4. Notas (pantalla y solapes), 5. Diagramas (barra y zoom), 6. Bug «no puedo borrar/modificar», 7. Tipografía, Inventario · mejoras-ui (solo lectura), entry(), onFail() (+13 more)
 
 ### Community 140 - "addChild"
-Cohesion: 0.06
-Nodes (39): Prompt 22 · mejoras del editor de diagramas, 2. Tipos (`src/diagrams/types.ts`; solo firmas), 3. Funciones puras (`src/diagrams/*.ts`; sin DOM, sin estado, deterministas), 4. Propiedad de archivos, 5. Estilo (solo `src/theme-cristal.css` y tokens; sin color nuevo), 6. Carga bajo demanda y presupuesto, 7. Decisiones abiertas, Cambio de contrato registrado (ola 4) (+31 more)
+Cohesion: 0.07
+Nodes (32): Prompt 22 · mejoras del editor de diagramas, 2. Tipos (`src/diagrams/types.ts`; solo firmas), 3. Funciones puras (`src/diagrams/*.ts`; sin DOM, sin estado, deterministas), 4. Propiedad de archivos, 5. Estilo (solo `src/theme-cristal.css` y tokens; sin color nuevo), 6. Carga bajo demanda y presupuesto, 7. Decisiones abiertas, Cambio de contrato registrado (ola 4) (+24 more)
 
 ### Community 141 - "route-normalize.mjs"
 Cohesion: 0.19
 Nodes (20): canonicalRefOf(), enrichRecFromCandidates(), candidateKey(), canonicalizeBranchPrefix(), canonicalizeRoute(), decodeSegmentToken(), dedupeCandidates(), firstRouteSegment() (+12 more)
 
 ### Community 142 - "ambient.test.ts"
-Cohesion: 0.12
-Nodes (5): ctxs, FakeAudio, FakeCtx, FakeNode, FakeParam
+Cohesion: 0.19
+Nodes (3): ctxs, FakeCtx, FakeNode
 
 ### Community 143 - "theme-cristal.css"
-Cohesion: 0.17
-Nodes (5): Helvetica Neue (--font), Layout sin solapamiento (.row, .grow min-width:0, .stack minmax(0,1fr), .glass, .panel), Radios Cristal (--r-panel 28px, --r-inner 20px, --r-row 14px, --r-pill 999px), Escala tipografica (--t-large, --t-1, --t-2, --t-3, --t-body, --t-note, --t-foot), Capas z-index (--z-base 0, --z-panel 10, --z-dock 100, --z-popover 200, --z-assistant 250, --z-modal 300, --z-toast 400)
+Cohesion: 0.12
+Nodes (9): Helvetica Neue (--font), Layout sin solapamiento (.row, .grow min-width:0, .stack minmax(0,1fr), .glass, .panel), Medidas controles (.btn min-height 44px, .btn.small 36px, .btn.icon 44px, .page-title padding 14px 20px), Medidas pagina (.page max-width 1280px, .app safe-area 12px/16px/24px, .grid gap 16px), Medidas topbar (.topbar sticky top+8px, gap 10px, .seg-nav min-height 40px, @media max-width 700px), Tema Cristal ([data-glass=dark/light], --blur 28px, --sat 160%, --hair 0.5px, reduced-transparency), Radios Cristal (--r-panel 28px, --r-inner 20px, --r-row 14px, --r-pill 999px), Escala tipografica (--t-large, --t-1, --t-2, --t-3, --t-body, --t-note, --t-foot) (+1 more)
 
 ### Community 144 - "Visual Companion Guide"
 Cohesion: 0.10
 Nodes (19): Browser Events Format, Cards (visual designs), Cleaning Up, CSS Classes Available, Design Tips, File Naming, How It Works, Mock elements (wireframe building blocks) (+11 more)
 
 ### Community 145 - "scripts/deep-dive.mjs"
-Cohesion: 0.18
-Nodes (16): escapeODataString(), mergeIntoEvidence(), odataEq(), SCANNER_KINDS, simplify(), SPEC_GENERATORS, specsForCandidate(), readProjectJson() (+8 more)
+Cohesion: 0.17
+Nodes (17): escapeODataString(), mergeIntoEvidence(), odataEq(), SCANNER_KINDS, simplify(), SPEC_GENERATORS, specsForCandidate(), TIME_WINDOW (+9 more)
 
 ### Community 146 - "scripts/render-report.mjs"
 Cohesion: 0.19
@@ -1305,16 +1292,16 @@ Cohesion: 0.16
 Nodes (10): get_field_info(), get_full_annotation_field_id(), make_field_dict(), write_field_info(), fill_pdf_fields(), monkeypatch_pydpf_method(), validation_error_for_field_value(), fill_pdf_form() (+2 more)
 
 ### Community 151 - "PROMPT 15: Arreglar el minimapa del lienzo (Espacios)"
-Cohesion: 0.12
-Nodes (14): 1 · El lienzo consume todo el zoom (`src/lib/canvaszoom.ts`, `src/screens/spaces.tsx`), 2 · Visor de PDF: «Ver por página» al abrir (`src/screens/pdf.tsx`), 3 · Firma del desarrollador (`src/app.tsx`, `src/ui/background.tsx`, CSS), Prompt 7 — Lienzo estático, PDF por página y firma (rama `mejoras-5`), 1. Causas probables (verifícalas y reporta lo que encuentres), 2. Corrección (mínima, reutilizando el sistema de vista existente), 3. Pruebas, 4. Entrega (+6 more)
+Cohesion: 0.11
+Nodes (15): 1 · El lienzo consume todo el zoom (`src/lib/canvaszoom.ts`, `src/screens/spaces.tsx`), 2 · Visor de PDF: «Ver por página» al abrir (`src/screens/pdf.tsx`), 3 · Firma del desarrollador (`src/app.tsx`, `src/ui/background.tsx`, CSS), Prompt 7 — Lienzo estático, PDF por página y firma (rama `mejoras-5`), 0. Contexto y síntoma, 1. Causas probables (verifícalas y reporta lo que encuentres), 2. Corrección (mínima, reutilizando el sistema de vista existente), 3. Pruebas (+7 more)
 
 ### Community 152 - "PROMPT 4: Mejoras y correcciones (debugs) para Engrama"
 Cohesion: 0.11
 Nodes (19): 0. Contexto y reglas, 10. Almacenamiento: borrar datos pesados, 11. Buscador en Notas, 12. Mapa de adherencia proporcional, 13. Espacios sin opciones predeterminadas, 14. Paneles conectados con sus secciones (una sola fuente de datos), 15. Crear y subir exámenes en la misma pantalla, 16. Clases y actividades con horas, enlazadas a temas (+11 more)
 
-### Community 153 - "t"
-Cohesion: 0.03
-Nodes (194): Baja, A · imports y parámetros sin uso (commit 1), Plan 14 · Workers con salida (`8612545`), src/i18n/ (4 archivos) · Textos es/en/fr, src/screens/ (36 archivos) · Pantallas y hojas, Original + miniatura (A1), Unión de Notas-Pro · A y Prompt 17 con Prompt 14 (rendimiento de notas e imágenes), 0. Contexto y síntomas (+186 more)
+### Community 153 - "deck.tsx"
+Cohesion: 0.08
+Nodes (44): autoGrade(), cardsOf(), Rect, TypedVerdict, guessMapping(), clean(), renderCloze(), renderInline() (+36 more)
 
 ### Community 154 - "PROMPT NOTAS-PRO (v2) · Fotos con posición y tamaño + add-ons de notas tipo Obsidian"
 Cohesion: 0.14
@@ -1329,8 +1316,8 @@ Cohesion: 0.11
 Nodes (8): external, now, pw, require, rev, server, VAULT, { zipSync, strToU8 }
 
 ### Community 157 - "vault-gen.mjs"
-Cohesion: 0.18
-Nodes (17): b36(), bigNote(), build(), deckText(), MATERIAS, noteText(), pick(), png() (+9 more)
+Cohesion: 0.19
+Nodes (16): b36(), bigNote(), build(), deckText(), MATERIAS, noteText(), pick(), png() (+8 more)
 
 ### Community 158 - "PROMPT: Vault de Engrama desde mis PDFs (notas con imágenes, mazos, simulacros, diagramas y calendario de estudio)"
 Cohesion: 0.12
@@ -1357,8 +1344,8 @@ Cohesion: 0.11
 Nodes (17): `cache-components-suspense-dedupe` — 'use cache' with multiple Suspense boundaries on the same data, `edge-heavy-import` — Heavy / node-only import inside edge-runtime file, `force-dynamic` — export const dynamic = 'force-dynamic', `headers-in-page` — Dynamic API call forcing dynamic rendering, `large-static-asset` — Large file in public/, `max-age-without-s-maxage` — Cache-Control: max-age without s-maxage, `middleware-broad-matcher` — Middleware matcher missing or too broad, `missing-cache-headers` — Cacheable route or fetch with no caching (Cache-Control absent or no-store) (+9 more)
 
 ### Community 164 - "Auditoría · Etapa 0 · herramientas automáticas"
-Cohesion: 0.22
-Nodes (8): 1. TypeScript con `--noUnusedLocals --noUnusedParameters`, 2. Knip (archivos, exportaciones, tipos, dependencias), 3. Madge (ciclos), 4. jscpd (duplicados, mínimo 15 líneas), 6. Bundle (`npm run build`, 10 mayores de dist/assets), Archivos sin uso, Auditoría · Etapa 0 · herramientas automáticas, Dependencias
+Cohesion: 0.18
+Nodes (10): 1. TypeScript con `--noUnusedLocals --noUnusedParameters`, 2. Knip (archivos, exportaciones, tipos, dependencias), 3. Madge (ciclos), 4. jscpd (duplicados, mínimo 15 líneas), 6. Bundle (`npm run build`, 10 mayores de dist/assets), Archivos sin uso, Auditoría · Etapa 0 · herramientas automáticas, Dependencias (+2 more)
 
 ### Community 165 - "Pipeline"
 Cohesion: 0.11
@@ -1377,8 +1364,8 @@ Cohesion: 0.13
 Nodes (15): src/diagrams/ (15 archivos + `diagram.css`) · Notas de diagramas (mapa, flujo, diagrama), mermaid@12.4.0, mermaid, cache, chain, enqueue(), MAX_BYTES, MAX_CACHE (+7 more)
 
 ### Community 169 - "Asistente · Contrato Fase 1"
-Cohesion: 0.11
-Nodes (18): 10 · Sin verificar, 1 · SDK (npm view + npm pack, 2026-11-23), 2 · Red y CSP, 3 · Proveedores (`src/chat/providers.ts`), 5 · Errores (`src/chat/errors.ts`), 7 · Uso y barra (`src/chat/usage.ts`), 8 · Interfaz y configuración, 9 · Pruebas Vitest (`tests/chat-*.test.ts`) (+10 more)
+Cohesion: 0.10
+Nodes (21): 10 · Sin verificar, 1 · SDK (npm view + npm pack, 2026-11-23), 2 · Red y CSP, 3 · Proveedores (`src/chat/providers.ts`), 5 · Errores (`src/chat/errors.ts`), 7 · Uso y barra (`src/chat/usage.ts`), 8 · Interfaz y configuración, 9 · Pruebas Vitest (`tests/chat-*.test.ts`) (+13 more)
 
 ### Community 170 - "PROMPT 17: Barra de herramientas del editor de notas (formato, tablas, imágenes, listas, orden)"
 Cohesion: 0.17
@@ -1440,21 +1427,17 @@ Nodes (16): Documentation Variants to Test, Expected Results, Next Steps, NULL (
 Cohesion: 0.12
 Nodes (17): Common Mistakes (Same as TDD), Example: TDD Skill Bulletproofing, GREEN Phase: Write Minimal Skill (Make It Pass), Initial Test (Failed), Iteration 1 - Add Counter, Iteration 2 - Add Foundational Principle, Meta-Testing (When GREEN Isn't Working), Overview (+9 more)
 
-### Community 185 - "upload-guard.ts"
-Cohesion: 0.26
-Nodes (10): R08 · Validación de uploads (cliente), at(), declared(), hasPdf(), HEAD, Kind, MAX_BYTES, mismatch() (+2 more)
+### Community 185 - "noise.ts"
+Cohesion: 0.20
+Nodes (15): applyBackground(), mediaSession(), target(), brown(), fadeGain(), generate(), loopable(), lowpass() (+7 more)
 
 ### Community 186 - "ui-audit-integral.mjs"
 Cohesion: 0.12
-Nodes (11): analyze(), ARGS, errors, found, isA(), only, PAGE(), pw (+3 more)
+Nodes (10): analyze(), ARGS, errors, found, isA(), only, pw, require (+2 more)
 
 ### Community 187 - "Prompt 11 — Rendimiento con PDF pesados y Lienzo (rama `perf-pdf-lienzo`)"
 Cohesion: 0.25
-Nodes (8): 2 · Abrir por rangos (`src/pdf/open.ts`), 3 · Visor virtualizado (`src/pdf/virtual.ts`, `src/screens/pdf.tsx`), 4 · Biblioteca, 5 · Lienzo (`src/screens/spaces.tsx`, `src/lib/canvaszoom.ts`), Límites conocidos de Safari, Medición (`npm run e2e:perf`, `?perf`), Modo `?perf`, Prompt 11 — Rendimiento con PDF pesados y Lienzo (rama `perf-pdf-lienzo`)
-
-### Community 188 - "Heights"
-Cohesion: 0.19
-Nodes (5): fitPixels(), Heights, Job, PAGE_GAP, visibleRange()
+Nodes (8): 1 · Subir por trozos (`SafeVault.writeStream`), 2 · Abrir por rangos (`src/pdf/open.ts`), 3 · Visor virtualizado (`src/pdf/virtual.ts`, `src/screens/pdf.tsx`), 4 · Biblioteca, Límites conocidos de Safari, Medición (`npm run e2e:perf`, `?perf`), Modo `?perf`, Prompt 11 — Rendimiento con PDF pesados y Lienzo (rama `perf-pdf-lienzo`)
 
 ### Community 189 - "Running Evaluations"
 Cohesion: 0.12
@@ -1473,8 +1456,8 @@ Cohesion: 0.12
 Nodes (15): Common Rationalizations, Overview, Phase 1: Root Cause Investigation, Phase 2: Pattern Analysis, Phase 3: Hypothesis and Testing, Phase 4: Implementation, Quick Reference, Red Flags - STOP and Follow Process (+7 more)
 
 ### Community 193 - "merge-signals.mjs"
-Cohesion: 0.14
-Nodes (22): annotateCodebaseScan(), annotateFinding(), assertObject(), bestRouteSummary(), buildRouteMetricIndex(), exists(), formatRouteSignal(), hasTraffic() (+14 more)
+Cohesion: 0.19
+Nodes (18): annotateCodebaseScan(), annotateFinding(), assertObject(), bestRouteSummary(), buildRouteMetricIndex(), exists(), formatRouteSignal(), hasTraffic() (+10 more)
 
 ### Community 194 - "Persuasion Principles for Skill Design"
 Cohesion: 0.12
@@ -1505,20 +1488,20 @@ Cohesion: 0.12
 Nodes (16): Bulletproofing Against Rationalization, Code Examples, Common Rationalizations for Skipping Testing, Directory Structure, Discovery Workflow, Flowcharts, Match the Form to the Failure, Overview (+8 more)
 
 ### Community 201 - "CanvasView"
-Cohesion: 0.17
-Nodes (25): Cambios, Box, centerOn(), MAP_H, MAP_W, mapBox(), MapFit, mapFit() (+17 more)
+Cohesion: 0.18
+Nodes (24): Box, centerOn(), MAP_H, MAP_W, mapBox(), MapFit, mapFit(), toMap() (+16 more)
 
-### Community 202 - "chat-tools.test.ts"
-Cohesion: 0.10
-Nodes (22): Fase 5 · parte 1 (seguridad), 11 · XSS (Playwright Chromium, build de producción y servidor dev), 16 · Red, 17 · Copia del código, Cabeceras HTTP, Hallazgos y estado, Informe de seguridad (R17) — alcance reducido, Los 17 puntos (+14 more)
+### Community 202 - "Los 17 puntos"
+Cohesion: 0.20
+Nodes (9): 11 · XSS (Playwright Chromium, build de producción y servidor dev), 16 · Red, 17 · Copia del código, Cabeceras HTTP, Hallazgos y estado, Informe de seguridad (R17) — alcance reducido, Los 17 puntos, Qué queda para cuando haya backend (+1 more)
 
 ### Community 203 - "env.d.ts"
 Cohesion: 0.12
 Nodes (8): mammoth, pdfjs-dist/build/pdf.worker.min.mjs?url, sql.js, sql.js/dist/sql-wasm-browser.js, sql.js/dist/sql-wasm-browser.wasm?url, turndown, Rule, TurndownService
 
 ### Community 204 - "Cuello #3 · Abrir Notas leía las 2 000 notas"
-Cohesion: 0.22
-Nodes (8): Abrir la nota de 5 MB: pintado progresivo (hecho), Caché de textos (`7934734`, `src/notes/textcache.ts`), Cuello #10 · Buscar en una nota de 5 MB (`be44872`), Cuello #3 · Abrir Notas leía las 2 000 notas, Descartado: no reconstruir el índice al volver a Notas (`ad81b4a`, revertido en `87bad81`), Fase 5 · Búsqueda y notas (Prompt 21-B), Medición (`ONLY=pantallas`, 5 navegaciones Hoy → Notas), Verificación
+Cohesion: 0.20
+Nodes (9): Abrir la nota de 5 MB: pintado progresivo (hecho), Caché de textos (`7934734`, `src/notes/textcache.ts`), Cuello #10 · Buscar en una nota de 5 MB (`be44872`), Cuello #3 · Abrir Notas leía las 2 000 notas, Descartado: no reconstruir el índice al volver a Notas (`ad81b4a`, revertido en `87bad81`), Fase 5 · Búsqueda y notas (Prompt 21-B), Medición (`ONLY=pantallas`, 5 navegaciones Hoy → Notas), Verificación (+1 more)
 
 ### Community 205 - "cavecrew/SKILL.md"
 Cohesion: 0.13
@@ -1548,9 +1531,9 @@ Nodes (14): 1a. Native Worktree Tools (preferred), 1b. Git Worktree Fallback, Co
 Cohesion: 0.13
 Nodes (13): Common changes, Contributing to `vercel-optimize`, Output contracts, Rules, Contributing, Install, License, Requirements (+5 more)
 
-### Community 212 - "turbo-force-bypass.mjs"
-Cohesion: 0.48
-Nodes (6): detectBuildCacheDisabled(), lineOfMatch(), metadata, safeScripts(), scan(), truncate()
+### Community 212 - "edge-heavy-import.mjs"
+Cohesion: 0.16
+Nodes (15): extractSpecifiers(), HEAVY_PATTERNS, isEdgeRuntimeFile(), isMiddleware(), metadata, scan(), isApplicable(), metadata (+7 more)
 
 ### Community 213 - "Recommendations"
 Cohesion: 0.13
@@ -1584,9 +1567,9 @@ Nodes (14): 1a. Native Worktree Tools (preferred), 1b. Git Worktree Fallback, Co
 Cohesion: 0.13
 Nodes (14): 10 Experiencia, 1 Repaso, 2 Mazos e Anki, 3 Notas, 4 PDF y tinta, 5 Exámenes y simulacros, 6 Calendario y tareas, 7 Espacios y lienzo (+6 more)
 
-### Community 221 - "simulacros.tsx"
-Cohesion: 0.06
-Nodes (71): safeName(), ExamEditor(), save(), AiSheet(), send(), Att, BankRef, ComparePanel() (+63 more)
+### Community 221 - "simextra.tsx"
+Cohesion: 0.15
+Nodes (26): AiSheet(), send(), Att, BankRef, ComparePanel(), list(), ERR, pct() (+18 more)
 
 ### Community 222 - "notes-perf.mjs"
 Cohesion: 0.15
@@ -1608,17 +1591,17 @@ Nodes (4): errors, pw, require, server
 Cohesion: 0.22
 Nodes (3): pw, require, server
 
-### Community 227 - "FDir"
-Cohesion: 0.13
-Nodes (3): FDir, FFile, mk()
+### Community 227 - "examedit.tsx"
+Cohesion: 0.28
+Nodes (12): ExamEditor(), save(), bankToDraft(), Draft, DraftQ, draftQuestion(), draftToBank(), emptyQ() (+4 more)
 
 ### Community 228 - "FDir"
-Cohesion: 0.20
-Nodes (7): enc(), FDir, FFile, fs(), mismatch(), notFound(), writeFile()
+Cohesion: 0.25
+Nodes (4): FDir, FFile, mismatch(), notFound()
 
 ### Community 229 - "NoteEditor"
-Cohesion: 0.04
-Nodes (63): Anti-patterns (flag these), Forms, Antes de empezar (verificado), 7. Uploads (imágenes, PDF, imports), Claves reales a rotar, Decisiones y pendientes, Estado de `npm run typecheck && npm test`, Hecho (+55 more)
+Cohesion: 0.08
+Nodes (42): Antes de empezar (verificado), 1 · Regresiones de comportamiento, 1. Bug: el asa de redimensionar se queda atrás al desplazar la nota, 1. Lectura previa (y plan corto antes de escribir código), 2. Rendimiento de notas pesadas, 3. Rendimiento de imágenes en paneles del lienzo, 4. Pruebas y entrega, A1. Guardar el original y mostrar una miniatura (+34 more)
 
 ### Community 230 - "Caveman Help"
 Cohesion: 0.14
@@ -1662,7 +1645,7 @@ Nodes (14): 0. Contexto y reglas, 1. Mover mazos y submazos, 2. Mover notas `.md
 
 ### Community 240 - "readTextOr"
 Cohesion: 0.04
-Nodes (101): Alta, 4 · Reconciliación por ID y mover, 5 · Importadores con archivos hostiles, 6 · Workers y ciclo de vida en Safari, 7 · Calendario, Etapa 3 · críticos (2026-11-13), PLAN de corrección (priorizado, ataca causas raíz), Plan 11 · Mover sin pérdida (`116b38a`) (+93 more)
+Nodes (132): 4 · Reconciliación por ID y mover, PLAN de corrección (priorizado, ataca causas raíz), Plan 10 · DeckEditor en NoteStore (`b29ce1e`), Plan 11 · Mover sin pérdida (`116b38a`), Plan 15 · Frontmatter sin pérdida (`549614f`), src/notes/ (20 archivos) · Notas: modelo, editor, búsqueda, imágenes, miniaturas, (a) Tabla de referencias, (b) Reutilizar el flujo de move.ts (un solo lote, con deshacer) (+124 more)
 
 ### Community 241 - "notaspro.mjs"
 Cohesion: 0.14
@@ -1700,9 +1683,9 @@ Nodes (4): errors, pw, require, server
 Cohesion: 0.22
 Nodes (3): pw, require, server
 
-### Community 250 - "contract.mjs"
-Cohesion: 0.39
-Nodes (6): CandidateContractError, candidateLabel(), nonEmptyString(), VALID_SCOPES, validateCandidate(), validateCandidates()
+### Community 250 - "p14.test.ts"
+Cohesion: 0.32
+Nodes (11): cachePath(), imageSize(), neededSide(), reducedImage(), SAFARI_MAX_PX, scaled(), stepFor(), STEPS (+3 more)
 
 ### Community 251 - "p12.mjs"
 Cohesion: 0.17
@@ -1762,27 +1745,27 @@ Nodes (11): 1. Lienzo chico: reproducido sí (con matiz), 2. Doble clic abre di�
 
 ### Community 265 - "React Best Practices"
 Cohesion: 0.20
-Nodes (9): 4.1 Deduplicate Global Event Listeners, 4.2 Use Passive Event Listeners for Scrolling Performance, 4.3 Use SWR for Automatic Deduplication, 4.4 Version and Minimize localStorage Data, 4. Client-Side Data Fetching, Abstract, React Best Practices, References (+1 more)
+Nodes (9): 8.1 Do Not Put Effect Events in Dependency Arrays, 8.2 Initialize App Once, Not Per Mount, 8.3 Store Event Handlers in Refs, 8.4 useEffectEvent for Stable Callback Refs, 8. Advanced Patterns, Abstract, React Best Practices, References (+1 more)
 
 ### Community 266 - "installGuard"
-Cohesion: 0.14
-Nodes (12): 0. Contexto y reglas, 1. Add-on "Sonido ambiente", 2. Motor de tinta compartido, 3. Sección "PDFs", 4. Escribir a mano en las notas, 5. Control del repaso sin tocar la pantalla, 6. Pruebas y entrega, PROMPT 5: Pencil, PDFs, sonido ambiente y control por teclado/mando para Engrama (+4 more)
+Cohesion: 0.15
+Nodes (11): 0. Contexto y reglas, 1. Add-on "Sonido ambiente", 2. Motor de tinta compartido, 3. Sección "PDFs", 4. Escribir a mano en las notas, 5. Control del repaso sin tocar la pantalla, 6. Pruebas y entrega, PROMPT 5: Pencil, PDFs, sonido ambiente y control por teclado/mando para Engrama (+3 more)
 
 ### Community 267 - "Prompt 5 — Pencil, PDFs, sonido ambiente y control por teclado/mando"
 Cohesion: 0.22
 Nodes (9): A · Sonido ambiente (add-on, apagado por defecto), B · Motor de tinta (`src/ink/`), Barra de secciones en iPad (opción b, confirmada por el usuario), C · PDFs (`#/pdfs`), D · Notas manuscritas, E · Atajos de teclado, clicker y mando, Pendiente de validar con Apple Pencil, teclado Bluetooth y mando reales, Prompt 5 — Pencil, PDFs, sonido ambiente y control por teclado/mando (+1 more)
 
 ### Community 268 - "thumbs.ts"
-Cohesion: 0.11
-Nodes (24): EXT, exifOrientation(), imageSize(), Canvas, canvas(), makeThumb(), THUMB_LONG, toJpeg() (+16 more)
+Cohesion: 0.12
+Nodes (22): Canvas, canvas(), makeThumb(), THUMB_LONG, toJpeg(), build(), convertForExport(), dimsOf (+14 more)
 
 ### Community 269 - "ambient.tsx"
-Cohesion: 0.07
-Nodes (44): 2 · Notas pesadas, Prompt 6 · Bloque D — Mini reproductor de sonido ambiente (rama `mejoras-5`), Auditoría, onAudioError(), cachePath(), imageSize(), neededSide(), reducedImage() (+36 more)
+Cohesion: 0.06
+Nodes (44): 3. Pantalla Mazos y compartir, 5. Convenciones existentes, 5 · Riesgos, 2 · Capas y superposición, 2 · Notas pesadas, Antes de empezar (verificado), Barra de imagen (A4), Prompt 6 · Bloque D — Mini reproductor de sonido ambiente (rama `mejoras-5`) (+36 more)
 
-### Community 270 - "Task"
-Cohesion: 0.22
-Nodes (7): Pi Tool Mapping, Subagents, Task lists, Pi Tool Mapping, Subagents, Task lists, Task
+### Community 270 - "Fase actual"
+Cohesion: 0.27
+Nodes (9): Fase actual, Plan 5 · appendLines (`65b2a6c`), deleteAttempt(), insertLine(), removeLine(), restoreAttempt(), run(), serialFile() (+1 more)
 
 ### Community 271 - "Brainstorming"
 Cohesion: 0.18
@@ -1805,8 +1788,8 @@ Cohesion: 0.38
 Nodes (10): computeImpactLabel(), cwvIssue(), formatCwvIssue(), formatInteger(), joinEnglish(), parseSigNumber(), round1(), round2() (+2 more)
 
 ### Community 276 - "Data collection"
-Cohesion: 0.18
-Nodes (11): Data collection, Error states and fallbacks, Real JSON shapes, Table of contents, The `signals.json` shape, `vercel api /v9/projects/<id>` / `?teamId=<orgId>`, `vercel contract --format json`, `vercel metrics <id> --filter "<bad>"` (+3 more)
+Cohesion: 0.14
+Nodes (16): defaultNormalize(), normalizeColdStart(), normalizerFor(), QUERIES, normalizeSummary(), Data collection, Error states and fallbacks, Real JSON shapes (+8 more)
 
 ### Community 277 - "3. Server-Side Performance"
 Cohesion: 0.18
@@ -1829,12 +1812,12 @@ Cohesion: 0.20
 Nodes (8): addPanel(), errors, newSpace(), only, pw, require, SCREENS, server
 
 ### Community 282 - "canvaszoom.ts"
-Cohesion: 0.36
-Nodes (9): awakePanels(), clampZoom(), LITE_ZOOM, onScreen(), resist(), WorldRect, ZOOM_MAX, ZOOM_MIN (+1 more)
+Cohesion: 0.32
+Nodes (10): 5 · Lienzo (`src/screens/spaces.tsx`, `src/lib/canvaszoom.ts`), awakePanels(), clampZoom(), LITE_ZOOM, onScreen(), resist(), WorldRect, ZOOM_MAX (+2 more)
 
 ### Community 283 - "Mortal"
-Cohesion: 0.14
-Nodes (5): Corte, FoldFS, HalfOPFS, Intruso, Mortal
+Cohesion: 0.06
+Nodes (12): FDir, FFile, mk(), Corte, expected(), FoldFS, HalfOPFS, Intruso (+4 more)
 
 ### Community 284 - ".agents/skills/requesting-code-review/code-reviewer.md"
 Cohesion: 0.20
@@ -1861,12 +1844,12 @@ Cohesion: 0.20
 Nodes (9): Component Architecture (CRITICAL), Core Principles, Creating a New Rule, Impact Levels, Implementation Patterns (MEDIUM), React Composition Patterns, Rules, State Management (HIGH) (+1 more)
 
 ### Community 290 - "ref_node_child_process"
-Cohesion: 0.05
-Nodes (17): pw, require, server, pw, require, server, KEYS, pw (+9 more)
+Cohesion: 0.06
+Nodes (18): pw, require, server, KEYS, pw, require, SEL, server (+10 more)
 
 ### Community 291 - "Cuello #2 · `app.changed()` lo recargaba todo"
-Cohesion: 0.25
-Nodes (7): `app.changed('notes')` (`state.tsx`, `app.tsx`), Caché de textos también en vínculos, calendario y mover, Cuello #2 · `app.changed()` lo recargaba todo, Descartado o pendiente, Fase 6 · Interfaz y recargas (Prompt 21-B), Medición, Verificación
+Cohesion: 0.29
+Nodes (6): `app.changed('notes')` (`state.tsx`, `app.tsx`), Cuello #2 · `app.changed()` lo recargaba todo, Descartado o pendiente, Fase 6 · Interfaz y recargas (Prompt 21-B), Medición, Verificación
 
 ### Community 292 - "scoring.md"
 Cohesion: 0.20
@@ -1913,28 +1896,28 @@ Cohesion: 0.20
 Nodes (10): Fase 2 · Mazos y estudio, Fase 3 · Progreso y examen, Fase 5 · Avanzado, Fases 2–11 y tema Cristal (2026-11-11), Fases 4 y 6 · Notas, bandeja y Plaud, Fases 7, 8 y 11, Fases 9 y 10 · Espacios y lienzo, Pendiente de validar en iPad real (además de lo de la fase 1) (+2 more)
 
 ### Community 303 - "memo"
-Cohesion: 0.25
-Nodes (6): 5.5 Extract Default Non-primitive Parameter Value from Memoized Component to Constant, 5.6 Extract to Memoized Components, Extract to Memoized Components, Extract Default Non-primitive Parameter Value from Memoized Component to Constant, logSig(), memo()
+Cohesion: 0.29
+Nodes (5): 5.5 Extract Default Non-primitive Parameter Value from Memoized Component to Constant, 5.6 Extract to Memoized Components, Extract to Memoized Components, Extract Default Non-primitive Parameter Value from Memoized Component to Constant, memo()
 
 ### Community 304 - "MINI PROMPT: Mini reproductor unificado + que SÍ suene por los altavoces"
-Cohesion: 0.22
-Nodes (10): Causas (verificadas en el código; el oído solo en un dispositivo real), Mini prompt — Mini reproductor unificado y que suene (rama `fix-reproductor`), Mini reproductor: una sola pieza, Sin verificar sin audio real, 1. Sonido: reproduce y diagnostica antes de tocar (`src/lib/ambient.ts`, `src/lib/noise.ts`, `src/screens/ambient.tsx`, el mini reproductor), 2. Mini reproductor: que se vea y funcione como UNO, 3. Pruebas y entrega, MINI PROMPT: Mini reproductor unificado + que SÍ suene por los altavoces (+2 more)
+Cohesion: 0.18
+Nodes (11): Causas (verificadas en el código; el oído solo en un dispositivo real), Mini prompt — Mini reproductor unificado y que suene (rama `fix-reproductor`), Mini reproductor: una sola pieza, Sin verificar sin audio real, 1. Sonido: reproduce y diagnostica antes de tocar (`src/lib/ambient.ts`, `src/lib/noise.ts`, `src/screens/ambient.tsx`, el mini reproductor), 2. Mini reproductor: que se vea y funcione como UNO, 3. Pruebas y entrega, MINI PROMPT: Mini reproductor unificado + que SÍ suene por los altavoces (+3 more)
 
-### Community 305 - "Inventario · mejoras-ui (solo lectura)"
-Cohesion: 0.25
-Nodes (7): 2. Mini reproductor `MiniAmbient`, 4. Notas (pantalla y solapes), 5. Diagramas (barra y zoom), 7. Tipografía, 8. Mapa de propiedad propuesto (6 agentes, sin solapes), Inventario · mejoras-ui (solo lectura), onNoteSaveFailed()
+### Community 305 - "paused.ts"
+Cohesion: 0.29
+Nodes (8): CURRENT, parseRun(), pauseCurrent(), PAUSED, pausedPath(), PausedRun, resumePaused(), Run
 
 ### Community 306 - "p16.mjs"
 Cohesion: 0.27
 Nodes (9): check(), errors, fresh(), nums(), pw, requests, require, roundTrip() (+1 more)
 
-### Community 307 - "Fase 3 · Mover, importar y exportar (Prompt 21-B)"
-Cohesion: 0.13
-Nodes (14): Antes/después (estado final de la fase 3 contra `main`), Archivos nuevos sin renombrar (diario v4), Corrección tras la revisión del coordinador (escritura a medias en OPFS), Descartado, Diseño, Fase 3 · Mover, importar y exportar (Prompt 21-B), Lo que no llegó al objetivo, y por qué, Medición (+6 more)
+### Community 307 - "voz-dictado.mjs"
+Cohesion: 0.22
+Nodes (3): pw, require, server
 
-### Community 308 - "acciones.mjs"
-Cohesion: 0.25
-Nodes (4): CORS, pw, require, server
+### Community 308 - "rate-limit.mjs"
+Cohesion: 0.36
+Nodes (7): apply(), collectText(), matchConcurrency(), matchProviders(), metadata, PROVIDER_LIMITS, PROVIDER_RE
 
 ### Community 309 - ".agents/skills/brainstorming/scripts/helper.js"
 Cohesion: 0.42
@@ -2000,25 +1983,25 @@ Nodes (4): pw, R, require, server
 Cohesion: 0.22
 Nodes (4): MIME, pw, require, server
 
-### Community 327 - "queries.mjs"
-Cohesion: 0.36
-Nodes (7): defaultNormalize(), normalizeColdStart(), normalizerFor(), QUERIES, TIME_WINDOW, normalizeSummary(), `vercel metrics <id> --format json`
+### Community 327 - "R15 · CI, secretos y configuración de seguridad"
+Cohesion: 0.29
+Nodes (6): Claves reales a rotar, Decisiones y pendientes, Estado de `npm run typecheck && npm test`, Hecho, R15 · CI, secretos y configuración de seguridad, Verificación de secretos
 
-### Community 328 - "use-cache-date-stamp.mjs"
-Cohesion: 0.48
-Nodes (6): classifySubtype(), collectRanges(), findMatchingParen(), isInsideAnyRange(), metadata, scan()
+### Community 328 - "Revisión (Opus) — rama `claude/awesome-cori-5d6jxf`"
+Cohesion: 0.29
+Nodes (6): 2 · `vite.config.ts` / `ENGRAMA_PROD`, 3 · CSP (`index.html:56`), 4 · Textos legales y `SECURITY_REPORT.md`, 5 · CI, 6 · i18n, Revisión (Opus) — rama `claude/awesome-cori-5d6jxf`
 
 ### Community 329 - "flows.mjs"
 Cohesion: 0.25
 Nodes (6): addPanel(), errors, newSpace(), pw, require, server
 
 ### Community 330 - "Prompt 17 — Barra de herramientas del editor de notas (rama `barra-editor`, desde `main`)"
-Cohesion: 0.25
-Nodes (8): Atajos (ámbito nuevo «Editor» en Ajustes → Atajos), Edición (puro, `src/notes/format.ts`), Historial (`src/notes/history.ts`), Mover sin romper tarjetas ni enlaces, No hecho o pendiente, Prompt 17 — Barra de herramientas del editor de notas (rama `barra-editor`, desde `main`), Sintaxis nueva, Tamaño y pruebas
+Cohesion: 0.22
+Nodes (9): Atajos (ámbito nuevo «Editor» en Ajustes → Atajos), Barra (`src/notes/editorbar.tsx`), Edición (puro, `src/notes/format.ts`), Historial (`src/notes/history.ts`), Mover sin romper tarjetas ni enlaces, No hecho o pendiente, Prompt 17 — Barra de herramientas del editor de notas (rama `barra-editor`, desde `main`), Sintaxis nueva (+1 more)
 
 ### Community 331 - "Prompt 15 — Minimapa del lienzo (rama `fix-minimapa`, desde `main`)"
-Cohesion: 0.50
-Nodes (4): Causas reales (reproducidas con `e2e:p15` antes de corregir), Fallo previo encontrado, sin tocar (fuera de este prompt), Límites de Safari / a validar en iPad real, Prompt 15 — Minimapa del lienzo (rama `fix-minimapa`, desde `main`)
+Cohesion: 0.40
+Nodes (5): Cambios, Causas reales (reproducidas con `e2e:p15` antes de corregir), Fallo previo encontrado, sin tocar (fuera de este prompt), Límites de Safari / a validar en iPad real, Prompt 15 — Minimapa del lienzo (rama `fix-minimapa`, desde `main`)
 
 ### Community 332 - "Quality Checklist"
 Cohesion: 0.25
@@ -2088,9 +2071,9 @@ Nodes (7): Auditorías que fallan, Bundle inicial (`dist/index.html`, moduleprel
 Cohesion: 0.25
 Nodes (8): 0. Contexto y reglas de alcance, 1. Color de acento (solo para ciertas cosas), 2. Calendario: vincular temas de mazos y notas, 3. Espacio de notas más grande, 4. Paneles minimizables como cuadritos, 5. Logo e icono de la app, 6. Pruebas y entrega, PROMPT 3: Mejoras 1 para Engrama (ya desplegada)
 
-### Community 350 - "PROMPT 10: Corregir la importación de `.apkg` de Anki (formato nuevo) y errores visibles"
-Cohesion: 0.25
-Nodes (8): 0. Contexto y síntoma, 1. Elegir la colección correcta, 2. Soportar el formato nuevo (`anki21b`), 3. Dejar de tragarse los errores, 4. Hoja de importación, 5. Pruebas, 6. Entrega, PROMPT 10: Corregir la importación de `.apkg` de Anki (formato nuevo) y errores visibles
+### Community 350 - "smoke.mjs"
+Cohesion: 0.29
+Nodes (4): errors, pw, require, server
 
 ### Community 351 - "1. Eliminating Waterfalls"
 Cohesion: 0.29
@@ -2101,16 +2084,16 @@ Cohesion: 0.29
 Nodes (7): 2.1 Avoid Barrel File Imports, 2.2 Conditional Module Loading, 2.3 Defer Non-Critical Third-Party Libraries, 2.4 Dynamic Imports for Heavy Components, 2.5 Prefer Statically Analyzable Paths, 2.6 Preload Based on User Intent, 2. Bundle Size Optimization
 
 ### Community 353 - "ref_node_fs"
-Cohesion: 0.05
-Nodes (23): pw, require, server, errors, pw, require, server, CHROMIUM_ARGS (+15 more)
+Cohesion: 0.04
+Nodes (26): CORS, pw, require, server, pw, require, server, pw (+18 more)
 
 ### Community 354 - "cost-coverage.mjs"
 Cohesion: 0.47
 Nodes (5): classifyService(), computeCostCoverage(), escapeCell(), renderCostCoverageMarkdown(), SERVICE_DIMENSION
 
 ### Community 355 - "tools-app.ts"
-Cohesion: 0.06
-Nodes (25): addonEntry(), amb(), App, AppDeps, applySetting(), buildSetting(), buildSettings(), CATALOG (+17 more)
+Cohesion: 0.04
+Nodes (50): runAct(), pulseMascot(), DeleteCard(), confirm(), refresh(), undo(), DERR, derr() (+42 more)
 
 ### Community 356 - "Clase 1 · ECG básico"
 Cohesion: 0.25
@@ -2124,9 +2107,9 @@ Nodes (7): Fuente, Imágenes, Pendientes, Puntos clave, Resumen, Tarjetas, {{tit
 Cohesion: 0.25
 Nodes (7): interval, updates, directory, open-pull-requests-limit, package-ecosystem, schedule, version
 
-### Community 359 - "fix-nolookbehind.test.ts"
-Cohesion: 0.25
-Nodes (7): fenceStep(), outline(), replaceAll(), files(), fuzz(), gen(), rnd()
+### Community 359 - "4. Client-Side Data Fetching"
+Cohesion: 0.40
+Nodes (5): 4.1 Deduplicate Global Event Listeners, 4.2 Use Passive Event Listeners for Scrolling Performance, 4.3 Use SWR for Automatic Deduplication, 4.4 Version and Minimize localStorage Data, 4. Client-Side Data Fetching
 
 ### Community 360 - ".agents/skills/brainstorming/scripts/stop-server.sh"
 Cohesion: 0.52
@@ -2176,17 +2159,13 @@ Nodes (23): byRoute(), gate(), metadata, ratioOverThreshold(), round2(), sumRows
 Cohesion: 0.60
 Nodes (4): computeBotShare(), gate(), metadata, totalRequestsFromSignals()
 
-### Community 372 - "edge-heavy-import.mjs"
-Cohesion: 0.48
-Nodes (6): extractSpecifiers(), HEAVY_PATTERNS, isEdgeRuntimeFile(), isMiddleware(), metadata, scan()
+### Community 373 - "isr-overrevalidation.mjs"
+Cohesion: 0.67
+Nodes (3): extractRows(), gate(), metadata
 
-### Community 373 - "Etapa 2.4 · errores de lógica en `src/vault/`"
-Cohesion: 0.33
-Nodes (5): Alta, Baja, Etapa 2.4 · errores de lógica en `src/vault/`, Para etapa 3, Raíz de «`readTextOr(…, '')` y luego escribir»
-
-### Community 374 - "platform-fluid-compute.mjs"
-Cohesion: 0.60
-Nodes (4): extractHighColdRoutes(), extractSlowHotRoutes(), gate(), metadata
+### Community 374 - "missing-cache-headers.mjs"
+Cohesion: 0.67
+Nodes (3): isApplicable(), metadata, scan()
 
 ### Community 375 - "REFACTOR Phase: Close Loopholes (Stay Green)"
 Cohesion: 0.29
@@ -2216,9 +2195,9 @@ Nodes (7): GREEN - Minimal Code, Red-Green-Refactor, RED - Write Failing Test, R
 Cohesion: 0.29
 Nodes (7): 1. Explicit Negation in Rules, 2. Entry in Rationalization Table, 3. Red Flag Entry, 4. Update description, Plugging Each Hole, Re-verify After Refactoring, REFACTOR Phase: Close Loopholes (Stay Green)
 
-### Community 382 - "Etapa 2.5 · errores de lógica en `src/screens/`, `src/ui/`, `src/app.tsx`, `src/state.tsx` (2026-11-13)"
-Cohesion: 0.29
-Nodes (6): Alta, Baja, Etapa 2.5 · errores de lógica en `src/screens/`, `src/ui/`, `src/app.tsx`, `src/state.tsx` (2026-11-13), Para etapa 3, front(), toFront()
+### Community 382 - "Engrama"
+Cohesion: 0.09
+Nodes (21): Comandos, Engrama, Mapa del código, Regla obligatoria de Graphify, Skills activas, Stack, Alta, Baja (+13 more)
 
 ### Community 383 - "Mejoras 1 (rama `mejoras-1`, 2026-11-11)"
 Cohesion: 0.29
@@ -2248,13 +2227,9 @@ Nodes (5): parrafos, PNG, pw, require, server
 Cohesion: 0.25
 Nodes (5): ARGS, pw, require, server, wav
 
-### Community 391 - "8. Advanced Patterns"
-Cohesion: 0.40
-Nodes (5): 8.1 Do Not Put Effect Events in Dependency Arrays, 8.2 Initialize App Once, Not Per Mount, 8.3 Store Event Handlers in Refs, 8.4 useEffectEvent for Stable Callback Refs, 8. Advanced Patterns
-
-### Community 392 - "Auditoría · Etapa 1 · mapa del código"
-Cohesion: 0.40
-Nodes (4): 4.1 Los 15 archivos más largos de src/ (líneas), 4.2 Los 15 archivos con más imports (líneas `^import`), 4. Zonas de riesgo, Auditoría · Etapa 1 · mapa del código
+### Community 391 - "Mejoras 2 — bloque D (notas y mapa de calor)"
+Cohesion: 0.50
+Nodes (4): 11 · Buscador en Notas, 12 · Mapa de adherencia, Mejoras 2 — bloque D (notas y mapa de calor), Pendiente de validar en iPad/iPhone real (C y D)
 
 ### Community 393 - "Transition Types"
 Cohesion: 0.50
@@ -2349,20 +2324,12 @@ Cohesion: 0.33
 Nodes (5): Platform Adaptation, Red Flags, Skill Priority, The Rule, User Instructions
 
 ### Community 417 - "PROMPTS.md"
-Cohesion: 0.18
-Nodes (10): 2. Add-on «Sticky notes» (`sticky-notes`, apagado por defecto), 3. Add-on «Tareas» (`tasks`, apagado por defecto), 4. Orden, 5. Pruebas y entrega, MINI PROMPT: Exportar nota a PDF sale con las hojas negras, PROMPT 19: «Compartir estadísticas» (imagen para Instagram) + Sticky notes + Tareas en Hoy, PROMPT 20: Notas de diagramas (mapa mental, diagrama de flujo, diagrama libre), PROMPT 21-B: Continuación (fases 3 a 9) (+2 more)
+Cohesion: 0.11
+Nodes (18): 1. Elegir la colección correcta, 2. Add-on «Sticky notes» (`sticky-notes`, apagado por defecto), 2. Soportar el formato nuevo (`anki21b`), 3. Add-on «Tareas» (`tasks`, apagado por defecto), 3. Dejar de tragarse los errores, 4. Hoja de importación, 4. Orden, 5. Pruebas (+10 more)
 
 ### Community 418 - "Mejoras 2 — bloque C (ajustes y datos)"
 Cohesion: 0.33
 Nodes (6): 10 · Almacenamiento, 6 · Add-ons dentro de Ajustes, 7 · Perfil, 8 · Borrar mazos, 9 · Fondos, Mejoras 2 — bloque C (ajustes y datos)
-
-### Community 419 - "fflate"
-Cohesion: 0.13
-Nodes (17): fflate, bad(), big(), exactSize(), mediaBlob(), crc32(), CRC_T, dataStart() (+9 more)
-
-### Community 420 - "unoptimized-image.mjs"
-Cohesion: 0.53
-Nodes (5): isJsxLike(), isNextConfig(), metadata, scan(), snippet()
 
 ### Community 421 - "Mejoras 2 — bloque B (iPhone)"
 Cohesion: 0.40
@@ -2380,17 +2347,9 @@ Nodes (5): Limitaciones conocidas, Pendiente: sustituir `TU-DOMINIO`, Qué se hi
 Cohesion: 0.33
 Nodes (5): 1 · Estado de main, 2 · Ramas y conflictos, 3 · CLAUDE.md, 6 · Decisiones que necesito, Asistente · 00 · Auditoría previa
 
-### Community 425 - "middleware-heavy.mjs"
-Cohesion: 0.67
-Nodes (3): gate(), metadata, sumRows()
-
-### Community 426 - "observability-events-attribution.mjs"
-Cohesion: 0.67
-Nodes (3): gate(), metadata, sumBilled()
-
-### Community 427 - "scanners/index.mjs"
-Cohesion: 0.14
-Nodes (14): scanners, isApplicable(), metadata, scan(), isApplicable(), metadata, scan(), metadata (+6 more)
+### Community 427 - "ref_node_path"
+Cohesion: 0.18
+Nodes (11): reconcileInvestigation(), HERE, main(), REFS, renderCandidates(), renderScanners(), trimTrailingBlankLine(), log() (+3 more)
 
 ### Community 428 - "The Task Loop"
 Cohesion: 0.40
@@ -2460,17 +2419,9 @@ Nodes (4): Best Used For, Color Palette, Sunset Boulevard, Typography
 Cohesion: 0.40
 Nodes (4): Best Used For, Color Palette, Tech Innovation, Typography
 
-### Community 445 - "diagrams-export-ui.test.ts"
-Cohesion: 0.38
-Nodes (5): btn(), flush(), openPdf(), PdfExportError, state
-
-### Community 446 - "Fase 1 · Base (2026-11-11)"
-Cohesion: 0.50
-Nodes (4): Decisiones, Fase 1 · Base (2026-11-11), Límites encontrados (navegadores), Pendiente de validar en iPad real
-
-### Community 448 - "Rendimiento · línea base (Fase 0, Prompt 21)"
-Cohesion: 0.33
-Nodes (5): Entorno, Objetivos propuestos (con la evidencia de esta tabla), Paquete, Rendimiento · línea base (Fase 0, Prompt 21), Tabla (mediana en negrita; ms salvo donde se indica)
+### Community 448 - "collection.ts"
+Cohesion: 0.07
+Nodes (46): Para etapa 3, 1 · Determinismo de FSRS, Preguntas para el usuario (no tocado), Auditoría · 05 · Correcciones aplicadas, Plan 14 · Workers con salida (`8612545`), Plan 2 · SafeVault tras un apply fallido (`005e132`), Plan 3 · Diario validado e importación (`d9e4d51`), Plan 7 · Clave fuerte de state.json (`1a17234`) (+38 more)
 
 ### Community 449 - "astro-edge-middleware-scope.md"
 Cohesion: 0.40
@@ -2692,10 +2643,6 @@ Nodes (3): Add A Topic, Rules, Support Topics
 Cohesion: 0.50
 Nodes (3): File-System Paths, Import Paths, Prefer Statically Analyzable Paths
 
-### Community 507 - "tasks.mjs"
-Cohesion: 0.33
-Nodes (3): pw, require, server
-
 ### Community 508 - "Evaluation and iteration"
 Cohesion: 0.50
 Nodes (4): Build evaluations first, Develop Skills iteratively with the agent, Evaluation and iteration, Observe how agents navigate Skills
@@ -2748,10 +2695,6 @@ Nodes (4): Pattern, Reference, Skill Types, Technique
 Cohesion: 0.50
 Nodes (3): Dudé (conservados), Etapa 4b · limpieza de texto sobrante, Verificación
 
-### Community 522 - "Prompt 21-B (continuación, fases 3+)"
-Cohesion: 0.40
-Nodes (4): Herramientas (2026-11-13), Prompt 21-B (continuación, fases 3+), Rendimiento · bitácora (Prompt 21), BatchOptions
-
 ### Community 523 - "Estado · E2E de diagramas (`npm run e2e:diagramas`)"
 Cohesion: 0.50
 Nodes (3): Estado · E2E de diagramas (`npm run e2e:diagramas`), Hallazgo (comprobación en rojo, app sin tocar), Notas del guion
@@ -2759,10 +2702,6 @@ Nodes (3): Estado · E2E de diagramas (`npm run e2e:diagramas`), Hallazgo (compr
 ### Community 524 - "Fase 8 · break-ui con datos hostiles"
 Cohesion: 0.50
 Nodes (3): Fase 8 · break-ui con datos hostiles, Hallazgos, Verificación
-
-### Community 526 - "Notas-Pro — paquete 1 · Fase A: fotos (rama `notas-pro`, desde `main`)"
-Cohesion: 0.50
-Nodes (4): Exportar (A2), Límites y pendientes de validar en iPad real, Notas-Pro — paquete 1 · Fase A: fotos (rama `notas-pro`, desde `main`), Rendimiento medido (Chromium sin GPU en el contenedor; no es un iPad)
 
 ### Community 531 - "Anti-patterns to avoid"
 Cohesion: 0.67
@@ -2780,33 +2719,25 @@ Nodes (3): Anti-patterns to avoid, Avoid offering too many options, Avoid Window
 Cohesion: 0.67
 Nodes (3): Technical notes, Token budgets, YAML frontmatter requirements
 
-### Community 672 - "Estado · exportar diagramas (ola 5)"
-Cohesion: 0.50
-Nodes (3): Decisiones, Estado · exportar diagramas (ola 5), No se probó
-
-### Community 677 - "Mejoras 2 — bloque F (calendario)"
-Cohesion: 0.50
-Nodes (4): 16 · Clases y actividades con horas, Mejoras 2 — bloque F (calendario), Pendiente de validar en iPad/iPhone real (E y F), Pruebas (E y F)
-
 ## Knowledge Gaps
-- **9 isolated node(s):** `RFC-5545`, `RFC-4180`, `RFC-6455`, `RFC-6455`, `Helvetica Neue (--font)` (+4 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 4933 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **153 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **13 isolated node(s):** `RFC-5545`, `RFC-4180`, `RFC-6455`, `RFC-6455`, `Helvetica Neue (--font)` (+8 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 4938 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **154 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `t()` connect `t` to `voiceout.ts`, `tools-actions.ts`, `notes.tsx`, `chat-security.test.ts`, `export.ts`, `toolbar.tsx`, `canvas.tsx`, `vitest`, `today.tsx`, `landing.tsx`, `thumbs.ts`, `ambient.tsx`, `background.tsx`, `turn.ts`, `store.ts`, `zip.ts`, `preview.tsx`, `proposal.ts`, `SafeVault`, `Plan · caza de bugs y rediseño de interfaz (Asistente, barras, reproductor)`, `spaces.tsx`, `sim/parse.ts`, `Page`, `break-ui.mjs`, `apkg.ts`, `format.ts`, `turn.ts`, `tabsbar.tsx`, `PROMPTS.md`, `fflate`, `router.tsx`, `PdfViewer`, `dock.tsx`, `import.ts`, `Auditoría · bitácora (Prompt 13)`, `MINI PROMPT: Mini reproductor unificado + que SÍ suene por los altavoces`, `notes/model.ts`, `diagramtype.ts`, `query.ts`, `ink/model.ts`, `pdf.tsx`, `RUTAS de trabajo (fichas para subagentes)`, `settings.tsx`, `notemove.tsx`, `collection.ts`, `calendar.tsx`, `chat/usage.ts`, `CanvasView`, `chat-tools.test.ts`, `extract.ts`, `DrawingBlock.tsx`, `view.tsx`, `announce`, `index.ts`, `simulacros.tsx`, `PROMPT 10: Corregir la importación de `.apkg` de Anki (formato nuevo) y errores visibles`, `ImageBar`, `tasks/tile.tsx`, `stickies/tile.tsx`, `tools-app.ts`, `NoteEditor`, `providers.ts`, `PROMPT 6: Mover mazos y notas, Ajustes y Respaldo dentro de Perfil, Bandeja oculta y mini reproductor`, `ics.ts`, `readTextOr`, `PROMPT 7: Lienzo estático al alejar, PDF por página y firma del desarrollador`, `pdfs.tsx`, `ambient.ts`, `note-fixtures.mjs`?**
-  _High betweenness centrality (0.165) - this node is a cross-community bridge._
+- **Why does `t()` connect `t` to `conv.tsx`, `tools-actions.ts`, `notes.tsx`, `panel.tsx`, `export.ts`, `toolbar.tsx`, `canvas.tsx`, `profile.tsx`, `util.ts`, `today.tsx`, `landing.tsx`, `delete.ts`, `ambient.tsx`, `background.tsx`, `Fase actual`, `vault-locked.test.ts`, `chat-security.test.ts`, `zip.ts`, `turn.ts`, `parseFrontmatter`, `PROMPT 15: Arreglar el minimapa del lienzo (Espacios)`, `Plan · caza de bugs y rediseño de interfaz (Asistente, barras, reproductor)`, `deck.tsx`, `sim/parse.ts`, `break-ui.mjs`, `Page`, `apkg.ts`, `tabsbar.tsx`, `turn.ts`, `spaces.tsx`, `PROMPTS.md`, `settings.tsx`, `decks.tsx`, `PdfViewer`, `dock.tsx`, `main.tsx`, `import.ts`, `cards/parse.ts`, `MINI PROMPT: Mini reproductor unificado + que SÍ suene por los altavoces`, `notes/model.ts`, `diagramtype.ts`, `simulacros.tsx`, `ink/model.ts`, `pdf.tsx`, `RUTAS de trabajo (fichas para subagentes)`, `keys.tsx`, `collection.ts`, `engine.ts`, `dayKey`, `chat/usage.ts`, `search.ts`, `CanvasView`, `DrawingBlock.tsx`, `view.tsx`, `Decisiones y límites encontrados`, `settings.ts`, `app.tsx`, `simextra.tsx`, `ImageBar`, `tasks/tile.tsx`, `frontmatter.ts`, `tools-app.ts`, `examedit.tsx`, `NoteEditor`, `PROMPT 6: Mover mazos y notas, Ajustes y Respaldo dentro de Perfil, Bandeja oculta y mini reproductor`, `ics.ts`, `readTextOr`, `editorbar.tsx`, `PROMPT 7: Lienzo estático al alejar, PDF por página y firma del desarrollador`, `pdfs.tsx`, `finalize`, `apkgexport/sheet.tsx`, `ambient.ts`, `note-fixtures.mjs`?**
+  _High betweenness centrality (0.170) - this node is a cross-community bridge._
 - **Are the 33 inferred relationships involving `t()` (e.g. with `Reglas no negociables` and `Baja`) actually correct?**
   _`t()` has 33 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `RFC-5545`, `RFC-4180`, `RFC-6455` to the rest of the system?**
-  _9 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `voiceout.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.12923076923076923 - nodes in this community are weakly interconnected._
-- **Why does `vitest` connect `vitest` to `novedades.ts`, `voiceout.ts`, `chat-security.test.ts`, `audit-notes-io.test.ts`, `parseDiagram`, `profile.ts`, `export.ts`, `delete.ts`, `canvas.tsx`, `today.tsx`, `toolbar.tsx`, `addChild`, `turn.ts`, `ambient.test.ts`, `background.tsx`, `layout.ts`, `ambient.tsx`, `zip.ts`, `store.ts`, `mergeSettings`, `preview.tsx`, `proposal.ts`, `SafeVault`, `spaces.tsx`, `format.ts`, `canvaszoom.ts`, `sim/parse.ts`, `apkg.ts`, `io.ts`, `tabsbar.tsx`, `turn.ts`, `map.ts`, `fflate`, `voice.ts`, `bundle.ts`, `dock.tsx`, `import.ts`, `notes/model.ts`, `diagramtype.ts`, `edges.ts`, `markdownToPdf`, `query.ts`, `ink/model.ts`, `pdf.tsx`, `Heights`, `diagrams-export-ui.test.ts`, `settings.tsx`, `upload-guard.ts`, `collection.ts`, `calendar.tsx`, `chat/usage.ts`, `CanvasView`, `chat-tools.test.ts`, `search.ts`, `dependencies`, `DrawingBlock.tsx`, `view.tsx`, `index.ts`, `simulacros.tsx`, `tasks/tile.tsx`, `ref_node_fs`, `stickies/tile.tsx`, `FDir`, `fix-nolookbehind.test.ts`, `providers.ts`, `ics.ts`, `readTextOr`, `pdfs.tsx`, `analytics.ts`, `map.ts`, `ambient.ts`?**
-  _High betweenness centrality (0.064) - this node is a cross-community bridge._
+  _13 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `t` be split into smaller, more focused modules?**
+  _Cohesion score 0.046376300476106504 - nodes in this community are weakly interconnected._
+- **Why does `vitest` connect `layout.ts` to `t`, `conv.tsx`, `tools-actions.ts`, `chat-security.test.ts`, `panel.tsx`, `export.ts`, `profile.tsx`, `toolbar.tsx`, `canvas.tsx`, `util.ts`, `parseDiagram`, `today.tsx`, `landing.tsx`, `turn.ts`, `ambient.test.ts`, `Fase actual`, `background.tsx`, `vault-locked.test.ts`, `zip.ts`, `diagrams/parse.ts`, `errors.ts`, `turn.ts`, `parseFrontmatter`, `SafeVault`, `spaces.tsx`, `format.ts`, `canvaszoom.ts`, `deck.tsx`, `apkg.ts`, `io.ts`, `tabsbar.tsx`, `turn.ts`, `proposal.ts`, `sim/parse.ts`, `voice.ts`, `decks.tsx`, `normalizePath`, `dock.tsx`, `main.tsx`, `import.ts`, `cards/parse.ts`, `notes/model.ts`, `diagramtype.ts`, `DiagramKind`, `noise.ts`, `ink/model.ts`, `pdf.tsx`, `query.ts`, `keys.tsx`, `tools.ts`, `collection.ts`, `engine.ts`, `dayKey`, `chat/usage.ts`, `CanvasView`, `search.ts`, `pick.ts`, `view.tsx`, `settings.ts`, `app.tsx`, `simextra.tsx`, `package.json`, `tasks/tile.tsx`, `ref_node_fs`, `frontmatter.ts`, `tools-app.ts`, `examedit.tsx`, `p14.test.ts`, `providers.ts`, `ics.ts`, `readTextOr`, `pdfs.tsx`, `analytics.ts`, `apkgexport/sheet.tsx`?**
+  _High betweenness centrality (0.065) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `useApp()` (e.g. with `Archivos sueltos de src/ (7 .ts/.tsx + sw + CSS)` and `3. Componentes: ¿se pueden renderizar solos?`) actually correct?**
   _`useApp()` has 2 INFERRED edges - model-reasoned connections that need verification._
-- **Should `notes.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.04155374887082204 - nodes in this community are weakly interconnected._
+- **Should `conv.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.07205387205387205 - nodes in this community are weakly interconnected._
