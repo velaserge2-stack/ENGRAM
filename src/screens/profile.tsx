@@ -1,6 +1,6 @@
 import { locale, t } from '../i18n';
 import { Archive, Camera, Settings as Gear, Trash2 } from 'lucide-preact';
-import { useState } from 'preact/hooks';
+import { useState, useEffect } from 'preact/hooks';
 import { useExtra } from '../data/extra';
 import { dayKey, streaks } from '../lib/days';
 import { normUsername, PHOTO_DIR, type Profile, PROFILE_PATH, serializeProfile, usernameError } from '../lib/profile';
@@ -9,6 +9,8 @@ import { useApp } from '../state';
 import { Group, PageTitle, Row } from '../ui/kit';
 import { readTextOr } from '../vault/util';
 import { Avatar, useProfile } from '../ui/avatar';
+import { readNexus } from '../lib/nexus';
+
 /** Recorta al centro y guarda la foto a 512 px. */
 async function savePhoto(vault: ReturnType<typeof useApp>['vault'], file: File): Promise<string> {
   const bmp = await createImageBitmap(file);
@@ -26,6 +28,16 @@ export function ProfileScreen() {
   const app = useApp();
   const saved = useProfile();
   const [draft, setDraft] = useState<Profile | null>(null);
+  const [installedCount, setInstalledCount] = useState<number>(0);
+
+  useEffect(() => {
+    let alive = true;
+    readNexus(app.vault).then((reg) => {
+      if (alive) setInstalledCount(Object.keys(reg).length);
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, [app.vault, app.version]);
+
   const p = draft ?? saved;
   const s = app.settings;
   const { data } = useExtra();
@@ -70,6 +82,17 @@ export function ProfileScreen() {
           <div><b class="num">{fmt(hours, 1)}</b><span class="foot">{t('profile.horas_de_estudio')}</span></div>
         </div>
       </section>
+
+      <a href="#/nexus" class="glass panel row" style={{ marginTop: '18px', textDecoration: 'none', color: 'inherit', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px' }}>
+        <div class="grow" style={{ minWidth: 0 }}>
+          <strong style={{ display: 'block', fontSize: 'var(--t-1, 20px)', fontWeight: 700, letterSpacing: '0.04em' }}>NEXUS</strong>
+          <span class="foot" style={{ display: 'block', letterSpacing: '0.08em', fontSize: '11px', textTransform: 'uppercase', marginTop: '2px' }}>THE MEDICAL KNOWLEDGE HUB</span>
+        </div>
+        <div class="row" style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
+          <span class="chip">{t('nexus.installedCount', { n: installedCount })}</span>
+          <span class="v" aria-hidden="true">›</span>
+        </div>
+      </a>
 
       {/* Perfil como centro (Prompt 6 · B): Ajustes y Respaldo viven aquí */}
       <Group>

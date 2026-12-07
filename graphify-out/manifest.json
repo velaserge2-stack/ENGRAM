@@ -1926,21 +1926,21 @@
     "semantic_hash": ""
   },
   "src/i18n/en.json": {
-    "mtime": 1796274122.161198,
-    "seen": 1796355330.9116967,
-    "ast_hash": "bf08911975420355f805c6253398073d",
+    "mtime": 1796619401.8050737,
+    "seen": 1796619474.2983286,
+    "ast_hash": "6ece0b2466e7c5fc12dfed62a518be9f",
     "semantic_hash": ""
   },
   "src/i18n/es.json": {
-    "mtime": 1796274122.161198,
-    "seen": 1796355330.9116998,
-    "ast_hash": "9ddc49f6e0377820186cdbdfae2ccfaa",
+    "mtime": 1796619400.7609985,
+    "seen": 1796619474.2983286,
+    "ast_hash": "8dd75a66f20700cde1f494324e42d98e",
     "semantic_hash": ""
   },
   "src/i18n/fr.json": {
-    "mtime": 1796274122.161198,
-    "seen": 1796355330.9117026,
-    "ast_hash": "3ef379aa8ea9e0b9d45c7b145596ecc4",
+    "mtime": 1796619402.0490913,
+    "seen": 1796619474.2983286,
+    "ast_hash": "e8eab13ff38373141bc487de52b7ad2a",
     "semantic_hash": ""
   },
   "src/i18n/index.ts": {
@@ -2634,15 +2634,15 @@
     "semantic_hash": ""
   },
   "src/screens/profile.tsx": {
-    "mtime": 1796618035.8396559,
-    "seen": 1796618162.2819571,
-    "ast_hash": "669ce3f82a3d97860b6766117eaa0513",
+    "mtime": 1796619441.1359177,
+    "seen": 1796619474.2983286,
+    "ast_hash": "2d897c6c717d1f7f288e04619e442ac4",
     "semantic_hash": ""
   },
   "src/screens/router.tsx": {
-    "mtime": 1796618035.8396559,
-    "seen": 1796618162.28196,
-    "ast_hash": "8c114f6139c8f8c9d77e34c268aea9ae",
+    "mtime": 1796619432.835316,
+    "seen": 1796619474.2983286,
+    "ast_hash": "976e03b47da2cbb8861c554df87e7539",
     "semantic_hash": ""
   },
   "src/screens/settings.tsx": {
@@ -2808,9 +2808,9 @@
     "semantic_hash": ""
   },
   "src/sw.js": {
-    "mtime": 1796097171.5055752,
-    "seen": 1796139176.3491008,
-    "ast_hash": "636a2cfd5e76a639ca18a54bc69955ff",
+    "mtime": 1796619289.1690328,
+    "seen": 1796619315.3505182,
+    "ast_hash": "dc94cccc1d517f415d3274d383812c8a",
     "semantic_hash": ""
   },
   "src/tasks/parse.ts": {
@@ -6330,8 +6330,8 @@
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1796618732.9279225,
-    "seen": 1796618765.1503267,
+    "mtime": 1796618775.2312534,
+    "seen": 1796619315.3510764,
     "ast_hash": "af80a556813d123722f027c555f82320",
     "semantic_hash": ""
   },
@@ -7341,6 +7341,30 @@
     "mtime": 1796274122.1651983,
     "seen": 1796355330.9123714,
     "ast_hash": "88437b4de6c96f8ff38ddcd48c7ac2a9",
+    "semantic_hash": ""
+  },
+  "public/nexus/catalog.json": {
+    "mtime": 1796619286.844869,
+    "seen": 1796619315.3497772,
+    "ast_hash": "331c418d47bfc9a8949ae172c15c3cc3",
+    "semantic_hash": ""
+  },
+  "src/lib/nexus.ts": {
+    "mtime": 1796619620.361069,
+    "seen": 1796619667.99492,
+    "ast_hash": "7b183d7352e95d7308345cced6f87606",
+    "semantic_hash": ""
+  },
+  "src/screens/nexus.tsx": {
+    "mtime": 1796619485.6911592,
+    "seen": 1796619524.161412,
+    "ast_hash": "7d1309b3acdb485fe983f120c9729032",
+    "semantic_hash": ""
+  },
+  "tests/nexus.test.ts": {
+    "mtime": 1796619602.1117172,
+    "seen": 1796619667.9957554,
+    "ast_hash": "7cd7feb0731171e4ee821efbd0a6bf16",
     "semantic_hash": ""
   },
   "package-lock.json": {
