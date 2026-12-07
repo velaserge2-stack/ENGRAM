@@ -85,8 +85,8 @@ export function ProfileScreen() {
 
       <a href="#/nexus" class="glass panel row" style={{ marginTop: '18px', textDecoration: 'none', color: 'inherit', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px' }}>
         <div class="grow" style={{ minWidth: 0 }}>
-          <strong style={{ display: 'block', fontSize: 'var(--t-1, 20px)', fontWeight: 700, letterSpacing: '0.04em' }}>NEXUS</strong>
-          <span class="foot" style={{ display: 'block', letterSpacing: '0.08em', fontSize: '11px', textTransform: 'uppercase', marginTop: '2px' }}>THE MEDICAL KNOWLEDGE HUB</span>
+          <strong style={{ display: 'block', fontWeight: 700, letterSpacing: '0.04em' }}>NEXUS</strong>
+          <span class="foot" style={{ display: 'block', letterSpacing: '0.08em', fontSize: 'var(--t-note)', textTransform: 'uppercase', marginTop: '2px' }}>THE MEDICAL KNOWLEDGE HUB</span>
         </div>
         <div class="row" style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
           <span class="chip">{t('nexus.installedCount', { n: installedCount })}</span>
