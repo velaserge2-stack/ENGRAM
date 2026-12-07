@@ -18,3 +18,7 @@ e2e-shots/
 *.key
 .vercel
 .supabase/
+
+# Graphify caché/temporales (solo se sube graph.json, graph.html, GRAPH_REPORT.md y manifest.json)
+graphify-out/cache/
+graphify-out/.graphify_*
