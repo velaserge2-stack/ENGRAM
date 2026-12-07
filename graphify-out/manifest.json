@@ -1926,20 +1926,20 @@
     "semantic_hash": ""
   },
   "src/i18n/en.json": {
-    "mtime": 1796619401.8050737,
-    "seen": 1796619474.2983286,
+    "mtime": 1796620139.8723297,
+    "seen": 1796620889.8771646,
     "ast_hash": "6ece0b2466e7c5fc12dfed62a518be9f",
     "semantic_hash": ""
   },
   "src/i18n/es.json": {
-    "mtime": 1796619400.7609985,
-    "seen": 1796619474.2983286,
+    "mtime": 1796620139.8723297,
+    "seen": 1796620889.877167,
     "ast_hash": "8dd75a66f20700cde1f494324e42d98e",
     "semantic_hash": ""
   },
   "src/i18n/fr.json": {
-    "mtime": 1796619402.0490913,
-    "seen": 1796619474.2983286,
+    "mtime": 1796620139.8723297,
+    "seen": 1796620889.8771694,
     "ast_hash": "e8eab13ff38373141bc487de52b7ad2a",
     "semantic_hash": ""
   },
@@ -2634,14 +2634,14 @@
     "semantic_hash": ""
   },
   "src/screens/profile.tsx": {
-    "mtime": 1796619441.1359177,
-    "seen": 1796619474.2983286,
+    "mtime": 1796620139.8723297,
+    "seen": 1796620889.8775113,
     "ast_hash": "2d897c6c717d1f7f288e04619e442ac4",
     "semantic_hash": ""
   },
   "src/screens/router.tsx": {
-    "mtime": 1796619432.835316,
-    "seen": 1796619474.2983286,
+    "mtime": 1796620139.8723297,
+    "seen": 1796620889.8775134,
     "ast_hash": "976e03b47da2cbb8861c554df87e7539",
     "semantic_hash": ""
   },
@@ -2808,8 +2808,8 @@
     "semantic_hash": ""
   },
   "src/sw.js": {
-    "mtime": 1796619289.1690328,
-    "seen": 1796619315.3505182,
+    "mtime": 1796620139.8723297,
+    "seen": 1796620889.8775926,
     "ast_hash": "dc94cccc1d517f415d3274d383812c8a",
     "semantic_hash": ""
   },
@@ -7344,26 +7344,26 @@
     "semantic_hash": ""
   },
   "public/nexus/catalog.json": {
-    "mtime": 1796619286.844869,
-    "seen": 1796619315.3497772,
-    "ast_hash": "331c418d47bfc9a8949ae172c15c3cc3",
+    "mtime": 1796620845.7628489,
+    "seen": 1796620889.8769214,
+    "ast_hash": "929585a2a0375d92ba1d352603eed405",
     "semantic_hash": ""
   },
   "src/lib/nexus.ts": {
-    "mtime": 1796619620.361069,
-    "seen": 1796619667.99492,
+    "mtime": 1796620139.8723297,
+    "seen": 1796620889.8773081,
     "ast_hash": "7b183d7352e95d7308345cced6f87606",
     "semantic_hash": ""
   },
   "src/screens/nexus.tsx": {
-    "mtime": 1796619485.6911592,
-    "seen": 1796619524.161412,
+    "mtime": 1796620139.8723297,
+    "seen": 1796620889.8774862,
     "ast_hash": "7d1309b3acdb485fe983f120c9729032",
     "semantic_hash": ""
   },
   "tests/nexus.test.ts": {
-    "mtime": 1796619602.1117172,
-    "seen": 1796619667.9957554,
+    "mtime": 1796620139.8723297,
+    "seen": 1796620889.87803,
     "ast_hash": "7cd7feb0731171e4ee821efbd0a6bf16",
     "semantic_hash": ""
   },
