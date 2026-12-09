@@ -55,7 +55,7 @@ export function Explorar(props: { q?: string }) {
   const c = cur ? col.byCid.get(cur) : null;
   const hist = cur ? col.log.filter((e) => e.id === cur && e.rating) : [];
   const row = (r: Row) => (
-    <tr key={r.cid} class={cur === r.cid ? 'warn' : ''} onClick={() => setCur(r.cid)} style={{ cursor: 'pointer' }}>
+    <tr key={r.cid} data-origen={r.origen === 'nexus' || isNexusContent(r.front) ? 'nexus' : 'propio'} class={cur === r.cid ? 'warn' : ''} onClick={() => setCur(r.cid)} style={{ cursor: 'pointer' }}>
       <td><input type="checkbox" aria-label={t('explorar.seleccionar')} checked={sel.has(r.cid)} onClick={(e) => e.stopPropagation()} onChange={(e) => setSel((s) => { const n = new Set(s); (e.target as HTMLInputElement).checked ? n.add(r.cid) : n.delete(r.cid); return n; })} /></td>
       <td style={{ maxWidth: '320px' }} class="ellipsis" data-user-content>{r.suspended ? '⏸ ' : ''}{r.front}</td>
       <td class="ellipsis" data-user-content>{r.deck}</td>

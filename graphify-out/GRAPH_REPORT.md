@@ -1,17 +1,17 @@
 # Graph Report - ENGRAM  (2026-12-09)
 
 ## Corpus Check
-- 1144 files · ~1,152,606 words
+- 1144 files · ~1,152,988 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 34 file(s) not represented in the graph (top: (none) 19, .apkg 4, .xml 2)
 
 ## Summary
-- 11097 nodes · 27128 edges · 685 communities (528 shown, 157 thin omitted)
+- 11097 nodes · 27145 edges · 685 communities (528 shown, 157 thin omitted)
 - Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 1855 edges (avg confidence: 0.93)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b731fd44`
+- Built from commit: `e3247dfb`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -690,7 +690,7 @@
 6. `MemoryBackend` - 121 edges
 7. `walk()` - 116 edges
 8. `preact` - 104 edges
-9. `isNexusContent()` - 92 edges
+9. `isNexusContent()` - 98 edges
 10. `Sheet()` - 86 edges
 
 ## Surprising Connections (you probably didn't know these)
@@ -2833,15 +2833,15 @@ Nodes (4): installClipboardGuard(), getSelectedText(), isNexusSelection(), onCop
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `t()` connect `t` to `isNexusContent`, `notes/model.ts`, `simulacros.tsx`, `today.tsx`, `export.ts`, `toolbar.tsx`, `canvas.tsx`, `calendar.tsx`, `render.ts`, `keys.tsx`, `chat-security.test.ts`, `background.tsx`, `conv.tsx`, `turn.ts`, `readTextOr`, `SafeVault`, `useApp`, `format.ts`, `tools-actions.ts`, `Page`, `util.ts`, `providers.ts`, `readTextOr`, `apkg-blob.test.ts`, `apkg.ts`, `BlockInput`, `conv.tsx`, `app.tsx`, `MemoryBackend`, `preact`, `examedit.tsx`, `chat/usage.ts`, `calendar.tsx`, `ink/model.ts`, `PdfViewer`, `Question`, `RUTAS de trabajo (fichas para subagentes)`, `simextra.tsx`, `nexus-seal.test.ts`, `tools.ts`, `search-client.ts`, `DrawingBlock.tsx`, `mount.ts`, `Decisiones y límites encontrados`, `sim/parse.ts`, `view.tsx`, `tasks/tile.tsx`, `parseFrontmatter`, `pdfs.tsx`, `Convenciones y decisiones`, `ambient.ts`, `stickies/tile.tsx`, `profile.ts`, `noteMeta`, `PROMPT 15: Arreglar el minimapa del lienzo (Espacios)`, `PROMPT NOTAS-PRO (v2) · Fotos con posición y tamaño + add-ons de notas tipo Obsidian`, `break-ui.mjs`, `announce`, `vault-locked.test.ts`, `CanvasView`, `tabsbar.tsx`, `PROMPT 6: Mover mazos y notas, Ajustes y Respaldo dentro de Perfil, Bandeja oculta y mini reproductor`, `readTextOr`, `note-fixtures.mjs`, `thumbs.ts`, `useTabs`, `Plan · caza de bugs y rediseño de interfaz (Asistente, barras, reproductor)`, `analitica.tsx`, `MINI PROMPT: Mini reproductor unificado + que SÍ suene por los altavoces`, `index.ts`, `ImageBar`, `InkSurface.tsx`, `tools-app.ts`, `Hallazgos clave (auditoría)`, `PROMPT 19: «Compartir estadísticas» (imagen para Instagram) + Sticky notes + Tareas en Hoy`, `PROMPT 10: Corregir la importación de `.apkg` de Anki (formato nuevo) y errores visibles`, `Popover`, `PROMPT 7: Lienzo estático al alejar, PDF por página y firma del desarrollador`?**
-  _High betweenness centrality (0.139) - this node is a cross-community bridge._
+  _High betweenness centrality (0.145) - this node is a cross-community bridge._
 - **Are the 33 inferred relationships involving `t()` (e.g. with `Reglas no negociables` and `Baja`) actually correct?**
   _`t()` has 33 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `RFC-5545`, `RFC-6455`, `RFC-4180` to the rest of the system?**
   _13 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `isNexusContent` be split into smaller, more focused modules?**
-  _Cohesion score 0.05555555555555555 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05672926447574335 - nodes in this community are weakly interconnected._
 - **Why does `vitest` connect `vitest` to `bundle.ts`, `isNexusContent`, `notes/model.ts`, `simulacros.tsx`, `today.tsx`, `export.ts`, `profile.ts`, `chat/state.ts`, `toolbar.tsx`, `canvas.tsx`, `render.ts`, `package.json`, `keys.tsx`, `chat-security.test.ts`, `ambient.test.ts`, `background.tsx`, `layout.ts`, `calendar.tsx`, `thumbs.ts`, `diagrams/parse.ts`, `conv.tsx`, `turn.ts`, `readTextOr`, `SafeVault`, `useApp`, `format.ts`, `pick.ts`, `Page`, `write.ts`, `io.ts`, `util.ts`, `providers.ts`, `readTextOr`, `vault-gen.mjs`, `pdf-lib`, `voice.ts`, `apkg-blob.test.ts`, `apkg.ts`, `conv.tsx`, `app.tsx`, `notes.test.ts`, `diagrams-p22-seguridad.test.ts`, `analytics-bench.test.ts`, `examedit.tsx`, `chat-contexto.test.ts`, `chat/usage.ts`, `calendar.tsx`, `ink/model.ts`, `pdf.tsx`, `Question`, `simextra.tsx`, `vault-locked.test.ts`, `nexus-seal.test.ts`, `map.ts`, `edges.ts`, `search-client.ts`, `analytics-core.test.ts`, `stickies/tile.tsx`, `DrawingBlock.tsx`, `sim/parse.ts`, `view.tsx`, `upload-guard.ts`, `tasks/tile.tsx`, `parseFrontmatter`, `minimap.ts`, `tools-app.ts`, `FDir`, `tabsbar.tsx`, `readTextOr`, `inline.ts`, `diagrams-export-ui.test.ts`, `pdfs.tsx`, `canvaszoom.ts`, `voiceout.ts`, `ambient.ts`?**
-  _High betweenness centrality (0.053) - this node is a cross-community bridge._
+  _High betweenness centrality (0.064) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `useApp()` (e.g. with `Archivos sueltos de src/ (7 .ts/.tsx + sw + CSS)` and `3. Componentes: ¿se pueden renderizar solos?`) actually correct?**
   _`useApp()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Should `notes/model.ts` be split into smaller, more focused modules?**

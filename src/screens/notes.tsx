@@ -598,7 +598,7 @@ function DiagramView(p: { kind: DiagramKind; src: string; origen?: Origen; onTex
     void import('../diagrams/mount').then((m) => { if (alive) { off = m.mountDiagrams(el); setReady(true); dispatchEvent(new Event(DIAGRAM_READY)); } }).catch(() => {});
     return () => { alive = false; off(); setReady(false); };
   }, [p.kind, p.src, p.backdrop, edit]);
-  if (Ed && p.onText) return <Ed kind={p.kind} src={p.src} onText={p.onText} {...(p.fill ? { fill: true } : {})} {...(p.height ? { height: p.height } : {})} {...(p.backdrop ? { backdrop: p.backdrop } : {})} {...(p.onBackdrop ? { onBackdrop: p.onBackdrop } : {})} {...(p.title ? { title: p.title } : {})} />;
+  if (Ed && p.onText) return <Ed kind={p.kind} src={p.src} origen={origen} onText={p.onText} {...(p.fill ? { fill: true } : {})} {...(p.height ? { height: p.height } : {})} {...(p.backdrop ? { backdrop: p.backdrop } : {})} {...(p.onBackdrop ? { onBackdrop: p.onBackdrop } : {})} {...(p.title ? { title: p.title } : {})} />;
   return (
     <div ref={ref} class="diag-host" data-origen={origen} data-user-content>
       {!ready && <pre><code>{p.src}</code></pre>}
@@ -700,7 +700,7 @@ function DiagramEmbedBlock(p: { e: Extract<NonNullable<DiagramEmbed>, { state: '
         <button type="button" class="btn small" onClick={() => go('notas', ...p.e.path.split('/').slice(1))}>{tr('diag.embed_abrir')}</button>
         <button type="button" class="btn small" aria-pressed={editing} onClick={() => (editing ? setEditing(false) : void edit())}>{editing ? tr('diag.embed_listo') : tr('diag.embed_editar_aqui')}</button>
       </div>
-      <DiagramSlot kind={p.e.kind} src={editing && live !== null ? live : p.e.src} origen={isNexusContent(noteStore.peek(p.e.path) ?? p.e.src) ? 'nexus' : 'propio'} backdrop={readBackdrop(editing && live !== null ? live : p.e.src, p.e.fondo)} title={p.e.title}
+      <DiagramSlot kind={p.e.kind} src={editing && live !== null ? live : p.e.src} origen={p.e.origen === 'nexus' || isNexusContent(noteStore.peek(p.e.path) ?? p.e.src) ? 'nexus' : 'propio'} backdrop={readBackdrop(editing && live !== null ? live : p.e.src, p.e.fondo)} title={p.e.title}
         {...(readHeight(undefined, p.e.alto) ? { alto: readHeight(undefined, p.e.alto)! } : {})} onAlto={onAlto} {...(editing ? { onText } : {})} />
     </div>
   );
@@ -1518,7 +1518,7 @@ function HistorySheet(p: { path: string; onRestore: (t: string) => void; onClose
     <Sheet title={tr('notes.historial_de_versiones')} onClose={p.onClose} wide>
       <div class="grid phone-stack" style={{ gridTemplateColumns: '220px minmax(0,1fr)' }}>
         <div class="stack-s">{data?.length ? data.map((ts) => <button type="button" class={`btn small${view?.ts === ts ? ' primary' : ''}`} onClick={async () => setView({ ts, text: await readVersion(app.vault, p.path, ts) })}>{new Date(ts).toLocaleString(locale(), { dateStyle: 'short', timeStyle: 'short' })}</button>) : <p class="t2">{tr('notes.sin_instantaneas_aun_se_guardan_cada')}</p>}</div>
-        <div class="stack-s">{view && (<><pre class="preview">{view.text}</pre><button type="button" class="btn primary" onClick={() => p.onRestore(view.text)}>{tr('notes.restaurar_esta_version')}</button></>)}</div>
+        <div class="stack-s">{view && (<><pre class="preview" data-origen={isNexusContent(view.text) ? 'nexus' : 'propio'}>{view.text}</pre><button type="button" class="btn primary" onClick={() => p.onRestore(view.text)}>{tr('notes.restaurar_esta_version')}</button></>)}</div>
       </div>
     </Sheet>
   );

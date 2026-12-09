@@ -1800,15 +1800,15 @@
     "semantic_hash": ""
   },
   "src/diagrams/editor.tsx": {
-    "mtime": 1796170357.5982165,
-    "seen": 1796171751.3289268,
-    "ast_hash": "a4cc8103830dab3fdea7b18dbd3364b7",
+    "mtime": 1796844441.7135606,
+    "seen": 1796844515.6940126,
+    "ast_hash": "5950c38ca8d7c8f68cecf967d163dfb8",
     "semantic_hash": ""
   },
   "src/diagrams/embed.ts": {
-    "mtime": 1796097171.4600136,
-    "seen": 1796139176.3486028,
-    "ast_hash": "3ef6d1745c3bcdd113da44025716a9cf",
+    "mtime": 1796844442.8096652,
+    "seen": 1796844515.694016,
+    "ast_hash": "93a03ecba802750ee626e0949a95f16a",
     "semantic_hash": ""
   },
   "src/diagrams/export-pdf.ts": {
@@ -2220,9 +2220,9 @@
     "semantic_hash": ""
   },
   "src/lib/query.ts": {
-    "mtime": 1796170357.6462202,
-    "seen": 1796171751.329184,
-    "ast_hash": "e7797230e9399c4c7f56e6d1f50881d2",
+    "mtime": 1796844443.7017505,
+    "seen": 1796844515.6942623,
+    "ast_hash": "349825414b1223895e6a78c45acc9274",
     "semantic_hash": ""
   },
   "src/lib/settings.ts": {
@@ -2532,9 +2532,9 @@
     "semantic_hash": ""
   },
   "src/screens/explorar.tsx": {
-    "mtime": 1796843719.6040313,
-    "seen": 1796843811.3264873,
-    "ast_hash": "98f9238906a4b6b62d81537c923d4b2f",
+    "mtime": 1796844444.1257908,
+    "seen": 1796844515.6944156,
+    "ast_hash": "68af16f63578a7f758b9e91f74691775",
     "semantic_hash": ""
   },
   "src/screens/graph.tsx": {
@@ -2598,9 +2598,9 @@
     "semantic_hash": ""
   },
   "src/screens/notes.tsx": {
-    "mtime": 1796843813.3411472,
-    "seen": 1796843924.2445307,
-    "ast_hash": "3b6041735f2e1ce68cbc3fb9fefada4a",
+    "mtime": 1796844439.697368,
+    "seen": 1796844515.6944468,
+    "ast_hash": "dbbf160f26bcb3a1aa46fda9a4152589",
     "semantic_hash": ""
   },
   "src/screens/occlusion.tsx": {
@@ -7386,9 +7386,9 @@
     "semantic_hash": ""
   },
   "tests/nexus-seal.test.ts": {
-    "mtime": 1796843845.5242682,
-    "seen": 1796843924.2452142,
-    "ast_hash": "e4e78fc3f19d02220996ce2eeeb99528",
+    "mtime": 1796844450.9464426,
+    "seen": 1796844515.6950185,
+    "ast_hash": "a8101b115533151e9e445838af27c617",
     "semantic_hash": ""
   },
   "tests/nexus-migrate.test.ts": {

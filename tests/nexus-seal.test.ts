@@ -12,7 +12,7 @@ import { type SqlJs } from '../src/io/apkg';
 import { mapDeck } from '../src/io/apkgexport/map';
 import { buildSched, cardIdMapOf } from '../src/io/apkgexport/sched';
 import { buildApkg, crtOf } from '../src/io/apkgexport/write';
-import { gather } from '../src/io/import';
+import { applyPlan, buildPlan, gather } from '../src/io/import';
 import { deliver } from '../src/io/share';
 import { buildZip, zipVault } from '../src/io/zip';
 import { loadCtx } from '../src/chat/context';
@@ -591,5 +591,100 @@ describe('tests/nexus-seal.test.ts', () => {
       Object.assign(globalThis, prevGlobals);
       win.close();
     }
+  });
+
+  it('13. eventos copy/cut reales en DOM bloquean data-origen="nexus" (preventDefault) y permiten data-origen="propio"', async () => {
+    const { Window } = await import('happy-dom');
+    const win = new Window();
+    const prevGlobals = {
+      window: globalThis.window,
+      document: globalThis.document,
+      HTMLElement: globalThis.HTMLElement,
+      HTMLTextAreaElement: globalThis.HTMLTextAreaElement,
+      HTMLInputElement: globalThis.HTMLInputElement,
+      Element: globalThis.Element,
+      Node: globalThis.Node,
+      NodeFilter: globalThis.NodeFilter,
+      navigator: globalThis.navigator,
+    };
+    Object.assign(globalThis, {
+      window: win,
+      document: win.document,
+      HTMLElement: win.HTMLElement,
+      HTMLTextAreaElement: win.HTMLTextAreaElement,
+      HTMLInputElement: win.HTMLInputElement,
+      Element: win.Element,
+      Node: win.Node,
+      NodeFilter: win.NodeFilter,
+      navigator: win.navigator,
+    });
+
+    const nxWrap = win.document.createElement('div');
+    nxWrap.setAttribute('data-origen', 'nexus');
+    const nxTa = win.document.createElement('textarea');
+    nxTa.value = 'Texto protegido Nexus';
+    nxWrap.appendChild(nxTa);
+
+    const ownWrap = win.document.createElement('div');
+    ownWrap.setAttribute('data-origen', 'propio');
+    const ownTa = win.document.createElement('textarea');
+    ownTa.value = 'Texto propio libre';
+    ownWrap.appendChild(ownTa);
+
+    win.document.body.append(nxWrap, ownWrap);
+
+    const blocked: string[] = [];
+    const unguard = installClipboardGuard((msg) => blocked.push(msg));
+    try {
+      nxTa.focus();
+      const nxCopy = new win.Event('copy', { bubbles: true, cancelable: true });
+      const nxCopyAllowed = nxTa.dispatchEvent(nxCopy);
+      expect(nxCopyAllowed).toBe(false);
+      expect(nxCopy.defaultPrevented).toBe(true);
+
+      const nxCut = new win.Event('cut', { bubbles: true, cancelable: true });
+      const nxCutAllowed = nxTa.dispatchEvent(nxCut);
+      expect(nxCutAllowed).toBe(false);
+      expect(nxCut.defaultPrevented).toBe(true);
+      expect(blocked).toHaveLength(2);
+
+      ownTa.focus();
+      const ownCopy = new win.Event('copy', { bubbles: true, cancelable: true });
+      const ownCopyAllowed = ownTa.dispatchEvent(ownCopy);
+      expect(ownCopyAllowed).toBe(true);
+      expect(ownCopy.defaultPrevented).toBe(false);
+
+      const ownCut = new win.Event('cut', { bubbles: true, cancelable: true });
+      const ownCutAllowed = ownTa.dispatchEvent(ownCut);
+      expect(ownCutAllowed).toBe(true);
+      expect(ownCut.defaultPrevented).toBe(false);
+      expect(blocked).toHaveLength(2);
+    } finally {
+      unguard();
+      Object.assign(globalThis, prevGlobals);
+      win.close();
+    }
+  });
+
+  it('14. applyPlan(..., "duplicate") bloquea duplicar contenido sellado en conflicto', async () => {
+    const id = await getInstallId(vault);
+    await vault.write('notes/tema.md', '---\ntitulo: Tema\n---\nNota propia existente.\n');
+    await vault.write('notes/libre.md', '---\ntitulo: Libre\n---\nNota libre existente.\n');
+
+    const sealedText = sellar('---\ntitulo: Tema\n---\nContenido clinico exclusivo sellado de Nexus.\n', id);
+    const ownText = '---\ntitulo: Libre\n---\nOtra version propia sin sello.\n';
+
+    const plan = await buildPlan(vault, [
+      { path: 'notes/tema.md', data: new TextEncoder().encode(sealedText) },
+      { path: 'notes/libre.md', data: new TextEncoder().encode(ownText) },
+    ]);
+    expect(plan.every((p) => p.status === 'conflict')).toBe(true);
+
+    const res = await applyPlan(vault, plan, () => 'duplicate');
+    expect(res.skipped).toContain('notes/tema.md');
+    expect(res.written).not.toContain('notes/tema.md');
+    expect(res.written).not.toContain('notes/tema (2).md');
+    expect(await vault.exists('notes/tema (2).md')).toBe(false);
+    expect(res.written).toContain('notes/libre (2).md');
   });
 });
