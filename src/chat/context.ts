@@ -15,7 +15,7 @@ export const askEvent = (c: ChatCtx): CustomEvent<ChatCtx> => new CustomEvent('e
 /** Valida lo que llega por el evento (no se confía en `detail`). */
 export function readCtx(d: unknown): ChatCtx | null {
   const o = d as Partial<ChatCtx> | null;
-  if (!o || typeof o !== 'object' || typeof o.ref !== 'string' || !o.ref || o.ref.length > 400) return null;
+  if (!o || typeof o !== 'object' || typeof o.ref !== 'string' || (!o.ref && o.kind !== 'espacio') || o.ref.length > 400) return null;
   if (o.kind !== 'nota' && o.kind !== 'pdf' && o.kind !== 'mazo' && o.kind !== 'espacio') return null;
   const page = typeof o.page === 'number' && Number.isInteger(o.page) && o.page >= 1 && o.page < 100000 ? o.page : undefined;
   return { kind: o.kind, ref: o.ref, ...(o.kind === 'pdf' && page ? { page } : {}) };

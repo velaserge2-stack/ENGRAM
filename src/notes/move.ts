@@ -17,6 +17,7 @@ import { rewriteSpaces, type Undo } from '../data/move';
 import { withSuffix } from '../vault/paths';
 import { batch } from '../vault/safe';
 import type { VaultAdapter } from '../vault/types';
+import { isPlanCal } from '../lib/calendar-edit';
 import { readTextOr, walk } from '../vault/util';
 import { DAILY, FOLDER_MARK, noteMeta } from './model';
 import { noteTexts } from './textcache';
@@ -226,8 +227,9 @@ async function moveNotesIn(vault: VaultAdapter, paths: string[], dest: string, c
     }
   }
   // calendario: vínculos por ruta (los de id siguen valiendo)
-  const ics = await readTextOr(vault, CAL, '');
-  if (ics) {
+  for (const calPath of [CAL, ...(await walk(vault, 'calendar')).map((f) => f.path).filter((x) => x !== CAL && isPlanCal(x))]) {
+    const ics = await readTextOr(vault, calPath, '');
+    if (!ics) continue;
     const blocks = fromICS(ics);
     let touched = false;
     for (const b of blocks) {
@@ -240,7 +242,7 @@ async function moveNotesIn(vault: VaultAdapter, paths: string[], dest: string, c
       });
       if (!b.links?.length) delete b.links;
     }
-    if (touched) await write(vault, log, CAL, toICS(blocks));
+    if (touched) await write(vault, log, calPath, toICS(blocks));
   }
   // paneles de nota del lienzo (`ruta` o `ruta#fragmento`)
   await rewriteSpaces(vault, log, (type, arg) => {

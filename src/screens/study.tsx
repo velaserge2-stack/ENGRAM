@@ -226,10 +226,10 @@ export function Study(props: { filter: string | null; embedded?: boolean }) {
         <CardView card={entry.ref} revealed={revealed} onReveal={() => setRevealed(true)} onSuggest={setSuggest} startedAt={started} seed={seed.current + entry.ref.cid} />
         {entry.ref.note.src && revealed && <a class="foot" href={entry.ref.note.src.includes('.pdf') ? `#/espacios/abrir/${encodeURIComponent(entry.ref.note.src)}` : `#/notas/${encodeURIComponent(entry.ref.note.src.split('#')[0]!)}`}>{tr('study.ver_origen_src', { src: entry.ref.note.src })}</a>}
       </article>
-      <KeyFeedback last={lastKey} />
+      <KeyFeedback last={lastKey} low />
       {addonOn(app.settings, 'assistant') && (
         <Suspense fallback={null}>
-          <StudyMascot react={react} pomoBreak={app.pomo.state.phase !== 'work'} accent={!!app.settings.chat?.mascotAccent} />
+          <StudyMascot react={react} pomoBreak={app.pomo.state.phase !== 'work'} accent={!!app.settings.chat?.mascotAccent} deckPath={entry.deck.path} />
         </Suspense>
       )}
       <div class="grades glass" role="group" aria-label={tr('design.calificacion')}>

@@ -8,6 +8,12 @@ import type { StudyBlock } from './ics';
 /** Archivo de las entradas propias del calendario (lo demás en `calendar/` es solo lectura). */
 export const CAL = 'calendar/estudio.ics';
 
+/** Planes de Nexus (`plan-integrado-N.ics`): también son propios y editables (hecho, editar, borrar). */
+export const isPlanCal = (path: string): boolean => /^calendar\/plan-integrado-\d+\.ics$/.test(path);
+export const isOwnCal = (path: string): boolean => path === CAL || isPlanCal(path);
+/** Archivo donde se guarda un bloque: los del plan de Nexus vuelven a su archivo; el resto, a `estudio.ics`. */
+export const calFileOf = (uid: string): string => { const m = /^engrama-integrado-(\d+)-/.exec(uid); return m ? `calendar/plan-integrado-${m[1]}.ics` : CAL; };
+
 export type Scope = 'one' | 'series';
 
 const ymd = (date: string) => date.split('-').map(Number) as [number, number, number];

@@ -1,0 +1,3554 @@
+{
+  "0. Fuentes/Fisio_LAB_Mely3.md": {
+    "mtime": 1796751180.2334342,
+    "seen": 1796768354.275512,
+    "ast_hash": "e0131dd390fd8ab2675ab7ae90c88887",
+    "semantic_hash": ""
+  },
+  "0. Fuentes/Fisiologia_Final_.md": {
+    "mtime": 1796751180.249151,
+    "seen": 1796768354.2755213,
+    "ast_hash": "cb050a6789e8f1a1beef1b4f6eb1c3fe",
+    "semantic_hash": ""
+  },
+  "0. Fuentes/Guia_de_estudio_Fisiologia_UANL.md": {
+    "mtime": 1796751180.2365153,
+    "seen": 1796768354.2755253,
+    "ast_hash": "73802fb2190f87df0906dc39977537eb",
+    "semantic_hash": ""
+  },
+  "0. Fuentes/Guia_estudiar.md": {
+    "mtime": 1796751180.2320213,
+    "seen": 1796768354.2755272,
+    "ast_hash": "4e1efa47f87a8212979e6ffb8c2b22d4",
+    "semantic_hash": ""
+  },
+  "0. Fuentes/Melycompleto.md": {
+    "mtime": 1796751180.2428045,
+    "seen": 1796768354.2755291,
+    "ast_hash": "1cbfdb756cfed71804d75e981ee15836",
+    "semantic_hash": ""
+  },
+  "0. Fuentes/Melycompleto2.md": {
+    "mtime": 1796751180.2396395,
+    "seen": 1796768354.2755306,
+    "ast_hash": "35939625db8d3ee526a9671f959b5b43",
+    "semantic_hash": ""
+  },
+  "0. Fuentes/Notas_lab_final.md": {
+    "mtime": 1796751180.230776,
+    "seen": 1796768354.2755322,
+    "ast_hash": "c1887e34e099bbe63ef6ea1e6ed6a371",
+    "semantic_hash": ""
+  },
+  "0. Fuentes/Notas_lab_final3.md": {
+    "mtime": 1796751180.2460637,
+    "seen": 1796768354.275534,
+    "ast_hash": "16993795eed759120bf37e010364a1e8",
+    "semantic_hash": ""
+  },
+  "0. Fuentes/SEMESTRE_2025_Ene-junN4z_250626_235601.md": {
+    "mtime": 1796751180.252035,
+    "seen": 1796768354.2755353,
+    "ast_hash": "2de3e59d023966211dcea27fb91c7251",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/01. Generalidades y receptores/01.01 Comunicaci\u00f3n celular y sistema endocrino.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2755387,
+    "ast_hash": "708ed82f997dc552947c5f7d6755f555",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/01. Generalidades y receptores/01.02 Clasificaci\u00f3n y transporte de hormonas.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.275541,
+    "ast_hash": "a48a81dcd60359ad5046497dd080b1bd",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/01. Generalidades y receptores/01.03 Receptores y transducci\u00f3n de se\u00f1al.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2755437,
+    "ast_hash": "54fdd29b98747cc8b922f5c206793776",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/01. Generalidades y receptores/01.04 Regulaci\u00f3n hormonal y fallos endocrinos.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.275546,
+    "ast_hash": "20521fcc966819b8e0efdb8e5be20d31",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/02. Hipot\u00e1lamo e hip\u00f3fisis/02.01 Eje hipot\u00e1lamo-hip\u00f3fisis y familias hormonales.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2755482,
+    "ast_hash": "db839d274cc6de3cfba946783b30193f",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/02. Hipot\u00e1lamo e hip\u00f3fisis/02.02 Hormona del crecimiento e IGF.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2755501,
+    "ast_hash": "753e42e7b0cdbf9dfff65ffa0bd64e1d",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/02. Hipot\u00e1lamo e hip\u00f3fisis/02.03 Alteraciones de la hormona del crecimiento.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2755525,
+    "ast_hash": "74dace0b6f99553451f49538af55badd",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/02. Hipot\u00e1lamo e hip\u00f3fisis/02.04 Prolactina.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2755547,
+    "ast_hash": "8f211611a28dcabe9e2662410db51312",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/02. Hipot\u00e1lamo e hip\u00f3fisis/02.05 ADH y sus alteraciones.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2755566,
+    "ast_hash": "cfd4ec93cbbe9f54debd10e93da474d9",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/02. Hipot\u00e1lamo e hip\u00f3fisis/02.06 Oxitocina.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2755585,
+    "ast_hash": "446ef93091b357f585b1970d67959f32",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/02. Hipot\u00e1lamo e hip\u00f3fisis/02.07 Familia POMC y MSH.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2755604,
+    "ast_hash": "ae7f3148af1daf59649bfeeed5c33843",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/03. Temperatura sed y hambre/03.01 Termorregulaci\u00f3n.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2755628,
+    "ast_hash": "517e02fe5e955fd173ebb7e854ff04ee",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/03. Temperatura sed y hambre/03.02 Fiebre.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.275565,
+    "ast_hash": "0c48f2305c5d73277e1bf672c23c33ee",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/03. Temperatura sed y hambre/03.03 Sed y volemia.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2755673,
+    "ast_hash": "89b9f7d7a0b86a91618d30804b188b63",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/03. Temperatura sed y hambre/03.04 Hambre saciedad y obesidad.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2755692,
+    "ast_hash": "dae246838cd5367c7106e11ba783b8ab",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/04. Tiroides/04.01 S\u00edntesis de hormonas tiroideas y yodo.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2755709,
+    "ast_hash": "89cc99b4cbe3754349f2018dcc3a71ce",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/04. Tiroides/04.02 Transporte desyodasas y receptores tiroideos.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.275573,
+    "ast_hash": "0d2ee76173e50eb8852eb0cd6742c938",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/04. Tiroides/04.03 Acciones de las hormonas tiroideas.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2755754,
+    "ast_hash": "9890992dfdc44e04e2884fb3a4f3d765",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/04. Tiroides/04.04 Regulaci\u00f3n del eje tiroideo y perfiles hormonales.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2755775,
+    "ast_hash": "368279f01642c0a8f05df8ec3ebb076f",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/04. Tiroides/04.05 Hipertiroidismo.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2755797,
+    "ast_hash": "39e3992053703836b8f0b83ed5ba60a6",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/04. Tiroides/04.06 Hipotiroidismo y resistencia a hormonas tiroideas.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2755818,
+    "ast_hash": "2deb560284a162fa154e6be0a737983a",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/04. Tiroides/04.07 Pruebas diagn\u00f3sticas tiroideas.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.275584,
+    "ast_hash": "c2c96b5a90004c90d67511add0a961aa",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/05. P\u00e1ncreas y diabetes/05.01 S\u00edntesis y secreci\u00f3n de insulina.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2755861,
+    "ast_hash": "447f782c72adc5dbaf8c27c7dff6e6fd",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/05. P\u00e1ncreas y diabetes/05.02 Acciones de la insulina.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.275588,
+    "ast_hash": "1170e8476f008e010b5d9f7e6ea1ab60",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/05. P\u00e1ncreas y diabetes/05.03 Glucag\u00f3n somatostatina y polip\u00e9ptido pancre\u00e1tico.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2755902,
+    "ast_hash": "06fc99b00d6b0689e9a1d52fc2c91879",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/05. P\u00e1ncreas y diabetes/05.04 Diabetes mellitus.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.275592,
+    "ast_hash": "cba3a8561d3982e018ac007eaf1b9d01",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/05. P\u00e1ncreas y diabetes/05.05 Hipoglucemia.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2755947,
+    "ast_hash": "28d6c43dcc36baec97f17d498d56fb51",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/05. P\u00e1ncreas y diabetes/05.06 Hemoglobina glucosilada y curva de tolerancia.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2755964,
+    "ast_hash": "b23f61b9b49274041653d16c8010836b",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/06. Suprarrenales/06.01 Corteza suprarrenal y s\u00edntesis de esteroides.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2755988,
+    "ast_hash": "b6c57cd29743d33a27a1c670d1507633",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/06. Suprarrenales/06.02 Aldosterona y sistema renina-angiotensina.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2756007,
+    "ast_hash": "834345b30c37f96231498ccb41e1c0e4",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/06. Suprarrenales/06.03 P\u00e9ptidos natriur\u00e9ticos.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2756026,
+    "ast_hash": "ad5922d1d66d288c10f5561eafb578e4",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/06. Suprarrenales/06.04 Cortisol y su eje.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2756042,
+    "ast_hash": "5aa7f79cdb97e03f7d52c878739e352c",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/06. Suprarrenales/06.05 Estr\u00e9s y carga alost\u00e1tica.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2756062,
+    "ast_hash": "953c7229a6d682d1849191cd5f01428c",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/06. Suprarrenales/06.06 Patolog\u00edas de la corteza suprarrenal.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2756078,
+    "ast_hash": "136005fa8f52f8523cb3d89a3c1b76b3",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/06. Suprarrenales/06.07 M\u00e9dula suprarrenal y catecolaminas.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2756233,
+    "ast_hash": "77ac86a280dea79623009ccfe5adf614",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/06. Suprarrenales/06.08 Feocromocitoma.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2756257,
+    "ast_hash": "4dd5b249c77f451b2a5faf5a479c5d4b",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/07. Calcio y hueso/07.01 Calcio y fosfato.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2756274,
+    "ast_hash": "bc651eccee07b555cc9f7cde15a59d73",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/07. Calcio y hueso/07.02 Hueso y remodelaci\u00f3n \u00f3sea.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2756293,
+    "ast_hash": "bccc21eae29d6152a38ca393766b941d",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/07. Calcio y hueso/07.03 Paratohormona.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2756312,
+    "ast_hash": "d9c6741dd5a975875ba6890259ba34eb",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/07. Calcio y hueso/07.04 Vitamina D.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2756326,
+    "ast_hash": "7762b859eb76bb588cb851f672ef1d1f",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/07. Calcio y hueso/07.05 Calcitonina.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2756343,
+    "ast_hash": "6d8425f94114d02bcc4a2333f7059afe",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/07. Calcio y hueso/07.06 Patolog\u00edas del calcio.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2756357,
+    "ast_hash": "4a518bd77944f3b910298b94cb7a814b",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/08. Reproducci\u00f3n y sexualidad/08.01 Eje gonadal y pubertad.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2756379,
+    "ast_hash": "3a099119e89e234409c237c1e05f9455",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/08. Reproducci\u00f3n y sexualidad/08.02 Aparato masculino y espermatog\u00e9nesis.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.275639,
+    "ast_hash": "a677808495f6df515d1dd01657a58ad3",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/08. Reproducci\u00f3n y sexualidad/08.03 Testosterona.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2756407,
+    "ast_hash": "aa1a11bc46064d748b796683f7b50d66",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/08. Reproducci\u00f3n y sexualidad/08.04 Trastornos masculinos y diferenciaci\u00f3n sexual.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2756429,
+    "ast_hash": "329df8785ab9c852ec0ba7d9c1e8c793",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/08. Reproducci\u00f3n y sexualidad/08.05 Ovario y ciclo menstrual.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2756453,
+    "ast_hash": "27652a430c3092329de488b149bd86cd",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/08. Reproducci\u00f3n y sexualidad/08.06 Estr\u00f3genos y progesterona.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2756467,
+    "ast_hash": "2b742a3a0ae969cb56165b0dbe02f361",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/08. Reproducci\u00f3n y sexualidad/08.07 Menopausia y anticoncepci\u00f3n.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.275649,
+    "ast_hash": "96df9e6816b86bbf0c6eb6a954ce3872",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/08. Reproducci\u00f3n y sexualidad/08.08 Respuesta sexual.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2756505,
+    "ast_hash": "db657c156b77975c1e2555d275884f5e",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/08. Reproducci\u00f3n y sexualidad/08.09 Disfunciones sexuales.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2756526,
+    "ast_hash": "98086a0ea5744f41d7e1c24a0aaaa997",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/09. Embarazo parto y lactancia/09.01 Hormonas del embarazo.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.275654,
+    "ast_hash": "ea0fa24fc978f7bce1c1997bca998831",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/09. Embarazo parto y lactancia/09.02 Placenta hCG y hPL.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2756562,
+    "ast_hash": "596b40866c4d5b816f9a76ae0ddf0b3b",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/09. Embarazo parto y lactancia/09.03 Parto.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2756574,
+    "ast_hash": "5a30c48cfbedf572fbfd1ae7c65121ca",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/decks/Fisiolog\u00eda endocrina/09. Embarazo parto y lactancia/09.04 Lactancia.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2756588,
+    "ast_hash": "7b7415ff5091a1c97d93dd1104735344",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/exams-bank/Fisiolog\u00eda endocrina - 01. Generalidades y receptores - Simulacro 1.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2756603,
+    "ast_hash": "cbcc8be574bf18037d55f4830f0a8b02",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/exams-bank/Fisiolog\u00eda endocrina - 02. Hipot\u00e1lamo e hip\u00f3fisis - Simulacro 1.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2756615,
+    "ast_hash": "b7f4b15b6cee7f3206ac1daeecbc1279",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/exams-bank/Fisiolog\u00eda endocrina - 02. Hipot\u00e1lamo e hip\u00f3fisis - Simulacro 2.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2756631,
+    "ast_hash": "43d00182136fce62c7c57a6a60afe16c",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/exams-bank/Fisiolog\u00eda endocrina - 03. Temperatura sed y hambre - Simulacro 1.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2756655,
+    "ast_hash": "adf600c9b1bb6612d00f2e9b82992d97",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/exams-bank/Fisiolog\u00eda endocrina - 04. Tiroides - Simulacro 1.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.275667,
+    "ast_hash": "f8adc3a96807a7fe72402b2da69d60c1",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/exams-bank/Fisiolog\u00eda endocrina - 05. P\u00e1ncreas y diabetes - Simulacro 1.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.275669,
+    "ast_hash": "ddcae165d90e816e695d1117fc92b210",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/exams-bank/Fisiolog\u00eda endocrina - 05. P\u00e1ncreas y diabetes - Simulacro 2.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2756715,
+    "ast_hash": "94478358547e9ab46a4a9f3f529c8b06",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/exams-bank/Fisiolog\u00eda endocrina - 06. Suprarrenales - Simulacro 1.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2756732,
+    "ast_hash": "c587438ffc444af7461f26cf0c62e698",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/exams-bank/Fisiolog\u00eda endocrina - 06. Suprarrenales - Simulacro 2.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2756746,
+    "ast_hash": "5643be2d3b4a62306e92157d827a3d36",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/exams-bank/Fisiolog\u00eda endocrina - 07. Calcio y hueso - Simulacro 1.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2756767,
+    "ast_hash": "07dc438558cc244da29934973c6c4b43",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/exams-bank/Fisiolog\u00eda endocrina - 08. Reproducci\u00f3n y sexualidad - Simulacro 1.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2756782,
+    "ast_hash": "2dd8093d4428fc21ebb255d2e299b100",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/exams-bank/Fisiolog\u00eda endocrina - 09. Embarazo parto y lactancia - Simulacro 1.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2756798,
+    "ast_hash": "ce114ca0f2a684328bb5ec2b0f0b17b5",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/00. Mapa de causas y efectos de Fisiolog\u00eda endocrina.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2756813,
+    "ast_hash": "a6e20901b1d955a56880ffd70e964a1d",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/00. Pendientes de revisar de Fisiolog\u00eda endocrina.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2756824,
+    "ast_hash": "7adc6b08a53903e46be4aa9336446c38",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/00. Plan de estudio de Fisiolog\u00eda endocrina.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2756844,
+    "ast_hash": "9b96b2c5e402a872012832d2d11f1b32",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/00. \u00cdndice de Fisiolog\u00eda endocrina.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2756858,
+    "ast_hash": "d8e3ed2cbeddc8abbb0e9cdeb4601ca4",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/01. Generalidades y receptores/01.00 \u00cdndice de Generalidades y receptores.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2756875,
+    "ast_hash": "1563e03cca0ec78e50a1a9cca1b3f07f",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/01. Generalidades y receptores/01.01 Comunicaci\u00f3n celular y sistema endocrino.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2756886,
+    "ast_hash": "26f9d7e4fd247a47505d7418c9e53f45",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/01. Generalidades y receptores/01.02 Clasificaci\u00f3n y transporte de hormonas.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.27569,
+    "ast_hash": "f86d6636d1b488d56f952232d3684aa8",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/01. Generalidades y receptores/01.03 Receptores y transducci\u00f3n de se\u00f1al.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2756915,
+    "ast_hash": "06c693ac20d29e4a2b4ac5ee007333e6",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/01. Generalidades y receptores/01.04 Regulaci\u00f3n hormonal y fallos endocrinos.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2756934,
+    "ast_hash": "6cbb4e2bddc3f6e3dcd6e5dcc7c0d90f",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/01. Generalidades y receptores/01.91 Resumen expr\u00e9s de Generalidades y receptores.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2756946,
+    "ast_hash": "c920fddce4070244d65e9124da052ed3",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/01. Generalidades y receptores/01.92 Glosario de Generalidades y receptores.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2756975,
+    "ast_hash": "c41733772847ef4447a93391ab58e5dc",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/01. Generalidades y receptores/01.93 F\u00f3rmulas y valores de Generalidades y receptores.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2756994,
+    "ast_hash": "e84a6b7d3c107ac8d4a249de4a22910d",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/01. Generalidades y receptores/01.94 Comparativas de Generalidades y receptores.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.275701,
+    "ast_hash": "d49c5ad784b900b86ad87bd2cc7f61d0",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/01. Generalidades y receptores/01.95 Trampas de examen de Generalidades y receptores.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2757022,
+    "ast_hash": "18ebdf65236a9b881dc034a265435c29",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/01. Generalidades y receptores/01.96 Casos cl\u00ednicos de Generalidades y receptores.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2757037,
+    "ast_hash": "9698c028349e8f66a3cedccd39a1ec3f",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/01. Generalidades y receptores/01.97 Ejes y retroalimentaci\u00f3n de Generalidades y receptores.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2757053,
+    "ast_hash": "11305d42cd3f54b9f1c24f8323289903",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/01. Generalidades y receptores/01.98 Fichas de hormonas de Generalidades y receptores.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2757072,
+    "ast_hash": "b645d39d8862353e2f7919652a4c50f6",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/02. Hipot\u00e1lamo e hip\u00f3fisis/02.00 \u00cdndice de Hipot\u00e1lamo e hip\u00f3fisis.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2757087,
+    "ast_hash": "0d59e97e0fd3d73b591d0aba13f11a64",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/02. Hipot\u00e1lamo e hip\u00f3fisis/02.01 Eje hipot\u00e1lamo-hip\u00f3fisis y familias hormonales.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2757108,
+    "ast_hash": "6e2ac6c0bce51991fa8dfb2cfbe86f1b",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/02. Hipot\u00e1lamo e hip\u00f3fisis/02.02 Hormona del crecimiento e IGF.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2757127,
+    "ast_hash": "d7ef290002ea5642b6c69a38a213b44c",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/02. Hipot\u00e1lamo e hip\u00f3fisis/02.03 Alteraciones de la hormona del crecimiento.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2757144,
+    "ast_hash": "f80ef11747e46ffddc74c289eef0372d",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/02. Hipot\u00e1lamo e hip\u00f3fisis/02.04 Prolactina.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.275716,
+    "ast_hash": "2878b571dae681c143622e3cf9b4d997",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/02. Hipot\u00e1lamo e hip\u00f3fisis/02.05 ADH y sus alteraciones.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.275718,
+    "ast_hash": "bc20ed1a04474c6dea92d0adffbe5bc1",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/02. Hipot\u00e1lamo e hip\u00f3fisis/02.06 Oxitocina.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2757196,
+    "ast_hash": "68a22f449354d6776f9e5bf301c4b31b",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/02. Hipot\u00e1lamo e hip\u00f3fisis/02.07 Familia POMC y MSH.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2757215,
+    "ast_hash": "4892d8828c84e1471a87bf6ba87ba796",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/02. Hipot\u00e1lamo e hip\u00f3fisis/02.91 Resumen expr\u00e9s de Hipot\u00e1lamo e hip\u00f3fisis.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2757235,
+    "ast_hash": "7c5ca9b8fb875dceefb35e7f4d187d62",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/02. Hipot\u00e1lamo e hip\u00f3fisis/02.92 Glosario de Hipot\u00e1lamo e hip\u00f3fisis.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2757256,
+    "ast_hash": "5a762f18a2f6cbbcb94740425dbe6127",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/02. Hipot\u00e1lamo e hip\u00f3fisis/02.93 F\u00f3rmulas y valores de Hipot\u00e1lamo e hip\u00f3fisis.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.275727,
+    "ast_hash": "bf999789bc91c06350215c2583519936",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/02. Hipot\u00e1lamo e hip\u00f3fisis/02.94 Comparativas de Hipot\u00e1lamo e hip\u00f3fisis.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2757285,
+    "ast_hash": "b0dc2de61e14b5559334cce47d6a8ab5",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/02. Hipot\u00e1lamo e hip\u00f3fisis/02.95 Trampas de examen de Hipot\u00e1lamo e hip\u00f3fisis.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2757301,
+    "ast_hash": "4bfea59bcb3578fb1ebf30e94084e629",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/02. Hipot\u00e1lamo e hip\u00f3fisis/02.96 Casos cl\u00ednicos de Hipot\u00e1lamo e hip\u00f3fisis.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2757318,
+    "ast_hash": "873809f76ca01645b1b9bb4b28db2d26",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/02. Hipot\u00e1lamo e hip\u00f3fisis/02.97 Ejes y retroalimentaci\u00f3n de Hipot\u00e1lamo e hip\u00f3fisis.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2757337,
+    "ast_hash": "20094a163920e9b250e426d89aaadf12",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/02. Hipot\u00e1lamo e hip\u00f3fisis/02.98 Fichas de hormonas de Hipot\u00e1lamo e hip\u00f3fisis.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2757351,
+    "ast_hash": "08d27bc1689cd9358c090d36dfa905fa",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/03. Temperatura sed y hambre/03.00 \u00cdndice de Temperatura sed y hambre.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.275737,
+    "ast_hash": "f0e823129da3c06584e72040c4a22a30",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/03. Temperatura sed y hambre/03.01 Termorregulaci\u00f3n.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2757385,
+    "ast_hash": "e17809445c4324f025ba024e561f153b",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/03. Temperatura sed y hambre/03.02 Fiebre.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2757401,
+    "ast_hash": "3d6f9f420237d45e83002eede9c73d57",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/03. Temperatura sed y hambre/03.03 Sed y volemia.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2757413,
+    "ast_hash": "9df28bc099e588eb803a83104050053d",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/03. Temperatura sed y hambre/03.04 Hambre saciedad y obesidad.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.275743,
+    "ast_hash": "fb91ed8bfffcf63dd4705154a7f3ed0a",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/03. Temperatura sed y hambre/03.91 Resumen expr\u00e9s de Temperatura sed y hambre.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2757442,
+    "ast_hash": "5446cd02a8a8a63a350536e0552b34a9",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/03. Temperatura sed y hambre/03.92 Glosario de Temperatura sed y hambre.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2757459,
+    "ast_hash": "2540692b18e79e19f24bcdc091a28607",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/03. Temperatura sed y hambre/03.93 F\u00f3rmulas y valores de Temperatura sed y hambre.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2757473,
+    "ast_hash": "b56dfd6777f3158915e342221ae7f699",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/03. Temperatura sed y hambre/03.94 Comparativas de Temperatura sed y hambre.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2757492,
+    "ast_hash": "eca98301a9d86f6a46ea82d65c3ded71",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/03. Temperatura sed y hambre/03.95 Trampas de examen de Temperatura sed y hambre.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2757506,
+    "ast_hash": "47b27dd97781f562d9daf2c910a432dc",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/03. Temperatura sed y hambre/03.96 Casos cl\u00ednicos de Temperatura sed y hambre.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2757525,
+    "ast_hash": "def8f673479251a80d4a0d67fadfbfe1",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/03. Temperatura sed y hambre/03.97 Ejes y retroalimentaci\u00f3n de Temperatura sed y hambre.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2757542,
+    "ast_hash": "418b6b9ac112041ac44e054a733dc175",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/03. Temperatura sed y hambre/03.98 Fichas de hormonas de Temperatura sed y hambre.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.275756,
+    "ast_hash": "0c5b4f084829535c8282745ff233e801",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/04. Tiroides/04.00 \u00cdndice de Tiroides.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2757573,
+    "ast_hash": "a084323fb05d67177ba2bf0aab6c445b",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/04. Tiroides/04.01 S\u00edntesis de hormonas tiroideas y yodo.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2757587,
+    "ast_hash": "b2eebb73caa89d1283505c790974717f",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/04. Tiroides/04.02 Transporte desyodasas y receptores tiroideos.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2757604,
+    "ast_hash": "51fd75a42875b8065cac4406c39e256a",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/04. Tiroides/04.03 Acciones de las hormonas tiroideas.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2757618,
+    "ast_hash": "bc46a5f620a63a204eccb485dca9575a",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/04. Tiroides/04.04 Regulaci\u00f3n del eje tiroideo y perfiles hormonales.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2757633,
+    "ast_hash": "edcdcac2af58c913c271d37dcd13c06b",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/04. Tiroides/04.05 Hipertiroidismo.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2757645,
+    "ast_hash": "105fafd86d51b0addecdda71eb258d06",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/04. Tiroides/04.06 Hipotiroidismo y resistencia a hormonas tiroideas.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2757988,
+    "ast_hash": "518d04b32f92c805327698af3e8521c4",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/04. Tiroides/04.07 Pruebas diagn\u00f3sticas tiroideas.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2758017,
+    "ast_hash": "4fa1b3747aad0cb819314272386b96dd",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/04. Tiroides/04.91 Resumen expr\u00e9s de Tiroides.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2758029,
+    "ast_hash": "fd461eda62f6179884327fbcc6432d41",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/04. Tiroides/04.92 Glosario de Tiroides.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2758048,
+    "ast_hash": "c626112da7209e1ff9e746a0a5115cee",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/04. Tiroides/04.93 F\u00f3rmulas y valores de Tiroides.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2758062,
+    "ast_hash": "06382aab440039c43cb0cbfee5e287cb",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/04. Tiroides/04.94 Comparativas de Tiroides.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2758079,
+    "ast_hash": "c9de1e7b8dcdc1864d759609d0be4ab4",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/04. Tiroides/04.95 Trampas de examen de Tiroides.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.275809,
+    "ast_hash": "db4c7158fffe85f023ac0ef9ad9f93d5",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/04. Tiroides/04.96 Casos cl\u00ednicos de Tiroides.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2758105,
+    "ast_hash": "4edac18d8ab5c5091a90a3af9b0daa4a",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/04. Tiroides/04.97 Ejes y retroalimentaci\u00f3n de Tiroides.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2758121,
+    "ast_hash": "a6db7d2dded6bca6237dff92fd0e8be2",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/04. Tiroides/04.98 Fichas de hormonas de Tiroides.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2758136,
+    "ast_hash": "ce4817ee3e10dc4a50940f64d3aa225a",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/05. P\u00e1ncreas y diabetes/05.00 \u00cdndice de P\u00e1ncreas y diabetes.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2758152,
+    "ast_hash": "2641bf66fbb205fd43df4dfe601b0fac",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/05. P\u00e1ncreas y diabetes/05.01 S\u00edntesis y secreci\u00f3n de insulina.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2758167,
+    "ast_hash": "1da899daa2cd902011f1e03eb8116f42",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/05. P\u00e1ncreas y diabetes/05.02 Acciones de la insulina.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2758183,
+    "ast_hash": "9ffc02fa2ed7a1632ecc74969e3e0110",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/05. P\u00e1ncreas y diabetes/05.03 Glucag\u00f3n somatostatina y polip\u00e9ptido pancre\u00e1tico.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2758198,
+    "ast_hash": "cb8c00f7dea24346b92f98c3a504da47",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/05. P\u00e1ncreas y diabetes/05.04 Diabetes mellitus.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2758212,
+    "ast_hash": "0105781b79baabef7f560d153f964212",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/05. P\u00e1ncreas y diabetes/05.05 Hipoglucemia.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2758229,
+    "ast_hash": "f28d61e99c0d03951fb7ed68f46cd402",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/05. P\u00e1ncreas y diabetes/05.06 Hemoglobina glucosilada y curva de tolerancia.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2758243,
+    "ast_hash": "2c3ffbfc5eeb51b2141ee5f79b0ea529",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/05. P\u00e1ncreas y diabetes/05.91 Resumen expr\u00e9s de P\u00e1ncreas y diabetes.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2758257,
+    "ast_hash": "95cc6eef8e21df88b57224ec5f7c3733",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/05. P\u00e1ncreas y diabetes/05.92 Glosario de P\u00e1ncreas y diabetes.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2758274,
+    "ast_hash": "2b7c9e14f1a939c86d9554c0c53d45fb",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/05. P\u00e1ncreas y diabetes/05.93 F\u00f3rmulas y valores de P\u00e1ncreas y diabetes.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2758293,
+    "ast_hash": "4bcaf2c8295b31c8d24d758b2afa9467",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/05. P\u00e1ncreas y diabetes/05.94 Comparativas de P\u00e1ncreas y diabetes.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2758307,
+    "ast_hash": "e91b308616ee0b0e60f80de32706b6db",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/05. P\u00e1ncreas y diabetes/05.95 Trampas de examen de P\u00e1ncreas y diabetes.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2758327,
+    "ast_hash": "817fd0ed3ea07f7e800f50c348e8fca2",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/05. P\u00e1ncreas y diabetes/05.96 Casos cl\u00ednicos de P\u00e1ncreas y diabetes.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.275834,
+    "ast_hash": "8dc44baea29ead83bf0af94413d7984f",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/05. P\u00e1ncreas y diabetes/05.97 Ejes y retroalimentaci\u00f3n de P\u00e1ncreas y diabetes.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2758358,
+    "ast_hash": "7614fd13f13ba1b61987adb1bcef0663",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/05. P\u00e1ncreas y diabetes/05.98 Fichas de hormonas de P\u00e1ncreas y diabetes.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2758372,
+    "ast_hash": "a972fd415e7a9e9f06fd0bdee0341829",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/06. Suprarrenales/06.00 \u00cdndice de Suprarrenales.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2758393,
+    "ast_hash": "5a9def427bcd228e7d31d133bdea06cb",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/06. Suprarrenales/06.01 Corteza suprarrenal y s\u00edntesis de esteroides.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2758408,
+    "ast_hash": "9e10694839ab94d920af086dec1f66f5",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/06. Suprarrenales/06.02 Aldosterona y sistema renina-angiotensina.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2758427,
+    "ast_hash": "457fb9a379319182e5cfcaadf125a0cb",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/06. Suprarrenales/06.03 P\u00e9ptidos natriur\u00e9ticos.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2758443,
+    "ast_hash": "ab394e817e56064562983fe27b1c2954",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/06. Suprarrenales/06.04 Cortisol y su eje.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2758455,
+    "ast_hash": "88cef397ebff3ff52473a51217339ef4",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/06. Suprarrenales/06.05 Estr\u00e9s y carga alost\u00e1tica.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2758474,
+    "ast_hash": "f120b3f7422063bdc05de6294b74f7b2",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/06. Suprarrenales/06.06 Patolog\u00edas de la corteza suprarrenal.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2758489,
+    "ast_hash": "ef727e9098c3466d372f5671c5b31ef0",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/06. Suprarrenales/06.07 M\u00e9dula suprarrenal y catecolaminas.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2758505,
+    "ast_hash": "6d54152c37326f05bcc623f2ecb98aec",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/06. Suprarrenales/06.08 Feocromocitoma.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.275852,
+    "ast_hash": "9c15461cb352cfd4d3d460ccaba0796d",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/06. Suprarrenales/06.91 Resumen expr\u00e9s de Suprarrenales.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2758534,
+    "ast_hash": "ff6538b461a20f0576885394e837df0c",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/06. Suprarrenales/06.92 Glosario de Suprarrenales.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2758548,
+    "ast_hash": "a316833c0e55835a8784e72b2b921b82",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/06. Suprarrenales/06.93 F\u00f3rmulas y valores de Suprarrenales.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2758565,
+    "ast_hash": "c26aec3f3da81faf1f8e26cae2bf208b",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/06. Suprarrenales/06.94 Comparativas de Suprarrenales.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.275858,
+    "ast_hash": "ba84c1734dd79623fac77b77084200d6",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/06. Suprarrenales/06.95 Trampas de examen de Suprarrenales.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2758596,
+    "ast_hash": "fe21e07bd1570f49e4bb7b0df1f9a760",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/06. Suprarrenales/06.96 Casos cl\u00ednicos de Suprarrenales.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2758615,
+    "ast_hash": "c8894c8cc2715b6b4867ff02a79d6fc9",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/06. Suprarrenales/06.97 Ejes y retroalimentaci\u00f3n de Suprarrenales.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.275863,
+    "ast_hash": "24236234d9fb8eb87e3d0e6c03b5d817",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/06. Suprarrenales/06.98 Fichas de hormonas de Suprarrenales.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2758648,
+    "ast_hash": "9e2bb13b317faa046738c5f75cacabb2",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/07. Calcio y hueso/07.00 \u00cdndice de Calcio y hueso.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2758663,
+    "ast_hash": "3826df4ff64078881ed7adfba7287c68",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/07. Calcio y hueso/07.01 Calcio y fosfato.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2758703,
+    "ast_hash": "0ddece3eff2ea85a18769b8bf52d71f3",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/07. Calcio y hueso/07.02 Hueso y remodelaci\u00f3n \u00f3sea.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.275872,
+    "ast_hash": "2c996cd5ed43227e0301f9c1c7e775ec",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/07. Calcio y hueso/07.03 Paratohormona.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2758732,
+    "ast_hash": "705887adcdcbb1f8fbec81d39f5404d2",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/07. Calcio y hueso/07.04 Vitamina D.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2758749,
+    "ast_hash": "2689bad285f064e4ce08bfb263a6aa28",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/07. Calcio y hueso/07.05 Calcitonina.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2758765,
+    "ast_hash": "e41dfa97caa2c9e294f12ce5da50ddd6",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/07. Calcio y hueso/07.06 Patolog\u00edas del calcio.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2758782,
+    "ast_hash": "fbccb5e023f27f549d46258c20529052",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/07. Calcio y hueso/07.91 Resumen expr\u00e9s de Calcio y hueso.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2758794,
+    "ast_hash": "712acdec5eaea27383d36177933b8edf",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/07. Calcio y hueso/07.92 Glosario de Calcio y hueso.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.275881,
+    "ast_hash": "c74fb2fb98a6813e65505b95874b3a1e",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/07. Calcio y hueso/07.93 F\u00f3rmulas y valores de Calcio y hueso.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2758825,
+    "ast_hash": "ea96af90e6054fbb087a4d829d3541f9",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/07. Calcio y hueso/07.94 Comparativas de Calcio y hueso.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2758837,
+    "ast_hash": "d935762b599d42fdffe887348ffbc820",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/07. Calcio y hueso/07.95 Trampas de examen de Calcio y hueso.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.275885,
+    "ast_hash": "bc873639c6b15c9d9515036865f53ed8",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/07. Calcio y hueso/07.96 Casos cl\u00ednicos de Calcio y hueso.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2758863,
+    "ast_hash": "46c8e22fc451d385b7998ba02c6babd6",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/07. Calcio y hueso/07.97 Ejes y retroalimentaci\u00f3n de Calcio y hueso.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2758877,
+    "ast_hash": "93c84f01491d3630f9d184e98265cf0a",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/07. Calcio y hueso/07.98 Fichas de hormonas de Calcio y hueso.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.275889,
+    "ast_hash": "9e97690675ec54fe7b2492dafa5c90cb",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/08. Reproducci\u00f3n y sexualidad/08.00 \u00cdndice de Reproducci\u00f3n y sexualidad.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.27589,
+    "ast_hash": "649b6e84cd8efa7f827470b3d2706e99",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/08. Reproducci\u00f3n y sexualidad/08.01 Eje gonadal y pubertad.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.275892,
+    "ast_hash": "6b0d77e04985e58b3f29c38008be036c",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/08. Reproducci\u00f3n y sexualidad/08.02 Aparato masculino y espermatog\u00e9nesis.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2758932,
+    "ast_hash": "736fc22ec18d608ac6cd5501fb9efa20",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/08. Reproducci\u00f3n y sexualidad/08.03 Testosterona.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2758946,
+    "ast_hash": "3a4db2b433904087dedbabb7e02bb3b9",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/08. Reproducci\u00f3n y sexualidad/08.04 Trastornos masculinos y diferenciaci\u00f3n sexual.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2758958,
+    "ast_hash": "001b94a0529829de176b3d84fb246158",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/08. Reproducci\u00f3n y sexualidad/08.05 Ovario y ciclo menstrual.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2758973,
+    "ast_hash": "ce3a4150dffe3f8d4126ea7f096e7d38",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/08. Reproducci\u00f3n y sexualidad/08.06 Estr\u00f3genos y progesterona.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2758987,
+    "ast_hash": "4037b6422c797130fb0c72d1ac470db9",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/08. Reproducci\u00f3n y sexualidad/08.07 Menopausia y anticoncepci\u00f3n.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2759001,
+    "ast_hash": "e60301de80364f3194550709045c9376",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/08. Reproducci\u00f3n y sexualidad/08.08 Respuesta sexual.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2759018,
+    "ast_hash": "6bd031dc2a108447b31882d20dd10fc7",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/08. Reproducci\u00f3n y sexualidad/08.09 Disfunciones sexuales.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.275903,
+    "ast_hash": "202a87b7f406272d730970caf4a0d886",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/08. Reproducci\u00f3n y sexualidad/08.91 Resumen expr\u00e9s de Reproducci\u00f3n y sexualidad.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2759047,
+    "ast_hash": "d68e381981562cec4f89be26030e9f8f",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/08. Reproducci\u00f3n y sexualidad/08.92 Glosario de Reproducci\u00f3n y sexualidad.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2759066,
+    "ast_hash": "01c5ecc9dec14176d105c3bec78dfa2d",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/08. Reproducci\u00f3n y sexualidad/08.93 F\u00f3rmulas y valores de Reproducci\u00f3n y sexualidad.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2759085,
+    "ast_hash": "458f584d2a341955b41c0988361fefcc",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/08. Reproducci\u00f3n y sexualidad/08.94 Comparativas de Reproducci\u00f3n y sexualidad.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.27591,
+    "ast_hash": "eec7c64e78b30d09139a34dd89ed63d7",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/08. Reproducci\u00f3n y sexualidad/08.95 Trampas de examen de Reproducci\u00f3n y sexualidad.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2759113,
+    "ast_hash": "e0da564b31eb0cdd2b76f54119b60821",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/08. Reproducci\u00f3n y sexualidad/08.96 Casos cl\u00ednicos de Reproducci\u00f3n y sexualidad.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2759128,
+    "ast_hash": "1afeae38a368591636bc96e6757300ca",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/08. Reproducci\u00f3n y sexualidad/08.97 Ejes y retroalimentaci\u00f3n de Reproducci\u00f3n y sexualidad.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2759142,
+    "ast_hash": "34b2b312cf6f08e0540f052f1f5efbd2",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/08. Reproducci\u00f3n y sexualidad/08.98 Fichas de hormonas de Reproducci\u00f3n y sexualidad.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2759156,
+    "ast_hash": "497c12478ae8dc4559a695f6b5d3fd93",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/09. Embarazo parto y lactancia/09.00 \u00cdndice de Embarazo parto y lactancia.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.275917,
+    "ast_hash": "0682d7a20d6aaea36da05d497bb5657f",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/09. Embarazo parto y lactancia/09.01 Hormonas del embarazo.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2759185,
+    "ast_hash": "c73294d61988f563d312b6b9d27491c9",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/09. Embarazo parto y lactancia/09.02 Placenta hCG y hPL.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2759204,
+    "ast_hash": "910083d3c62c4d6f021874cc9eb0f214",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/09. Embarazo parto y lactancia/09.03 Parto.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2759216,
+    "ast_hash": "1e40073f186bfd9d8c8cfc2ddbe85638",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/09. Embarazo parto y lactancia/09.04 Lactancia.md": {
+    "mtime": 1796749594.0,
+    "seen": 1796768354.2759233,
+    "ast_hash": "47feb567f96bbe49960c87cf983e3c97",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/09. Embarazo parto y lactancia/09.91 Resumen expr\u00e9s de Embarazo parto y lactancia.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2759247,
+    "ast_hash": "2eabbb0e22fb6739337224bdaa211602",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/09. Embarazo parto y lactancia/09.92 Glosario de Embarazo parto y lactancia.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2759264,
+    "ast_hash": "4859cf065ce396cd42e072a0b3b6f6e4",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/09. Embarazo parto y lactancia/09.93 F\u00f3rmulas y valores de Embarazo parto y lactancia.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2759278,
+    "ast_hash": "1cdbe80e6fbe1c290a03c3007f3afb3c",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/09. Embarazo parto y lactancia/09.94 Comparativas de Embarazo parto y lactancia.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2759295,
+    "ast_hash": "0be79e159cef1eeeb8d91a1d51a5e3a6",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/09. Embarazo parto y lactancia/09.95 Trampas de examen de Embarazo parto y lactancia.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.275931,
+    "ast_hash": "5520e46c046acb61ae2c3ca1344552b1",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/09. Embarazo parto y lactancia/09.96 Casos cl\u00ednicos de Embarazo parto y lactancia.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2759323,
+    "ast_hash": "d0a9d2a45ad21a2e2d29500f681f6350",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/09. Embarazo parto y lactancia/09.97 Ejes y retroalimentaci\u00f3n de Embarazo parto y lactancia.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2759342,
+    "ast_hash": "fffc43739e15e6a35989af4bbbf0820d",
+    "semantic_hash": ""
+  },
+  "3. Endocrino/notes/Fisiolog\u00eda endocrina/09. Embarazo parto y lactancia/09.98 Fichas de hormonas de Embarazo parto y lactancia.md": {
+    "mtime": 1796749596.0,
+    "seen": 1796768354.2759356,
+    "ast_hash": "51eb257c9691e93b2dbcaf44e49714b6",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/decks/Fisiolog\u00eda cardiovascular y hematolog\u00eda/01. Fundamentos/01.01 Sangre y dipolo.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2759373,
+    "ast_hash": "eadd14dd7f8859baa378c3e7fd74f3fc",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/decks/Fisiolog\u00eda cardiovascular y hematolog\u00eda/01. Fundamentos/01.02 La c\u00e9lula cardiaca.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2759387,
+    "ast_hash": "cf31571f69c4ef56cf224129a717e5de",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/decks/Fisiolog\u00eda cardiovascular y hematolog\u00eda/01. Fundamentos/01.03 Mando y marcapasos.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2759407,
+    "ast_hash": "c512c336430b8e7820dfad5bf902bc45",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/decks/Fisiolog\u00eda cardiovascular y hematolog\u00eda/02. Electrocardiograma/02.01 C\u00e1mara cardiaca y vector.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.275942,
+    "ast_hash": "b8cea9754f543ec5123a6a68b0b4ec47",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/decks/Fisiolog\u00eda cardiovascular y hematolog\u00eda/02. Electrocardiograma/02.02 Del nodo al trazo.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.275944,
+    "ast_hash": "dde60611553ab905b14785e3898dfece",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/decks/Fisiolog\u00eda cardiovascular y hematolog\u00eda/02. Electrocardiograma/02.03 Ritmo y conducci\u00f3n.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2759454,
+    "ast_hash": "40abe1c5ddccc21b4f3468eca44f9d17",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/decks/Fisiolog\u00eda cardiovascular y hematolog\u00eda/02. Electrocardiograma/02.04 Masa y tejido en el ECG.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.275947,
+    "ast_hash": "1d55ffc0099b79b00071b528981094ed",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/decks/Fisiolog\u00eda cardiovascular y hematolog\u00eda/02. Electrocardiograma/02.05 Iones y lectura del ECG.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2759485,
+    "ast_hash": "5a3250dca03e4b15b10996cdab4eb17b",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/decks/Fisiolog\u00eda cardiovascular y hematolog\u00eda/02. Electrocardiograma/02.06 Arritmias y dispositivos.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2759504,
+    "ast_hash": "4a8e35bb42c9d0cfb475b6944e10c457",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/decks/Fisiolog\u00eda cardiovascular y hematolog\u00eda/03. Ciclo cardiaco y mec\u00e1nica/03.01 Plomer\u00eda del flujo.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.275952,
+    "ast_hash": "2c2a69029ebc8181e0e2692a0b09748b",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/decks/Fisiolog\u00eda cardiovascular y hematolog\u00eda/03. Ciclo cardiaco y mec\u00e1nica/03.02 Ciclo de Wiggers.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2759538,
+    "ast_hash": "d2ae1c4d08efb6ee12f68355b57cc997",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/decks/Fisiolog\u00eda cardiovascular y hematolog\u00eda/03. Ciclo cardiaco y mec\u00e1nica/03.03 Ruidos cardiacos y soplos.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2759552,
+    "ast_hash": "e4379a81888bfd8a4eb247227d27249e",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/decks/Fisiolog\u00eda cardiovascular y hematolog\u00eda/03. Ciclo cardiaco y mec\u00e1nica/03.04 Pulso venoso.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2759573,
+    "ast_hash": "a50542f03d2bfb789ce0923576f433a2",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/decks/Fisiolog\u00eda cardiovascular y hematolog\u00eda/03. Ciclo cardiaco y mec\u00e1nica/03.05 Asa presi\u00f3n volumen.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.275959,
+    "ast_hash": "011f40037b8edb609f302cf9ce29f20f",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/decks/Fisiolog\u00eda cardiovascular y hematolog\u00eda/03. Ciclo cardiaco y mec\u00e1nica/03.06 Perillas del coraz\u00f3n.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2759607,
+    "ast_hash": "dff971dbd6f4cf7223b2477bd6c64396",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/decks/Fisiolog\u00eda cardiovascular y hematolog\u00eda/03. Ciclo cardiaco y mec\u00e1nica/03.07 Valvulopat\u00edas en el ciclo cardiaco.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2759624,
+    "ast_hash": "c8234894d8beb7ed52adc7a91da04329",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/decks/Fisiolog\u00eda cardiovascular y hematolog\u00eda/04. Vasos presi\u00f3n y microcirculaci\u00f3n/04.01 Vasos y presi\u00f3n.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2759643,
+    "ast_hash": "37b25c9ac87e4df97b21e507b496eaf2",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/decks/Fisiolog\u00eda cardiovascular y hematolog\u00eda/04. Vasos presi\u00f3n y microcirculaci\u00f3n/04.02 Curvas de Guyton.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2759655,
+    "ast_hash": "3e243ff68d0cf9cf33067f8f1bc382c9",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/decks/Fisiolog\u00eda cardiovascular y hematolog\u00eda/04. Vasos presi\u00f3n y microcirculaci\u00f3n/04.03 Cat\u00e9ter derecho virtual.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.275967,
+    "ast_hash": "83f95213cd1b75557d0981964553ec17",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/decks/Fisiolog\u00eda cardiovascular y hematolog\u00eda/04. Vasos presi\u00f3n y microcirculaci\u00f3n/04.04 Pericardio en tres formas.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2759686,
+    "ast_hash": "f712a092f675d2fdc298e6aa8d6bbbc3",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/decks/Fisiolog\u00eda cardiovascular y hematolog\u00eda/04. Vasos presi\u00f3n y microcirculaci\u00f3n/04.05 Microcirculaci\u00f3n y fuerzas de Starling.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.27597,
+    "ast_hash": "f60d5e63751c2a71101a0c0a187e78f8",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/decks/Fisiolog\u00eda cardiovascular y hematolog\u00eda/04. Vasos presi\u00f3n y microcirculaci\u00f3n/04.06 Edema y sistema linf\u00e1tico.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2759717,
+    "ast_hash": "47e80fc2e530e64d15f2d5b63a1c51c8",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/decks/Fisiolog\u00eda cardiovascular y hematolog\u00eda/05. Regulaci\u00f3n y circulaciones regionales/05.01 Regulaci\u00f3n local y humoral.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2759728,
+    "ast_hash": "d4d7d8190ae8216b611807d1657ce4b9",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/decks/Fisiolog\u00eda cardiovascular y hematolog\u00eda/05. Regulaci\u00f3n y circulaciones regionales/05.02 Lazo del barorreflejo.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2759748,
+    "ast_hash": "ef631c44832f1465895a9543972e5e77",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/decks/Fisiolog\u00eda cardiovascular y hematolog\u00eda/05. Regulaci\u00f3n y circulaciones regionales/05.03 Flujo cerebral.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2759762,
+    "ast_hash": "c94f98d7d3de5cef7a14ab9c07ba540a",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/decks/Fisiolog\u00eda cardiovascular y hematolog\u00eda/05. Regulaci\u00f3n y circulaciones regionales/05.04 Flujo coronario.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2759776,
+    "ast_hash": "5b1f27ee53d30c784d3b9c0674e05c21",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/decks/Fisiolog\u00eda cardiovascular y hematolog\u00eda/05. Regulaci\u00f3n y circulaciones regionales/05.05 H\u00edgado y vena porta.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.275979,
+    "ast_hash": "868ce9c5761b4cdb6390c17d0fd572c9",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/decks/Fisiolog\u00eda cardiovascular y hematolog\u00eda/05. Regulaci\u00f3n y circulaciones regionales/05.06 Calor fr\u00edo y piel.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2759807,
+    "ast_hash": "8fd53aef8c1ba2da28ece425a0079e5f",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/decks/Fisiolog\u00eda cardiovascular y hematolog\u00eda/06. Integraci\u00f3n fisiol\u00f3gica/06.01 Modelo integrado L2 a L8.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2759824,
+    "ast_hash": "3c73cb82f706638ffcdc71e49f4e9f7f",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/decks/Fisiolog\u00eda cardiovascular y hematolog\u00eda/07. Eritrocito hemoglobina y bilirrubina/07.01 Hemoglobina y transporte de ox\u00edgeno.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2759838,
+    "ast_hash": "824bd162293c4e9c7009a226c0c71ddd",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/decks/Fisiolog\u00eda cardiovascular y hematolog\u00eda/07. Eritrocito hemoglobina y bilirrubina/07.02 Vida del eritrocito hierro y bilirrubina.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2759857,
+    "ast_hash": "63b6bc0cbeab0b6dcd0cda5777183f81",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/decks/Fisiolog\u00eda cardiovascular y hematolog\u00eda/08. Biometr\u00eda y anemias/08.01 Biometr\u00eda y anemias.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2759876,
+    "ast_hash": "d91d750f912aa26ed504af61ec1b98b3",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/decks/Fisiolog\u00eda cardiovascular y hematolog\u00eda/09. Hemostasia y coagulaci\u00f3n/09.01 Hemostasia y coagulaci\u00f3n.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2759895,
+    "ast_hash": "d8f8db18d31d1db9376a35539cdccb04",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/decks/Fisiolog\u00eda cardiovascular y hematolog\u00eda/10. Inmunidad y grupos sangu\u00edneos/10.01 Inmunidad y grupos sangu\u00edneos.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2759912,
+    "ast_hash": "65c8808cc38d0b2010c9485a58419cc7",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/exams-bank/Fisiolog\u00eda - 01. Fundamentos - Simulacro 1.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2759933,
+    "ast_hash": "f5cc3984f7ef3570067c2069aca760d6",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/exams-bank/Fisiolog\u00eda - 01. Fundamentos - Simulacro 2.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2759948,
+    "ast_hash": "0d4e2e6e51fc515abe8c9bd6cb6bb716",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/exams-bank/Fisiolog\u00eda - 01. Fundamentos - Simulacro 3.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2759962,
+    "ast_hash": "86d5f4da5cef1c2726655c9b7cde7c3b",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/exams-bank/Fisiolog\u00eda - 02. Electrocardiograma - Simulacro 1.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2759976,
+    "ast_hash": "8f694c093cc97ca29cbb934459fa1a43",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/exams-bank/Fisiolog\u00eda - 02. Electrocardiograma - Simulacro 2.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.275999,
+    "ast_hash": "17f207e864e73852938e18952eda5753",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/exams-bank/Fisiolog\u00eda - 02. Electrocardiograma - Simulacro 3.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760007,
+    "ast_hash": "e76a1cacdc960a483450338904d56f5b",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/exams-bank/Fisiolog\u00eda - 03. Ciclo cardiaco y mec\u00e1nica - Simulacro 1.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760026,
+    "ast_hash": "2cbef043eab35cfd190acc7538705362",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/exams-bank/Fisiolog\u00eda - 03. Ciclo cardiaco y mec\u00e1nica - Simulacro 2.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.276004,
+    "ast_hash": "b938f543c753f5e94eb958317c6df33b",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/exams-bank/Fisiolog\u00eda - 04. Vasos presi\u00f3n y microcirculaci\u00f3n - Simulacro 1.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760057,
+    "ast_hash": "6676bf483a69244f76db323ff0609b6e",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/exams-bank/Fisiolog\u00eda - 04. Vasos presi\u00f3n y microcirculaci\u00f3n - Simulacro 2.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760072,
+    "ast_hash": "7ecfc2ed173a14ec982bbf4548a92be0",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/exams-bank/Fisiolog\u00eda - 05. Regulaci\u00f3n y circulaciones regionales - Simulacro 1.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760088,
+    "ast_hash": "b599c5a7e9140b337ccc262dc66f0849",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/exams-bank/Fisiolog\u00eda - 06. Integraci\u00f3n fisiol\u00f3gica - Simulacro 1.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760105,
+    "ast_hash": "aceefa7b78dc7939cc3e7760f452fefa",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/exams-bank/Fisiolog\u00eda - 07. Eritrocito hemoglobina y bilirrubina - Simulacro 1.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.276012,
+    "ast_hash": "f1eab8adc7d1659c51c4e0262ebfb02c",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/exams-bank/Fisiolog\u00eda - 07. Eritrocito hemoglobina y bilirrubina - Simulacro 2.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760136,
+    "ast_hash": "d3bbcff9ecd752157fb89c00522ecedf",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/exams-bank/Fisiolog\u00eda - 07. Eritrocito hemoglobina y bilirrubina - Simulacro 3.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760148,
+    "ast_hash": "3255a0e706cbe8ed9bf3122c2ba61761",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/exams-bank/Fisiolog\u00eda - 08. Biometr\u00eda y anemias - Simulacro 1.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760165,
+    "ast_hash": "b6ad53160b947ea784e2183c7f6e0549",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/exams-bank/Fisiolog\u00eda - 09. Hemostasia y coagulaci\u00f3n - Simulacro 1.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760177,
+    "ast_hash": "f7fc8167871bb3b7a6113e9cb5559ea7",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/exams-bank/Fisiolog\u00eda - 10. Inmunidad y grupos sangu\u00edneos - Simulacro 1.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.276019,
+    "ast_hash": "66e2ab79bf51029e87ffd9ccafea1773",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/exams-bank/Fisiolog\u00eda - Cascada 1 - Don Ramiro y la sangre espesa.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760205,
+    "ast_hash": "609dd3eea36ea94ea43f3606bf2df954",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/exams-bank/Fisiolog\u00eda - Cascada 2 - Luc\u00eda Mateo y el anticuerpo que record\u00f3.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760217,
+    "ast_hash": "f69de2564ca46380b1df23afdb24c4d7",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/exams-bank/Fisiolog\u00eda - Cascada 3 - Karyme y la sangre que se fue.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760234,
+    "ast_hash": "ce8822a75764034ca1fb94a78ace5cc8",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/exams-bank/Fisiolog\u00eda - Cascada 4 - Andr\u00e9s el corredor de la monta\u00f1a.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760248,
+    "ast_hash": "f1b3538dc0b8556b0f347b6387b93095",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/exams-bank/Fisiolog\u00eda - Cascada 5 - Don Ernesto menos peso menos sangre.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.276026,
+    "ast_hash": "ba4ce7051b6738a51eee42943bf5fd21",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/exams-bank/Fisiolog\u00eda - Cascada 6 - Tom\u00e1s y el edificio en llamas.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760274,
+    "ast_hash": "0fdf91f5bfb9c0e39018044c73381194",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/exams-bank/Fisiolog\u00eda - Cascada 7 - Don Roberto sangre chocolate y un coraz\u00f3n con marca.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760286,
+    "ast_hash": "047b0350adecf1f2a18da807c2a10381",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/00. Mapa de causas y efectos de Fisiolog\u00eda cardiovascular y hematolog\u00eda.md": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.2760303,
+    "ast_hash": "23086e9823a448ee33c48307f16b420e",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/00. Plan de estudio de Fisiolog\u00eda cardiovascular y hematolog\u00eda.md": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.2760322,
+    "ast_hash": "68b0cd4d34f9d417cb22e41942f4e428",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/00. \u00cdndice de Fisiolog\u00eda cardiovascular y hematolog\u00eda.md": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.2760336,
+    "ast_hash": "ce1eed231ce42f0e6ab9b504d428ceb5",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/01. Fundamentos/01.00 \u00cdndice de Fundamentos.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.276035,
+    "ast_hash": "8a39828845c128c39e82e943c02afad3",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/01. Fundamentos/01.01 Sangre y dipolo.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760365,
+    "ast_hash": "433f69b460b12866676a8af0ccf1d876",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/01. Fundamentos/01.02 La c\u00e9lula cardiaca.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760384,
+    "ast_hash": "b3fbcd95be15240db633cb5e517d2fc9",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/01. Fundamentos/01.03 Mando y marcapasos.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.27604,
+    "ast_hash": "d96a49c8055d84278a1da2f8bc0d0930",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/01. Fundamentos/01.91 Resumen expr\u00e9s de Fundamentos.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760417,
+    "ast_hash": "c7fa9f57b09a0f3562f9bb06f046e9bb",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/01. Fundamentos/01.92 Glosario de Fundamentos.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760432,
+    "ast_hash": "52c61a5f873d5e17e2feda5ae3c31c33",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/01. Fundamentos/01.93 F\u00f3rmulas y valores de Fundamentos.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760456,
+    "ast_hash": "4111edda771825aa5621b249fe9d5c49",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/01. Fundamentos/01.94 Comparativas de Fundamentos.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.276047,
+    "ast_hash": "eb021780da2409a4170f85bc0c276316",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/01. Fundamentos/01.95 Trampas de examen de Fundamentos.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760482,
+    "ast_hash": "cb91915eef1958f68df3d278b74ca5da",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/01. Fundamentos/01.96 Casos cl\u00ednicos de Fundamentos.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760496,
+    "ast_hash": "5f14f44a22a568a855aa661e53d335c9",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/01. Fundamentos/01.97 Gu\u00eda de simuladores de Fundamentos.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760513,
+    "ast_hash": "ec84ca270febd0f5bf92519e87ccc685",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/02. Electrocardiograma/02.00 \u00cdndice de Electrocardiograma.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.276053,
+    "ast_hash": "d2faec22b2b049075ea3e189b64b14e3",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/02. Electrocardiograma/02.01 C\u00e1mara cardiaca y vector.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760544,
+    "ast_hash": "3c2170cba86e0eea6ff92baf66f3ab34",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/02. Electrocardiograma/02.02 Del nodo al trazo.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.276056,
+    "ast_hash": "7821589c35d79c3e943172c9e1cc6fbe",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/02. Electrocardiograma/02.03 Ritmo y conducci\u00f3n.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760575,
+    "ast_hash": "8466bd220cdcb7d0366f5c0d2f8537d8",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/02. Electrocardiograma/02.04 Masa y tejido en el ECG.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760594,
+    "ast_hash": "69995c7181dceffa1af9db88ba09123d",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/02. Electrocardiograma/02.05 Iones y lectura del ECG.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760613,
+    "ast_hash": "3f01317dff2cc5d33c08a6fbef1eb381",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/02. Electrocardiograma/02.06 Arritmias y dispositivos.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760623,
+    "ast_hash": "df21616f30476228f2858da5aafdeb64",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/02. Electrocardiograma/02.91 Resumen expr\u00e9s del Electrocardiograma.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760637,
+    "ast_hash": "11b63a8d7ef6f38ce54fa14357210cac",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/02. Electrocardiograma/02.92 Glosario del Electrocardiograma.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760649,
+    "ast_hash": "2645fd5ad5f3138613f1ea20695321d5",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/02. Electrocardiograma/02.93 F\u00f3rmulas y valores del Electrocardiograma.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760668,
+    "ast_hash": "380902d6273debd79e57487d36e544a1",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/02. Electrocardiograma/02.94 Comparativas del Electrocardiograma.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760684,
+    "ast_hash": "f103158771f3eb17599fff0ac4756350",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/02. Electrocardiograma/02.95 Trampas de examen del Electrocardiograma.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760699,
+    "ast_hash": "1174cb2f308c3580d834adca55e5a56d",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/02. Electrocardiograma/02.96 Casos cl\u00ednicos del Electrocardiograma.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760723,
+    "ast_hash": "2f2afc4f4c70655e03340e4b784bf741",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/02. Electrocardiograma/02.97 Gu\u00eda de simuladores del Electrocardiograma.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760737,
+    "ast_hash": "f2a45d0356b43dcf11398922efe1d4f2",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/02. Electrocardiograma/02.98 Atlas de trazos del Electrocardiograma.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760754,
+    "ast_hash": "a5bc117260ed1b1f7bbb4c4e09d41a1d",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/03. Ciclo cardiaco y mec\u00e1nica/03.00 \u00cdndice de Ciclo cardiaco y mec\u00e1nica.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.276077,
+    "ast_hash": "9f3b6851044eb52492dd2ead7c1209ce",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/03. Ciclo cardiaco y mec\u00e1nica/03.01 Plomer\u00eda del flujo.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760782,
+    "ast_hash": "77d6caaeef6c8ea86f397e4d92f0f8ce",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/03. Ciclo cardiaco y mec\u00e1nica/03.02 Ciclo de Wiggers.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760801,
+    "ast_hash": "ef64f073d6d996428626a8d567956ae2",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/03. Ciclo cardiaco y mec\u00e1nica/03.03 Ruidos cardiacos y soplos.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760813,
+    "ast_hash": "cb1150b0321929f5cbe4fcec9e11cbd4",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/03. Ciclo cardiaco y mec\u00e1nica/03.04 Pulso venoso.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.276083,
+    "ast_hash": "7b6567427edb4103e712cf4cbe2666d2",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/03. Ciclo cardiaco y mec\u00e1nica/03.05 Asa presi\u00f3n volumen.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.276085,
+    "ast_hash": "d3a403dd6ea321c53ead5182c2009e83",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/03. Ciclo cardiaco y mec\u00e1nica/03.06 Perillas del coraz\u00f3n.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760866,
+    "ast_hash": "4d0cb6031cd5e9f757f689079950583d",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/03. Ciclo cardiaco y mec\u00e1nica/03.07 Valvulopat\u00edas en el ciclo cardiaco.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760882,
+    "ast_hash": "dfddcf053a4113b5c1967c9691339e74",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/03. Ciclo cardiaco y mec\u00e1nica/03.91 Resumen expr\u00e9s de Ciclo cardiaco y mec\u00e1nica.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.27609,
+    "ast_hash": "b466a00d8d0989361b3e17c41d5a3b09",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/03. Ciclo cardiaco y mec\u00e1nica/03.92 Glosario de Ciclo cardiaco y mec\u00e1nica.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760913,
+    "ast_hash": "af5530ed2bd085ee658c9394b1ede5db",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/03. Ciclo cardiaco y mec\u00e1nica/03.93 F\u00f3rmulas y valores de Ciclo cardiaco y mec\u00e1nica.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760935,
+    "ast_hash": "58278f0bdfd82320b06d67949a6ef4a3",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/03. Ciclo cardiaco y mec\u00e1nica/03.94 Comparativas de Ciclo cardiaco y mec\u00e1nica.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.276095,
+    "ast_hash": "05979e90a83d6c6619ff1063f3f62dcc",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/03. Ciclo cardiaco y mec\u00e1nica/03.95 Trampas de examen de Ciclo cardiaco y mec\u00e1nica.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760968,
+    "ast_hash": "c87abe7b781356e8560beee6b0941f52",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/03. Ciclo cardiaco y mec\u00e1nica/03.96 Casos cl\u00ednicos de Ciclo cardiaco y mec\u00e1nica.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2760987,
+    "ast_hash": "b56deef8c18a5e82db622846d6eea5d2",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/03. Ciclo cardiaco y mec\u00e1nica/03.97 Gu\u00eda de simuladores de Ciclo cardiaco y mec\u00e1nica.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761002,
+    "ast_hash": "3af112c59364ab5fc7f3bc9aec9ebd46",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/03. Ciclo cardiaco y mec\u00e1nica/03.98 Atlas de trazos de Ciclo cardiaco y mec\u00e1nica.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.276102,
+    "ast_hash": "599040a574e68cbfcc47fb8c570e2198",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/04. Vasos presi\u00f3n y microcirculaci\u00f3n/04.00 \u00cdndice de Vasos presi\u00f3n y microcirculaci\u00f3n.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.276104,
+    "ast_hash": "b842534b224af96bc0bc8ed971602c2c",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/04. Vasos presi\u00f3n y microcirculaci\u00f3n/04.01 Vasos y presi\u00f3n.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761056,
+    "ast_hash": "5c3f8c36df29d68d8c17aec37bd900b1",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/04. Vasos presi\u00f3n y microcirculaci\u00f3n/04.02 Curvas de Guyton.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761073,
+    "ast_hash": "458bf78a883469bc93419fadff5db3a7",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/04. Vasos presi\u00f3n y microcirculaci\u00f3n/04.03 Cat\u00e9ter derecho virtual.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.276109,
+    "ast_hash": "215c3a48e13ddb8c3d3861e8d5d569ba",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/04. Vasos presi\u00f3n y microcirculaci\u00f3n/04.04 Pericardio en tres formas.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.276111,
+    "ast_hash": "4c2b2e8690306e8eb1d52c712bb92a87",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/04. Vasos presi\u00f3n y microcirculaci\u00f3n/04.05 Microcirculaci\u00f3n y fuerzas de Starling.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.276113,
+    "ast_hash": "da013edb8ef6bb14b98171068f2ba09e",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/04. Vasos presi\u00f3n y microcirculaci\u00f3n/04.06 Edema y sistema linf\u00e1tico.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.276115,
+    "ast_hash": "76a1f98ae9d702f07f60f82a4dbf2314",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/04. Vasos presi\u00f3n y microcirculaci\u00f3n/04.91 Resumen expr\u00e9s de vasos presi\u00f3n y microcirculaci\u00f3n.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.276117,
+    "ast_hash": "851e7bc5ddf27e8eb4baeeb851f23c31",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/04. Vasos presi\u00f3n y microcirculaci\u00f3n/04.92 Glosario de vasos presi\u00f3n y microcirculaci\u00f3n.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761192,
+    "ast_hash": "1c45ce1fccf43a8c162b5b79dfeb6906",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/04. Vasos presi\u00f3n y microcirculaci\u00f3n/04.93 F\u00f3rmulas y valores de vasos presi\u00f3n y microcirculaci\u00f3n.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761211,
+    "ast_hash": "0483fcc69b0f5d0fa4af095c5a34f6e1",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/04. Vasos presi\u00f3n y microcirculaci\u00f3n/04.94 Comparativas de vasos presi\u00f3n y microcirculaci\u00f3n.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761226,
+    "ast_hash": "4a12b02dbd5bc38641f59f8ccab29eb9",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/04. Vasos presi\u00f3n y microcirculaci\u00f3n/04.95 Trampas de examen de vasos presi\u00f3n y microcirculaci\u00f3n.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761245,
+    "ast_hash": "ee17b6a1650fa6219ddf1e8625f1c41b",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/04. Vasos presi\u00f3n y microcirculaci\u00f3n/04.96 Casos cl\u00ednicos de vasos presi\u00f3n y microcirculaci\u00f3n.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761264,
+    "ast_hash": "48870b9a0d79b4c3e717ca7354c3ecb2",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/04. Vasos presi\u00f3n y microcirculaci\u00f3n/04.97 Gu\u00eda de simuladores de vasos presi\u00f3n y microcirculaci\u00f3n.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761283,
+    "ast_hash": "66a805840537f810e8e4890e2307b72b",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/04. Vasos presi\u00f3n y microcirculaci\u00f3n/04.98 Atlas de trazos de vasos presi\u00f3n y microcirculaci\u00f3n.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.27613,
+    "ast_hash": "062552fb254ed8f146cd9f8a2050018f",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/05. Regulaci\u00f3n y circulaciones regionales/05.00 \u00cdndice de Regulaci\u00f3n y circulaciones regionales.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761314,
+    "ast_hash": "42208b8ddc280823c28877ecdaeec8ba",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/05. Regulaci\u00f3n y circulaciones regionales/05.01 Regulaci\u00f3n local y humoral.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761333,
+    "ast_hash": "6fc6bdb96f32d081a5930c899fe5e94f",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/05. Regulaci\u00f3n y circulaciones regionales/05.02 Lazo del barorreflejo.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761354,
+    "ast_hash": "79646666e0a5272ba4342a91ce2760c5",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/05. Regulaci\u00f3n y circulaciones regionales/05.03 Flujo cerebral.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761364,
+    "ast_hash": "d14d749f1e613469bfa02541f35b34e5",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/05. Regulaci\u00f3n y circulaciones regionales/05.04 Flujo coronario.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.276138,
+    "ast_hash": "24d845ada50f9e00123bb5444f3349fa",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/05. Regulaci\u00f3n y circulaciones regionales/05.05 H\u00edgado y vena porta.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761395,
+    "ast_hash": "8642a91664f4f8815fe9d0d02b698b8d",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/05. Regulaci\u00f3n y circulaciones regionales/05.06 Calor fr\u00edo y piel.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761414,
+    "ast_hash": "065badd7528a8d47b23123f2dbac38ac",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/05. Regulaci\u00f3n y circulaciones regionales/05.91 Resumen expr\u00e9s de Regulaci\u00f3n y circulaciones regionales.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761471,
+    "ast_hash": "f2e2bc40417ae67617362011d5c56f03",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/05. Regulaci\u00f3n y circulaciones regionales/05.92 Glosario de Regulaci\u00f3n y circulaciones regionales.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761493,
+    "ast_hash": "5cf52c230cd01a30a8cdd6fd5c902ca0",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/05. Regulaci\u00f3n y circulaciones regionales/05.93 F\u00f3rmulas y valores de Regulaci\u00f3n y circulaciones regionales.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761512,
+    "ast_hash": "594a12c0b32237601696382004abad4b",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/05. Regulaci\u00f3n y circulaciones regionales/05.94 Comparativas de Regulaci\u00f3n y circulaciones regionales.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.276153,
+    "ast_hash": "f6664dca32efb73b1ebd4c9d9b0bf811",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/05. Regulaci\u00f3n y circulaciones regionales/05.95 Trampas de examen de Regulaci\u00f3n y circulaciones regionales.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761552,
+    "ast_hash": "b682e98af7dd0afb086b285e7a4fc8e6",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/05. Regulaci\u00f3n y circulaciones regionales/05.96 Casos cl\u00ednicos de Regulaci\u00f3n y circulaciones regionales.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761567,
+    "ast_hash": "1575b8ac23ccfe578ec6fb8a205d15e5",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/05. Regulaci\u00f3n y circulaciones regionales/05.97 Gu\u00eda de simuladores de Regulaci\u00f3n y circulaciones regionales.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.276159,
+    "ast_hash": "6bba09e4a6d146a79d791b48758b08e8",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/06. Integraci\u00f3n fisiol\u00f3gica/06.00 \u00cdndice de Integraci\u00f3n fisiol\u00f3gica.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761605,
+    "ast_hash": "becd023e3dc0e90f798a3771c2319a87",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/06. Integraci\u00f3n fisiol\u00f3gica/06.01 Modelo integrado L2 a L8.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761621,
+    "ast_hash": "2bcc337f885d362386b6f64297b4cfb6",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/06. Integraci\u00f3n fisiol\u00f3gica/06.91 Resumen expr\u00e9s del modelo integrado.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761638,
+    "ast_hash": "946ebe9ef31a8c3153ead37a8e4449ca",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/06. Integraci\u00f3n fisiol\u00f3gica/06.92 Glosario del modelo integrado.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761655,
+    "ast_hash": "b5d5d0c277f20c29ffbe3fa379ccbbd3",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/06. Integraci\u00f3n fisiol\u00f3gica/06.93 F\u00f3rmulas y valores del modelo integrado.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.276167,
+    "ast_hash": "c8eb5c5b4ce505e91f714e6fecd61f8e",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/06. Integraci\u00f3n fisiol\u00f3gica/06.94 Comparativas de escenarios del modelo integrado.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.276168,
+    "ast_hash": "b44549b18722c08a1b9fbdfe7960dee2",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/06. Integraci\u00f3n fisiol\u00f3gica/06.95 Trampas de examen del modelo integrado.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.27617,
+    "ast_hash": "a22a08ce251e0bebac2847e3f81d3407",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/06. Integraci\u00f3n fisiol\u00f3gica/06.96 Casos cl\u00ednicos del modelo integrado.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761714,
+    "ast_hash": "07f299b117feeee12c82bc934dce8636",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/06. Integraci\u00f3n fisiol\u00f3gica/06.97 Gu\u00eda de simuladores del modelo integrado.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761729,
+    "ast_hash": "4d98c840ad940b33e1b098e92d21db0d",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/07. Eritrocito hemoglobina y bilirrubina/07.00 \u00cdndice de Eritrocito hemoglobina y bilirrubina.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761745,
+    "ast_hash": "2f8241fc76083902c1b034af5edeec1a",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/07. Eritrocito hemoglobina y bilirrubina/07.01 Hemoglobina y transporte de ox\u00edgeno.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.276176,
+    "ast_hash": "9635d967b005453a450c45a533fac577",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/07. Eritrocito hemoglobina y bilirrubina/07.02 Vida del eritrocito hierro y bilirrubina.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761774,
+    "ast_hash": "2c2be78d696d3f6de3a84a26d60aa083",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/07. Eritrocito hemoglobina y bilirrubina/07.91 Resumen expr\u00e9s de Eritrocito hemoglobina y bilirrubina.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761798,
+    "ast_hash": "9bbbadd2a5f841991aefa26ac120b869",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/07. Eritrocito hemoglobina y bilirrubina/07.92 Glosario de Eritrocito hemoglobina y bilirrubina.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761812,
+    "ast_hash": "7f1110f042074fcbb99fea707a56eccc",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/07. Eritrocito hemoglobina y bilirrubina/07.93 F\u00f3rmulas y valores de Eritrocito hemoglobina y bilirrubina.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761836,
+    "ast_hash": "6f759816a722734052bf7c892d333136",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/07. Eritrocito hemoglobina y bilirrubina/07.94 Comparativas de Eritrocito hemoglobina y bilirrubina.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761855,
+    "ast_hash": "0a72eaefcb234e5c90939da41555597c",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/07. Eritrocito hemoglobina y bilirrubina/07.95 Trampas de examen de Eritrocito hemoglobina y bilirrubina.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761874,
+    "ast_hash": "0c8cd9b5ac6a6afc4909d419b470fdcc",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/07. Eritrocito hemoglobina y bilirrubina/07.96 Casos cl\u00ednicos de Eritrocito hemoglobina y bilirrubina.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761889,
+    "ast_hash": "b9f2ed18fb49da188247bb310f4e0d52",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/07. Eritrocito hemoglobina y bilirrubina/07.97 Gu\u00eda de simuladores de Eritrocito hemoglobina y bilirrubina.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761903,
+    "ast_hash": "d39ffe1ffb465d8592c99877059bb3a2",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/08. Biometr\u00eda y anemias/08.00 \u00cdndice de Biometr\u00eda y anemias.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761915,
+    "ast_hash": "eadb1b589a467b68263f2be43c24bf6b",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/08. Biometr\u00eda y anemias/08.01 Biometr\u00eda y anemias.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761931,
+    "ast_hash": "52b236538293b53e98658ab949a7e166",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/08. Biometr\u00eda y anemias/08.91 Resumen expr\u00e9s de biometr\u00eda y anemias.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761948,
+    "ast_hash": "1aa5d6a09b01b75476f9a1b73d01cc9d",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/08. Biometr\u00eda y anemias/08.92 Glosario de biometr\u00eda y anemias.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761962,
+    "ast_hash": "6c9479e130b78844b7a1b4961b7859bd",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/08. Biometr\u00eda y anemias/08.93 F\u00f3rmulas e \u00edndices de la biometr\u00eda hem\u00e1tica.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.276198,
+    "ast_hash": "d61aa8ef47273abc862fa619d20814b1",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/08. Biometr\u00eda y anemias/08.94 Comparativas de anemias por mecanismo.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2761996,
+    "ast_hash": "27839f57874f8ec650debf083e1f61c0",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/08. Biometr\u00eda y anemias/08.95 Trampas de examen de biometr\u00eda y anemias.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2762012,
+    "ast_hash": "d2c298265cc0d5071c31b83a9e3e7b32",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/08. Biometr\u00eda y anemias/08.96 Casos cl\u00ednicos de anemias.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2762032,
+    "ast_hash": "39dc99813ba763f8435c24abc862afc1",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/08. Biometr\u00eda y anemias/08.97 Gu\u00eda de simuladores de biometr\u00eda y anemias.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2762048,
+    "ast_hash": "19a6c7b12a861bbf263879cecee5b8d9",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/09. Hemostasia y coagulaci\u00f3n/09.00 \u00cdndice de Hemostasia y coagulaci\u00f3n.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2762063,
+    "ast_hash": "5f1ae99f1fc72fa5bfd2718a69547041",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/09. Hemostasia y coagulaci\u00f3n/09.01 Hemostasia y coagulaci\u00f3n.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2762077,
+    "ast_hash": "7a89c27735c120e33ff85e2830273056",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/09. Hemostasia y coagulaci\u00f3n/09.91 Resumen expr\u00e9s de hemostasia y coagulaci\u00f3n.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2762089,
+    "ast_hash": "ea3f946c7022c50deb4e5f20f2a9a09d",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/09. Hemostasia y coagulaci\u00f3n/09.92 Glosario de hemostasia y coagulaci\u00f3n.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.27621,
+    "ast_hash": "c17cdfd5d228397025e9368852c4f88e",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/09. Hemostasia y coagulaci\u00f3n/09.93 Pruebas de coagulaci\u00f3n y sus ventanas.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2762115,
+    "ast_hash": "cf8a3e221338119cb8d59e8c8322c32a",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/09. Hemostasia y coagulaci\u00f3n/09.94 Comparativas de sangrados y anticoagulaci\u00f3n.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.276213,
+    "ast_hash": "44a15314761770b318c4c6789060d007",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/09. Hemostasia y coagulaci\u00f3n/09.95 Trampas de examen de hemostasia y coagulaci\u00f3n.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2762144,
+    "ast_hash": "3b43e39bd42a1395f41d8786fa20f4c2",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/09. Hemostasia y coagulaci\u00f3n/09.96 Casos cl\u00ednicos de sangrado y trombosis.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2762158,
+    "ast_hash": "e9cbd297da2c67776a7efecf7f8fa4ac",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/09. Hemostasia y coagulaci\u00f3n/09.97 Gu\u00eda del simulador de hemostasia.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2762177,
+    "ast_hash": "a973f89291e68948a0489db3df6681e5",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/10. Inmunidad y grupos sangu\u00edneos/10.00 \u00cdndice de Inmunidad y grupos sangu\u00edneos.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2762191,
+    "ast_hash": "d6627a022283471dcbb15278c045fa17",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/10. Inmunidad y grupos sangu\u00edneos/10.01 Inmunidad y grupos sangu\u00edneos.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2762213,
+    "ast_hash": "0fe70b29089a0183269748498629e2f0",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/10. Inmunidad y grupos sangu\u00edneos/10.91 Resumen expr\u00e9s de inmunidad y grupos sangu\u00edneos.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2762232,
+    "ast_hash": "6e801e199d1084a9b723ca1ae7542fbe",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/10. Inmunidad y grupos sangu\u00edneos/10.92 Glosario de inmunidad y grupos sangu\u00edneos.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.276225,
+    "ast_hash": "a3e8772915ea5544451020a010151855",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/10. Inmunidad y grupos sangu\u00edneos/10.93 F\u00f3rmulas y valores de inmunidad y grupos sangu\u00edneos.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.276227,
+    "ast_hash": "944de1fe35926d93705da8c2fabe626f",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/10. Inmunidad y grupos sangu\u00edneos/10.94 Comparativas de inmunidad y grupos sangu\u00edneos.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2762291,
+    "ast_hash": "5331d49d75aeb5316f1a320477af3fe3",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/10. Inmunidad y grupos sangu\u00edneos/10.95 Trampas de examen de inmunidad y grupos sangu\u00edneos.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.276231,
+    "ast_hash": "d3fe67c94de49e04de252263a8a00aca",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/10. Inmunidad y grupos sangu\u00edneos/10.96 Casos cl\u00ednicos de inmunidad y grupos sangu\u00edneos.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2762332,
+    "ast_hash": "cfedc38ef38f2d272736034e358fda40",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/notes/Fisiolog\u00eda cardiovascular y hematolog\u00eda/10. Inmunidad y grupos sangu\u00edneos/10.97 Gu\u00eda de simuladores de inmunidad y grupos sangu\u00edneos.md": {
+    "mtime": 1796710624.0,
+    "seen": 1796768354.2762349,
+    "ast_hash": "edf06210cd6db1b0a4efecb99a656a68",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/Ex\u00e1menes/exams-bank/Fisiolog\u00eda - Extra 01 - Mec\u00e1nica ventilatoria y espirometr\u00eda.md": {
+    "mtime": 1796091158.0,
+    "seen": 1796768354.2762363,
+    "ast_hash": "4d876937782b242b0ebe9922d7329f22",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/Ex\u00e1menes/exams-bank/Fisiolog\u00eda - Extra 02 - Ventilaci\u00f3n perfusi\u00f3n e intercambio de gases.md": {
+    "mtime": 1796091158.0,
+    "seen": 1796768354.2762377,
+    "ast_hash": "6d5955d3c1c10916053cec92f1505ca3",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/Ex\u00e1menes/exams-bank/Fisiolog\u00eda - Extra 03 - Transporte de gases y control de la respiraci\u00f3n.md": {
+    "mtime": 1796091158.0,
+    "seen": 1796768354.2762396,
+    "ast_hash": "85ebb615b05fae03aa78799a2b34e351",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/Ex\u00e1menes/exams-bank/Fisiolog\u00eda - Extra 04 - Filtraci\u00f3n glomerular y depuraci\u00f3n.md": {
+    "mtime": 1796091158.0,
+    "seen": 1796768354.276241,
+    "ast_hash": "4b9322fc11378d0c4dfa2bc6e80b21c8",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/Ex\u00e1menes/exams-bank/Fisiolog\u00eda - Extra 05 - Transporte tubular de sodio potasio y glucosa.md": {
+    "mtime": 1796091158.0,
+    "seen": 1796768354.2762425,
+    "ast_hash": "87e7b944bac71635fcb3f958b71c7fdb",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/Ex\u00e1menes/exams-bank/Fisiolog\u00eda - Extra 06 - Concentraci\u00f3n y diluci\u00f3n de la orina.md": {
+    "mtime": 1796091158.0,
+    "seen": 1796768354.276244,
+    "ast_hash": "96b710a4b3c27ed65782ea677c59a80d",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/Ex\u00e1menes/exams-bank/Fisiolog\u00eda - Extra 07 - Amortiguadores y regulaci\u00f3n del pH.md": {
+    "mtime": 1796091158.0,
+    "seen": 1796768354.2762454,
+    "ast_hash": "efbaf20ac0c0d68c6a51c30e09ce7ffd",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/Ex\u00e1menes/exams-bank/Fisiolog\u00eda - Extra 08 - Gasometr\u00edas y trastornos \u00e1cido-base.md": {
+    "mtime": 1796091158.0,
+    "seen": 1796768354.2762468,
+    "ast_hash": "12c0ca4372393dd07bf98040261730ef",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/Ex\u00e1menes/exams-bank/Fisiolog\u00eda - Extra 09 - Est\u00f3mago y secreci\u00f3n \u00e1cida.md": {
+    "mtime": 1796091158.0,
+    "seen": 1796768354.2762492,
+    "ast_hash": "e5702bb8021cc518e10e09822bf03281",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/Ex\u00e1menes/exams-bank/Fisiolog\u00eda - Extra 10 - P\u00e1ncreas h\u00edgado y absorci\u00f3n.md": {
+    "mtime": 1796091158.0,
+    "seen": 1796768354.2762513,
+    "ast_hash": "c3998d0ac33cf22d68d7a197d8dce3e7",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/Ex\u00e1menes/exams-bank/Fisiolog\u00eda - Extra 11 - Motilidad y colon.md": {
+    "mtime": 1796091158.0,
+    "seen": 1796768354.2762535,
+    "ast_hash": "9a5ba22b2050452ec50e38c6e91268ce",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/decks/Fisiolog\u00eda/01. Neumolog\u00eda/01.01 Din\u00e1mica de los gases atmosf\u00e9ricos en la respiraci\u00f3n.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.276256,
+    "ast_hash": "b0964de8fe30840cc641fb3a1198ed68",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/decks/Fisiolog\u00eda/01. Neumolog\u00eda/01.02 Criterios generales del sistema respiratorio.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.276258,
+    "ast_hash": "115d348fd0f153f6023abb50c1a8f035",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/decks/Fisiolog\u00eda/01. Neumolog\u00eda/01.03 La bomba respiratoria.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2762601,
+    "ast_hash": "cd2c14df786eaf4105d30d2bb153c0c9",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/decks/Fisiolog\u00eda/01. Neumolog\u00eda/01.04 Compliancia (distensibilidad) pulmonar.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.276263,
+    "ast_hash": "1b6d215101a331c65387e6837aa8cf4f",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/decks/Fisiolog\u00eda/01. Neumolog\u00eda/01.05 Espirometr\u00eda.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2762651,
+    "ast_hash": "bcfdfe3ffbc490eb118cba716c3f2dbb",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/decks/Fisiolog\u00eda/01. Neumolog\u00eda/01.06 Circulaci\u00f3n pulmonar.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2762675,
+    "ast_hash": "0e22d07ec093901a5370337fbaa545a8",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/decks/Fisiolog\u00eda/01. Neumolog\u00eda/01.07 \u00cdndice ventilaci\u00f3n-perfusi\u00f3n pulmonar.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.27627,
+    "ast_hash": "c0981f7a32458afcc8ce704eb2dd23e2",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/decks/Fisiolog\u00eda/01. Neumolog\u00eda/01.08 Intercambio de gases.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2762718,
+    "ast_hash": "34dd893ed59e02008623b1ac0c12ca52",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/decks/Fisiolog\u00eda/01. Neumolog\u00eda/01.09 Transporte de gases en la sangre.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.276274,
+    "ast_hash": "b40df564538bc42bcf30c4867155d008",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/decks/Fisiolog\u00eda/01. Neumolog\u00eda/01.10 Control y regulaci\u00f3n de la respiraci\u00f3n.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2762759,
+    "ast_hash": "8667b131b934f671291f3178412d99d8",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/decks/Fisiolog\u00eda/02. Nefrolog\u00eda/02.01 El ri\u00f1\u00f3n y la nefrona.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2762785,
+    "ast_hash": "c2aaf0ebf7b5abd664e7495433304e87",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/decks/Fisiolog\u00eda/02. Nefrolog\u00eda/02.02 Filtraci\u00f3n glomerular.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.276281,
+    "ast_hash": "01747e1172cddf93f71e828f8101afae",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/decks/Fisiolog\u00eda/02. Nefrolog\u00eda/02.03 Organizaci\u00f3n y funci\u00f3n tubular.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2762837,
+    "ast_hash": "27e62ba3207c855d272d6b781e10c7f6",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/decks/Fisiolog\u00eda/02. Nefrolog\u00eda/02.04 Regulaci\u00f3n de la excreci\u00f3n de sodio y potasio.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.276286,
+    "ast_hash": "a10c5763761e4ab73b1e436db5df4437",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/decks/Fisiolog\u00eda/02. Nefrolog\u00eda/02.05 Regulaci\u00f3n de la excreci\u00f3n de magnesio calcio y fosfato.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2762883,
+    "ast_hash": "3874f4b810d5570a23a78673d0c1e510",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/decks/Fisiolog\u00eda/02. Nefrolog\u00eda/02.06 Regulaci\u00f3n de la excreci\u00f3n de la glucosa.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2762897,
+    "ast_hash": "8bdf09eea3f1ea35b6fb8adbb844bd95",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/decks/Fisiolog\u00eda/02. Nefrolog\u00eda/02.07 Regulaci\u00f3n de la excreci\u00f3n de agua.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2762914,
+    "ast_hash": "c1bd60df5f9773f497c6aeab61dda45c",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/decks/Fisiolog\u00eda/02. Nefrolog\u00eda/02.08 V\u00edas urinarias y micci\u00f3n.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2762933,
+    "ast_hash": "83c23f50b5a9a17370cd9000d01655c7",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/decks/Fisiolog\u00eda/03. \u00c1cido-base/03.01 pH y fuentes de \u00e1cido del cuerpo.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2762952,
+    "ast_hash": "f05f134a69837011f43720edc1b05253",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/decks/Fisiolog\u00eda/03. \u00c1cido-base/03.02 Amortiguadores Henderson-Hasselbalch y control de H+.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2762964,
+    "ast_hash": "7b307a62f5205cd706bedbece25d9658",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/decks/Fisiolog\u00eda/03. \u00c1cido-base/03.03 Trastornos \u00e1cido-base compensaci\u00f3n y diagn\u00f3stico.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2762988,
+    "ast_hash": "f1855b09be018d12ee75ea1d06512d53",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/decks/Fisiolog\u00eda/04. Gastroenterolog\u00eda/04.01 Mecanismos del tubo digestivo.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2763002,
+    "ast_hash": "6ae885e65aa63d207bb9fbcd648a96e0",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/decks/Fisiolog\u00eda/04. Gastroenterolog\u00eda/04.02 Masticaci\u00f3n y degluci\u00f3n.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2763019,
+    "ast_hash": "72a435b9bc7a58716c0226fa021e0708",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/decks/Fisiolog\u00eda/04. Gastroenterolog\u00eda/04.03 Saliva y gl\u00e1ndulas salivales.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2763033,
+    "ast_hash": "1a13943378b47671a8252894c77882b7",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/decks/Fisiolog\u00eda/04. Gastroenterolog\u00eda/04.04 Es\u00f3fago.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.276305,
+    "ast_hash": "6925c50e5dea0426b481c5c1f8160736",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/decks/Fisiolog\u00eda/04. Gastroenterolog\u00eda/04.05 Est\u00f3mago y digesti\u00f3n.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2763062,
+    "ast_hash": "807eaaa32e435c583395a785cb41df9d",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/decks/Fisiolog\u00eda/04. Gastroenterolog\u00eda/04.06 Organizaci\u00f3n y motilidad del intestino.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.276308,
+    "ast_hash": "333eae4957a9c4194b814543e2bfb04c",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/decks/Fisiolog\u00eda/04. Gastroenterolog\u00eda/04.07 Duodeno.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2763095,
+    "ast_hash": "0a1bb978d1fc10350bb3c17d3ae8b3bc",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/decks/Fisiolog\u00eda/04. Gastroenterolog\u00eda/04.08 P\u00e1ncreas exocrino.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2763107,
+    "ast_hash": "2c82deac7f828c9df2c7f9b86f57211f",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/decks/Fisiolog\u00eda/04. Gastroenterolog\u00eda/04.09 H\u00edgado y secreci\u00f3n biliar.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2763124,
+    "ast_hash": "aba891d48c809d2f2ffddb740430f668",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/decks/Fisiolog\u00eda/04. Gastroenterolog\u00eda/04.10 Absorci\u00f3n intestinal.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2763143,
+    "ast_hash": "ed4e05dc26eb5071d604882aee9d1406",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/decks/Fisiolog\u00eda/04. Gastroenterolog\u00eda/04.11 Colon.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.276316,
+    "ast_hash": "f7eafa55748066e576d037baf379cf48",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/decks/Fisiolog\u00eda/04. Gastroenterolog\u00eda/04.12 Recto reflejo defecatorio y evaluaci\u00f3n digestiva.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2763176,
+    "ast_hash": "be920d9954172cb2b8c9149e6dd94bff",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/exams-bank/Fisiolog\u00eda - 01. Neumolog\u00eda - Simulacro.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2763197,
+    "ast_hash": "aaa230cb02c5260aa8b97620a05cb090",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/exams-bank/Fisiolog\u00eda - 02. Nefrolog\u00eda - Simulacro.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2763212,
+    "ast_hash": "0a3e58f32cfa6ec6ada8fd5e83b80d03",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/exams-bank/Fisiolog\u00eda - 03. \u00c1cido-base - Simulacro.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.276381,
+    "ast_hash": "9f3240b02f557646d10fad1d5ed6e195",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/exams-bank/Fisiolog\u00eda - 04. Gastroenterolog\u00eda - Simulacro.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2763853,
+    "ast_hash": "8723f0ff09e373acdd4439dce36f26c4",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/exams-bank/Fisiolog\u00eda - Simulacro integrador nivel dif\u00edcil.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2763882,
+    "ast_hash": "a94beb79d3b150d9d9cec68bf23ccf75",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/exams-bank/Fisiolog\u00eda - Simulacro integrador nivel imposible.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.27639,
+    "ast_hash": "b45cee1bc043f739036495deea1c8c93",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/exams-bank/Fisiolog\u00eda - Simulacro integrador nivel medio.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.276392,
+    "ast_hash": "9cf481ac22ccc80f273be7b4cb4ce29c",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/exams/Fisiolog\u00eda - Examen.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2763934,
+    "ast_hash": "842300d5be5788600af02cc58c095adb",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/00. Plan de estudio de Fisiolog\u00eda.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2763956,
+    "ast_hash": "f230d0edc942945b5e6b910fbea89140",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/00. \u00cdndice de Fisiolog\u00eda.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2763977,
+    "ast_hash": "3fd388ea5d43113edd7ed20519a7f1d3",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/01. Neumolog\u00eda/01.00 \u00cdndice de Neumolog\u00eda.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2763996,
+    "ast_hash": "48ccd36fef6c0cc5560031b532a02eb1",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/01. Neumolog\u00eda/01.01 Din\u00e1mica de los gases atmosf\u00e9ricos en la respiraci\u00f3n.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2764015,
+    "ast_hash": "56d0b2dfabc49d6af372bedcff6dddc7",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/01. Neumolog\u00eda/01.02 Criterios generales del sistema respiratorio.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2764032,
+    "ast_hash": "97fcce49f1408d34005d057075b3bb5a",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/01. Neumolog\u00eda/01.03 La bomba respiratoria.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2764046,
+    "ast_hash": "467ca86a71bdfd505df17d2847974c95",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/01. Neumolog\u00eda/01.04 Compliancia (distensibilidad) pulmonar.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2764065,
+    "ast_hash": "ee1d9bfc092fd3cacf0b33ba9bf10738",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/01. Neumolog\u00eda/01.05 Espirometr\u00eda.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2764077,
+    "ast_hash": "0fa33767b85625a8084c00e93c4f271f",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/01. Neumolog\u00eda/01.06 Circulaci\u00f3n pulmonar.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2764096,
+    "ast_hash": "3942eb3dfdfd35d6876b9fe3e3d5d300",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/01. Neumolog\u00eda/01.07 \u00cdndice ventilaci\u00f3n-perfusi\u00f3n pulmonar.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.276411,
+    "ast_hash": "263019656cf842535b02a03fba11e264",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/01. Neumolog\u00eda/01.08 Intercambio de gases.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2764127,
+    "ast_hash": "7ffa9997b5dde6f5e312798432b4f5cd",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/01. Neumolog\u00eda/01.09 Transporte de gases en la sangre.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2764142,
+    "ast_hash": "6ffa8e9f5baa2ab5d8a6f701f5091572",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/01. Neumolog\u00eda/01.10 Control y regulaci\u00f3n de la respiraci\u00f3n.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.276416,
+    "ast_hash": "eb8a191e010e9a8cbfe745b0af590869",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/02. Nefrolog\u00eda/02.00 \u00cdndice de Nefrolog\u00eda.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.276418,
+    "ast_hash": "f2eb8f69be85a75e6d2e768c12f3333c",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/02. Nefrolog\u00eda/02.01 El ri\u00f1\u00f3n y la nefrona.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2764199,
+    "ast_hash": "449a1d6fa3c3797594d901dad805bb1a",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/02. Nefrolog\u00eda/02.02 Filtraci\u00f3n glomerular.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2764215,
+    "ast_hash": "b585f2387c43fa06cc14f671898838a9",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/02. Nefrolog\u00eda/02.03 Organizaci\u00f3n y funci\u00f3n tubular.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2764237,
+    "ast_hash": "48d06f290f934ff2d15201553e15d08a",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/02. Nefrolog\u00eda/02.04 Regulaci\u00f3n de la excreci\u00f3n de sodio y potasio.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2764251,
+    "ast_hash": "eb965dc999da1c968a812e60af07855e",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/02. Nefrolog\u00eda/02.05 Regulaci\u00f3n de la excreci\u00f3n de magnesio calcio y fosfato.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.276427,
+    "ast_hash": "08df837d20b3068f7f8fc6394ea57e95",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/02. Nefrolog\u00eda/02.06 Regulaci\u00f3n de la excreci\u00f3n de la glucosa.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2764285,
+    "ast_hash": "8528e144fc92118e42db7f2bc4fecacc",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/02. Nefrolog\u00eda/02.07 Regulaci\u00f3n de la excreci\u00f3n de agua.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.27643,
+    "ast_hash": "2d7a7d355ee8223ecd7ac042d91c19a3",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/02. Nefrolog\u00eda/02.08 V\u00edas urinarias y micci\u00f3n.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2764313,
+    "ast_hash": "7a4869bc7b19ff9f29d83e2de85abbed",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/03. \u00c1cido-base/03.00 \u00cdndice de \u00c1cido-base.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.276433,
+    "ast_hash": "179c62796f5a8c1e937ac6ffe2cdf1fa",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/03. \u00c1cido-base/03.01 pH y fuentes de \u00e1cido del cuerpo.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2764344,
+    "ast_hash": "678297a5d49e3b4479f471181784eaca",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/03. \u00c1cido-base/03.02 Amortiguadores Henderson-Hasselbalch y control de H+.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2764363,
+    "ast_hash": "0f23f54ed7fe32f44531aaa2e72fb821",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/03. \u00c1cido-base/03.03 Trastornos \u00e1cido-base compensaci\u00f3n y diagn\u00f3stico.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2764378,
+    "ast_hash": "4c6a50b38c0d7efd82a0f7a05ee26b7a",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/04. Gastroenterolog\u00eda/04.00 \u00cdndice de Gastroenterolog\u00eda.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2764397,
+    "ast_hash": "728ac7b90d696af67a677e0c51729344",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/04. Gastroenterolog\u00eda/04.01 Mecanismos del tubo digestivo.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.276441,
+    "ast_hash": "a047bb61681fdfaefa4bb9edb3fab6c4",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/04. Gastroenterolog\u00eda/04.02 Masticaci\u00f3n y degluci\u00f3n.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2764428,
+    "ast_hash": "0101b25a87d7f2811ff995f60c2f2317",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/04. Gastroenterolog\u00eda/04.03 Saliva y gl\u00e1ndulas salivales.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2764444,
+    "ast_hash": "5ee5cb3ac651305b1a360de0b9bfe9b0",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/04. Gastroenterolog\u00eda/04.04 Es\u00f3fago.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2764459,
+    "ast_hash": "669a011967ed4af3c30dcbd7a294cadc",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/04. Gastroenterolog\u00eda/04.05 Est\u00f3mago y digesti\u00f3n.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2764478,
+    "ast_hash": "f6108690040c8beb393399cfd67e87a9",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/04. Gastroenterolog\u00eda/04.06 Organizaci\u00f3n y motilidad del intestino.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2764492,
+    "ast_hash": "5e64f5363c117eae97c8dd013c919e0a",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/04. Gastroenterolog\u00eda/04.07 Duodeno.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2764506,
+    "ast_hash": "843a3a4b11b9112847f68db9462bafbd",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/04. Gastroenterolog\u00eda/04.08 P\u00e1ncreas exocrino.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.276452,
+    "ast_hash": "beaedfb0873d3628e371b8fb827318f9",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/04. Gastroenterolog\u00eda/04.09 H\u00edgado y secreci\u00f3n biliar.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2764535,
+    "ast_hash": "8bbba7565afed8920aa2f9735dfd3ad6",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/04. Gastroenterolog\u00eda/04.10 Absorci\u00f3n intestinal.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.276455,
+    "ast_hash": "84916481b7ee9416e3323eb7677a7c26",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/04. Gastroenterolog\u00eda/04.11 Colon.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.2764564,
+    "ast_hash": "741749ae3b49ba828f71aabab6b7d5b0",
+    "semantic_hash": ""
+  },
+  "5. Neumo, nefro y gastro/notes/Fisiolog\u00eda/04. Gastroenterolog\u00eda/04.12 Recto reflejo defecatorio y evaluaci\u00f3n digestiva.md": {
+    "mtime": 1796074530.0,
+    "seen": 1796768354.276458,
+    "ast_hash": "fe33e2db8051f27d96c0bf6e4ee2a804",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 01.01 - Presiones y obstruccion.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.2764597,
+    "ast_hash": "d6edceda4ca20f47715fa36f3eafd401",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 01.01 - Registro del dipolo.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.2764614,
+    "ast_hash": "d0b99fd6a1d8354274d2562d678096c5",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 01.02 - Calcio y fuerza.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.2764626,
+    "ast_hash": "f60f0e425bee71b5f688d5f208b86dd9",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 01.02 - PA ventricular.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.2764645,
+    "ast_hash": "07591b318fff484d83f0ed82a58a7c23",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 01.02 - Tetanizacion.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.2764661,
+    "ast_hash": "c8a4ff198755994648e6fd4601cbc713",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 01.03 - PA del nodo SA.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.2764678,
+    "ast_hash": "60c23c2fd96fbbed7d8491d3646519d0",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 01.03 - Tono vagal alto.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.2764695,
+    "ast_hash": "b89077e40ee3a2d65d04ebf18b0d2f5b",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.01 - Plano hexaxial.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.2764716,
+    "ast_hash": "cf470595a6170909342e87daca8def89",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.01 - Trazo 01.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.2764728,
+    "ast_hash": "ca9b062c9c10d1ef97201e323fd23b2c",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.01 - Trazo 02.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.2764745,
+    "ast_hash": "fad5b8d545b021b103eeeb22be61f46d",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.02 - Reto de frecuencia.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.276476,
+    "ast_hash": "3444d1d3c4f7e1c5d334638960b064c4",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.02 - Seis derivaciones.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.2764778,
+    "ast_hash": "7903fcc57fab693b226605f34b91e4a2",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.02 - Trazo 03.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.2764795,
+    "ast_hash": "f2f25777ce59bf0f54f5508848b152a4",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.02 - Trazo 04.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.276481,
+    "ast_hash": "2b14f514ceee2a459fc2cb070cacd420",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.02 - Trazo 05.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.2764826,
+    "ast_hash": "f81f53d049a80f057c61b0282c706373",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.02 - Trazo 06.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.276484,
+    "ast_hash": "3cff707cae335f0bf9367b1ee9f438fb",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.02 - Trazo 07.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.2764866,
+    "ast_hash": "318a8f3be48b6da01e0a73c2032a9254",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.02 - Trazo 08.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.2764885,
+    "ast_hash": "5811e32422609371527f541b23a36113",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.02 - Trazo 09.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.27649,
+    "ast_hash": "d85bda072fd4e419d2d0bee630f7d00b",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.02 - Trazo 42.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.276492,
+    "ast_hash": "72d30e4f295029cb880e9ba46746e1aa",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.03 - Rama derecha V1 y V6.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.2764935,
+    "ast_hash": "3d0c2ea94073c22d8f39e33f87ab5cfb",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.03 - Sinusal con escalera.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.276496,
+    "ast_hash": "7a173ec3abb7258aaf331a43b7cbe890",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.03 - Trazo 10.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.2764974,
+    "ast_hash": "94ea96841794d12398bcb5814227bfcb",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.03 - Trazo 11.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.276499,
+    "ast_hash": "7e72b41377dde2486ee501615d070589",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.03 - Trazo 12.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.2765007,
+    "ast_hash": "8ed46e9c35f9d93e9d20b36a8cda0cf7",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.03 - Trazo 13.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.2765024,
+    "ast_hash": "4180089867b953321719abd91ae8a2e9",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.03 - Trazo 14.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.276504,
+    "ast_hash": "58f98576371b7a77833bfaf0b763cb2d",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.03 - Trazo 20.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.276506,
+    "ast_hash": "c978bf61a22012a4e71c07d6aa4fd807",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.03 - Trazo 21.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.2765074,
+    "ast_hash": "6b5e1f64f1bb3efbba67f7a6bd02cfe4",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.03 - Trazo 22.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.2765086,
+    "ast_hash": "4ac49ea4525121dc2f72b19f34878c9f",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.03 - Trazo 23.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.2765102,
+    "ast_hash": "669305b705df75799c61c13fa30b50a8",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.03 - Trazo 25.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.276512,
+    "ast_hash": "a0486a9a41d91672821dce150390ce9d",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.03 - Trazo 26.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.2765136,
+    "ast_hash": "21f7f08af32534dbc82aa0a198807d85",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.03 - Trazo 41.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.2765152,
+    "ast_hash": "78fbba3370298809e1c754e65f42d99e",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.03 - Trazo y escalera.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.276517,
+    "ast_hash": "d4a831b87cc4342a2b62756c5b49072d",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.04 - Bajo voltaje 12 deriv.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.276518,
+    "ast_hash": "4579952596501af75c75afb306fb8b28",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.04 - Masa 12 derivaciones.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.2765198,
+    "ast_hash": "fcc6ac035b9ee747850b687e8574e26a",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.04 - ST anterior 12 deriv.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.2765212,
+    "ast_hash": "96eaf92b2ed005cbf80160cd60f5bfa5",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.04 - ST inferior 12 deriv.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.2765226,
+    "ast_hash": "9aa8b414faac870598be5436aeae2b1b",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.04 - Trazo 27.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.2765243,
+    "ast_hash": "97be705aebb00480e7925eac05690926",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.04 - Trazo 28.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.2765255,
+    "ast_hash": "e0935d2e6f6c84bf60743c10206a5603",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.04 - Trazo 29.png": {
+    "mtime": 1796710626.0,
+    "seen": 1796768354.2765276,
+    "ast_hash": "f188a9d3952b4aac5576b8e357fe03df",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.04 - Trazo 37.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.2765288,
+    "ast_hash": "2d5a5bc2533d052a190c0db6edb08ce7",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.04 - Trazo 38.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.2765305,
+    "ast_hash": "4026e4bb9eefcab35b70021c22daebd3",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.04 - Trazo 40.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.2765317,
+    "ast_hash": "0d874cc1e50779c92350adcf7194fc51",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.05 - AP y trazo del medio.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.2765336,
+    "ast_hash": "df37129a4f0292970c494a1fab59dfc9",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.05 - Extrasistole sobre la T.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.2765353,
+    "ast_hash": "af4aad8f48de21c551728418fddef85a",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.05 - Trazo 30.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.2765365,
+    "ast_hash": "f42c091f4117be1f3580c3c884befd5b",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.05 - Trazo 31.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.2765381,
+    "ast_hash": "8e472bb40fff663e4d6d73a61488024b",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.05 - Trazo 32.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.2765396,
+    "ast_hash": "2ed40d85ecd6531d223f2ec889068cca",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.05 - Trazo 39.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.276541,
+    "ast_hash": "9fb2f42c5bc29ee706eed923efad799d",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.05 - Trazo del medio.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.2765424,
+    "ast_hash": "a750c497355c8b90821f8644f46b099e",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.06 - Balon de contrapulsacion.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.276544,
+    "ast_hash": "3320626c09e04c1f1ba7cfcd81d85bb2",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.06 - Fibrilacion y presion.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.2765455,
+    "ast_hash": "7a423a061e50c8bc0f196aa3deb18835",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.06 - TV y ondas A.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.276547,
+    "ast_hash": "535b64695c56d4705a3d87a95443a438",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.06 - Trazo 15.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.2765486,
+    "ast_hash": "dd8b2f47e349fada68b92b0f3311cdb7",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.06 - Trazo 16.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.2765503,
+    "ast_hash": "1b09f95be655f705410151d0d221c432",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.06 - Trazo 17.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.276552,
+    "ast_hash": "cea29d3ad13152c51fdb3f5584d234ce",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.06 - Trazo 18.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.2765536,
+    "ast_hash": "05356c7ea0fb9c737c0cde33f908082a",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.06 - Trazo 19.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.2765555,
+    "ast_hash": "272fc59a4d631edb92192cb83c42e998",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.06 - Trazo 24.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.276557,
+    "ast_hash": "5c4f2519203674d3eda82ae25d946525",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.06 - Trazo 33.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.2765589,
+    "ast_hash": "3e691f8cc63dc5755e870fdaa53ad824",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.06 - Trazo 34.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.2765605,
+    "ast_hash": "7ba4f9a909ece508437218011fd33e61",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.06 - Trazo 35.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.2765622,
+    "ast_hash": "05356c7ea0fb9c737c0cde33f908082a",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 02.06 - Trazo 36.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.2765636,
+    "ast_hash": "4180089867b953321719abd91ae8a2e9",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 03.01 - Tubo con estenosis 70 %.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.2765653,
+    "ast_hash": "ee965fcc382fcf62aa14f93dea22da5e",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 03.02 - Wiggers corazon izquierdo.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.276567,
+    "ast_hash": "2fc5d2edc40655bf3efabc9c1bd31db4",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 03.03 - Fonocardiograma normal.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.276569,
+    "ast_hash": "0429c0d22c4d3e9e48adfffa2698683f",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 03.04 - Pulso venoso normal.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.2765706,
+    "ast_hash": "46afe16dcfdd3e66e2d0b35564172f60",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 03.05 - Asa PV normal.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.2765722,
+    "ast_hash": "03e47f390fb37bd0e44e1f1fd3e3ffb2",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 03.06 - Asa PV con inotropismo.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.276574,
+    "ast_hash": "48d0129f1e687b3e4b3cc7d684004462",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 03.07 - Estenosis aortica y pulso.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.2765753,
+    "ast_hash": "2a699d3882609a2fc8bdda238ff72f67",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 04.01 - Caida de presion circuito.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.276577,
+    "ast_hash": "9ba207287c44aa832555e4be4a0c4c7e",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 04.01 - Presion arterial simulada.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.2765787,
+    "ast_hash": "abb84f4d5f60ab3afc231eed092db53e",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 04.01 - Ruidos de Korotkoff.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.2765806,
+    "ast_hash": "447e8c7c0b0e4539ff07caf89fef0d6c",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 04.02 - Guyton en hemorragia.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.2765827,
+    "ast_hash": "7cf2e9bcfe03cdd7b40216459e1ab24e",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 04.03 - Cateter AD VD AP y PCP.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.2765841,
+    "ast_hash": "b8c9d29be5566fb24f700a000e9b4660",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 04.03 - Optimo subamort y burbuja.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.276586,
+    "ast_hash": "334329917e53469ba0cb5261ce95b846",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 04.04 - Saco con taponamiento.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.2765875,
+    "ast_hash": "05f0486121c9edb7785af9a38b9cb2f1",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 04.04 - Trazos pericardio.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.276589,
+    "ast_hash": "421d8f87bfe49bb297449b63a2af93e2",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 04.05 - Balance de Starling.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.2765903,
+    "ast_hash": "8fc09c524185a2fdb848b3bd4c94b702",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 04.06 - Edema volumen y tiempo.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.2765915,
+    "ast_hash": "31cbc0bcf3eed7908665373b0ac8c9c4",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 05.01 - Curva presi\u00f3n flujo.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.2765934,
+    "ast_hash": "7ac51949b8858545628f85a0bec6f890",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 05.02 - PAM y FC tras hemorragia.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.2765949,
+    "ast_hash": "7dbea9c975f3aa3e1caff0af2114f372",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 05.03 - Flujo cerebral y presi\u00f3n.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.2765965,
+    "ast_hash": "079b3b67205cbce8a462998b935e0a29",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 05.04 - Corte de pared del VI.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.276598,
+    "ast_hash": "28ac203500222e065ba0f9262ccba88e",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 05.05 - Presiones del h\u00edgado.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.2765994,
+    "ast_hash": "ea912f21cbc1dcb0a90d8885dcc3354a",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 05.06 - Piel calor y fr\u00edo.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.2766008,
+    "ast_hash": "63c6747005a99309f026ba3e060d8aeb",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 06.01 - Acople ECG y mec\u00e1nica.png": {
+    "mtime": 1796710628.0,
+    "seen": 1796768354.2766023,
+    "ast_hash": "27fdd5fc9337a70916154a52ea1ee6a7",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 06.01 - Asa PV basal y falla.png": {
+    "mtime": 1796710630.0,
+    "seen": 1796768354.2766042,
+    "ast_hash": "2d542a0f5606695dcf4b0b020ad69249",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 06.01 - ECG de 12 derivaciones.png": {
+    "mtime": 1796710630.0,
+    "seen": 1796768354.2766056,
+    "ast_hash": "ba499d1e8c6422c2070bf48a6e019e8d",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 07.01 - Curva Hb en ejercicio.png": {
+    "mtime": 1796710630.0,
+    "seen": 1796768354.2766073,
+    "ast_hash": "3bb868518e44b2b1bed0d89bda30a913",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 07.01 - Curva Hb intoxicaci\u00f3n CO.png": {
+    "mtime": 1796710630.0,
+    "seen": 1796768354.276609,
+    "ast_hash": "886ad847ae67a3406cc5acae88fe0520",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 07.01 - Curvas HbA y HbF placenta.png": {
+    "mtime": 1796710630.0,
+    "seen": 1796768354.276611,
+    "ast_hash": "4216d0369948c5d258bf7c0fb142df5b",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 07.02 - Hepcidina en inflamaci\u00f3n.png": {
+    "mtime": 1796710630.0,
+    "seen": 1796768354.2766128,
+    "ast_hash": "6c97284f983ffae9f64f614331620a58",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 07.02 - Recorrido de la bilirrubina.png": {
+    "mtime": 1796710630.0,
+    "seen": 1796768354.2766144,
+    "ast_hash": "4fb0076c838a586192a478cb06f55805",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 08.01 - Cadenas de globina.png": {
+    "mtime": 1796710630.0,
+    "seen": 1796768354.2766156,
+    "ast_hash": "427da459f8595e73b4a36fd2f1433d86",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 08.01 - Hemorragia aguda.png": {
+    "mtime": 1796710630.0,
+    "seen": 1796768354.2766173,
+    "ast_hash": "6b3784085d132a951b97142caab7ab43",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 08.01 - Histograma eritrocitario.png": {
+    "mtime": 1796710630.0,
+    "seen": 1796768354.2766187,
+    "ast_hash": "3edca9e2066041acb5259869759cb3b0",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 09.01 - Cascada y ventanas.png": {
+    "mtime": 1796710630.0,
+    "seen": 1796768354.2766204,
+    "ast_hash": "b775c83ba563387655ba93b8131e2e4d",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 09.01 - Plaqueta y f\u00e1rmacos.png": {
+    "mtime": 1796710630.0,
+    "seen": 1796768354.2766218,
+    "ast_hash": "b2cb6f08c6027fc4a98010754ddd1b15",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 09.01 - Tr\u00edada de Virchow.png": {
+    "mtime": 1796710630.0,
+    "seen": 1796768354.2766232,
+    "ast_hash": "04f75e7e6c2fd2dd0fb0afb01d60e59b",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 10.01 - Dos embarazos anti-D.png": {
+    "mtime": 1796710630.0,
+    "seen": 1796768354.2766247,
+    "ast_hash": "735348af5eb16918aec7492a48fc42c6",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 10.01 - Punnett ABO y Rh.png": {
+    "mtime": 1796710630.0,
+    "seen": 1796768354.276626,
+    "ast_hash": "2ddc34669f6213728e2c60d7fcbc319a",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 10.01 - Respuesta IgM e IgG.png": {
+    "mtime": 1796710630.0,
+    "seen": 1796768354.276628,
+    "ast_hash": "f214e86aa88966e2795242288579ce50",
+    "semantic_hash": ""
+  },
+  "4. Cardio, hemato e inmunidad/media/Fisiolog\u00eda cardiovascular y hematolog\u00eda 10.01 - Simulador de transfusi\u00f3n.png": {
+    "mtime": 1796710630.0,
+    "seen": 1796768354.2766292,
+    "ast_hash": "376d6a85c226a8be88ec5bb4cf297503",
+    "semantic_hash": ""
+  }
+}

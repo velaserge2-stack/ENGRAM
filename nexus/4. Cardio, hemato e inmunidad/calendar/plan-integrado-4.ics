@@ -1,0 +1,1131 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Engrama//Plan integrado//ES
+CALSCALE:GREGORIAN
+X-WR-CALNAME:Plan integrado 16 dic · Fisiología cardiovascular y hemato
+ logía
+BEGIN:VEVENT
+UID:engrama-integrado-4-001@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261208T152700
+DTEND:20261208T153700
+SUMMARY:Resumen exprés · 01.91 Fundamentos
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://note/ilkddw
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Resumen exprés · 01.91 Fundamentos
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-002@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261208T164000
+DTEND:20261208T164800
+SUMMARY:Anki · 01.01 Sangre y dipolo
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/zsfvro
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 01.01 Sangre y dipolo
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-003@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261208T165100
+DTEND:20261208T170000
+SUMMARY:Anki · 01.02 La célula cardiaca
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/wgxjie
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 01.02 La célula cardiaca
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-004@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261208T170300
+DTEND:20261208T171200
+SUMMARY:Anki · 01.03 Mando y marcapasos
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/jlfedl
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 01.03 Mando y marcapasos
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-005@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261208T174600
+DTEND:20261208T180400
+SUMMARY:Simulacro corto · Fundamentos (15 preguntas)
+DESCRIPTION:En Engrama: Simulacros → Crear simulacro → tema «Fundame
+ ntos», 15 preguntas
+X-ENGRAMA-KIND:examen
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20cardiovascular%20y%20hem
+ atolog%C3%ADa/01.%20Fundamentos
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Simulacro corto · Fundamentos (15 preguntas)
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-006@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261208T180700
+DTEND:20261208T181400
+SUMMARY:Revisar errores · Fundamentos
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20cardiovascular%20y%20hem
+ atolog%C3%ADa/01.%20Fundamentos
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Revisar errores · Fundamentos
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-007@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261209T125700
+DTEND:20261209T130300
+SUMMARY:Anki · repaso de Fundamentos
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20cardiovascular%20y%20hem
+ atolog%C3%ADa/01.%20Fundamentos
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · repaso de Fundamentos
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-008@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261209T131900
+DTEND:20261209T132900
+SUMMARY:Resumen exprés · 02.91 Electrocardiograma
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://note/r9ldn2
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Resumen exprés · 02.91 Electrocardiograma
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-009@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261209T142200
+DTEND:20261209T142800
+SUMMARY:Anki · 02.01 Cámara cardiaca y vector
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/b7o54n
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 02.01 Cámara cardiaca y vector
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-010@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261209T143100
+DTEND:20261209T143900
+SUMMARY:Anki · 02.02 Del nodo al trazo
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/lfjey9
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 02.02 Del nodo al trazo
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-011@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261209T144200
+DTEND:20261209T144900
+SUMMARY:Anki · 02.03 Ritmo y conducción
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/pervp2
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 02.03 Ritmo y conducción
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-012@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261209T145200
+DTEND:20261209T145900
+SUMMARY:Anki · 02.04 Masa y tejido en el ECG
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/ls0tgv
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 02.04 Masa y tejido en el ECG
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-013@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261209T150200
+DTEND:20261209T150800
+SUMMARY:Anki · 02.05 Iones y lectura del ECG
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/5meavp
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 02.05 Iones y lectura del ECG
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-014@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261209T151100
+DTEND:20261209T151900
+SUMMARY:Anki · 02.06 Arritmias y dispositivos
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/5ul0v0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 02.06 Arritmias y dispositivos
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-015@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261209T155300
+DTEND:20261209T161100
+SUMMARY:Simulacro corto · Electrocardiograma (15 preguntas)
+DESCRIPTION:En Engrama: Simulacros → Crear simulacro → tema «Electro
+ cardiograma», 15 preguntas
+X-ENGRAMA-KIND:examen
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20cardiovascular%20y%20hem
+ atolog%C3%ADa/02.%20Electrocardiograma
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Simulacro corto · Electrocardiograma (15 preguntas)
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-016@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261209T161400
+DTEND:20261209T162100
+SUMMARY:Revisar errores · Electrocardiograma
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20cardiovascular%20y%20hem
+ atolog%C3%ADa/02.%20Electrocardiograma
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Revisar errores · Electrocardiograma
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-017@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T123900
+DTEND:20261210T124500
+SUMMARY:Anki · repaso de Electrocardiograma
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20cardiovascular%20y%20hem
+ atolog%C3%ADa/02.%20Electrocardiograma
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · repaso de Electrocardiograma
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-018@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T170700
+DTEND:20261210T171700
+SUMMARY:Resumen exprés · 07.91 Eritrocito hemoglobina y bilirrubina
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://note/5jnsgp
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Resumen exprés · 07.91 Eritrocito hemoglobina y bilirrubina
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-019@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T174700
+DTEND:20261210T175600
+SUMMARY:Anki · 07.01 Hemoglobina y transporte de oxígeno
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/rdtyo8
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 07.01 Hemoglobina y transporte de oxígeno
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-020@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T175900
+DTEND:20261210T180800
+SUMMARY:Anki · 07.02 Vida del eritrocito hierro y bilirrubina
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/f5d5lv
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 07.02 Vida del eritrocito hierro y bilirrubina
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-021@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T184200
+DTEND:20261210T190000
+SUMMARY:Simulacro corto · Eritrocito hemoglobina y bilirrubina (15 pregu
+ ntas)
+DESCRIPTION:En Engrama: Simulacros → Crear simulacro → tema «Eritroc
+ ito hemoglobina y bilirrubina», 15 preguntas
+X-ENGRAMA-KIND:examen
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20cardiovascular%20y%20hem
+ atolog%C3%ADa/07.%20Eritrocito%20hemoglobina%20y%20bilirrubina
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Simulacro corto · Eritrocito hemoglobina y bilirrubina (15 p
+ reguntas)
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-022@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T190300
+DTEND:20261210T191000
+SUMMARY:Revisar errores · Eritrocito hemoglobina y bilirrubina
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20cardiovascular%20y%20hem
+ atolog%C3%ADa/07.%20Eritrocito%20hemoglobina%20y%20bilirrubina
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Revisar errores · Eritrocito hemoglobina y bilirrubina
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-023@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T191300
+DTEND:20261210T192300
+SUMMARY:Resumen exprés · 03.91 Ciclo cardiaco y mecánica
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://note/8m7q3w
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Resumen exprés · 03.91 Ciclo cardiaco y mecánica
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-024@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T192600
+DTEND:20261210T193600
+SUMMARY:Resumen exprés · 06.91 Integración fisiológica
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://note/h1y82u
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Resumen exprés · 06.91 Integración fisiológica
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-025@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T201900
+DTEND:20261210T202500
+SUMMARY:Anki · 03.01 Plomería del flujo
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/yx1rv0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 03.01 Plomería del flujo
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-026@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T202800
+DTEND:20261210T203400
+SUMMARY:Anki · 03.02 Ciclo de Wiggers
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/cd5m9u
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 03.02 Ciclo de Wiggers
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-027@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T203700
+DTEND:20261210T204300
+SUMMARY:Anki · 03.03 Ruidos cardiacos y soplos
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/tf5cqt
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 03.03 Ruidos cardiacos y soplos
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-028@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T204600
+DTEND:20261210T205200
+SUMMARY:Anki · 03.04 Pulso venoso
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/4jqv3w
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 03.04 Pulso venoso
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-029@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T205500
+DTEND:20261210T210100
+SUMMARY:Anki · 03.05 Asa presión volumen
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/v63yb6
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 03.05 Asa presión volumen
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-030@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T210400
+DTEND:20261210T211000
+SUMMARY:Anki · 03.06 Perillas del corazón
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/mpzgwc
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 03.06 Perillas del corazón
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-031@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T211300
+DTEND:20261210T211900
+SUMMARY:Anki · 03.07 Valvulopatías en el ciclo cardiaco
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/9mdshu
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 03.07 Valvulopatías en el ciclo cardiaco
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-032@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T212200
+DTEND:20261210T213100
+SUMMARY:Anki · 06.01 Modelo integrado L2 a L8
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/hih9m5
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 06.01 Modelo integrado L2 a L8
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-033@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T213400
+DTEND:20261210T215200
+SUMMARY:Simulacro corto · Ciclo cardiaco y mecánica (15 preguntas)
+DESCRIPTION:En Engrama: Simulacros → Crear simulacro → tema «Ciclo c
+ ardiaco y mecánica», 15 preguntas
+X-ENGRAMA-KIND:examen
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20cardiovascular%20y%20hem
+ atolog%C3%ADa/03.%20Ciclo%20cardiaco%20y%20mec%C3%A1nica
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Simulacro corto · Ciclo cardiaco y mecánica (15 preguntas)
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-034@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T215500
+DTEND:20261210T220200
+SUMMARY:Revisar errores · Ciclo cardiaco y mecánica
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20cardiovascular%20y%20hem
+ atolog%C3%ADa/03.%20Ciclo%20cardiaco%20y%20mec%C3%A1nica
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Revisar errores · Ciclo cardiaco y mecánica
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-035@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T220500
+DTEND:20261210T222300
+SUMMARY:Simulacro corto · Integración fisiológica (15 preguntas)
+DESCRIPTION:En Engrama: Simulacros → Crear simulacro → tema «Integra
+ ción fisiológica», 15 preguntas
+X-ENGRAMA-KIND:examen
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20cardiovascular%20y%20hem
+ atolog%C3%ADa/06.%20Integraci%C3%B3n%20fisiol%C3%B3gica
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Simulacro corto · Integración fisiológica (15 preguntas)
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-036@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T222600
+DTEND:20261210T223300
+SUMMARY:Revisar errores · Integración fisiológica
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20cardiovascular%20y%20hem
+ atolog%C3%ADa/06.%20Integraci%C3%B3n%20fisiol%C3%B3gica
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Revisar errores · Integración fisiológica
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-037@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261211T125700
+DTEND:20261211T130300
+SUMMARY:Anki · repaso de Eritrocito hemoglobina y bilirrubina
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20cardiovascular%20y%20hem
+ atolog%C3%ADa/07.%20Eritrocito%20hemoglobina%20y%20bilirrubina
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · repaso de Eritrocito hemoglobina y bilirrubina
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-038@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261211T130600
+DTEND:20261211T131200
+SUMMARY:Anki · repaso de Ciclo cardiaco y mecánica
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20cardiovascular%20y%20hem
+ atolog%C3%ADa/03.%20Ciclo%20cardiaco%20y%20mec%C3%A1nica
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · repaso de Ciclo cardiaco y mecánica
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-039@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261211T131500
+DTEND:20261211T132100
+SUMMARY:Anki · repaso de Integración fisiológica
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20cardiovascular%20y%20hem
+ atolog%C3%ADa/06.%20Integraci%C3%B3n%20fisiol%C3%B3gica
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · repaso de Integración fisiológica
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-040@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261213T132400
+DTEND:20261213T133400
+SUMMARY:Resumen exprés · 04.91 Vasos presión y microcirculación
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://note/zpptc2
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Resumen exprés · 04.91 Vasos presión y microcirculación
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-041@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261213T135000
+DTEND:20261213T135800
+SUMMARY:Anki · 04.01 Vasos y presión
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/odlqj6
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 04.01 Vasos y presión
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-042@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261213T140100
+DTEND:20261213T140800
+SUMMARY:Anki · 04.02 Curvas de Guyton
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/i6txbe
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 04.02 Curvas de Guyton
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-043@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261213T141100
+DTEND:20261213T141700
+SUMMARY:Anki · 04.03 Catéter derecho virtual
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/46thdm
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 04.03 Catéter derecho virtual
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-044@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261213T142000
+DTEND:20261213T142600
+SUMMARY:Anki · 04.04 Pericardio en tres formas
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/4y638o
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 04.04 Pericardio en tres formas
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-045@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261213T142900
+DTEND:20261213T143500
+SUMMARY:Anki · 04.05 Microcirculación y fuerzas de Starling
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/w12dbz
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 04.05 Microcirculación y fuerzas de Starling
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-046@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261213T143800
+DTEND:20261213T144400
+SUMMARY:Anki · 04.06 Edema y sistema linfático
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/8hkqt8
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 04.06 Edema y sistema linfático
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-047@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261213T161700
+DTEND:20261213T163500
+SUMMARY:Simulacro corto · Vasos presión y microcirculación (15 pregunt
+ as)
+DESCRIPTION:En Engrama: Simulacros → Crear simulacro → tema «Vasos p
+ resión y microcirculación», 15 preguntas
+X-ENGRAMA-KIND:examen
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20cardiovascular%20y%20hem
+ atolog%C3%ADa/04.%20Vasos%20presi%C3%B3n%20y%20microcirculaci%C3%B3n
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Simulacro corto · Vasos presión y microcirculación (15 pre
+ guntas)
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-048@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261213T163800
+DTEND:20261213T164500
+SUMMARY:Revisar errores · Vasos presión y microcirculación
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20cardiovascular%20y%20hem
+ atolog%C3%ADa/04.%20Vasos%20presi%C3%B3n%20y%20microcirculaci%C3%B3n
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Revisar errores · Vasos presión y microcirculación
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-049@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261213T171900
+DTEND:20261213T172900
+SUMMARY:Resumen exprés · 05.91 Regulación y circulaciones regionales
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://note/viel49
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Resumen exprés · 05.91 Regulación y circulaciones regional
+ es
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-050@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261213T174500
+DTEND:20261213T175100
+SUMMARY:Anki · 05.01 Regulación local y humoral
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/hjv7b3
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 05.01 Regulación local y humoral
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-051@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261213T175400
+DTEND:20261213T180100
+SUMMARY:Anki · 05.02 Lazo del barorreflejo
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/mq7593
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 05.02 Lazo del barorreflejo
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-052@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261213T180400
+DTEND:20261213T181100
+SUMMARY:Anki · 05.03 Flujo cerebral
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/3h3u3w
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 05.03 Flujo cerebral
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-053@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261213T181400
+DTEND:20261213T182100
+SUMMARY:Anki · 05.04 Flujo coronario
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/o4c1jm
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 05.04 Flujo coronario
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-054@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261213T182400
+DTEND:20261213T183000
+SUMMARY:Anki · 05.05 Hígado y vena porta
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/8ljxho
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 05.05 Hígado y vena porta
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-055@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261213T183300
+DTEND:20261213T184000
+SUMMARY:Anki · 05.06 Calor frío y piel
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/lh69o0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 05.06 Calor frío y piel
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-056@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261213T205100
+DTEND:20261213T210900
+SUMMARY:Simulacro corto · Regulación y circulaciones regionales (15 pre
+ guntas)
+DESCRIPTION:En Engrama: Simulacros → Crear simulacro → tema «Regulac
+ ión y circulaciones regionales», 15 preguntas
+X-ENGRAMA-KIND:examen
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20cardiovascular%20y%20hem
+ atolog%C3%ADa/05.%20Regulaci%C3%B3n%20y%20circulaciones%20regionales
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Simulacro corto · Regulación y circulaciones regionales (15
+  preguntas)
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-057@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261213T211200
+DTEND:20261213T211900
+SUMMARY:Revisar errores · Regulación y circulaciones regionales
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20cardiovascular%20y%20hem
+ atolog%C3%ADa/05.%20Regulaci%C3%B3n%20y%20circulaciones%20regionales
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Revisar errores · Regulación y circulaciones regionales
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-058@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261214T123000
+DTEND:20261214T123600
+SUMMARY:Anki · repaso de Vasos presión y microcirculación
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20cardiovascular%20y%20hem
+ atolog%C3%ADa/04.%20Vasos%20presi%C3%B3n%20y%20microcirculaci%C3%B3n
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · repaso de Vasos presión y microcirculación
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-059@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261214T124800
+DTEND:20261214T125400
+SUMMARY:Anki · repaso de Regulación y circulaciones regionales
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20cardiovascular%20y%20hem
+ atolog%C3%ADa/05.%20Regulaci%C3%B3n%20y%20circulaciones%20regionales
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · repaso de Regulación y circulaciones regionales
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-060@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261214T130600
+DTEND:20261214T131600
+SUMMARY:Resumen exprés · 08.91 Biometría y anemias
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://note/6t002u
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Resumen exprés · 08.91 Biometría y anemias
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-061@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261214T133200
+DTEND:20261214T134100
+SUMMARY:Anki · 08.01 Biometría y anemias
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/e4mg5m
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 08.01 Biometría y anemias
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-062@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261214T153800
+DTEND:20261214T155600
+SUMMARY:Simulacro corto · Biometría y anemias (15 preguntas)
+DESCRIPTION:En Engrama: Simulacros → Crear simulacro → tema «Biometr
+ ía y anemias», 15 preguntas
+X-ENGRAMA-KIND:examen
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20cardiovascular%20y%20hem
+ atolog%C3%ADa/08.%20Biometr%C3%ADa%20y%20anemias
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Simulacro corto · Biometría y anemias (15 preguntas)
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-063@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261214T155900
+DTEND:20261214T160600
+SUMMARY:Revisar errores · Biometría y anemias
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20cardiovascular%20y%20hem
+ atolog%C3%ADa/08.%20Biometr%C3%ADa%20y%20anemias
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Revisar errores · Biometría y anemias
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-064@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261214T164000
+DTEND:20261214T165000
+SUMMARY:Resumen exprés · 09.91 Hemostasia y coagulación
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://note/u0fbkf
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Resumen exprés · 09.91 Hemostasia y coagulación
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-065@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261214T170600
+DTEND:20261214T171500
+SUMMARY:Anki · 09.01 Hemostasia y coagulación
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/tjwwj2
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 09.01 Hemostasia y coagulación
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-066@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261214T181600
+DTEND:20261214T183400
+SUMMARY:Simulacro corto · Hemostasia y coagulación (15 preguntas)
+DESCRIPTION:En Engrama: Simulacros → Crear simulacro → tema «Hemosta
+ sia y coagulación», 15 preguntas
+X-ENGRAMA-KIND:examen
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20cardiovascular%20y%20hem
+ atolog%C3%ADa/09.%20Hemostasia%20y%20coagulaci%C3%B3n
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Simulacro corto · Hemostasia y coagulación (15 preguntas)
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-067@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261214T183700
+DTEND:20261214T184400
+SUMMARY:Revisar errores · Hemostasia y coagulación
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20cardiovascular%20y%20hem
+ atolog%C3%ADa/09.%20Hemostasia%20y%20coagulaci%C3%B3n
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Revisar errores · Hemostasia y coagulación
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-068@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261214T191800
+DTEND:20261214T192800
+SUMMARY:Resumen exprés · 10.91 Inmunidad y grupos sanguíneos
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://note/4lws90
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Resumen exprés · 10.91 Inmunidad y grupos sanguíneos
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-069@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261214T202400
+DTEND:20261214T203300
+SUMMARY:Anki · 10.01 Inmunidad y grupos sanguíneos
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/iwhn54
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 10.01 Inmunidad y grupos sanguíneos
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-070@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261214T213400
+DTEND:20261214T215200
+SUMMARY:Simulacro corto · Inmunidad y grupos sanguíneos (15 preguntas)
+DESCRIPTION:En Engrama: Simulacros → Crear simulacro → tema «Inmunid
+ ad y grupos sanguíneos», 15 preguntas
+X-ENGRAMA-KIND:examen
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20cardiovascular%20y%20hem
+ atolog%C3%ADa/10.%20Inmunidad%20y%20grupos%20sangu%C3%ADneos
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Simulacro corto · Inmunidad y grupos sanguíneos (15 pregunt
+ as)
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-071@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261214T215500
+DTEND:20261214T220200
+SUMMARY:Revisar errores · Inmunidad y grupos sanguíneos
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20cardiovascular%20y%20hem
+ atolog%C3%ADa/10.%20Inmunidad%20y%20grupos%20sangu%C3%ADneos
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Revisar errores · Inmunidad y grupos sanguíneos
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-072@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261215T123000
+DTEND:20261215T123600
+SUMMARY:Anki · repaso de Biometría y anemias
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20cardiovascular%20y%20hem
+ atolog%C3%ADa/08.%20Biometr%C3%ADa%20y%20anemias
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · repaso de Biometría y anemias
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-073@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261215T124800
+DTEND:20261215T125400
+SUMMARY:Anki · repaso de Hemostasia y coagulación
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20cardiovascular%20y%20hem
+ atolog%C3%ADa/09.%20Hemostasia%20y%20coagulaci%C3%B3n
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · repaso de Hemostasia y coagulación
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-074@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261215T130600
+DTEND:20261215T131200
+SUMMARY:Anki · repaso de Inmunidad y grupos sanguíneos
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20cardiovascular%20y%20hem
+ atolog%C3%ADa/10.%20Inmunidad%20y%20grupos%20sangu%C3%ADneos
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · repaso de Inmunidad y grupos sanguíneos
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-075@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261215T203300
+DTEND:20261215T204100
+SUMMARY:Repaso acumulado · Fisiología cardiovascular y hematología
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://tag/fisiologia
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Repaso acumulado · Fisiología cardiovascular y hematología
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-4-076@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261216T085100
+DTEND:20261216T090300
+SUMMARY:Repaso final: fórmulas y trampas · Fisiología cardiovascular y
+  hematología
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://tag/fisiologia
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Repaso final: fórmulas y trampas · Fisiología cardiovascul
+ ar y hematología
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

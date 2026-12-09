@@ -1,39 +1,30 @@
 {
-  "id": "2026-12-02",
+  "id": "2026-12-09c",
   "es": {
     "nuevo": [
-      "Bandeja (Inbox) activa: sube cualquier archivo o .zip y se organiza solo, con prompt para crear tu Vault con IA",
-      "Notas: ya puedes exportar cualquier nota directamente a archivo .pdf",
-      "Estadísticas: gráficas renovadas que siguen tu color de acento"
+      "Estudiar: toca a GREX para preguntarle sobre el mazo de la tarjeta",
+      "Simulacros: botón ▶ en cada banco para empezar al instante"
     ],
     "mejoro": [
-      "Arranque mucho más rápido y ligero en toda la app",
-      "Asistente IA: consume menos tokens y sus barras de uso ya no saltan cada minuto",
-      "Guardado y movimiento de notas, espacios y carpetas más seguros"
+      "Nexus: el plan de estudio de cada paquete ya no se pisa con el de los demás; instala/actualiza los 5 y verás todos los bloques en el Calendario"
     ]
   },
   "en": {
     "nuevo": [
-      "Inbox enabled: drop any file or .zip to auto-organize it, plus a copyable prompt to build your Vault with AI",
-      "Notes: you can now export any note directly as a .pdf file",
-      "Statistics: refreshed charts that adapt to your accent color"
+      "Study: tap GREX to ask about the card's deck",
+      "Simulations: ▶ button on each bank to start instantly"
     ],
     "mejoro": [
-      "Faster, lighter startup across the whole app",
-      "AI Assistant: uses fewer tokens and usage bars no longer jump every minute",
-      "Safer saving and moving for notes, spaces, and folders"
+      "Nexus: each package's study plan no longer overwrites the others; install/update all 5 to see every block in Calendar"
     ]
   },
   "fr": {
     "nuevo": [
-      "Boîte de réception active : déposez tout fichier ou .zip pour le ranger automatiquement, avec prompt IA pour créer votre Vault",
-      "Notes : vous pouvez désormais exporter une note directement en fichier .pdf",
-      "Statistiques : graphiques repensés qui suivent votre couleur d’accent"
+      "Étude : touche GREX pour l'interroger sur le paquet de la carte",
+      "Examens : bouton ▶ sur chaque banque pour démarrer aussitôt"
     ],
     "mejoro": [
-      "Démarrage bien plus rapide et léger dans toute l’application",
-      "Assistant IA : consomme moins de tokens et les barres d’usage ne sautent plus chaque minute",
-      "Sauvegarde et déplacement plus sûrs pour les notes, espaces et dossiers"
+      "Nexus : le plan d'étude de chaque paquet n'écrase plus les autres ; installe/mets à jour les 5 pour voir tous les blocs"
     ]
   }
 }

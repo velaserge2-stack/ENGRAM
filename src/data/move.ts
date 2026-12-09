@@ -17,6 +17,7 @@ import { makeUri, parseUri } from '../lib/links';
 import { withSuffix } from '../vault/paths';
 import { batch } from '../vault/safe';
 import type { VaultAdapter } from '../vault/types';
+import { isPlanCal } from '../lib/calendar-edit';
 import { readTextOr, walk } from '../vault/util';
 import type { Collection, Deck } from './collection';
 import { withSubdecks } from './decktrash';
@@ -81,8 +82,9 @@ function renamePrefix(s: string, from: string, to: string): string {
 async function rewriteDeckRefs(vault: VaultAdapter, log: Undo, names: [string, string][], paths: [string, string][]): Promise<void> {
   if (!names.length && !paths.length) return;
   const ren = (s: string) => names.reduce((acc, [a, b]) => renamePrefix(acc, a, b), s);
-  const ics = await readTextOr(vault, CAL, '');
-  if (ics) {
+  for (const calPath of [CAL, ...(await walk(vault, 'calendar')).map((f) => f.path).filter((x) => x !== CAL && isPlanCal(x))]) {
+    const ics = await readTextOr(vault, calPath, '');
+    if (!ics) continue;
     const blocks = fromICS(ics);
     let touched = false;
     for (const b of blocks) {
@@ -98,7 +100,7 @@ async function rewriteDeckRefs(vault: VaultAdapter, log: Undo, names: [string, s
         return makeUri(p.kind, k);
       });
     }
-    if (touched) await write(vault, log, CAL, toICS(blocks));
+    if (touched) await write(vault, log, calPath, toICS(blocks));
   }
   for (const f of await walk(vault, 'exams')) {
     if (!f.path.endsWith('.md')) continue;

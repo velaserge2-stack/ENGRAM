@@ -216,4 +216,17 @@ describe('tests/nexus.test.ts', () => {
     expect(reg['pkg-a']).toBeUndefined();
     expect(reg['pkg-b']).toBeDefined();
   });
+
+  it('6. quitar un paquete antiguo deja los eventos propios de estudio.ics', async () => {
+    const ev = (uid: string) => `BEGIN:VEVENT\nUID:${uid}\nSUMMARY:x\nEND:VEVENT\n`;
+    const ics = `BEGIN:VCALENDAR\n${ev('fisiologia-1@x')}${ev('mio-1@x')}END:VCALENDAR\n`;
+    const zip = await buildZip([{ path: 'calendar/estudio.ics', data: new TextEncoder().encode(ics) }], '1.0.0');
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, arrayBuffer: async () => zip.buffer }));
+    const pkg: NexusPkg = { id: 'old', title: 'O', subject: 'T', summary: 'O', version: '1.0.0', sizeBytes: 1, url: 'https://example.com/o.zip', counts: { notes: 0, cards: 0, questions: 0, events: 2 } };
+    await installNexusPkg(vault, pkg);
+    await removeNexusPkg(vault, 'old');
+    const left = new TextDecoder().decode(await vault.read('calendar/estudio.ics'));
+    expect(left).toContain('mio-1@x');
+    expect(left).not.toContain('fisiologia-1@x');
+  });
 });

@@ -6,7 +6,7 @@ import { deliver } from '../io/share';
 import { addDays, dayKey, daysBetween, localDay, weekdayMon } from '../lib/days';
 import { fmtDate, topicStats } from '../lib/exams';
 import { type EventKind, fromICS, KINDS, occurrences, type StudyBlock, toICS, WEEKDAYS } from '../lib/ics';
-import { addEvent, atMinutes, blankEvent, CAL, deleteOccurrence, editOccurrence, onDate, type Scope } from '../lib/calendar-edit';
+import { addEvent, atMinutes, blankEvent, CAL, calFileOf, isOwnCal, deleteOccurrence, editOccurrence, onDate, type Scope } from '../lib/calendar-edit';
 import { type GridItem, KIND_ICON, kindLabel, TimeGrid } from './timegrid';
 import { srsParams } from '../lib/settings';
 import { activity, avgDaily, forecast, studyMs } from '../lib/stats';
@@ -30,12 +30,14 @@ const LAYERS = (): [Layer, string][] => ([['forecast', tr('calendar.pronostico')
 async function loadBlocks(vault: ReturnType<typeof useApp>['vault']) {
   const own = fromICS(await readTextOr(vault, CAL, ''));
   const imported: StudyBlock[] = [];
-  for (const f of await walk(vault, 'calendar')) if (f.path !== CAL && f.path.endsWith('.ics')) imported.push(...fromICS(await readTextOr(vault, f.path, '').catch(() => ''), f.name)); // solo lectura
+  const files = await walk(vault, 'calendar');
+  for (const f of files) if (f.path !== CAL && isOwnCal(f.path)) own.push(...fromICS(await readTextOr(vault, f.path, '').catch(() => ''))); // planes de Nexus: editables
+  for (const f of files) if (!isOwnCal(f.path) && f.path.endsWith('.ics')) imported.push(...fromICS(await readTextOr(vault, f.path, '').catch(() => ''), f.name)); // solo lectura
   const tasks: { date: string; text: string; note: string }[] = [];
   // Prompt 21 · 6: textos de la caché por firma del listado (`textcache.ts`), solo lectura
-  const files = (await walk(vault, 'notes')).filter((f) => f.path.endsWith('.md'));
-  const texts = await noteTexts(vault, files);
-  for (const f of files) {
+  const nfiles = (await walk(vault, 'notes')).filter((f) => f.path.endsWith('.md'));
+  const texts = await noteTexts(vault, nfiles);
+  for (const f of nfiles) {
     const t = texts.get(f.path) ?? '';
     for (const m of t.matchAll(/^\s*- \[ \] (.+?)\s+(?:📅|@)\s?(\d{4}-\d{2}-\d{2})/gm)) tasks.push({ date: m[2]!, text: m[1]!, note: f.path });
   }
@@ -66,7 +68,10 @@ export function Calendar() {
   const label = (u: string) => (lidx ? resolveLink(u, lidx).label : u);
   const saveOwn = async (blocks: StudyBlock[]) => {
     try {
-      await app.vault.write(CAL, toICS(blocks, undefined, label));
+      const by = new Map<string, StudyBlock[]>([[CAL, []]]);
+      for (const b of blocks) { const p = calFileOf(b.uid); by.set(p, [...(by.get(p) ?? []), b]); }
+      for (const f of await walk(app.vault, 'calendar')) if (isOwnCal(f.path) && !by.has(f.path)) by.set(f.path, []); // plan que quedó sin bloques
+      for (const [p, bs] of by) if (p === CAL || bs.length || (await app.vault.exists(p))) await app.vault.write(p, toICS(bs, undefined, label));
       app.changed();
       return true;
     } catch (e) {
@@ -223,15 +228,15 @@ export function Calendar() {
           {suggestDeck && suggestDeck.n > 0 && <p class="note">{tr('calendar.sugerencia_estudia')}{' '}<b>{suggestDeck.dk.full}</b> {tr('calendar.n_vencen', { n: suggestDeck.n })}</p>}
           {d.exams.map((e) => <div class="chip solid" data-user-content>🎯 {e.name}</div>)}
           {[...d.blocks, ...d.imported].map((o) => (
-            <div class="inset row" style={{ padding: '8px 10px', borderRadius: 'var(--r-row)' }}>
-              <div class="grow stack-s"><b style={{ textDecoration: o.b.done.includes(sel) ? 'line-through' : 'none' }} data-user-content>{o.b.kind && KIND_ICON[o.b.kind]({})} {o.b.title}</b><div class="foot">{o.b.kind ? `${kindLabel(o.b.kind)} · ` : ''}{o.b.allDay ? tr('cal.todo_el_dia') : `${new Date(o.start).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}–${new Date(o.end).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}`}{o.b.location ? ` · ${o.b.location}` : ''}{o.b.subject ? ` · ${o.b.subject}` : ''}{o.b.rrule ? ` · ${tr('cal.se_repite')}` : ''}{o.b.readonly ? tr('calendar.importado') : ''}</div>
+            <div class="inset stack-s" style={{ padding: '8px 10px', borderRadius: 'var(--r-row)' }}>
+              <div class="stack-s" style={{ minWidth: '0' }}><b style={{ textDecoration: o.b.done.includes(sel) ? 'line-through' : 'none' }} data-user-content>{o.b.kind && KIND_ICON[o.b.kind]({})} {o.b.title}</b><div class="foot">{o.b.kind ? `${kindLabel(o.b.kind)} · ` : ''}{o.b.allDay ? tr('cal.todo_el_dia') : `${new Date(o.start).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}–${new Date(o.end).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}`}{o.b.location ? ` · ${o.b.location}` : ''}{o.b.subject ? ` · ${o.b.subject}` : ''}{o.b.rrule ? ` · ${tr('cal.se_repite')}` : ''}{o.b.readonly ? tr('calendar.importado') : ''}</div>
                 <LinkChips links={o.b.links ?? []} idx={lidx} live onRepair={() => setEdit({ block: o.b, date: sel })} /></div>
               {!o.b.readonly && (
-                <>
+                <div class="row" style={{ justifyContent: 'flex-end', gap: '8px' }}>
                   <button type="button" class="btn icon small" aria-label={tr('calendar.marcar_como_hecho')} aria-pressed={o.b.done.includes(sel)} onClick={() => data && saveOwn(data.own.map((x) => (x.uid === o.b.uid ? { ...x, done: x.done.includes(sel) ? x.done.filter((y) => y !== sel) : [...x.done, sel] } : x)))}><Check size={16} /></button>
                   <button type="button" class="btn icon small" aria-label={tr('calendar.iniciar_bloque')} onClick={() => void startBlock(app, o.b, lidx)}><Play size={16} /></button>
                   <button type="button" class="btn icon small" aria-label={tr('cal.editar_x', { name: o.b.title })} onClick={() => setEdit({ block: o.b, date: sel })}><CalendarPlus size={16} /></button>
-                </>
+                </div>
               )}
             </div>
           ))}
