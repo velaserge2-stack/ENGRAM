@@ -15,7 +15,7 @@ describe('editor visual de exámenes', () => {
     expect(md.match(/Caso::/g)).toHaveLength(1); // el caso compartido se escribe una vez
     expect(md).toContain('Respuesta: A, C');
     const back = bankToDraft(parseBankMarkdown(md, 'x'));
-    expect(back).toEqual(d);
+    expect(back).toEqual({ ...d, origen: 'propio' });
   });
   it('quitar opciones vacías y reordenar no pierde la respuesta', () => {
     const q = { ...emptyQ(), text: 'P', options: [{ text: 'a', correct: false }, { text: '', correct: false }, { text: 'c', correct: true }] };

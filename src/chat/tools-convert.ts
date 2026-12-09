@@ -5,6 +5,8 @@ import { safeSegment } from '../notes/model';
 import { buildDiagram, buildNote, one, type DiagIn } from './make';
 import { budget } from './providers';
 import { MAX_CARDS, MAX_QUESTIONS, turnCount, buildCards, buildExam, isBad, mergeProposal, type CardIn, type Proposal, type QIn } from './proposal';
+import { isNexusContent } from '../lib/guard';
+import { hasNexusCtx } from './tools';
 import type { WriteCtx } from './tools-write';
 
 export const chunk = <T,>(a: readonly T[], n: number): T[][] => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, (i + 1) * n));
@@ -18,7 +20,11 @@ export async function convert(ctx: Pick<WriteCtx, 'col' | 'vault' | 'sources' | 
   const ok: Proposal[] = [], errores: string[] = [];
   const take = (r: Proposal | { error: string; detail?: string }, what: string) => {
     if (isBad(r)) errores.push(`${what}: ${r.error}${r.detail ? ' (' + r.detail + ')' : ''}`);
-    else { reserved.add(r.destino); ok.push(r); }
+    else {
+      if (hasNexusCtx(ctx.sources) || isNexusContent(r.contenido)) r.origen = 'nexus';
+      reserved.add(r.destino);
+      ok.push(r);
+    }
   };
   const titulo = String(a.titulo ?? '').trim();
   if (a.nota?.trim()) take(await buildNote(free, { titulo, contenido: a.nota, materia: a.materia, tema: a.tema }), 'nota');
@@ -47,6 +53,7 @@ export function makeConvertTools(ctx: WriteCtx): ToolSet {
         const maxT = budget().maxTurn, r = await convert(ctx, a, reserved);
         const shown: Proposal[] = [], dropped: Proposal[] = [];
         for (const p of r.ok) {
+          if (hasNexusCtx(ctx.sources) || isNexusContent(p.contenido)) p.origen = 'nexus';
           const prev = ctx.pending?.(p.destino);
           const merged = prev ? mergeProposal(prev, p) : null;
           if (merged) {

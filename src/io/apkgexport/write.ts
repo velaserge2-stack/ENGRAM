@@ -131,9 +131,11 @@ export async function buildApkg(o: BuildOpts): Promise<{ bytes: Uint8Array; stat
     const insCard = db.prepare('INSERT INTO cards VALUES (?,?,?,?,?,-1,?,?,?,?,?,?,?,?,0,0,0,\'\')');
     const insRev = db.prepare('INSERT INTO revlog VALUES (?,?,-1,?,?,?,?,?,?)');
     try {
+      const colTags: Record<string, number> = {};
       let pos = 0;
       for (let i = 0; i < notes.length; i++) {
         const { n, did } = notes[i]!;
+        for (const tag of n.tags) colTags[tag] = 0;
         insNote.run([n.id, n.guid, MODELS[n.model].id, mod, n.tags.length ? ` ${n.tags.join(' ')} ` : '', n.fields.join('\x1f'), n.sfld, n.csum]);
         for (const c of n.cards) {
           const s = o.sched?.get(c.id) ?? { type: 0, queue: 0, due: ++pos, ivl: 0, factor: 0, reps: 0, lapses: 0 };
@@ -148,7 +150,7 @@ export async function buildApkg(o: BuildOpts): Promise<{ bytes: Uint8Array; stat
       }
       for (const r of o.revlog ?? []) insRev.run([r.id, r.cid, r.ease, r.ivl, r.lastIvl, r.factor, r.time, r.type]);
       conf.nextPos = pos + 1;
-      db.run('INSERT INTO col VALUES (1,?,?,?,11,0,0,0,?,?,?,?,?)', [crt, now, now, JSON.stringify(conf), JSON.stringify(modelsJson(mod)), JSON.stringify(decks), JSON.stringify(DCONF), '{}']);
+      db.run('INSERT INTO col VALUES (1,?,?,?,11,0,0,0,?,?,?,?,?)', [crt, now, now, JSON.stringify(conf), JSON.stringify(modelsJson(mod)), JSON.stringify(decks), JSON.stringify(DCONF), JSON.stringify(colTags)]);
       db.run('COMMIT');
     } finally {
       insNote.free(); insCard.free(); insRev.free();

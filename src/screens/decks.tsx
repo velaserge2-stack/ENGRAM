@@ -13,6 +13,7 @@ import { Popover } from '../ui/overlay';
 import { usePressDrag } from '../ui/pressdrag';
 import { type MoveItems, MoveDecksSheet, useMoveTo } from './move';
 import { readTextOr } from '../vault/util';
+import { isNexusContent, NEXUS_BLOCKED_MSG } from '../lib/guard';
 
 export function deckEmoji(app: ReturnType<typeof useApp>, d: Deck): string {
   return (typeof d.data.emoji === 'string' && d.data.emoji) || app.settings.deckEmoji[d.path] || '';
@@ -154,6 +155,10 @@ export function DeckPanel(props: { title?: string; select?: { keys: Set<string>;
 
   const exportDeck = async (d: Deck) => {
     const text = await readTextOr(app.vault, d.path, '');
+    if (isNexusContent(d) || isNexusContent(text)) {
+      app.toast(NEXUS_BLOCKED_MSG);
+      return;
+    }
     const media = mediaRefs(text);
     if (!media.length) {
       const r = await deliver(new File([text], d.path.split('/').pop()!, { type: 'text/markdown' }));

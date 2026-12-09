@@ -1,6 +1,7 @@
 // Embed `![[Mi mapa]]` de una nota de diagrama dentro de otra nota. Puro: no importa la vista ni el editor
 // (la vista se carga con `import()` solo si el bloque resuelve a un diagrama). Sin cambios en `render.ts`.
-import { parseFrontmatter } from '../lib/frontmatter';
+import { type Origen, parseFrontmatter } from '../lib/frontmatter';
+import { isNexusContent } from '../lib/guard';
 import { type DiagramKind, diagramKindOf } from '../notes/diagramtype';
 
 /** Nombre de un bloque que es solo `![[nombre]]` (sin `|opciones`, sin extensión de imagen o audio); si no, null. */
@@ -11,7 +12,7 @@ export function embedName(block: string): string | null {
 }
 
 export type DiagramEmbed =
-  | { state: 'diagram'; kind: DiagramKind; path: string; title: string; src: string; fondo?: string; alto?: string }
+  | { state: 'diagram'; kind: DiagramKind; path: string; title: string; src: string; origen?: Origen; fondo?: string; alto?: string }
   | { state: 'missing'; name: string }
   | null; // la nota existe y no es de diagrama: comportamiento de siempre
 
@@ -26,5 +27,6 @@ export function resolveDiagramEmbed(name: string, notes: { path: string; title: 
   const kind = diagramKindOf(text);
   if (kind === 'nota') return null;
   const fm = parseFrontmatter(text); // `fondo:` y `alto:` de la nota de diagrama (§P22.1); sin ellos, el objeto es el de siempre
-  return { state: 'diagram', kind, path: n.path, title: n.title, src: fm.body, ...(fm.data.fondo != null ? { fondo: String(fm.data.fondo) } : {}), ...(fm.data.alto != null ? { alto: String(fm.data.alto) } : {}) };
+  const origen: Origen = fm.data.origen === 'nexus' || isNexusContent(text) ? 'nexus' : 'propio';
+  return { state: 'diagram', kind, path: n.path, title: n.title, src: fm.body, origen, ...(fm.data.fondo != null ? { fondo: String(fm.data.fondo) } : {}), ...(fm.data.alto != null ? { alto: String(fm.data.alto) } : {}) };
 }

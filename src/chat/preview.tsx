@@ -5,12 +5,13 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { t, tn } from '../i18n';
 import { dayKey } from '../lib/days';
 import { parseFrontmatter } from '../lib/frontmatter';
+import { isNexusContent } from '../lib/guard';
 import { renderMarkdown } from '../md/render';
 import { useApp } from '../state';
 import { redact } from './errors';
 import { loadKeys } from './keys';
 import { runAct, writes } from './actions';
-import { type Msg, patch } from './history';
+import { getSessionOrigen, type Msg, patch } from './history';
 import { applySetting, appLists } from './tools-app';
 import { pulseMascot } from './mascot';
 import { applyProposal, type EventFields, isBad, revalidate, undoProposal } from './proposal';
@@ -106,8 +107,9 @@ function WritePreview({ m }: { m: Msg }) {
   const noteBody = p.tipo === 'nota' ? parseFrontmatter(p.contenido).body : '';
   const longNote = noteBody.length > NOTE_PEEK;
   const noteHtml = useMemo(() => (noteBody ? renderMarkdown(full || !longNote ? noteBody : noteBody.slice(0, NOTE_PEEK)) : ''), [noteBody, full, longNote]);
+  const isNex = p.origen === 'nexus' || isNexusContent(p.contenido) || (p.antes ? isNexusContent(p.antes) : false) || (p.evento ? isNexusContent(p.evento.titulo) || isNexusContent(p.evento.nota) : false) || (p.origen !== 'propio' && getSessionOrigen() === 'nexus');
   return (
-    <section ref={root} class="chat-pv" tabIndex={-1} aria-label={title} aria-live="polite">
+    <section ref={root} class="chat-pv" tabIndex={-1} aria-label={title} aria-live="polite" data-origen={isNex ? 'nexus' : 'propio'}>
       <b class="chat-pv-t" data-user-content>{title}</b>
       {(st === 'pending' || st === 'saving') && <p class="foot">{t('chat.pv_aviso')}</p>}
       {p.aviso && <p class="chat-pv-err" role="status">{p.aviso.startsWith('chat.') || p.aviso.startsWith('asist2.') ? t(p.aviso, p.datos) : p.aviso}</p>}
@@ -119,7 +121,7 @@ function WritePreview({ m }: { m: Msg }) {
                 <input ref={i === 0 ? (first as { current: HTMLInputElement | null }) : undefined} class="input" type={(TYPE[k] ?? 'text') as 'text'} value={ev[k]} onInput={(e) => setEv({ ...ev, [k]: (e.currentTarget as HTMLInputElement).value })} />
               </label>))
             : <label class="field">{t('chat.pv_texto')}
-              <textarea ref={first as { current: HTMLTextAreaElement | null }} class="input" rows={10} value={text} onInput={(e) => setText((e.currentTarget as HTMLTextAreaElement).value)} />
+              <textarea ref={first as { current: HTMLTextAreaElement | null }} class="input" rows={10} value={text} data-origen={isNex ? 'nexus' : 'propio'} onInput={(e) => setText((e.currentTarget as HTMLTextAreaElement).value)} />
             </label>}
         </div>
       ) : (

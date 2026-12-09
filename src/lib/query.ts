@@ -8,6 +8,8 @@ import type { Collection } from '../data/collection';
 import { plainText } from '../md/render';
 import { newState, State } from '../srs/engine';
 import { dayKey } from './days';
+import type { Origen } from './frontmatter';
+import { isNexusContent } from './guard';
 
 export interface Row {
   cid: string;
@@ -24,6 +26,7 @@ export interface Row {
   /** día (AAAA-MM-DD) hasta el que está enterrada */
   buried?: string;
   tags: string[];
+  origen?: Origen;
 }
 
 type Pred = (r: Row, now: number) => boolean;
@@ -109,6 +112,7 @@ function rows(col: Collection): Row[] {
       suspended: st.suspended,
       buried: st.buried ?? undefined,
       tags: [...deck.tags, ...(ref.note.origin === 'ia' ? ['origen/ia'] : [])],
+      origen: isNexusContent(deck) || isNexusContent(ref.note) ? 'nexus' : 'propio',
     });
   }
   return out;

@@ -10,6 +10,7 @@ import type { VaultAdapter } from '../vault/types';
 import { decodeText, walk } from '../vault/util';
 import { LIMITS, type Limits } from './limits';
 import { HEAD, mismatch } from '../lib/upload-guard';
+import { NexusBlockedError, vaultHasNexus } from '../lib/guard';
 
 const FORMAT = 'engrama-vault';
 const FORMAT_VERSION = 1;
@@ -38,7 +39,7 @@ export interface VaultFile {
 
 /** No se exportan transitorios del diario ni cachés. */
 export function isExportable(path: string): boolean {
-  return !(path === JOURNAL_PATH || path === TMP_DIR || path.startsWith(TMP_DIR + '/') || path.startsWith('.app/cache/') || path.startsWith('.app/thumbs/') || path === MANIFEST);
+  return !(path === JOURNAL_PATH || path === TMP_DIR || path.startsWith(TMP_DIR + '/') || path.startsWith('.app/cache/') || path.startsWith('.app/thumbs/') || path === MANIFEST || path === '.app/backup-pre-nexus.zip');
 }
 
 function countFiles(paths: { path: string; size?: number }[]): Manifest['counts'] {
@@ -76,7 +77,8 @@ export function buildZip(files: VaultFile[], appVersion: string, now = new Date(
  * lo pequeño, aquí mismo (un Worker por nota costaría más que comprimirla); lo ya comprimido va tal cual. Las piezas de salida forman un Blob: nunca están a la vez todos los archivos leídos y el zip
  * entero. Mismo contenido que `collectVault` + `buildZip` (manifiesto primero, mismas exclusiones).
  */
-export async function zipVault(vault: VaultAdapter, appVersion: string, now = new Date(), onProgress?: (done: number, total: number) => void): Promise<{ blob: Blob; counts: Manifest['counts'] }> {
+export async function zipVault(vault: VaultAdapter, appVersion: string, now = new Date(), onProgress?: (done: number, total: number) => void, opts?: { allowNexus?: boolean }): Promise<{ blob: Blob; counts: Manifest['counts'] }> {
+  if (!opts?.allowNexus && (await vaultHasNexus(vault))) throw new NexusBlockedError();
   const stats = await walk(vault, '', (p) => !isExportable(p));
   const counts = countFiles(stats);
   const manifest: Manifest = { format: FORMAT, formatVersion: FORMAT_VERSION, app: appVersion, createdAt: now.toISOString(), counts };

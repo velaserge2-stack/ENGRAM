@@ -5,6 +5,7 @@
  */
 import MarkdownIt from 'markdown-it';
 import { cardsOf, type Note, type NoteType, type ParsedDeck } from '../../cards/parse';
+import { assertNotNexus } from '../../lib/guard';
 
 export type ModelKey = 'basic' | 'reversed' | 'cloze';
 
@@ -45,7 +46,7 @@ export interface MapResult {
   media: Map<string, string>;
   /** Notas convertidas a Basic por no tener equivalente en Anki, por tipo. */
   converted: Partial<Record<NoteType, number>>;
-  /** Notas sin `^id` o con errores de formato (no se exportan). */
+  /** Notas con errores de formato (no se exportan). */
   skipped: number;
 }
 interface MapOpts {
@@ -218,9 +219,12 @@ function fieldsOf(n: Note, ctx: Ctx): { model: ModelKey; fields: string[] } {
         fields: [block(q(), list('ul', n.pairs.map((p) => p[0]), ctx)), list('ul', n.pairs.map((p) => `${p[0]} → ${p[1]}`), ctx)],
       };
     case 'io': {
-      // oclusión de imagen: Anki legacy no la tiene; queda la imagen (una tarjeta Basic por nota)
+      // oclusión de imagen: Anki legacy no la tiene; queda la imagen (una tarjeta Basic por nota) y los rectángulos en el reverso
       const img = html(n.front, ctx, false);
-      return { model: 'basic', fields: [img, img] };
+      const rectsStr = n.rects.map((r) => `${r.x},${r.y},${r.w},${r.h}`).join(';');
+      const kind = n.ioAll ? 'io-all' : 'io';
+      const back = n.rects.length ? `<div class="engrama-io" data-${kind}="${rectsStr}">${img}<!-- ${kind}: ${rectsStr} --></div>` : img;
+      return { model: 'basic', fields: [img, back] };
     }
   }
 }
@@ -233,30 +237,35 @@ function stripHtml(h: string): string {
 
 /** Convierte un mazo parseado. `deckName` ya en formato Anki (`Carpeta::Mazo`, ver `deckNameOf`). */
 export function mapDeck(deckName: string, deck: ParsedDeck, opts: MapOpts = {}): MapResult {
+  assertNotNexus(deck);
   const used = opts.used ?? new Set<number>();
+  const rawTags = Array.isArray(deck.data.tags) ? deck.data.tags : [];
+  // eslint-disable-next-line no-control-regex
+  const tags = [...new Set(rawTags.map((x) => String(x ?? '').trim().replace(/[\s\x1f,]+/g, '_')).filter(Boolean))];
   const res: MapResult = { deckName, deckId: ankiId(`deck:${deckName}`, used), notes: [], media: new Map(), converted: {}, skipped: 0 };
   for (const n of deck.notes) {
-    if (!n.id || n.errors.length) {
+    if (n.errors.length) {
       res.skipped++;
       continue;
     }
+    const nid = n.id || `noid-${hex(sha1(`${deckName}:${n.line}:${n.raw}`), 4)}`;
     const ctx: Ctx = { media: res.media, used: new Set() };
     const { model, fields } = fieldsOf(n, ctx);
     const sfld = stripHtml(fields[0]!);
     res.notes.push({
-      id: ankiId(`note:${n.id}`, used),
-      guid: guidFrom(n.id),
+      id: ankiId(`note:${nid}`, used),
+      guid: guidFrom(nid),
       model,
       fields,
-      tags: [],
+      tags: [...tags],
       sfld,
       csum: parseInt(hex(sha1(sfld), 4), 16),
       // Basic tiene una sola plantilla: una tarjeta por nota (la oclusión con varios rectángulos daría ord repetidos)
       cards: model === 'basic'
-        ? [{ id: ankiId(`card:${n.id}`, used), ord: 0 }]
-        : cardsOf(n).map((c) => ({ id: ankiId(`card:${c.cid}`, used), ord: model === 'cloze' ? c.ord - 1 : c.ord })),
+        ? [{ id: ankiId(`card:${nid}`, used), ord: 0 }]
+        : cardsOf({ ...n, id: nid }).map((c) => ({ id: ankiId(`card:${c.cid}`, used), ord: model === 'cloze' ? c.ord - 1 : c.ord })),
       media: [...ctx.used],
-      src: n.id,
+      src: nid,
       ...(n.type === 'io' ? { io: true as const } : {}),
     });
     if (!NATIVE.has(n.type)) res.converted[n.type] = (res.converted[n.type] ?? 0) + 1;

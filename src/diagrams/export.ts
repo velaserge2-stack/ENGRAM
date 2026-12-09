@@ -6,6 +6,7 @@ import { layoutLayered, layoutTree } from './layout';
 import { measureDoc, measureNode, pieces, plainText, type Measured } from './measure';
 import { inkOn, PALETTE_DARK, PALETTE_LIGHT } from './palette';
 import type { Backdrop, DiagramDoc, Dir, EdgeEnd, Layout, Shape } from './types';
+import { assertNotNexus } from '../lib/guard';
 
 const MIN_H = 44; // alto mínimo pintado (igual que la pantalla: MIN de view.tsx)
 const PAD = 24, GRID = 24, GRID_MAX = 20000, PAD_X = 12, LABEL_FS = 12;
@@ -94,6 +95,8 @@ function pathExt(d: string, e: Ext): void {
 
 /** Escena de exportación: geometría y colores concretos, independiente del destino (SVG, PNG, PDF). */
 export function buildScene(doc: DiagramDoc, layout: Layout, measured?: Map<string, Measured>, backdrop: Backdrop = 'claro'): Scene {
+  for (const n of doc.nodes) assertNotNexus(n.text);
+  for (const e of doc.edges) if (e.label) assertNotNexus(e.label);
   const ms = measured ?? measureDoc(doc);
   const dark = backdrop === 'oscuro';
   const pal = dark ? PALETTE_DARK : PALETTE_LIGHT;

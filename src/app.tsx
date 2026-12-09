@@ -36,6 +36,7 @@ import { Sheet } from './ui/kit';
 import { GlobalKeys, keymap, ShortcutSheet } from './ui/keys';
 import { setPhotoQuality } from './notes/images';
 import { onNoteSaveFailed } from './notes/store';
+import { installClipboardGuard } from './lib/guard';
 
 // hojas poco frecuentes: se cargan al abrirlas
 const AddCardSheet = lazy(() => import('./screens/deck').then((m) => ({ default: m.AddCardSheet })));
@@ -126,6 +127,7 @@ export function App(props: { opened: OpenedVault; initialSettings: Settings; has
       if (e && (e.name === 'VaultError' || (e instanceof DOMException && e.name !== 'AbortError'))) toast(t('app.error_de_almacenamiento', { e: storageErrorText(e) }));
     };
     addEventListener('unhandledrejection', onRejection);
+    const unguard = installClipboardGuard(toast);
     // autoguardado de notas y mazos (también el del temporizador): aviso una vez por archivo hasta que vuelva a guardar
     onNoteSaveFailed((path, e) => toast(t('app.no_se_guardo_nota', { name: path.split('/').pop()!.replace(/\.md$/, ''), e: storageErrorText(e) })));
     // sesión anterior: guardados que fallaron al cerrar; y memoria por fallo de OPFS (el aviso fijo ya existe: `temporary`)
@@ -136,7 +138,7 @@ export function App(props: { opened: OpenedVault; initialSettings: Settings; has
     const lost = takePendingSaves();
     if (lost.length) toast(t('vault.pending_save', { paths: lost.map((p) => p.split('/').pop()!.replace(/\.md$/, '')).join(', ') }));
     if (vault.kind === 'memory') toast(t('vault.memory'), { label: t('vault.reintentar'), run: () => location.reload() });
-    return () => (removeEventListener('unhandledrejection', onRejection), onNoteSaveFailed(() => {}), (vault.onRecovery = undefined));
+    return () => (unguard(), removeEventListener('unhandledrejection', onRejection), onNoteSaveFailed(() => {}), (vault.onRecovery = undefined));
   }, []);
   useEffect(() => {
     recheckLater();

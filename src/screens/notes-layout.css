@@ -31,4 +31,5 @@ html.kb-open .insp-over, html.kb-open .tree-over { top: var(--panels-top, calc(e
 /* teléfono, modo selección: el título del árbol conserva su ancho y los botones bajan de línea en vez de encimarse */
 html.is-phone .tree > .row > b.grow { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 html:not(.is-phone):has(.find-bar) { --panels-top: calc(var(--bars-bottom) + 50px + var(--bar-gap)); }
+@media print { [data-origen="nexus"] { display: none !important; } }
 

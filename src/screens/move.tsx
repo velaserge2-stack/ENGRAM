@@ -8,6 +8,7 @@ import { createDeck } from '../data/ops';
 import { useApp } from '../state';
 import { Sheet } from '../ui/kit';
 import { readTextOr } from '../vault/util';
+import { isNexusContent, NEXUS_BLOCKED_MSG } from '../lib/guard';
 
 /** Lo que se mueve: mazos (con sus submazos) y carpetas sin mazo propio. */
 export interface MoveItems { decks: Deck[]; folders: string[] }
@@ -170,6 +171,11 @@ export function MoveCardsSheet(p: { cids: string[]; onClose: () => void; onDone?
     else app.toast(msg || t('move.nada_que_mover'));
   };
   const pick = (target: Deck) => {
+    const srcDecks = col.decks.filter((d) => from.has(d.path));
+    if (srcDecks.some((d) => isNexusContent(d)) && !isNexusContent(target)) {
+      app.toast(NEXUS_BLOCKED_MSG);
+      return;
+    }
     const n = target.notes.filter((x) => ids.has(x.id)).length;
     if (n && !from.has(target.path)) return setAsk({ target, n });
     void run(target, 'skip');

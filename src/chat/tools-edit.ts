@@ -14,6 +14,8 @@ import { cutAviso, diffLines } from './diff';
 import { checkExamFile, one, topicOptions } from './make';
 import { budget } from './providers';
 import { turnCount, buildExam, isBad, mergeProposal, type Bad, type Proposal, type QIn } from './proposal';
+import { isNexusContent } from '../lib/guard';
+import { hasNexusCtx } from './tools';
 import type { WriteCtx } from './tools-write';
 
 const str = { type: 'string' } as const;
@@ -91,6 +93,7 @@ export function makeEditTools(ctx: WriteCtx): ToolSet {
   const NO = { error: 'El usuario no pidió crear ni modificar nada: no se propone nada.' };
   const out = (p: Proposal | Bad) => {
     if (isBad(p)) return { error: `No válido (${p.error}${p.detail ? ': ' + p.detail : ''}). ${p.error === 'varios' ? 'Pide al usuario que precise cuál.' : p.error === 'noexiste' ? 'Díselo al usuario; no inventes otro nombre.' : 'Corrige y vuelve a intentar.'}` };
+    if (hasNexusCtx(ctx.sources) || isNexusContent(p.contenido) || (p.antes ? isNexusContent(p.antes) : false)) p.origen = 'nexus';
     const prev = ctx.pending?.(p.destino);
     if (prev) {
       const merged = mergeProposal(prev, p);

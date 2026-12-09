@@ -6,6 +6,9 @@ import { t, tn } from '../i18n';
 import { Sheet } from '../ui/kit';
 import { diagramToPngBlob, diagramToSvg, exportLayout } from './export';
 import type { Backdrop, DiagramDoc } from './types';
+import type { Origen } from '../lib/frontmatter';
+import { isNexusContent, NEXUS_BLOCKED_MSG } from '../lib/guard';
+import { tieneSello } from '../lib/seal';
 
 function download(file: File) {
   const url = URL.createObjectURL(file);
@@ -20,7 +23,9 @@ type PdfPrep = { file: File; pages: number; mode: 'vector' | 'raster' } | { erro
 type PdfOpts = { page: 'ajustar' | 'a4' | 'carta'; fit: 'una' | 'varias'; margin: number; title: string; date: boolean };
 
 // `title`: título de la nota (opcional); `backdrop`: fondo resuelto por el editor (frontmatter `fondo:` o `# fondo:`).
-export function ExportSheet(props: { doc: DiagramDoc; src: string; onClose: () => void; title?: string; backdrop?: Backdrop }) {
+export function ExportSheet(props: { doc: DiagramDoc; src: string; onClose: () => void; title?: string; backdrop?: Backdrop; origen?: Origen }) {
+  const effectiveOrigen: Origen = props.origen === 'nexus' || tieneSello(props.src) || isNexusContent(props.src) ? 'nexus' : 'propio';
+  const blocked = effectiveOrigen === 'nexus';
   const { doc } = props;
   const [tab, setTab] = useState<'img' | 'pdf'>('img');
   const [o, setO] = useState<PdfOpts>({ page: 'ajustar', fit: 'una', margin: 12, title: props.title ?? '', date: false });
@@ -28,12 +33,13 @@ export function ExportSheet(props: { doc: DiagramDoc; src: string; onClose: () =
   // el PDF no se reconstruye en cada tecla del título: se espera a que se deje de teclear
   const [pt, setPt] = useState(o.title);
   useEffect(() => { const id = setTimeout(() => setPt(o.title), 400); return () => clearTimeout(id); }, [o.title]);
-  const svg = useMemo(() => diagramToSvg(doc, undefined, undefined, { backdrop: props.backdrop }), [doc, props.backdrop]);
-  const svgFile = useMemo(() => new File([svg], 'diagrama.svg', { type: 'image/svg+xml' }), [svg]);
+  const svg = useMemo(() => (blocked ? '' : diagramToSvg(doc, undefined, undefined, { backdrop: props.backdrop })), [doc, props.backdrop, blocked]);
+  const svgFile = useMemo(() => (blocked ? null : new File([svg], 'diagrama.svg', { type: 'image/svg+xml' })), [svg, blocked]);
   const [png, setPng] = useState<File | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
+    if (blocked || !svg) return;
     let live = true;
     diagramToPngBlob(svg).then((b) => {
       if (!live) return;
@@ -41,11 +47,11 @@ export function ExportSheet(props: { doc: DiagramDoc; src: string; onClose: () =
       else setFailed(true);
     }, () => live && setFailed(true));
     return () => { live = false; };
-  }, [svg]);
+  }, [svg, blocked]);
 
   // PDF: el módulo se importa al elegir PDF; el File se construye aquí, antes del toque.
   useEffect(() => {
-    if (tab !== 'pdf') return;
+    if (blocked || tab !== 'pdf') return;
     let live = true;
     setPdf(null);
     (async () => {
@@ -94,9 +100,19 @@ export function ExportSheet(props: { doc: DiagramDoc; src: string; onClose: () =
   const previewUrl = useMemo(() => (png ? URL.createObjectURL(png) : ''), [png]);
   useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
 
+  if (blocked) {
+    return (
+      <Sheet title={t('diag.exportar')} onClose={props.onClose}>
+        <div class="stack-s" data-origen={effectiveOrigen}>
+          <p class="err" role="alert">{NEXUS_BLOCKED_MSG}</p>
+        </div>
+      </Sheet>
+    );
+  }
+
   return (
     <Sheet title={t('diag.exportar')} onClose={props.onClose}>
-      <div class="stack-s">
+      <div class="stack-s" data-origen={effectiveOrigen}>
         <div class="row wrap">
           <Btn file={svgFile} label={t('diag.svg')} />
           {!failed && <Btn file={png} label={t('diag.png')} />}
@@ -127,7 +143,7 @@ export function ExportSheet(props: { doc: DiagramDoc; src: string; onClose: () =
         {(failed || err === 'fallo') && (
           <div class="stack-s" role="alert">
             <p>{err === 'fallo' ? t('diag.pdf_err_fallo') : t('diag.exportar_fallo')}</p>
-            <textarea class="input code" readOnly style={{ minHeight: '30dvh', width: '100%' }} value={props.src} aria-label={t('diag.texto_fuente')} data-user-content />
+            <textarea class="input code" readOnly style={{ minHeight: '30dvh', width: '100%' }} value={props.src} aria-label={t('diag.texto_fuente')} data-user-content data-origen={effectiveOrigen} />
           </div>
         )}
       </div>

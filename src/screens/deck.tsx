@@ -16,6 +16,7 @@ import { OcclusionEditor } from './occlusion';
 import { useLinkedEvents } from '../ui/links';
 import { CalendarDays } from 'lucide-preact';
 import { decodeText } from '../vault/util';
+import { isNexusContent, NEXUS_BLOCKED_MSG } from '../lib/guard';
 
 /** Indicador de próximos eventos del calendario vinculados a este mazo. */
 function DeckEvents(p: { path: string }) {
@@ -198,10 +199,10 @@ export function DeckEditor(props: { path: string; onGear?: () => void }) {
         <AskButton ctx={{ kind: 'mazo', ref: props.path }} />
         <a class="btn primary" href={href('estudiar', ...props.path.split('/'))}><BookOpen size={18} />{' '}{tr('today.estudiar')}</a>
         <button type="button" class="btn" onClick={() => setCsv(true)}><FileSpreadsheet size={18} /> CSV</button>
-        <button type="button" class="btn" onClick={async () => { await saver.flush(); const r = await deliver(new File([text], props.path.split('/').pop()!, { type: 'text/markdown' })); if (r !== 'cancelled') app.toast(tr('deck.mazo_exportado')); }}><Share size={18} />{' '}{tr('deck.exportar')}</button>
+        <button type="button" class="btn" onClick={async () => { await saver.flush(); if (isNexusContent(text)) return app.toast(NEXUS_BLOCKED_MSG); const r = await deliver(new File([text], props.path.split('/').pop()!, { type: 'text/markdown' })); if (r !== 'cancelled') app.toast(tr('deck.mazo_exportado')); }}><Share size={18} />{' '}{tr('deck.exportar')}</button>
         <button type="button" class="btn icon" aria-label={tr('deck.volver_a_mazos')} onClick={() => (props.onGear ? props.onGear() : go('mazos'))}><Settings2 size={18} /></button>
       </PageTitle>
-      <div class="editor">
+      <div class="editor" data-origen={isNexusContent(text) ? 'nexus' : 'propio'}>
         {mode === 'md' ? (
           <section class="glass strong panel">
             <textarea class="input code" value={text} spellcheck={false} aria-label={tr('deck.markdown_del_mazo')} onInput={(e) => { const t = (e.target as HTMLTextAreaElement).value; setText(t); dirty.current = true; noteStore.set(app.vault, props.path, t); }} />

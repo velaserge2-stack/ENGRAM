@@ -7,6 +7,7 @@ import { serializeSettings, SETTINGS_PATH } from '../lib/settings';
 import { formatBytes } from '../lib/storage';
 import { useApp } from '../state';
 import { Sheet } from '../ui/kit';
+import { NEXUS_BLOCKED_MSG, vaultHasNexus } from '../lib/guard';
 
 export const APP_VERSION = __APP_VERSION__;
 
@@ -24,6 +25,10 @@ export function BackupSheet(props: { onClose: () => void }) {
   async function prepare() {
     setBusy(true);
     try {
+      if (await vaultHasNexus(app.vault)) {
+        app.toast(NEXUS_BLOCKED_MSG);
+        return;
+      }
       await app.vault.write(SETTINGS_PATH, serializeSettings(app.settings)); // el respaldo lleva los ajustes al día
       const { blob, counts } = await zipVault(app.vault, APP_VERSION); // por partes: sin todo en memoria
       setCounts(counts);

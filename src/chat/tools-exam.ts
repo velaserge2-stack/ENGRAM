@@ -8,6 +8,8 @@ import { qStats, difficulty } from '../sim/pick';
 import { readTextOr, walk } from '../vault/util';
 import { budget } from './providers';
 import { MAX_QUESTIONS, buildExam, isBad, mergeProposal, turnCount, type QIn } from './proposal';
+import { isNexusContent } from '../lib/guard';
+import { hasNexusCtx, markNexusCtx } from './tools';
 import type { WriteCtx } from './tools-write';
 
 const str = { type: 'string' } as const;
@@ -17,10 +19,11 @@ export function makeExamTools(ctx: WriteCtx): ToolSet {
   let n = 0;
   const turn = turnCount(ctx); // tope compartido con el resto de herramientas que proponen
   const banks = async () => {
-    const out: { path: string; name: string; qs: Question[] }[] = [];
+    const out: { path: string; name: string; raw: string; qs: Question[] }[] = [];
     for (const f of await walk(ctx.vault, 'exams-bank')) if (f.path.endsWith('.md')) {
-      const b = parseBankMarkdown(await readTextOr(ctx.vault, f.path, ''), f.name.replace(/\.md$/, ''));
-      if (b.questions.length) out.push({ path: f.path, name: b.name, qs: b.questions });
+      const raw = await readTextOr(ctx.vault, f.path, '');
+      const b = parseBankMarkdown(raw, f.name.replace(/\.md$/, ''));
+      if (b.questions.length) out.push({ path: f.path, name: b.name, raw, qs: b.questions });
     }
     return out;
   };
@@ -31,6 +34,7 @@ export function makeExamTools(ctx: WriteCtx): ToolSet {
       execute: async ({ banco, cantidad }) => {
         const b = (await banks()).find((x) => x.name === banco || x.path === banco);
         if (!b) return { error: 'No existe ese banco.' };
+        if (isNexusContent(b.raw)) markNexusCtx(ctx.sources);
         const stats = qStats(await attempts());
         const ex = examples(b.qs, 6, b.path);
         const k = Math.min(budget().batchQ || MAX_QUESTIONS, Math.max(1, Math.round(cantidad ?? 5)));
@@ -44,6 +48,7 @@ export function makeExamTools(ctx: WriteCtx): ToolSet {
         if (!ctx.allowed()) return NO;
         const p = buildExam(`${banco} · equivalentes`, undefined, preguntas.filter((q) => q?.explicacion?.trim()));
         if (isBad(p)) return { error: `No válido (${p.error}${p.detail ? ': ' + p.detail : ''}). Corrige y vuelve a intentar.` };
+        if (hasNexusCtx(ctx.sources) || isNexusContent(p.contenido)) p.origen = 'nexus';
         const prev = ctx.pending?.(p.destino);
         const merged = prev ? mergeProposal(prev, p) : null;
         if (merged) {

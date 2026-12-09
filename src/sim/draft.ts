@@ -4,10 +4,11 @@
  * Se guarda en el formato nativo (`serializeBank`), así que editar el .md a mano y usar el
  * editor son equivalentes.
  */
+import type { Origen } from '../lib/frontmatter';
 import { type Bank, finalize, type Question } from './parse';
 
 export interface DraftQ { case: string; text: string; options: { text: string; correct: boolean }[]; explanation: string; topic: string }
-export interface Draft { name: string; minutes: number; shuffle: boolean; qs: DraftQ[] }
+export interface Draft { name: string; minutes: number; shuffle: boolean; qs: DraftQ[]; origen?: Origen }
 
 export const MAX_OPTIONS = 6; // A–F, como el analizador
 const KEYS = 'ABCDEF';
@@ -17,6 +18,7 @@ export const emptyQ = (prevCase = ''): DraftQ => ({ case: prevCase, text: '', op
 export function bankToDraft(b: Bank): Draft {
   return {
     name: b.name, minutes: b.minutes, shuffle: b.shuffle,
+    ...(b.origen ? { origen: b.origen } : {}),
     qs: b.questions.map((q) => ({ case: q.case, text: q.text, explanation: q.explanation, topic: q.topic, options: q.options.map((o) => ({ text: o.text, correct: q.answer.includes(o.key) })) })),
   };
 }
@@ -31,7 +33,13 @@ function draftQuestion(q: DraftQ, n: number): Question {
 }
 
 export function draftToBank(d: Draft): Bank {
-  return { name: d.name.trim(), minutes: Math.min(720, Math.max(1, Math.round(d.minutes) || 60)), shuffle: d.shuffle, questions: d.qs.map((q, i) => draftQuestion(q, i + 1)) };
+  return {
+    name: d.name.trim(),
+    minutes: Math.min(720, Math.max(1, Math.round(d.minutes) || 60)),
+    shuffle: d.shuffle,
+    ...(d.origen ? { origen: d.origen } : {}),
+    questions: d.qs.map((q, i) => draftQuestion(q, i + 1)),
+  };
 }
 
 /** Problemas por pregunta (mismas reglas que el analizador) más los del examen. */

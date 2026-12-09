@@ -6,7 +6,8 @@ import { budget } from './providers';
 import { turnCount, buildCards, buildEvent, buildEventEdit, buildExam, isBad, mergeProposal, type CardIn, type EventFields, type Proposal, type QIn } from './proposal';
 import { buildDeleteBank, buildDeleteDeck, buildDeleteEvent, buildDeleteNote, MAX_DELETES, named } from './delete';
 import { buildDiagram, buildExamDate, buildNote, type DiagIn, type ExamIn, type NoteIn } from './make';
-import type { ToolCtx } from './tools';
+import { isNexusContent } from '../lib/guard';
+import { hasNexusCtx, type ToolCtx } from './tools';
 
 export interface WriteCtx extends ToolCtx {
   /** ¿el último mensaje del usuario pidió escribir? (se evalúa en cada llamada) */
@@ -30,6 +31,7 @@ export function makeWriteTools(ctx: WriteCtx): ToolSet {
   const free = async (p: string) => reserved.has(p) || Boolean(ctx.pending?.(p)) || ctx.vault.exists(p);
   const out = (p: Proposal | { error: string; detail?: string }) => {
     if (isBad(p)) return { error: `No válido (${p.error}${p.detail ? ': ' + p.detail : ''}). ${['exists', 'pasada', 'temas', 'fecha'].includes(p.error) ? 'No lo cambies por tu cuenta: díselo al usuario y pregúntale.' : 'Corrige y vuelve a intentar.'}` };
+    if (hasNexusCtx(ctx.sources) || isNexusContent(p.contenido)) p.origen = 'nexus';
     const prev = ctx.pending?.(p.destino);
     const merged = prev ? mergeProposal(prev, p) : null;
     if (merged) {

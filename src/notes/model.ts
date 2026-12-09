@@ -9,7 +9,7 @@ import { fenceStep } from './fence';
  * Historial de versiones en .app/history/, papelera en .app/trash/.
  */
 import { levenshtein, normalizeAnswer, parseDeck } from '../cards/parse';
-import { parseFrontmatter, stringifyFrontmatter, type Frontmatter } from '../lib/frontmatter';
+import { normalizeOrigen, type Origen, parseFrontmatter, stringifyFrontmatter, type Frontmatter } from '../lib/frontmatter';
 import { basename, dirname } from '../vault/paths';
 import { batch } from '../vault/safe';
 import type { VaultAdapter } from '../vault/types';
@@ -27,6 +27,11 @@ export interface NoteMeta {
   materia: string;
   tema: string;
   structured: boolean;
+  origen?: Origen;
+}
+
+export function noteOrigen(text: string): Origen {
+  return normalizeOrigen(parseFrontmatter(text).data.origen);
 }
 
 export function noteMeta(path: string): NoteMeta {

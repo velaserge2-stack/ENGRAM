@@ -16,10 +16,12 @@ import { AskDialog, BackdropPicker, FloatBar, colorEdit, edgeStyleEdit, fsEdit, 
 import { keyResize, nodeMin, sizeEdit } from './handles';
 import { measureDoc } from './measure';
 import type { Backdrop, DiagramDoc, DiagramKind, DiagramNode, Edit, Route } from './types';
+import type { Origen } from '../lib/frontmatter';
 
 interface EditorProps {
   kind: DiagramKind;
   src: string;
+  origen?: Origen;
   /** Escribe el cuerpo nuevo (la nota decide cómo: NoteStore). `type` = tecleo, `action` = una acción con deshacer propio. */
   onText: (body: string, kind?: 'type' | 'action') => void;
   /** Nota de diagrama completa: el lienzo ocupa el alto que queda de la ventana (se mide del DOM). */
@@ -49,7 +51,7 @@ export function orderEdits(doc: DiagramDoc): Edit[] {
 const hasKids = (doc: DiagramDoc, n: DiagramNode) =>
   doc.kind === 'mapa' ? doc.nodes.some((k) => k.parent === n.id) : doc.edges.some((e) => e.from === n.id || e.to === n.id);
 
-export function DiagramEditor({ kind, src, onText, fill, height, backdrop, onBackdrop, title }: EditorProps): JSX.Element {
+export function DiagramEditor({ kind, src, origen, onText, fill, height, backdrop, onBackdrop, title }: EditorProps): JSX.Element {
   const parsed = useMemo(() => parseDiagram(src, kind), [src, kind]);
   const { doc } = parsed;
   const [asText, setAsText] = useState(false);
@@ -59,7 +61,7 @@ export function DiagramEditor({ kind, src, onText, fill, height, backdrop, onBac
   const [, bump] = useState(0);
   const cur = useRef(src);
   cur.current = src;
-  const [Exp, setExp] = useState<ComponentType<{ doc: DiagramDoc; src: string; onClose: () => void; title?: string; backdrop?: Backdrop }> | null>(null);
+  const [Exp, setExp] = useState<ComponentType<{ doc: DiagramDoc; src: string; onClose: () => void; title?: string; backdrop?: Backdrop; origen?: Origen }> | null>(null);
   const isMap = kind === 'mapa';
   const root = useRef<HTMLDivElement>(null);
   const ctl = useRef<CanvasControl | null>(null);
@@ -193,7 +195,7 @@ export function DiagramEditor({ kind, src, onText, fill, height, backdrop, onBac
           }} />}
         </>
       )}
-      {Exp && <Exp doc={doc} src={src} onClose={() => setExp(null)} backdrop={backdrop ?? readBackdrop(src)} {...(title ? { title } : {})} />}
+      {Exp && <Exp doc={doc} src={src} onClose={() => setExp(null)} backdrop={backdrop ?? readBackdrop(src)} {...(origen ? { origen } : {})} {...(title ? { title } : {})} />}
       {ask && <AskDialog ask={ask} onClose={() => setAsk(null)} />}
     </div>
   );

@@ -4,6 +4,7 @@
 import { parseDiagram, readBackdrop } from './parse';
 import { diagramToSvg, exportLayout } from './export';
 import type { Backdrop, DiagramKind } from './types';
+import { isNexusContent } from '../lib/guard';
 
 const KINDS: readonly string[] = ['mapa', 'flujo', 'diagrama'];
 
@@ -13,6 +14,7 @@ export function printDiagrams(root: ParentNode = document): void {
     if (!KINDS.includes(kind) || host.classList.contains('diag-printed')) continue;
     try {
       const text = host.dataset.src ?? '';
+      if (isNexusContent(text) || host.closest('[data-origen="nexus"]')) continue;
       const { doc, tooBig } = parseDiagram(text, kind as DiagramKind);
       if (tooBig || !doc.nodes.length) continue;
       let bd: Backdrop = readBackdrop(text, host.dataset.backdrop);
