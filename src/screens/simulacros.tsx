@@ -259,7 +259,7 @@ function SimHome() {
     const cfg = simConfig({ n: pool.length, minutes: b.bank.minutes ?? 60, penalty: 0, pass: 60 }, pool.length);
     const at: Attempt = {
       id: Date.now().toString(36), title: b.bank.name, banks: [b.path], mode: 'sim', kind: 'normal',
-      qs: shuffle(pool, seed).slice(0, cfg.n).map((x) => ({ ...x, order: shuffle(x.q.options.map((o) => o.key), seed + x.q.id) })),
+      qs: (b.bank.shuffle ? shuffle(pool, seed) : pool).slice(0, cfg.n).map((x) => ({ ...x, order: b.bank.shuffle ? shuffle(x.q.options.map((o) => o.key), seed + x.q.id) : x.q.options.map((o) => o.key) })),
       answers: {}, checked: [], marked: [], startedAt: Date.now(), endAt: Date.now() + cfg.minutes * 60_000, perQ: {}, cur: 0, penalty: cfg.penalty, pass: cfg.pass / 100,
     };
     await app.vault.write(CURRENT, JSON.stringify(at));

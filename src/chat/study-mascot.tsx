@@ -22,7 +22,7 @@ export function StudyMascot(p: { react: { kind: 'error' | 'thinking' | 'joy'; n:
 
   const st: MascotState = active ?? (p.pomoBreak ? 'sleep' : 'idle');
   return (
-    <button type="button" class="study-mascot" aria-label={t('asist2.preguntar')} aria-haspopup="dialog" onClick={() => dispatchEvent(askEvent(p.deckPath ? { kind: 'mazo', ref: p.deckPath } : { kind: 'espacio', ref: '' }))}>
+    <button type="button" class="study-mascot" aria-label={t('asist2.preguntar')} aria-haspopup="dialog" onClick={(e) => { e.currentTarget.blur(); dispatchEvent(askEvent(p.deckPath ? { kind: 'mazo', ref: p.deckPath } : { kind: 'espacio', ref: '' })); }}>
       <Mascot size={64} state={st} mode={prefs.role} socratic={prefs.socratic} level={prefs.level} accent={p.accent} />
     </button>
   );

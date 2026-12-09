@@ -516,7 +516,7 @@ body.notes-full .app { padding-top: calc(env(safe-area-inset-top) + 64px); }
 html:not(.is-phone) .notes > .divider { margin-inline-end: -12px; }
 html:not(.is-phone) .tree .btn.small { min-height: 30px; padding: 0 9px; font-size: .8125rem; }
 html:not(.is-phone) .tree .btn.icon.small { width: 30px; padding: 0; }
-html:not(.is-phone) .tree .btn.small::before { inset: -7px; }
+html:not(.is-phone) .tree .btn.small::before { inset: -7px -2px; }
 html:not(.is-phone) .tree .btn.small:not(.icon)::before { inset: -7px 0; }
 html:not(.is-phone) .tree > .row:first-child { flex-wrap: nowrap; gap: 4px; }
 html:not(.is-phone) .tree > .row:first-child > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -6,7 +6,7 @@ import { deliver } from '../io/share';
 import { addDays, dayKey, daysBetween, localDay, weekdayMon } from '../lib/days';
 import { fmtDate, topicStats } from '../lib/exams';
 import { type EventKind, fromICS, KINDS, occurrences, type StudyBlock, toICS, WEEKDAYS } from '../lib/ics';
-import { addEvent, atMinutes, blankEvent, CAL, deleteOccurrence, editOccurrence, onDate, type Scope } from '../lib/calendar-edit';
+import { addEvent, atMinutes, blankEvent, CAL, calFileOf, isOwnCal, deleteOccurrence, editOccurrence, onDate, type Scope } from '../lib/calendar-edit';
 import { type GridItem, KIND_ICON, kindLabel, TimeGrid } from './timegrid';
 import { srsParams } from '../lib/settings';
 import { activity, avgDaily, forecast, studyMs } from '../lib/stats';
@@ -29,12 +29,14 @@ const LAYERS = (): [Layer, string][] => ([['forecast', tr('calendar.pronostico')
 async function loadBlocks(vault: ReturnType<typeof useApp>['vault']) {
   const own = fromICS(await readTextOr(vault, CAL, ''));
   const imported: StudyBlock[] = [];
-  for (const f of await walk(vault, 'calendar')) if (f.path !== CAL && f.path.endsWith('.ics')) imported.push(...fromICS(await readTextOr(vault, f.path, '').catch(() => ''), f.name)); // solo lectura
+  const files = await walk(vault, 'calendar');
+  for (const f of files) if (f.path !== CAL && isOwnCal(f.path)) own.push(...fromICS(await readTextOr(vault, f.path, '').catch(() => ''))); // planes de Nexus: editables
+  for (const f of files) if (!isOwnCal(f.path) && f.path.endsWith('.ics')) imported.push(...fromICS(await readTextOr(vault, f.path, '').catch(() => ''), f.name)); // solo lectura
   const tasks: { date: string; text: string; note: string }[] = [];
   // Prompt 21 · 6: textos de la caché por firma del listado (`textcache.ts`), solo lectura
-  const files = (await walk(vault, 'notes')).filter((f) => f.path.endsWith('.md'));
-  const texts = await noteTexts(vault, files);
-  for (const f of files) {
+  const nfiles = (await walk(vault, 'notes')).filter((f) => f.path.endsWith('.md'));
+  const texts = await noteTexts(vault, nfiles);
+  for (const f of nfiles) {
     const t = texts.get(f.path) ?? '';
     for (const m of t.matchAll(/^\s*- \[ \] (.+?)\s+(?:📅|@)\s?(\d{4}-\d{2}-\d{2})/gm)) tasks.push({ date: m[2]!, text: m[1]!, note: f.path });
   }
@@ -65,7 +67,10 @@ export function Calendar() {
   const label = (u: string) => (lidx ? resolveLink(u, lidx).label : u);
   const saveOwn = async (blocks: StudyBlock[]) => {
     try {
-      await app.vault.write(CAL, toICS(blocks, undefined, label));
+      const by = new Map<string, StudyBlock[]>([[CAL, []]]);
+      for (const b of blocks) { const p = calFileOf(b.uid); by.set(p, [...(by.get(p) ?? []), b]); }
+      for (const f of await walk(app.vault, 'calendar')) if (isOwnCal(f.path) && !by.has(f.path)) by.set(f.path, []); // plan que quedó sin bloques
+      for (const [p, bs] of by) if (p === CAL || bs.length || (await app.vault.exists(p))) await app.vault.write(p, toICS(bs, undefined, label));
       app.changed();
       return true;
     } catch (e) {

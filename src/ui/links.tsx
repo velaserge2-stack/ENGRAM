@@ -145,7 +145,10 @@ export function useLinkedEvents(path: string) {
     if (!idx) return null;
     const { fromICS, occurrences } = await import('../lib/ics');
     const { readTextOr } = await import('../vault/util');
-    const blocks = linkedBlocks(fromICS(await readTextOr(app.vault, CAL_PATH, '')), idx, path);
+    const { walk } = await import('../vault/util');
+    const { isOwnCal } = await import('../lib/calendar-edit');
+    const all = [CAL_PATH, ...(await walk(app.vault, 'calendar')).map((f) => f.path).filter((p) => p !== CAL_PATH && isOwnCal(p))];
+    const blocks = linkedBlocks((await Promise.all(all.map(async (p) => fromICS(await readTextOr(app.vault, p, ''))))).flat(), idx, path);
     const now = Date.now();
     const from = localDay(now - 120 * 86_400_000);
     const to = localDay(now + 365 * 86_400_000);

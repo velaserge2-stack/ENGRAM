@@ -1,17 +1,17 @@
 # Graph Report - ENGRAM  (2026-12-09)
 
 ## Corpus Check
-- 1516 files · ~2,437,086 words
+- 1516 files · ~2,437,485 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 58 file(s) not represented in the graph (top: (none) 20, .ics 10, .zip 10)
 
 ## Summary
-- 15362 nodes · 32986 edges · 863 communities (757 shown, 106 thin omitted)
-- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 1917 edges (avg confidence: 0.92)
+- 15365 nodes · 33008 edges · 860 communities (753 shown, 107 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 1921 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7607f415`
+- Built from commit: `c52e6336`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -19,41 +19,41 @@
 - Heights
 - conv.tsx
 - tools.ts
-- NoteEditor
-- spaces.tsx
+- notes.tsx
+- state.tsx
 - export.ts
 - toolbar.tsx
 - canvas.tsx
 - live-browser.js
-- util.ts
+- vitest
 - t
 - ambient.tsx
 - connectSSE
-- sim-review.test.ts
+- collection.ts
 - background.tsx
 - setLiveState
 - diagrams/types.ts
 - build_plan.py
 - Fase 3 · Mover, importar y exportar (Prompt 21-B)
 - diagrams/parse.ts
-- chat-security.test.ts
+- Sheet
 - turn.ts
-- delete.ts
-- SafeVault
+- Asistente · 00 · Auditoría previa
+- thumbs.ts
 - winApi
 - format.ts
-- analitica.tsx
+- study.tsx
 - Handle `generate`
 - vitest
 - io.ts
 - el
+- providers.ts
 - keyview.tsx
-- chat/usage.ts
 - Hermes Agent Tool Mapping
 - server.cjs
 - voice.ts
 - modern-screenshot.umd.js
-- assistant.tsx
+- stats.ts
 - 00. Índice de Fisiología endocrina.md
 - notes/Fisiología general y celular/06. Músculo/06.01 Músculo esquelético y placa mioneural.md
 - 03.00 Índice de Temperatura sed y hambre.md
@@ -62,12 +62,12 @@
 - dock.tsx
 - index.ts
 - scripts
-- settings.ts
+- preview.tsx
 - Auditoría · bitácora (Prompt 13)
 - notes/model.ts
 - 08.00 Índice de Biometría y anemias.md
 - Segundo parcial
-- notes.tsx
+- Convenciones y decisiones
 - 02.00 Índice de Agua corporal y osmolaridad.md
 - toolbar
 - 09.00 Índice de Embarazo parto y lactancia.md
@@ -76,14 +76,14 @@
 - calendar.tsx
 - ink/model.ts
 - Page
-- editorbar.tsx
+- makeAnalyticsTools
 - RUTAS de trabajo (fichas para subagentes)
 - keys.tsx
 - mermaid.mjs
 - rendimiento.mjs
 - 00. Índice de Fisiología.md
 - Worst-Case Catalog
-- collection.ts
+- engine.ts
 - maybeOpenBrowser
 - Preguntas recordadas del final
 - Cuello #2 · `app.changed()` lo recargaba todo
@@ -116,7 +116,6 @@
 - proposal.ts
 - new-work.md
 - removeSelectedElement
-- 02.00 Índice de Sensibilidad somática y dolor.md
 - Primer parcial
 - 04.00 Índice de Potenciales de membrana.md
 - notes/Fisiología cardiovascular y hematología/07. Eritrocito hemoglobina y bilirrubina/07.01 Hemoglobina y transporte de oxígeno.md
@@ -124,14 +123,13 @@
 - select
 - Primer parcial
 - PROMPT: "Engrama", PWA de tarjetas de estudio + notas, para Safari en iPad
-- Cuello #3 · Abrir Notas leía las 2 000 notas
+- days.ts
 - Tercer parcial
-- bancos.mjs
-- notes/Fisiología general y celular/01. Homeostasis y unidades/01.01 Homeostasis y mecanismos de control.md
+- upload-guard.ts
+- 01.91 Resumen exprés de Homeostasis y unidades
 - quick.tsx
 - MAPA de lanzamiento (Engrama)
-- notes/Neurofisiología/05. Control motor/05.04 Cerebelo.md
-- examenes2.mjs
+- ref_node_module
 - 02.00 Índice de Hipotálamo e hipófisis.md
 - impeccable/SKILL.md
 - initGlobalBar
@@ -145,19 +143,19 @@
 - 04.00 Índice de Tiroides.md
 - Unidad 4. Sistema endócrino
 - Impeccable Asset Producer
-- 1. Mapa por carpeta
+- novedades.ts
 - tools-actions.ts
 - notes/Fisiología cardiovascular y hematología/01. Fundamentos/01.03 Mando y marcapasos.md
 - chat.mjs
 - barra.mjs
-- profile.tsx
+- extra.ts
 - Responsive Design
 - mountSvelteComponentVariant
 - Cuarto parcial
-- examedit.tsx
+- intentos.mjs
 - store.ts
 - addChild
-- chat-proveedores-nuevos.test.ts
+- charts.tsx
 - ambient.test.ts
 - voz-dictado.mjs
 - Unidad 1. Fisiología general y celular
@@ -167,9 +165,9 @@
 - Per-component notes
 - Quinto parcial
 - 08.00 Índice de Reproducción y sexualidad.md
-- start
+- PROMPT 15: Arreglar el minimapa del lienzo (Espacios)
 - PROMPT 4: Mejoras y correcciones (debugs) para Engrama
-- study.tsx
+- cardview.tsx
 - PROMPT NOTAS-PRO (v2) · Fotos con posición y tamaño + add-ons de notas tipo Obsidian
 - break-ui.mjs
 - share.mjs
@@ -178,8 +176,8 @@
 - compilerOptions
 - 03.00 Índice de Ciclo cardiaco y mecánica.md
 - notes/Fisiología cardiovascular y hematología/06. Integración fisiológica/06.01 Modelo integrado L2 a L8.md
-- notes/Fisiología cardiovascular y hematología/09. Hemostasia y coagulación/09.01 Hemostasia y coagulación.md
-- nexus.ts
+- 09.00 Índice de Hemostasia y coagulación
+- Prompt 21 · lo que falta
 - animate.md
 - onboard.md
 - Contenido
@@ -203,11 +201,11 @@
 - Testing Skills With Subagents
 - noise.ts
 - ui-audit-integral.mjs
-- Prompt 11 — Rendimiento con PDF pesados y Lienzo (rama `perf-pdf-lienzo`)
+- 04.91 Resumen exprés de Potenciales de membrana
 - pdf.tsx
 - Contenido
 - Contenido
-- chat-contexto.test.ts
+- 03.91 Resumen exprés de Temperatura sed y hambre
 - createLiveBrowserDomHelpers
 - createLiveBrowserSessionState
 - 6.2. Hemodinamia
@@ -220,7 +218,7 @@
 - CanvasView
 - Los 17 puntos
 - env.d.ts
-- ImageBar
+- Los 10 cuellos, por impacto
 - Contenido
 - Contenido
 - PdfViewer
@@ -245,7 +243,7 @@
 - ui-audit-notas.mjs
 - 04.00 Índice de Gastroenterología.md
 - dircache.test.ts
-- package.json
+- Aplicadas
 - Contenido
 - Contenido
 - Contenido
@@ -285,7 +283,7 @@
 - PROMPT 5: Pencil, PDFs, sonido ambiente y control por teclado/mando para Engrama
 - Prompt 5 — Pencil, PDFs, sonido ambiente y control por teclado/mando
 - Revisión (Opus) — rama `claude/awesome-cori-5d6jxf`
-- glass-perf.mjs
+- 02.97 Mecanismos y regulación de Agua corporal y osmolaridad
 - markdownToPdf
 - 03.06 Comunicación intercelular y receptores
 - 04.03 Propagación del potencial de acción
@@ -306,7 +304,7 @@
 - 02.02 Del nodo al trazo
 - 02.03 Ritmo y conducción
 - diagramas-zoom.mjs
-- ics.ts
+- 02.91 Resumen exprés de Sensibilidad somática y dolor
 - 05.02 Lazo del barorreflejo
 - 05.03 Flujo cerebral
 - 05.05 Hígado y vena porta
@@ -344,7 +342,7 @@
 - 06.02 Mecánica de la contracción muscular
 - Prompt 14 — Asa de redimensionar, notas pesadas e imágenes grandes (rama `fix-lienzo-rendimiento`)
 - flows.mjs
-- acciones.mjs
+- 07.91 Resumen exprés de Conducta y funciones superiores
 - 06.04 Músculo liso y cardiaco
 - 02.01 Receptores sensoriales y codificación
 - 04.02 Audición
@@ -358,7 +356,7 @@
 - 05.06 Hemoglobina glucosilada y curva de tolerancia
 - Gemini CLI Tool Mapping
 - Web Application Testing
-- History
+- InkSurface.tsx
 - Registro · Prompt 20 (notas de diagramas)
 - Cabeceras HTTP pendientes (R09b)
 - PLAN de lanzamiento
@@ -367,7 +365,7 @@
 - 06.01 Corteza suprarrenal y síntesis de esteroides
 - 06.06 Patologías de la corteza suprarrenal
 - MemoryBackend
-- ref_node_module
+- ref_node_child_process
 - 06.08 Feocromocitoma
 - tools-app.ts
 - Clase 1 · ECG básico
@@ -386,8 +384,8 @@
 - 02.06 Arritmias y dispositivos
 - 04.01 Vasos y presión
 - 05.06 Calor frío y piel
-- stickies.mjs
-- diagrams-export-ui.test.ts
+- Cuello #6 · `appendLog` reescribía todo
+- smoke.mjs
 - 07.01 Hemoglobina y transporte de oxígeno
 - 02.00 Índice de Nefrología.md
 - stop-server.sh
@@ -403,13 +401,13 @@
 - new-work-world.md
 - Mejoras 2 — bloque A
 - SyncAccess
-- noteMeta
+- 01.00 Índice de Homeostasis y unidades
 - md/embed.ts
 - Práctica 24. Electrocardiografía
 - Etapa 2.5 · errores de lógica en `src/screens/`, `src/ui/`, `src/app.tsx`, `src/state.tsx` (2026-11-13)
 - 9.3. Tubo digestivo bajo
-- useHoyTray
-- Verificación independiente · notas-pestanas (3b903eb, 9508314)
+- spaces.tsx
+- 06.93 Fórmulas y valores de Estados cerebrales y regulación
 - Contenido
 - Contenido
 - 04.02 Potencial de acción
@@ -431,10 +429,10 @@
 - The Task Loop
 - .claude/skills/using-superpowers/references/codex-tools.md
 - using-superpowers/SKILL.md
-- PROMPTS.md
+- PROMPT 10: Corregir la importación de `.apkg` de Anki (formato nuevo) y errores visibles
 - Mejoras 2 — bloque C (ajustes y datos)
 - 03.03 Sed y volemia
-- Inventario · mejoras-ui (solo lectura)
+- 02.00 Índice de Electrocardiograma
 - Mejoras 2 — bloque B (iPhone)
 - Protección de código (R10, alcance reducido: sin backend)
 - R12 · SEO (alcance reducido)
@@ -458,7 +456,7 @@
 - 03.02 Amortiguadores Henderson-Hasselbalch y control de H+
 - 04.01 Mecanismos del tubo digestivo
 - 04.06 Organización y motilidad del intestino
-- Auditoría · Etapa 1 · mapa del código
+- 08.00 Índice de Biometría y anemias
 - 04.10 Absorción intestinal
 - SyncHandle
 - New visual work
@@ -535,7 +533,7 @@
 - Skill Types
 - Etapa 4b · limpieza de texto sobrante
 - Contenido
-- Prompt 10 — Importar `.apkg` del formato nuevo de Anki (rama `fix-apkg`)
+- Mejoras 2 — bloque F (calendario)
 - Estado · E2E de diagramas (`npm run e2e:diagramas`)
 - Fase 8 · break-ui con datos hostiles
 - Fibrilación auricular.md
@@ -588,6 +586,7 @@
 - Contenido
 - Contenido
 - Contenido
+- 01.00 Índice de Organización y fluidos del sistema nervioso.md
 - Contenido
 - Contenido
 - Contenido
@@ -654,7 +653,7 @@
 - Contenido
 - Contenido
 - Contenido
-- chat/state.ts
+- 10.00 Índice de Inmunidad y grupos sanguíneos
 - pdf/open.ts
 - Common Cognitive Load Violations
 - iOS platform
@@ -694,17 +693,17 @@
 - Práctica 4. Ósmosis
 - 4.6. Glándula suprarrenal
 - 02.93 Fórmulas y valores de Agua corporal y osmolaridad
-- 04.93 Fórmulas y valores de Potenciales de membrana
+- Etapa 2.4 · errores de lógica en `src/vault/`
 - 05.91 Resumen exprés de Sinapsis y neurotransmisores
-- 05.92 Glosario de Sinapsis y neurotransmisores
-- 05.97 Mecanismos y regulación de Sinapsis y neurotransmisores
+- notes/Fisiología general y celular/05. Sinapsis y neurotransmisores/05.01 Sinapsis.md
+- 01.92 Glosario de Homeostasis y unidades
 - 06.97 Mecanismos y regulación de Músculo
 - 01.91 Resumen exprés de Organización y fluidos del sistema nervioso
 - 01.97 Mecanismos y regulación de Organización y fluidos del sistema nervioso
 - 04.91 Resumen exprés de Sentidos químicos y audición
 - 04.92 Glosario de Sentidos químicos y audición
 - 05.93 Fórmulas y valores de Control motor
-- 01.97 Ejes y retroalimentación de Generalidades y receptores
+- 03.98 Fichas de conceptos de Membrana y transporte
 - 06.93 Fórmulas y valores de Suprarrenales
 - 07.98 Fichas de hormonas de Calcio y hueso
 - 03.98 Atlas de trazos de Ciclo cardiaco y mecánica
@@ -719,8 +718,8 @@
 - 4.7. Fisiología del hueso y regulación del Ca+2 y P-
 - 03.00 Índice de Membrana y transporte
 - 03.93 Fórmulas y valores de Membrana y transporte
-- 05.00 Índice de Sinapsis y neurotransmisores
-- 01.93 Fórmulas y valores de Organización y fluidos del sistema nervioso
+- 02.00 Índice de Sensibilidad somática y dolor
+- 05.00 Índice de Control motor
 - 00. Pendientes de revisar de Fisiología endocrina
 - 02.00 Índice de Hipotálamo e hipófisis
 - 04.00 Índice de Tiroides
@@ -742,19 +741,18 @@
 - 59. Reproducción femenina
 - 9. Transporte transcapilar (fuerzas de Starling)
 - 03.92 Glosario de Membrana y transporte
-- 03.95 Trampas de examen de Membrana y transporte
-- 05.93 Fórmulas y valores de Sinapsis y neurotransmisores
-- 05.98 Fichas de conceptos de Sinapsis y neurotransmisores
-- 01.00 Índice de Organización y fluidos del sistema nervioso
-- 01.92 Glosario de Organización y fluidos del sistema nervioso
-- 01.95 Trampas de examen de Organización y fluidos del sistema nervioso
-- 01.98 Fichas de conceptos de Organización y fluidos del sistema nervioso
-- 03.00 Índice de Visión
-- 03.91 Resumen exprés de Visión
-- 03.92 Glosario de Visión
-- 03.93 Fórmulas y valores de Visión
-- 03.95 Trampas de examen de Visión
-- 03.98 Fichas de conceptos de Visión
+- 05.91 Resumen exprés de Control motor
+- PROMPT 19: «Compartir estadísticas» (imagen para Instagram) + Sticky notes + Tareas en Hoy
+- 02.92 Glosario de Sensibilidad somática y dolor
+- 02.95 Trampas de examen de Sensibilidad somática y dolor
+- 02.98 Fichas de conceptos de Sensibilidad somática y dolor
+- 05.92 Glosario de Control motor
+- 05.95 Trampas de examen de Control motor
+- notes/Neurofisiología/03. Visión/03.01 Óptica del ojo y acomodación.md
+- Mortal
+- Mejoras 2 — bloque E (lienzo conectado y simulacros)
+- Prompt 10 — Importar `.apkg` del formato nuevo de Anki (rama `fix-apkg`)
+- Counting
 - 06.91 Resumen exprés de Suprarrenales
 - 06.92 Glosario de Suprarrenales
 - 06.95 Trampas de examen de Suprarrenales
@@ -769,8 +767,6 @@
 - Adaptation Strategies
 - Impeccable Documenter
 - Separator.Root → Separator
-- PROMPT 15: Arreglar el minimapa del lienzo (Espacios)
-- PROMPT 14: Asa de redimensionar del panel de nota + rendimiento de notas e imágenes grandes
 - 4.2. Regulación hipotalámica
 - 4.3. Hipófisis
 - 4.5. Páncreas endocrino
@@ -802,95 +798,91 @@
 4. `vitest` - 169 edges
 5. `SafeVault` - 125 edges
 6. `MemoryBackend` - 119 edges
-7. `walk()` - 110 edges
+7. `walk()` - 111 edges
 8. `preact` - 103 edges
 9. `Sheet()` - 86 edges
 10. `NoteEditor()` - 80 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `E · Atajos de teclado, clicker y mando` --references--> `useKeyScope()`  [INFERRED]
-  docs/DECISIONS.md → src/ui/keys.tsx
-- `Pitfalls` --references--> `Layout`  [INFERRED]
-  .claude/skills/impeccable/reference/document.md → src/diagrams/types.ts
-- `Base UI only props worth knowing (form-wide)` --references--> `validate()`  [INFERRED]
-  .claude/skills/migrate-radix-to-base/display-misc.md → src/sim/draft.ts
-- `Base UI only props worth knowing (Menu)` --references--> `Backdrop`  [INFERRED]
-  .claude/skills/migrate-radix-to-base/menus.md → src/diagrams/types.ts
-- `Indicator → NavigationMenu.Icon (per wrapper ground truth)` --references--> `Arrow`  [INFERRED]
-  .claude/skills/migrate-radix-to-base/menus.md → src/diagrams/parse.ts
+- `Revisión del trabajo a medias (qué se corrigió)` --references--> `undoMove()`  [INFERRED]
+  docs/rendimiento/03a-lotes.md → src/data/move.ts
+- `Etapa 3 · críticos (2026-11-13) · subagente Opus` --references--> `moveCards()`  [INFERRED]
+  docs/audit/LOG.md → src/data/move.ts
+- `Etapa 2.3 · notes/sim/io (2026-11-13) · subagente Sonnet` --references--> `rewriteNoteRefs()`  [INFERRED]
+  docs/audit/LOG.md → src/notes/move.ts
+- `Formulario y otros lugares` --references--> `moveNotes()`  [INFERRED]
+  docs/DECISIONS.md → src/notes/move.ts
+- `Menos operaciones al Worker: caché de carpetas (OPFS)` --references--> `HandleFS`  [INFERRED]
+  docs/rendimiento/03a-lotes.md → src/vault/handle-fs.ts
 
 ## Import Cycles
 - 2-file cycle: `src/chat/delete.ts -> src/chat/proposal.ts -> src/chat/delete.ts`
 
-## Communities (863 total, 106 thin omitted)
-
-### Community 0 - "Heights"
-Cohesion: 0.19
-Nodes (5): fitPixels(), Heights, Job, PAGE_GAP, visibleRange()
+## Communities (860 total, 107 thin omitted)
 
 ### Community 1 - "conv.tsx"
-Cohesion: 0.06
-Nodes (50): 3. Chat (Asistente), citeHref(), citeLabel(), norm(), PDF_CITE, resolveNote(), resolvePdf(), unsourced() (+42 more)
+Cohesion: 0.07
+Nodes (43): citeHref(), citeLabel(), norm(), PDF_CITE, resolveNote(), resolvePdf(), unsourced(), Answer() (+35 more)
 
 ### Community 2 - "tools.ts"
 Cohesion: 0.06
-Nodes (50): Fase 3a · Herramientas de lectura y citas (sin escritura), base(), clip(), ctxCap(), CtxKind, ctxLabel(), deckText(), loadCtx() (+42 more)
+Nodes (52): 4 · Archivos: confirmados, corregidos y huecos, Fase 3a · Herramientas de lectura y citas (sin escritura), base(), clip(), ctxCap(), CtxKind, ctxLabel(), deckText() (+44 more)
 
-### Community 3 - "NoteEditor"
-Cohesion: 0.11
-Nodes (31): Antes de empezar (verificado), 1. Lectura previa (y plan corto antes de escribir código), BlockInput(), applySlash(), grow(), onInput(), NoteEditor(), blockIdx() (+23 more)
+### Community 3 - "notes.tsx"
+Cohesion: 0.02
+Nodes (147): Antes de empezar (verificado), 1 · Regresiones de comportamiento, 1. src/screens/notes.tsx y src/screens/notes-layout.css, 4. Ajustes de interfaz y cachés, 5. Menú contextual, pulsación larga, atajos, 6. Tests y e2e de notas, Mapa para pestañas de notas y renombrar (solo lectura), 0. Contexto y síntomas (+139 more)
 
-### Community 4 - "spaces.tsx"
+### Community 4 - "state.tsx"
 Cohesion: 0.04
-Nodes (80): loadExtra(), RemovedLine, docxToHtml(), duration(), fmt(), initial(), mkSession(), nextPhase() (+72 more)
+Nodes (59): Media, Menores · lib/data/vault/ui (2026-11-13), Correcciones (Fase 1b), runAct(), AppDeps, Entry, studyFilter(), duration() (+51 more)
 
 ### Community 5 - "export.ts"
-Cohesion: 0.04
-Nodes (85): Decisiones, Estado · exportar diagramas (ola 5), No se probó, Qué quedó, Escena única, Estado P22 · PDF fiel (exportación), Firmas para `export-ui.tsx` (no editado), Fragmentos (gzip, `npm run build`) (+77 more)
+Cohesion: 0.03
+Nodes (102): Decisiones, Estado · exportar diagramas (ola 5), No se probó, Qué quedó, Escena única, Estado P22 · PDF fiel (exportación), Firmas para `export-ui.tsx` (no editado), Fragmentos (gzip, `npm run build`) (+94 more)
 
 ### Community 6 - "toolbar.tsx"
 Cohesion: 0.04
-Nodes (88): Slider.Thumb → Slider.Thumb, Estado P22 · Interfaz C (estilo, asas, fondo), Pendiente de integración, Qué quedó, Estado P22 · Lógica 2 (medición, flechas, paleta), DiagramEditor(), apply(), connect() (+80 more)
+Nodes (82): Slider.Thumb → Slider.Thumb, Estado P22 · Interfaz C (estilo, asas, fondo), Pendiente de integración, Qué quedó, DiagramEditor(), apply(), connect(), nodeName() (+74 more)
 
 ### Community 7 - "canvas.tsx"
 Cohesion: 0.05
-Nodes (87): §P22.7 Propiedad de archivos (olas 2–5); nadie edita un archivo que no es suyo, Estado · gestos del lienzo (`src/diagrams/canvas.tsx`, `gestures.ts`), No se pudo probar, Para D/E, Pruebas, Qué quedó, Rendimiento medido (Linux, Node; avisa sin fallar si ≥ 16 ms), boxCss() (+79 more)
+Nodes (89): §P22.7 Propiedad de archivos (olas 2–5); nadie edita un archivo que no es suyo, Estado · gestos del lienzo (`src/diagrams/canvas.tsx`, `gestures.ts`), No se pudo probar, Para D/E, Pruebas, Qué quedó, Rendimiento medido (Linux, Node; avisa sin fallar si ≥ 16 ms), boxCss() (+81 more)
 
 ### Community 8 - "live-browser.js"
 Cohesion: 0.03
 Nodes (124): absolutizeUrls(), addManualContextText(), applyGlobalBarLabelState(), applyParamDefaults(), applyParamValue(), applyPlaceholderSizingStyles(), applySavedParamValues(), averageRgb01() (+116 more)
 
-### Community 9 - "util.ts"
-Cohesion: 0.04
-Nodes (67): Alta, Baja, Descartado / correcto, Etapa 2.4 · errores de lógica en `src/vault/`, Media, Para etapa 3, Raíz de «`readTextOr(…, '')` y luego escribir», Batch (+59 more)
+### Community 9 - "vitest"
+Cohesion: 0.03
+Nodes (115): Alta, Descartado / correcto, Media, Plan 3 · Diario validado e importación (`d9e4d51`), 1 · Subir por trozos (`SafeVault.writeStream`), Qué quedó, A · `readMany` en el Worker de OPFS (conservado), vitest (+107 more)
 
 ### Community 10 - "t"
-Cohesion: 0.03
-Nodes (170): Reglas no negociables, 4. i18n, 6. Referencias que NO existen (no inventar), Contrato · exportar mazos a .apkg (lectura del código), Convenciones y decisiones, Exportar Anki: un solo archivo (rama `anki-zip`, desde `main`; no unir sin confirmación), src/i18n/ (4 archivos) · Textos es/en/fr, 5. i18n, tema y paquete (+162 more)
+Cohesion: 0.05
+Nodes (98): src/screens/ (36 archivos) · Pantallas y hojas, 0. Contexto y problema, 1. Formulario «Nueva nota», 2. Dónde se guarda una nota sin materia o sin tema, 3. Todo lo que debe seguir funcionando con notas «sin clasificar», 4. Pruebas, 5. Entrega, PROMPT 12: Crear notas pidiendo solo un dato (el título) (+90 more)
 
 ### Community 11 - "ambient.tsx"
-Cohesion: 0.05
-Nodes (47): 3. Pantalla Mazos y compartir, A · imports y parámetros sin uso (commit 1), 5. Convenciones existentes, 5 · Riesgos, 2 · Capas y superposición, Antes de empezar (verificado), Barra de imagen (A4), Exportar (A2) (+39 more)
+Cohesion: 0.04
+Nodes (58): 3. Pantalla Mazos y compartir, 5. Convenciones existentes, 5 · Riesgos, 2 · Capas y superposición, Antes de empezar (verificado), Barra de imagen (A4), Exportar (A2), Límites y pendientes de validar en iPad real (+50 more)
 
 ### Community 12 - "connectSSE"
 Cohesion: 0.05
 Nodes (96): abandonForeignSession(), abandonSupersededGo(), abortSvelteComponentInjection(), applyPlaceholderDimensions(), applySavedSessionMeta(), buildParamsPanel(), clampVariantIndex(), clearHandled() (+88 more)
 
-### Community 13 - "sim-review.test.ts"
-Cohesion: 0.29
-Nodes (11): send(), ReviewSheet(), accept(), next(), upd(), editPending(), loadPending(), pendingPath() (+3 more)
+### Community 13 - "collection.ts"
+Cohesion: 0.06
+Nodes (62): 2. Modelo, colección y ficheros, Para etapa 3, 1 · Determinismo de FSRS, Preguntas para el usuario (no tocado), Plan 7 · Clave fuerte de state.json (`1a17234`), Plan 8 · IDs únicos y mazo ilegible (`92654be`), 2026-11-13 · Pendientes aprobados (subagente Opus), Correcciones · plan 6–10 (2026-11-13) · subagente Opus (+54 more)
 
 ### Community 14 - "background.tsx"
-Cohesion: 0.04
-Nodes (89): src/share/ (3 archivos) · «Compartir estadísticas» (tarjeta PNG), Prompt 19 · 1: «Compartir estadísticas», 1. «Compartir estadísticas» (núcleo, siempre visible), runGuard(), toast(), clamp(), DEFAULT_FRAMING, framedRect() (+81 more)
+Cohesion: 0.03
+Nodes (124): 2 · Notas pesadas, Prompt 19 · 1: «Compartir estadísticas», 1. «Compartir estadísticas» (núcleo, siempre visible), Veredicto de las hipótesis del prompt, 3 · `profile.tsx` (`29c2a3c`), Auditoría, Fase 7 · Memoria y ciclo de vida (Prompt 21-B), Pico de memoria (Chromium, `JSHeapUsedSize` del hilo principal por CDP) (+116 more)
 
 ### Community 15 - "setLiveState"
 Cohesion: 0.07
 Nodes (74): applyEditing(), applyLiveBarPreference(), beginNewLiveConfiguration(), buildLocatorForLeaf(), buildPickedAnchorSnapshot(), cancelEditing(), cancelEditingToPicking(), cancelInsertConfigure() (+66 more)
 
 ### Community 16 - "diagrams/types.ts"
-Cohesion: 0.05
-Nodes (50): Capas (`layoutLayered`), Estado del acomodo de diagramas (`src/diagrams/layout.ts`), Límites y pendientes, Medidas, Árbol (`layoutTree`), Estado P22 · UI de exportar (PDF), anchor(), Bounds (+42 more)
+Cohesion: 0.04
+Nodes (81): Base UI only props worth knowing (NavigationMenu), Capas (`layoutLayered`), Estado del acomodo de diagramas (`src/diagrams/layout.ts`), Límites y pendientes, Medidas, Árbol (`layoutTree`), Decisiones dentro del contrato, Estado · gramática de diagramas (parse y serialize) (+73 more)
 
 ### Community 17 - "build_plan.py"
 Cohesion: 0.09
@@ -898,59 +890,59 @@ Nodes (13): norm(), toks(), norm(), tfidf(), vec(), build(), dia_txt(), fecha() 
 
 ### Community 18 - "Fase 3 · Mover, importar y exportar (Prompt 21-B)"
 Cohesion: 0.11
-Nodes (17): 3a · Diario por lotes en SafeVault, Antes/después (estado final de la fase 3 contra `main`), Archivos nuevos sin renombrar (diario v4), Corrección tras la revisión del coordinador (escritura a medias en OPFS), Descartado, Diseño, Fase 3 · Mover, importar y exportar (Prompt 21-B), Lo que no llegó al objetivo, y por qué (+9 more)
+Nodes (18): 3a · Diario por lotes en SafeVault, Antes/después (estado final de la fase 3 contra `main`), Archivos nuevos sin renombrar (diario v4), Corrección tras la revisión del coordinador (escritura a medias en OPFS), Descartado, Diseño, Fase 3 · Mover, importar y exportar (Prompt 21-B), Lo que no llegó al objetivo, y por qué (+10 more)
 
 ### Community 19 - "diagrams/parse.ts"
-Cohesion: 0.05
-Nodes (71): Base UI only props worth knowing (NavigationMenu), Desviaciones, Estado P22 · Lógica (ola 2), Firmas, Reglas aplicadas, Diagramas · revisión de seguridad, append(), clean() (+63 more)
+Cohesion: 0.08
+Nodes (49): append(), clean(), edgeItems(), editItems(), esc(), Items, key(), lookKey() (+41 more)
 
-### Community 20 - "chat-security.test.ts"
-Cohesion: 0.24
-Nodes (7): base, ck(), getPage, hdrs, sse(), toolCall(), usage
+### Community 20 - "Sheet"
+Cohesion: 0.07
+Nodes (47): A · imports y parámetros sin uso (commit 1), inFolder(), TrashEntry, trashPlan(), Clash, clashOf(), IdClash, createDeck() (+39 more)
 
 ### Community 21 - "turn.ts"
-Cohesion: 0.05
-Nodes (76): Contexto por proveedor (rama `asistente-proveedores`), ai, ChatCtx, add(), append(), clear(), emit(), generation() (+68 more)
+Cohesion: 0.06
+Nodes (69): 3. Componentes: ¿se pueden renderizar solos?, add(), append(), clear(), emit(), generation(), getStatus(), messages() (+61 more)
 
-### Community 22 - "delete.ts"
-Cohesion: 0.05
-Nodes (88): 1 · Estado de main, 2 · Ramas y conflictos, 3 · CLAUDE.md, 4 · Archivos: confirmados, corregidos y huecos, 6 · Decisiones que necesito, Asistente · 00 · Auditoría previa, Borrar (rama `asistente-borrar`; sustituye la regla «el asistente nunca borra»), Correcciones (Parte A · revisión de la ruta de escritura) (+80 more)
+### Community 22 - "Asistente · 00 · Auditoría previa"
+Cohesion: 0.33
+Nodes (5): 1 · Estado de main, 2 · Ramas y conflictos, 3 · CLAUDE.md, 6 · Decisiones que necesito, Asistente · 00 · Auditoría previa
 
-### Community 23 - "SafeVault"
-Cohesion: 0.03
-Nodes (81): Alta, Plan 3 · Diario validado e importación (`d9e4d51`), 1 · Subir por trozos (`SafeVault.writeStream`), Qué quedó, R08 · Validación de uploads (cliente), PROMPT 21: Optimización de rendimiento de Engrama (arranque, mover/importar, datos, búsqueda y memoria), A · `readMany` en el Worker de OPFS (conservado), Tras la fase 3: lectura en lote y zip por entradas (+73 more)
+### Community 23 - "thumbs.ts"
+Cohesion: 0.11
+Nodes (23): exifOrientation(), imageSize(), Canvas, canvas(), makeThumb(), THUMB_LONG, toJpeg(), build() (+15 more)
 
 ### Community 25 - "format.ts"
-Cohesion: 0.07
-Nodes (49): activeMarks(), alignOf(), atoms(), bare(), blockRange(), cells(), clearFormat(), ColAlign (+41 more)
+Cohesion: 0.08
+Nodes (45): activeMarks(), alignOf(), atoms(), bare(), blockRange(), cells(), clearFormat(), ColAlign (+37 more)
 
-### Community 26 - "analitica.tsx"
-Cohesion: 0.16
-Nodes (16): cached, Exam, AdaptiveTile(), AnalyticsPanels(), link(), btnLink, h2, HOR (+8 more)
+### Community 26 - "study.tsx"
+Cohesion: 0.07
+Nodes (55): Baja, Etapa 2.2 · errores de lógica en `src/cards/`, `src/srs/`, `src/data/` (2026-11-13), Media, Media, Menores · lib/data/vault/ui, Plan 6 · Historial robusto (`e902b2f`), src/srs/ (2 archivos) · FSRS, reproducción y cola, Herramientas (2026-11-13) (+47 more)
 
 ### Community 27 - "Handle `generate`"
 Cohesion: 0.13
 Nodes (17): 1. Read the screenshot (if present), 2. Wrap the element, 3. Load the action's reference, 4. Plan three variants: identity first, then mode, then axes, 5. Apply the freeform prompt (if present), 6. Deliver variants, 7. Parameters (composition-sized, 0-4 per variant), 8. Signal done (+9 more)
 
 ### Community 28 - "vitest"
-Cohesion: 0.02
-Nodes (127): RFC-4180, Arreglos, 1. sql.js y fflate (importador), 5 · Importadores con archivos hostiles, Plan 12 · .apkg hostil (`6ff174f`), Cambios, Prompt 22 · mejoras del editor de diagramas, 0. Contexto y síntoma (+119 more)
+Cohesion: 0.03
+Nodes (114): RFC-4180, Arreglos, Alta, 5 · Importadores con archivos hostiles, Plan 12 · .apkg hostil (`6ff174f`), Cambios, Prompt 22 · mejoras del editor de diagramas, 1 · Diario por archivo, en serie  (impacto alto · L · Fase 2 · opus) (+106 more)
 
 ### Community 29 - "io.ts"
-Cohesion: 0.08
-Nodes (22): turndown@^7.2.5, turndown, matchesNotAfter(), matchesWhere(), replaceNotAfter(), replaceWhere(), mermaidFence(), COLORS (+14 more)
+Cohesion: 0.06
+Nodes (34): matchesWhere(), replaceNotAfter(), replaceWhere(), IMG_EXT, clozeText(), COLORS, engine(), esc() (+26 more)
 
 ### Community 30 - "el"
 Cohesion: 0.07
 Nodes (60): actionLabel(), applyConfigureBarChrome(), bindConfigureCountPillTooltip(), bindConfigureInlineControlHover(), bindConfigureModifierPillHover(), buildConfigureActionControl(), buildConfigureCountControl(), buildConfigureRow() (+52 more)
 
-### Community 31 - "keyview.tsx"
-Cohesion: 0.06
-Nodes (51): 4 · Claves (`src/chat/keys.ts`), zod, AddKeySheet(), add(), CONSOLE, IDS, UsageStrip(), addKey() (+43 more)
+### Community 31 - "providers.ts"
+Cohesion: 0.03
+Nodes (108): src/chat/ (19 archivos) + src/screens/assistant.tsx · Add-on «Asistente» (apagado por defecto), 4 · Claves (`src/chat/keys.ts`), Diagnóstico de errores (fix-asistente-probar), Modelo elegible y «Ver modelos disponibles», ai, zod, AddKeySheet(), add() (+100 more)
 
-### Community 32 - "chat/usage.ts"
-Cohesion: 0.12
-Nodes (28): Acct, ACCT_URL, acctPct(), fetchAcct(), money(), n(), parseKimi(), parseOR() (+20 more)
+### Community 32 - "keyview.tsx"
+Cohesion: 0.07
+Nodes (57): 6 · Sesión (`src/chat/session.ts`), Acct, ACCT_URL, acctPct(), fetchAcct(), hasAcct(), money(), n() (+49 more)
 
 ### Community 33 - "Hermes Agent Tool Mapping"
 Cohesion: 0.29
@@ -962,15 +954,15 @@ Nodes (24): clients, CONTENT_DIR, crypto, debounceTimers, frameTemplate, fs, hel
 
 ### Community 35 - "voice.ts"
 Cohesion: 0.05
-Nodes (26): Voz del chat (rama `voz-chat`), createDictation(), end(), Ctor, ctor(), d, detectPlatform(), Dict (+18 more)
+Nodes (29): Voz del chat (rama `voz-chat`), createDictation(), end(), Ctor, ctor(), d, detectPlatform(), Dict (+21 more)
 
 ### Community 36 - "modern-screenshot.umd.js"
 Cohesion: 0.09
 Nodes (54): ae(), be(), bt(), Ce(), Ct(), de(), dt(), _e() (+46 more)
 
-### Community 37 - "assistant.tsx"
-Cohesion: 0.09
-Nodes (49): src/chat/ (19 archivos) + src/screens/assistant.tsx · Add-on «Asistente» (apagado por defecto), 6 · Sesión (`src/chat/session.ts`), Correcciones (Fase 1a, según el código real del SDK), Diagnóstico de errores (fix-asistente-probar), hasAcct(), classify(), classify0(), decide() (+41 more)
+### Community 37 - "stats.ts"
+Cohesion: 0.07
+Nodes (37): 7 · `dayKey` en Hoy y Estadísticas  (impacto medio, esfuerzo bajo · S · Fase 5 · sonnet), cmp(), compile(), norm(), Pred, Row, rows(), tokens() (+29 more)
 
 ### Community 38 - "00. Índice de Fisiología endocrina.md"
 Cohesion: 0.10
@@ -981,56 +973,56 @@ Cohesion: 0.07
 Nodes (37): 06.00 Índice de Músculo, Conceptos transversales, Mapa del tema, Material de repaso, Notas, Objetivo, Simulacro del tema, 06.91 Resumen exprés de Músculo (+29 more)
 
 ### Community 40 - "03.00 Índice de Temperatura sed y hambre.md"
-Cohesion: 0.06
-Nodes (37): 03.00 Índice de Temperatura sed y hambre, Conceptos transversales, Mapa del tema, Material de repaso, Notas, Objetivo, Simulacro del tema, 03.91 Resumen exprés de Temperatura sed y hambre (+29 more)
+Cohesion: 0.08
+Nodes (28): 03.00 Índice de Temperatura sed y hambre, Conceptos transversales, Mapa del tema, Material de repaso, Notas, Objetivo, Simulacro del tema, 03.92 Glosario de Temperatura sed y hambre (+20 more)
 
 ### Community 41 - "analytics.ts"
 Cohesion: 0.05
-Nodes (55): React/Framework Optimization, Carril G · Rendimiento de la analítica, Cifras (ms), Quedó fuera, Qué cambió, AnalyticsCtx, fit(), HOR (+47 more)
+Nodes (60): Carriles (dueño único de archivos; cada uno en su worktree/rama), Estudio inteligente · plan (rama `estudio-inteligente`, desde `main`; no unir sin confirmación), Fases, Hallazgos clave de la auditoría, Reglas anti-pisado, Carril G · Rendimiento de la analítica, Cifras (ms), Quedó fuera (+52 more)
 
 ### Community 42 - "01.00 Índice de Generalidades y receptores.md"
-Cohesion: 0.07
-Nodes (37): 01.00 Índice de Generalidades y receptores, Conceptos transversales, Mapa del tema, Material de repaso, Notas, Objetivo, Simulacro del tema, 01.91 Resumen exprés de Generalidades y receptores (+29 more)
+Cohesion: 0.06
+Nodes (45): 01.00 Índice de Generalidades y receptores, Conceptos transversales, Mapa del tema, Material de repaso, Notas, Objetivo, Simulacro del tema, 01.91 Resumen exprés de Generalidades y receptores (+37 more)
 
 ### Community 43 - "dock.tsx"
-Cohesion: 0.07
-Nodes (48): GREX · Registro PROMPT 23 (`grex-mascota`), card(), MODES, mount(), mountShowcase(), row(), STATES, askEvent() (+40 more)
+Cohesion: 0.05
+Nodes (62): GREX · Registro PROMPT 23 (`grex-mascota`), 2. Mini reproductor `MiniAmbient`, 3. Chat (Asistente), 4. Notas (pantalla y solapes), 5. Diagramas (barra y zoom), 7. Tipografía, Inventario · mejoras-ui (solo lectura), card() (+54 more)
 
 ### Community 44 - "index.ts"
-Cohesion: 0.03
-Nodes (117): Sin reproducir / sospechas, Archivos sueltos de src/ (7 .ts/.tsx + sw + CSS), Qué quedó, 1. Arranque, 2. Bóveda de ejemplo, 4. PWA e instalación, 6. Riesgos y lo que NO se debe romper, 7. Recomendación de arquitectura (+109 more)
+Cohesion: 0.05
+Nodes (78): Sin reproducir / sospechas, Archivos sueltos de src/ (7 .ts/.tsx + sw + CSS), Qué quedó, 1. Arranque, 2. Bóveda de ejemplo, 4. PWA e instalación, 5. i18n, tema y paquete, 6. Riesgos y lo que NO se debe romper (+70 more)
 
 ### Community 45 - "scripts"
 Cohesion: 0.04
 Nodes (53): scripts, bench:analitica, build, dev, e2e, e2e:acciones, e2e:adherencia, e2e:analista (+45 more)
 
-### Community 46 - "settings.ts"
-Cohesion: 0.06
-Nodes (54): Media, Menores · lib/data/vault/ui (2026-11-13), Correcciones (Fase 1b), ApplyResult, fromFileList(), runApkg(), runApkgFile(), runApkgWorker() (+46 more)
+### Community 46 - "preview.tsx"
+Cohesion: 0.17
+Nodes (20): pulseMascot(), DeleteCard(), confirm(), refresh(), undo(), DERR, derr(), DiagramPeek() (+12 more)
 
 ### Community 47 - "Auditoría · bitácora (Prompt 13)"
-Cohesion: 0.06
-Nodes (37): 2 · SafeVault y el diario, Auditoría · 05 · Correcciones aplicadas, Plan 14 · Workers con salida (`8612545`), Plan 2 · SafeVault tras un apply fallido (`005e132`), Plan 4 · Un solo escritor (`ae53d2b`), Plan 5 · appendLines (`65b2a6c`), Plan 9 · NoteStore sin carreras (`ba46c62`), 2026-11-13 · Menores notes/io/sim (+29 more)
+Cohesion: 0.11
+Nodes (18): 2026-11-13 · Menores notes/io/sim, 2026-11-24 · skills para ahorrar tokens (mejoras-ui), Auditoría · bitácora (Prompt 13), Cierre (2026-11-13) · coordinador, Correcciones · plan 11–15 (2026-11-13) · subagente Opus, Correcciones · plan 1–5 (2026-11-13) · subagente Opus, Etapa 0 · herramientas (2026-11-13) · subagente Haiku, Etapa 1 · mapa (2026-11-13) · subagente Haiku (+10 more)
 
 ### Community 48 - "notes/model.ts"
-Cohesion: 0.07
-Nodes (50): Alta, Baja, Etapa 2.3 · errores de lógica en `src/notes/`, `src/sim/`, `src/io/` y lógica pura de `md`, `share`, `tasks`, `stickies`, `ink`, `pdf` (2026-11-13), Media, Para etapa 3 (análisis profundo), Patrones repetidos, Menores · notes/io/sim (2026-11-13), Revisión de la auditoría (decisiones aceptadas) (+42 more)
+Cohesion: 0.06
+Nodes (58): Baja, Etapa 2.3 · errores de lógica en `src/notes/`, `src/sim/`, `src/io/` y lógica pura de `md`, `share`, `tasks`, `stickies`, `ink`, `pdf` (2026-11-13), Media, Para etapa 3 (análisis profundo), Patrones repetidos, Menores · notes/io/sim (2026-11-13), src/notes/ (20 archivos) · Notas: modelo, editor, búsqueda, imágenes, miniaturas, Decisión de ubicación (la más simple y retrocompatible) (+50 more)
 
 ### Community 49 - "08.00 Índice de Biometría y anemias.md"
 Cohesion: 0.06
-Nodes (28): 08.00 Índice de Biometría y anemias, Conceptos transversales, Mapa del tema, Material de repaso, Notas, Objetivo, Simulacros, 08.91 Resumen exprés de biometría y anemias (+20 more)
+Nodes (22): 00. Mapa de causas y efectos de Fisiología cardiovascular y hematología, 08.91 Resumen exprés de biometría y anemias, 08.92 Glosario de biometría y anemias, 08.93 Fórmulas e índices de la biometría hemática, 08.94 Comparativas de anemias por mecanismo, 08.95 Trampas de examen de biometría y anemias, 08.96 Casos clínicos de anemias, 08.97 Guía de simuladores de biometría y anemias (+14 more)
 
 ### Community 50 - "Segundo parcial"
 Cohesion: 0.04
 Nodes (49): 18. Divisiones del sistema nervioso, 19. Riego cerebral y síndromes arteriales, 21. Líquido cefalorraquídeo, 24. Corteza somatosensitiva y vías ascendentes, 25. Dolor y temperatura, 26. Corteza motora y vía corticoespinal, 27. Lesiones medulares, 28. Reflejos medulares (+41 more)
 
-### Community 51 - "notes.tsx"
-Cohesion: 0.05
-Nodes (35): DiagramEmbed, embedName(), norm(), resolveDiagramEmbed(), H_MAX, H_MIN, DIAGRAM_READY, FindBar() (+27 more)
+### Community 51 - "Convenciones y decisiones"
+Cohesion: 0.16
+Nodes (8): 1. sql.js y fflate (importador), 4. i18n, 6. Referencias que NO existen (no inventar), Contrato · exportar mazos a .apkg (lectura del código), Convenciones y decisiones, SqlDb, SqlStmt, left()
 
 ### Community 52 - "02.00 Índice de Agua corporal y osmolaridad.md"
-Cohesion: 0.08
-Nodes (35): 02.00 Índice de Agua corporal y osmolaridad, Mapa del tema, Material de repaso, Notas, Objetivo, Simulacro del tema, 02.91 Resumen exprés de Agua corporal y osmolaridad, Compartimentos ([[02.01 Compartimentos líquidos corporales]]) (+27 more)
+Cohesion: 0.11
+Nodes (27): 02.00 Índice de Agua corporal y osmolaridad, Mapa del tema, Material de repaso, Notas, Objetivo, Simulacro del tema, 02.91 Resumen exprés de Agua corporal y osmolaridad, Compartimentos ([[02.01 Compartimentos líquidos corporales]]) (+19 more)
 
 ### Community 53 - "toolbar"
 Cohesion: 0.04
@@ -1045,32 +1037,32 @@ Cohesion: 0.10
 Nodes (46): armPageChatForTyping(), attachSteerFocusDebug(), attachSteerFocusGuard(), clearSteerAwaitTimer(), clearSteerFocusRecoverTimer(), collapsePageChat(), configureVoiceContext(), expandPageChat() (+38 more)
 
 ### Community 56 - "inline.ts"
-Cohesion: 0.05
-Nodes (56): 1.1 `mapa` (árbol por sangría), 1.2 `flujo` y `diagrama`, 1.3 Ejemplo mínimo, 1.4 Límites, 1.5 Errores, 1. Formato, Decisiones dentro del contrato, Estado · gramática de diagramas (parse y serialize) (+48 more)
+Cohesion: 0.06
+Nodes (46): Doble toque frente a paneo y pellizco, Estado P22 · Gestos y edición (ola 4, §2.2 y §2.6), IME y teclado virtual, Qué quedó, Casos Vitest (todos: no lanza, ida y vuelta exacta, resultado con sentido), Chromium (build `dist/`, viewport 1180×820, DSF 1, `scratchpad/p22-extremos.mjs`), Estado · P22 Probador de extremos (rama `fix-diagramas`), Fallos reales (+38 more)
 
 ### Community 57 - "calendar.tsx"
-Cohesion: 0.04
-Nodes (125): Media, Hallazgos clave de la auditoría, 7 · `dayKey` en Hoy y Estadísticas  (impacto medio, esfuerzo bajo · S · Fase 5 · sonnet), runGlobal(), useExtra(), fmtParam(), LOCALE, locale() (+117 more)
+Cohesion: 0.05
+Nodes (83): src/i18n/ (4 archivos) · Textos es/en/fr, 2. Reglas estrictas, PROMPT 19 (revisión): «Compartir estadísticas» con @usuario, lugar y fuego de la racha, useExtra(), LOCALE, tn(), onDate(), Scope (+75 more)
 
 ### Community 58 - "ink/model.ts"
-Cohesion: 0.11
-Nodes (41): src/ink/ (4 archivos) · Motor de tinta (Apple Pencil, lápiz), COLOR_NAMES, InkLayer(), drawLive(), drawWide(), liveStyle(), repaint(), schedule() (+33 more)
+Cohesion: 0.12
+Nodes (41): src/ink/ (4 archivos) · Motor de tinta (Apple Pencil, lápiz), drawingHeight(), COLOR_NAMES, InkLayer(), drawLive(), drawWide(), liveStyle(), repaint() (+33 more)
 
 ### Community 59 - "Page"
 Cohesion: 0.09
 Nodes (14): Anti-pisado, Carriles (dueño único; cada uno en su worktree/rama), Fases, Hallazgos clave (auditoría), PDF + anotador + errores menores · plan (rama `pdf-mejoras`, desde `main`; no unir sin confirmación), RenderQueue, charBoxes(), freeCanvas() (+6 more)
 
-### Community 60 - "editorbar.tsx"
-Cohesion: 0.14
-Nodes (18): Part-rename quick reference, Component Selection, Action, B(), BarState, EditorBar(), mk(), keep (+10 more)
+### Community 60 - "makeAnalyticsTools"
+Cohesion: 0.24
+Nodes (14): makeAnalyticsTools(), attempts(), conf(), empty(), forecast(), row(), goalsNow(), label() (+6 more)
 
 ### Community 61 - "RUTAS de trabajo (fichas para subagentes)"
-Cohesion: 0.05
-Nodes (40): 0. Antes de publicar (en tu máquina), 1. Hosting y cabeceras, 2. Sustituir `TU-DOMINIO`, 3. Legales con abogado, 4. Google Business Profile (opcional; solo si hay negocio o presencia local), 5. Search Console, 6. Después: reactivar backend, cuentas y pagos (fuera de alcance hoy), Lista de lanzamiento (pasos del usuario) (+32 more)
+Cohesion: 0.06
+Nodes (32): 0. Antes de publicar (en tu máquina), 1. Hosting y cabeceras, 2. Sustituir `TU-DOMINIO`, 3. Legales con abogado, 4. Google Business Profile (opcional; solo si hay negocio o presencia local), 5. Search Console, 6. Después: reactivar backend, cuentas y pagos (fuera de alcance hoy), Lista de lanzamiento (pasos del usuario) (+24 more)
 
 ### Community 62 - "keys.tsx"
-Cohesion: 0.14
-Nodes (35): Baja, Etapa 2.1 · errores de lógica en `src/lib/` (2026-11-13), Revisado y descartado, ActionDef, ACTIONS, bindingOf(), conflicts(), defaultConfig() (+27 more)
+Cohesion: 0.08
+Nodes (52): Baja, Etapa 2.1 · errores de lógica en `src/lib/` (2026-11-13), Revisado y descartado, ActionDef, ACTIONS, bindingOf(), conflicts(), defaultConfig() (+44 more)
 
 ### Community 63 - "mermaid.mjs"
 Cohesion: 0.17
@@ -1088,9 +1080,9 @@ Nodes (9): 00. Índice de Fisiología, Resumen, Temas, 03.00 Índice de Ácido-b
 Cohesion: 0.06
 Nodes (30): Collections, Emails, URLs, identifiers, Environment, Images and media, Labels, titles, and copy from data, Numbers and money, People and names, States (+22 more)
 
-### Community 67 - "collection.ts"
-Cohesion: 0.03
-Nodes (126): Para etapa 3, 1 · Determinismo de FSRS, Preguntas para el usuario (no tocado), Plan 6 · Historial robusto (`e902b2f`), Plan 7 · Clave fuerte de state.json (`1a17234`), 3. Zonas críticas (un error aquí puede perder datos), src/srs/ (2 archivos) · FSRS, reproducción y cola, 2 · `app.changed()` lo recarga todo  (impacto alto · L · Fase 6 · opus) (+118 more)
+### Community 67 - "engine.ts"
+Cohesion: 0.08
+Nodes (38): DECK_TRASH, announce(), post(), wait(), HASHES, simulate(), DEMO_DECK, QA (+30 more)
 
 ### Community 68 - "maybeOpenBrowser"
 Cohesion: 0.22
@@ -1105,24 +1097,24 @@ Cohesion: 0.29
 Nodes (6): `app.changed('notes')` (`state.tsx`, `app.tsx`), Cuello #2 · `app.changed()` lo recargaba todo, Descartado o pendiente, Fase 6 · Interfaz y recargas (Prompt 21-B), Medición, Verificación
 
 ### Community 71 - "diagramtype.ts"
-Cohesion: 0.06
-Nodes (39): Claves i18n nuevas (fallback es en el código con `raw(k) ?? …`), Estado · editor de diagramas (subagente D, interfaz), No se probó, Qué quedó, Búsqueda de nodos, Embed, Estado: embed `![[nota de diagrama]]` y búsqueda de nodos, Decisiones (+31 more)
+Cohesion: 0.12
+Nodes (25): Decisiones, Estado · D/E · tipos de nota e integración (parte de `notes.tsx`), NO se probó, Qué cambió, Estado P22 · Integración (fondo, alto, título, imprimir), Límites, Límites / pendiente (anotado), DiagramEmbed (+17 more)
 
 ### Community 72 - "Prompt 17 — Barra de herramientas del editor de notas (rama `barra-editor`, desde `main`)"
 Cohesion: 0.15
 Nodes (13): Atajos (ámbito nuevo «Editor» en Ajustes → Atajos), Barra (`src/notes/editorbar.tsx`), Edición (puro, `src/notes/format.ts`), Fallos previos encontrados, Historial (`src/notes/history.ts`), Mover sin romper tarjetas ni enlaces, No hecho o pendiente, Prompt 17 — Barra de herramientas del editor de notas (rama `barra-editor`, desde `main`) (+5 more)
 
 ### Community 73 - "search-client.ts"
-Cohesion: 0.14
-Nodes (23): 3. Índice de búsqueda, mapa, textcache y referencias, 10 · Nota de 5 MB: buscar y abrir  (impacto medio · S+M · Fase 5 · sonnet), rangesIn(), call(), mirror, Op, pending, Filters (+15 more)
+Cohesion: 0.07
+Nodes (35): 3. Índice de búsqueda, mapa, textcache y referencias, 10 · Nota de 5 MB: buscar y abrir  (impacto medio · S+M · Fase 5 · sonnet), Abrir la nota de 5 MB: pintado progresivo (hecho), Caché de textos (`7934734`, `src/notes/textcache.ts`), Cuello #10 · Buscar en una nota de 5 MB (`be44872`), Cuello #3 · Abrir Notas leía las 2 000 notas, Descartado: no reconstruir el índice al volver a Notas (`ad81b4a`, revertido en `87bad81`), Fase 5 · Búsqueda y notas (Prompt 21-B) (+27 more)
 
 ### Community 74 - "deploy"
 Cohesion: 0.06
 Nodes (36): environment, if, needs, permissions, runs-on, steps, name, url (+28 more)
 
 ### Community 75 - "sim/parse.ts"
-Cohesion: 0.06
-Nodes (68): 13 · Espacios vacíos, 14 · Paneles conectados (una sola fuente), 15 · Editor visual de exámenes, Mejoras 2 — bloque E (lienzo conectado y simulacros), Mejoras 2 — correcciones de la auditoría (antes del bloque B), Carriles (dueño único de archivos; cada uno en su worktree/rama), Estudio inteligente · plan (rama `estudio-inteligente`, desde `main`; no unir sin confirmación), Fases (+60 more)
+Cohesion: 0.05
+Nodes (86): AiSheet(), send(), Att, BankRef, ERR, pct(), ReviewSheet(), accept() (+78 more)
 
 ### Community 76 - "p14.mjs"
 Cohesion: 0.06
@@ -1133,40 +1125,40 @@ Cohesion: 0.07
 Nodes (32): 04.00 Índice de Sentidos químicos y audición, Mapa del tema, Material de repaso, Notas, Objetivo, Simulacro del tema, 04.93 Fórmulas y valores de Sentidos químicos y audición, Contenido (+24 more)
 
 ### Community 78 - "dependencies"
-Cohesion: 0.07
-Nodes (27): dependencies, ai@7.0.181, @ai-sdk/google@4.0.125, @ai-sdk/groq@4.0.86, @ai-sdk/openai-compatible@3.0.94, docx@^9.15.3, dompurify@^3.4.17, fflate@^0.8.3 (+19 more)
+Cohesion: 0.05
+Nodes (49): dependencies, ai@7.0.181, @ai-sdk/google@4.0.125, @ai-sdk/groq@4.0.86, @ai-sdk/openai-compatible@3.0.94, docx@^9.15.3, dompurify@^3.4.17, fflate@^0.8.3 (+41 more)
 
 ### Community 79 - "DrawingBlock.tsx"
-Cohesion: 0.13
-Nodes (24): createDrawing(), DRAW_RE, Drawing, DrawingBlock(), flush(), update(), drawingHeight(), jsonPath() (+16 more)
+Cohesion: 0.16
+Nodes (19): 5. Cobertura (Vitest 5.1.0 + @vitest/coverage-v8 5.1.0, --no-save), createDrawing(), DRAW_RE, DrawingBlock(), flush(), update(), jsonPath(), MAX_PAGES (+11 more)
 
 ### Community 80 - "00. Índice de Fisiología general y celular.md"
-Cohesion: 0.10
-Nodes (15): 00. Pendientes de revisar de Fisiología general y celular, Contradicciones y datos dudosos en las notas, Figuras que faltan, Objetivos de la guía UANL sin cubrir o cubiertos en parte, Resumen, 00. Índice de Fisiología general y celular, Mapa mental, Resumen (+7 more)
+Cohesion: 0.14
+Nodes (9): 00. Pendientes de revisar de Fisiología general y celular, Contradicciones y datos dudosos en las notas, Figuras que faltan, Objetivos de la guía UANL sin cubrir o cubiertos en parte, Resumen, 00. Índice de Fisiología general y celular, Mapa mental, Resumen (+1 more)
 
 ### Community 81 - "view.tsx"
 Cohesion: 0.06
-Nodes (45): Almacenamiento tras importar un .apkg (medición, Chromium), Estado P22 · Interfaz B (pintar: medición, color, flechas, chips), Al ABRIR una nota con diagrama (import de `mount.ts`), Antes / después, Aparte, solo al EDITAR / EXPORTAR (`import()` ya separados), Estado · presupuesto de carga de diagramas, Hallazgo, EdgeGeo (+37 more)
+Nodes (43): Almacenamiento tras importar un .apkg (medición, Chromium), Estado P22 · Interfaz B (pintar: medición, color, flechas, chips), Al ABRIR una nota con diagrama (import de `mount.ts`), Antes / después, Aparte, solo al EDITAR / EXPORTAR (`import()` ya separados), Estado · presupuesto de carga de diagramas, Hallazgo, Estado · verificación en navegador (Chromium; WebKit no existe en el contenedor) (+35 more)
 
 ### Community 82 - "Decisiones y límites encontrados"
-Cohesion: 0.06
-Nodes (30): 11 · Buscador en Notas, 12 · Mapa de adherencia, A1 · Mazos, submazos y tarjetas (`src/data/move.ts`, `src/screens/move.tsx`), A2 · Notas y temas (`src/notes/move.ts`, `src/screens/notemove.tsx`), Asistente · borrar (rama `asistente-borrar`), Asistente · contexto ampliable, Asistente · Fase 1b (configuración y Ajustes), Asistente · OpenRouter y Kimi (+22 more)
+Cohesion: 0.07
+Nodes (27): 11 · Buscador en Notas, 12 · Mapa de adherencia, Asistente · borrar (rama `asistente-borrar`), Asistente · contexto ampliable, Asistente · Fase 1b (configuración y Ajustes), Asistente · OpenRouter y Kimi, Asistente (Prompt 23), B3 y B5 · Ajustes y Respaldo en Perfil (+19 more)
 
 ### Community 83 - "p6.mjs"
 Cohesion: 0.20
 Nodes (4): errors, pw, require, server
 
 ### Community 84 - "tabs.mjs"
-Cohesion: 0.08
-Nodes (10): errors, h1(), pw, require, server, browser, PORT, pw (+2 more)
+Cohesion: 0.06
+Nodes (18): addPanel(), errors, newSpace(), only, pw, require, server, errors (+10 more)
 
 ### Community 85 - "00. Índice de Neurofisiología.md"
 Cohesion: 0.10
 Nodes (9): 00. Pendientes de revisar de Neurofisiología, Contradicciones y datos dudosos en las notas, Figuras que faltan, Objetivos de la guía UANL sin cubrir o cubiertos en parte, Resumen, 00. Índice de Neurofisiología, Mapa mental, Resumen (+1 more)
 
 ### Community 86 - "06.00 Índice de Estados cerebrales y regulación.md"
-Cohesion: 0.08
-Nodes (31): 06.00 Índice de Estados cerebrales y regulación, Mapa del tema, Material de repaso, Notas, Objetivo, Simulacro del tema, 06.91 Resumen exprés de Estados cerebrales y regulación, Contenido (+23 more)
+Cohesion: 0.11
+Nodes (24): 06.00 Índice de Estados cerebrales y regulación, Mapa del tema, Material de repaso, Notas, Objetivo, Simulacro del tema, 06.91 Resumen exprés de Estados cerebrales y regulación, Contenido (+16 more)
 
 ### Community 88 - "05.00 Índice de Páncreas y diabetes.md"
 Cohesion: 0.12
@@ -1181,16 +1173,16 @@ Cohesion: 0.13
 Nodes (14): 10 Experiencia, 1 Repaso, 2 Mazos e Anki, 3 Notas, 4 PDF y tinta, 5 Exámenes y simulacros, 6 Calendario y tareas, 7 Espacios y lienzo (+6 more)
 
 ### Community 91 - "00. Índice de Fisiología cardiovascular y hematología.md"
-Cohesion: 0.14
-Nodes (8): 00. Mapa de causas y efectos de Fisiología cardiovascular y hematología, 05.91 Resumen exprés de Regulación y circulaciones regionales, 05.92 Glosario de Regulación y circulaciones regionales, 05.93 Fórmulas y valores de Regulación y circulaciones regionales, 05.94 Comparativas de Regulación y circulaciones regionales, 05.95 Trampas de examen de Regulación y circulaciones regionales, 05.96 Casos clínicos de Regulación y circulaciones regionales, 05.97 Guía de simuladores de Regulación y circulaciones regionales
+Cohesion: 0.28
+Nodes (7): 05.91 Resumen exprés de Regulación y circulaciones regionales, 05.92 Glosario de Regulación y circulaciones regionales, 05.93 Fórmulas y valores de Regulación y circulaciones regionales, 05.94 Comparativas de Regulación y circulaciones regionales, 05.95 Trampas de examen de Regulación y circulaciones regionales, 05.96 Casos clínicos de Regulación y circulaciones regionales, 05.97 Guía de simuladores de Regulación y circulaciones regionales
 
 ### Community 92 - "dropdown-menu (Radix `DropdownMenu` → Base UI `Menu`)"
 Cohesion: 0.05
 Nodes (42): Arrow → Menu.Arrow, Base UI only props worth knowing (Menu), CheckboxItem → Menu.CheckboxItem, Content → Menu.Portal > Menu.Positioner > Menu.Popup, Content → NavigationMenu.Content, CSS variable mapping (navigation-menu), CSS variable mapping (per menu flavor: `dropdown-menu` / `context-menu` / `menubar`), Data-attribute mapping (dropdown/context/menubar menus) (+34 more)
 
 ### Community 93 - "notes/Neurofisiología/07. Conducta y funciones superiores/07.01 Sistema límbico y emociones.md"
-Cohesion: 0.08
-Nodes (30): 07.00 Índice de Conducta y funciones superiores, Mapa del tema, Material de repaso, Notas, Objetivo, Simulacro del tema, 07.91 Resumen exprés de Conducta y funciones superiores, Aprendizaje y memoria ([[07.02 Aprendizaje y memoria]]) (+22 more)
+Cohesion: 0.10
+Nodes (22): 07.00 Índice de Conducta y funciones superiores, Mapa del tema, Material de repaso, Notas, Objetivo, Simulacro del tema, 07.92 Glosario de Conducta y funciones superiores, Contenido (+14 more)
 
 ### Community 94 - "Parte 1. Formulario del primer parcial"
 Cohesion: 0.05
@@ -1202,11 +1194,11 @@ Nodes (17): Plan · Prompt 22 (mejoras del editor de diagramas) · rama `fix-dia
 
 ### Community 96 - "tasks/tile.tsx"
 Cohesion: 0.13
-Nodes (33): Pi Tool Mapping, Subagents, Task lists, Prompt 19 · 2: add-on «Tareas», applyTask(), fenceStep(), addTask(), clean() (+25 more)
+Nodes (33): Pi Tool Mapping, Subagents, Task lists, applyTask(), fenceStep(), addTask(), clean(), clearDone() (+25 more)
 
 ### Community 97 - "proposal.ts"
-Cohesion: 0.04
-Nodes (124): Pendientes (2026-11-13), cutAviso(), diffLines(), hasCut(), Bad, bad(), buildDiagram(), buildExamDate() (+116 more)
+Cohesion: 0.03
+Nodes (205): Pendientes (2026-11-13), Correcciones (Parte A · revisión de la ruta de escritura), Crear notas, diagramas y exámenes con fecha (rama `asistente-crear`), Fase 3b · Escritura con vista previa y deshacer (+ mascota), Asistente · crear notas, diagramas y exámenes (rama `asistente-crear`), 10 · Asistente (herramientas que escriben), parseDeck(), stickyPathOk() (+197 more)
 
 ### Community 98 - "new-work.md"
 Cohesion: 0.06
@@ -1216,17 +1208,13 @@ Nodes (31): Assess Adaptation Challenge, Implement & Verify, Craft (deprecated a
 Cohesion: 0.07
 Nodes (41): canRestoreManualEditElement(), collectEditableTextRows(), visit(), walk(), copyEditContainerContext(), copyEditLeafContext(), cssIdent(), directMixedTextRestoreNodes() (+33 more)
 
-### Community 100 - "02.00 Índice de Sensibilidad somática y dolor.md"
-Cohesion: 0.08
-Nodes (29): 02.00 Índice de Sensibilidad somática y dolor, Mapa del tema, Material de repaso, Notas, Objetivo, Simulacro del tema, 02.91 Resumen exprés de Sensibilidad somática y dolor, Contenido (+21 more)
-
 ### Community 101 - "Primer parcial"
 Cohesion: 0.05
 Nodes (38): 10. Membrana celular y transporte, 11. Comunicación intercelular y receptores, 1. Homeostasis y mecanismos de control, 2. Sistema Internacional de Unidades, 3. Unidades de concentración, 4. Osmolaridad de la sangre, 5. pH, gases y otras conversiones, 6. Coeficiente de reflexión (σ) y presión osmótica (+30 more)
 
 ### Community 102 - "04.00 Índice de Potenciales de membrana.md"
-Cohesion: 0.10
-Nodes (25): 04.00 Índice de Potenciales de membrana, Mapa del tema, Material de repaso, Notas, Objetivo, Simulacro del tema, 04.91 Resumen exprés de Potenciales de membrana, Contenido (+17 more)
+Cohesion: 0.11
+Nodes (24): 04.00 Índice de Potenciales de membrana, Mapa del tema, Material de repaso, Notas, Objetivo, Simulacro del tema, 04.92 Glosario de Potenciales de membrana, Contenido (+16 more)
 
 ### Community 103 - "notes/Fisiología cardiovascular y hematología/07. Eritrocito hemoglobina y bilirrubina/07.01 Hemoglobina y transporte de oxígeno.md"
 Cohesion: 0.07
@@ -1248,37 +1236,33 @@ Nodes (35): 10. Membrana celular y transporte, 11. Comunicación intercelular y 
 Cohesion: 0.07
 Nodes (27): 0. Rol y objetivo, 10. Sección de notas (tipo Obsidian), 10b. Notas: más intuitivas que Obsidian, con PDF, .md y .docx, 10c. Orden sin revoltijo y flujo de clases (prioridad del usuario), 10d. Espacios, paneles y lienzo infinito (con visores de PDF, DOCX y hojas), 11. Rendimiento, 12. Privacidad y seguridad, 13. Pruebas (+19 more)
 
-### Community 108 - "Cuello #3 · Abrir Notas leía las 2 000 notas"
-Cohesion: 0.22
-Nodes (8): Abrir la nota de 5 MB: pintado progresivo (hecho), Caché de textos (`7934734`, `src/notes/textcache.ts`), Cuello #10 · Buscar en una nota de 5 MB (`be44872`), Cuello #3 · Abrir Notas leía las 2 000 notas, Descartado: no reconstruir el índice al volver a Notas (`ad81b4a`, revertido en `87bad81`), Fase 5 · Búsqueda y notas (Prompt 21-B), Medición (`ONLY=pantallas`, 5 navegaciones Hoy → Notas), Verificación
+### Community 108 - "days.ts"
+Cohesion: 0.16
+Nodes (8): fmt(), fmtCache, localParts(), offCache, offFmtCache, offsetAt(), fm, ref()
 
 ### Community 109 - "Tercer parcial"
 Cohesion: 0.06
 Nodes (35): 44. Introducción a la endocrinología, 45. Hipotálamo e hipófisis, 46. Hormona del crecimiento (GH), 47. Prolactina (PRL), 48. Hormona antidiurética (ADH, vasopresina), 49. Péptido natriurético auricular y oxitocina, 51. Insulina y glucagón, 52. Metabolismo intermedio y diabetes mellitus (+27 more)
 
-### Community 110 - "bancos.mjs"
-Cohesion: 0.22
-Nodes (6): now, pw, q, require, server, zip
+### Community 110 - "upload-guard.ts"
+Cohesion: 0.26
+Nodes (10): R08 · Validación de uploads (cliente), at(), declared(), hasPdf(), Kind, MAX_BYTES, mismatch(), sniff() (+2 more)
 
-### Community 111 - "notes/Fisiología general y celular/01. Homeostasis y unidades/01.01 Homeostasis y mecanismos de control.md"
-Cohesion: 0.13
-Nodes (21): 01.00 Índice de Homeostasis y unidades, Conceptos transversales, Mapa del tema, Material de repaso, Notas, Objetivo, Simulacro del tema, 01.91 Resumen exprés de Homeostasis y unidades (+13 more)
+### Community 111 - "01.91 Resumen exprés de Homeostasis y unidades"
+Cohesion: 0.25
+Nodes (8): 01.91 Resumen exprés de Homeostasis y unidades, Contenido, Fuente, Homeostasis, pH y gases, Relacionadas, Resumen, Unidades y concentración
 
 ### Community 112 - "quick.tsx"
-Cohesion: 0.16
-Nodes (21): 3. Componentes: ¿se pueden renderizar solos?, defaultActions(), MARK, Marked(), Quick(), commit(), save(), useActions() (+13 more)
+Cohesion: 0.24
+Nodes (11): defaultActions(), MARK, Marked(), Quick(), commit(), save(), useActions(), cleanAction() (+3 more)
 
 ### Community 113 - "MAPA de lanzamiento (Engrama)"
 Cohesion: 0.10
 Nodes (20): 0. Stack real detectado, 10. Dependencias, 11. Secretos e historial, 12. Protección de código (lógica valiosa en el bundle), 13. SEO y legales, 14. Rendimiento y Lighthouse, 15. Accesibilidad y contraste (condicionante de Lighthouse), 16. Comandos listos para correr (+12 more)
 
-### Community 114 - "notes/Neurofisiología/05. Control motor/05.04 Cerebelo.md"
-Cohesion: 0.14
-Nodes (22): 05.00 Índice de Control motor, Mapa del tema, Material de repaso, Notas, Objetivo, Simulacro del tema, 05.91 Resumen exprés de Control motor, Contenido (+14 more)
-
-### Community 115 - "examenes2.mjs"
-Cohesion: 0.20
-Nodes (6): now, pw, Q, require, server, zip
+### Community 115 - "ref_node_module"
+Cohesion: 0.05
+Nodes (27): pw, require, server, pw, require, server, now, pw (+19 more)
 
 ### Community 116 - "02.00 Índice de Hipotálamo e hipófisis.md"
 Cohesion: 0.22
@@ -1293,32 +1277,32 @@ Cohesion: 0.11
 Nodes (30): agentHasWorkInFlight(), agentStatusText(), barPaletteForTheme(), brandMarkSvg(), buildSteerQueueHint(), clearMountErrorCard(), detectPageTheme(), ensureAgentPollTooltip() (+22 more)
 
 ### Community 119 - "pdfs.tsx"
-Cohesion: 0.06
-Nodes (56): Comandos, Engrama, Fase actual, Regla obligatoria de Graphify, Skills activas, Stack, 2 · Notas pesadas, 0. Contexto y síntomas (+48 more)
+Cohesion: 0.07
+Nodes (54): fetchCatalog(), NexusProgress, NexusRegistry, pkgStatus(), readNexus(), formatBytes(), storageInfo(), APP_SUB (+46 more)
 
 ### Community 120 - "PROMPT: "Engrama", PWA de tarjetas de estudio + notas, para Safari en iPad"
 Cohesion: 0.08
 Nodes (26): 0. Rol y objetivo, 10. Sección de notas (tipo Obsidian), 10b. Notas: más intuitivas que Obsidian, con PDF, .md y .docx, 10c. Orden sin revoltijo y flujo de clases (prioridad del usuario), 10d. Espacios, paneles y lienzo infinito (con visores de PDF, DOCX y hojas), 11. Rendimiento, 12. Privacidad y seguridad, 13. Pruebas (+18 more)
 
 ### Community 121 - "03.00 Índice de Membrana y transporte.md"
-Cohesion: 0.21
-Nodes (12): 03.91 Resumen exprés de Membrana y transporte, Contenido, Fuente, Ideas imprescindibles, Relacionadas, Resumen, 03.98 Fichas de conceptos de Membrana y transporte, Contenido (+4 more)
+Cohesion: 0.22
+Nodes (12): 03.91 Resumen exprés de Membrana y transporte, Contenido, Fuente, Ideas imprescindibles, Relacionadas, Resumen, 03.95 Trampas de examen de Membrana y transporte, Contenido (+4 more)
 
 ### Community 122 - "02.00 Índice de Electrocardiograma.md"
-Cohesion: 0.18
-Nodes (14): 02.00 Índice de Electrocardiograma, Conceptos transversales, Mapa del tema, Material de repaso, Notas, Objetivo, Simulacros, 02.91 Resumen exprés del Electrocardiograma (+6 more)
+Cohesion: 0.23
+Nodes (7): 02.91 Resumen exprés del Electrocardiograma, 02.92 Glosario del Electrocardiograma, 02.93 Fórmulas y valores del Electrocardiograma, 02.94 Comparativas del Electrocardiograma, 02.95 Trampas de examen del Electrocardiograma, 02.96 Casos clínicos del Electrocardiograma, 02.97 Guía de simuladores del Electrocardiograma
 
 ### Community 123 - "map.ts"
-Cohesion: 0.08
-Nodes (40): AnkiCard, ankiId(), AnkiNote, block(), Ctx, deckNameOf(), decodeURI_(), esc() (+32 more)
+Cohesion: 0.05
+Nodes (64): Exportar Anki: un solo archivo (rama `anki-zip`, desde `main`; no unir sin confirmación), sql.js@^1.16.0, sql.js, NoteType, SqlJs, bundleZip(), containsFsrs(), historyCsv() (+56 more)
 
 ### Community 124 - "updatePendingCounter"
 Cohesion: 0.16
 Nodes (29): clearStoredManualApplyState(), dismissToast(), fetchPendingCount(), handleManualEditActivity(), hidePendingApplyDock(), manualApplyLoadingText(), manualApplyStateKey(), manualEditEventForCurrentPage() (+21 more)
 
 ### Community 125 - "ambient.ts"
-Cohesion: 0.09
-Nodes (23): ambient, applyBackground(), applyLive(), AudioError, bgFailed(), bufferFor(), buffers, Ctx (+15 more)
+Cohesion: 0.10
+Nodes (19): ambient, applyLive(), AudioError, bgFailed(), bufferFor(), buffers, Ctx, emit() (+11 more)
 
 ### Community 126 - "04.00 Índice de Tiroides.md"
 Cohesion: 0.26
@@ -1332,13 +1316,13 @@ Nodes (28): 4.10. Fisiología del acto sexual, 4.11. Fisiología del embarazo, p
 Cohesion: 0.07
 Nodes (22): Act on the receipt, Assemble and review, Plan and asset review, Plan, capture, serve, Core Rule, Decision Comps, Impeccable Asset Producer, Input Contract (+14 more)
 
-### Community 129 - "1. Mapa por carpeta"
-Cohesion: 0.15
-Nodes (13): 1. Mapa por carpeta, Grafo de dependencias entre carpetas (resumen), src/cards/ (1 archivo) · Parser de mazos, src/data/ (5 archivos) · Colección y operaciones sobre datos, src/io/ (8 archivos) · Importar, exportar, compartir, Workers de .apkg, src/lib/ (25 archivos) · Ajustes, estadísticas, exámenes, sonido y utilidades, src/md/ (2 archivos) · Markdown seguro e incrustaciones de imagen, src/pdf/ (4 archivos) · Visor, anotaciones y biblioteca de PDF (+5 more)
+### Community 129 - "novedades.ts"
+Cohesion: 0.23
+Nodes (8): clean(), fetchNovedades(), markSeen(), Novedades, parseNovedades(), seen(), J, store
 
 ### Community 130 - "tools-actions.ts"
-Cohesion: 0.06
-Nodes (67): Act, applySticky(), newStickyText(), norm(), StickyOp, stickyPathOk(), TaskOp, wantsAction() (+59 more)
+Cohesion: 0.07
+Nodes (58): PAGE(), Act, applySticky(), newStickyText(), norm(), StickyOp, TaskOp, wantsAction() (+50 more)
 
 ### Community 131 - "notes/Fisiología cardiovascular y hematología/01. Fundamentos/01.03 Mando y marcapasos.md"
 Cohesion: 0.14
@@ -1349,12 +1333,12 @@ Cohesion: 0.22
 Nodes (3): pw, require, server
 
 ### Community 133 - "barra.mjs"
-Cohesion: 0.07
-Nodes (19): bar(), box(), btn(), errors, pw, require, sel(), server (+11 more)
+Cohesion: 0.09
+Nodes (11): bar(), box(), btn(), errors, pw, require, sel(), server (+3 more)
 
-### Community 134 - "profile.tsx"
-Cohesion: 0.10
-Nodes (35): 1. Barra superior, 8. Mapa de propiedad propuesto (6 agentes, sin solapes), 1 · Integridad en reposo (`c9598a8`, cuello #4), 2 · `dayKey` con desfase por hora UTC (`4f5ccc8`, cuello #7), 3 · `profile.tsx` (`29c2a3c`), 4 · Paquete inicial (`107b609`), Aplicadas, Descartadas (+27 more)
+### Community 134 - "extra.ts"
+Cohesion: 0.08
+Nodes (36): Fase actual, 2 · SafeVault y el diario, Auditoría · 05 · Correcciones aplicadas, Plan 2 · SafeVault tras un apply fallido (`005e132`), Plan 4 · Un solo escritor (`ae53d2b`), Plan 5 · appendLines (`65b2a6c`), Plan 9 · NoteStore sin carreras (`ba46c62`), 1 · Añadir de verdad (`652a169`) (+28 more)
 
 ### Community 135 - "Responsive Design"
 Cohesion: 0.08
@@ -1368,21 +1352,21 @@ Nodes (24): applyOriginalAttrsToSvelteAnchor(), captureAndEmit(), checkpointPayl
 Cohesion: 0.08
 Nodes (25): 61. Eritrocitos y eritropoyesis, 62. Hemoglobina, 63. Hierro y bilirrubina, 64. Biometría, policitemia y anemias, 65. Leucocitos e inmunidad, 66. Grupos sanguíneos y transfusión, 67. Hemostasia, 68. Fisiología cardiaca: propiedades y potenciales de acción (+17 more)
 
-### Community 138 - "examedit.tsx"
-Cohesion: 0.29
-Nodes (11): ExamEditor(), save(), bankToDraft(), Draft, DraftQ, draftQuestion(), draftToBank(), emptyQ() (+3 more)
+### Community 138 - "intentos.mjs"
+Cohesion: 0.20
+Nodes (7): atts, now, pw, q, require, server, zip
 
 ### Community 139 - "store.ts"
-Cohesion: 0.10
-Nodes (25): 6. Bug «no puedo borrar/modificar», Fase B · Tareas agregadas (módulo `tasks`), Autosaver, createAutosave(), onHide(), onPageHide(), run(), docs (+17 more)
+Cohesion: 0.09
+Nodes (29): 6. Bug «no puedo borrar/modificar», Fase B · Tareas agregadas (módulo `tasks`), Autosaver, createAutosave(), onHide(), onPageHide(), run(), afterSave() (+21 more)
 
 ### Community 140 - "addChild"
-Cohesion: 0.07
-Nodes (30): 2. Tipos (`src/diagrams/types.ts`; solo firmas), 3. Funciones puras (`src/diagrams/*.ts`; sin DOM, sin estado, deterministas), 4. Propiedad de archivos, 5. Estilo (solo `src/theme-cristal.css` y tokens; sin color nuevo), 6. Carga bajo demanda y presupuesto, 7. Decisiones abiertas, Cambio de contrato registrado (ola 4), Contrato de diagramas (Prompt 20) · mapa · flujo · diagrama (+22 more)
+Cohesion: 0.06
+Nodes (35): 1.1 `mapa` (árbol por sangría), 1.2 `flujo` y `diagrama`, 1.3 Ejemplo mínimo, 1.4 Límites, 1.5 Errores, 1. Formato, 2. Tipos (`src/diagrams/types.ts`; solo firmas), 3. Funciones puras (`src/diagrams/*.ts`; sin DOM, sin estado, deterministas) (+27 more)
 
-### Community 141 - "chat-proveedores-nuevos.test.ts"
-Cohesion: 0.12
-Nodes (19): Classified, LIST_MS, listModels(), ListResult, MAX_PAGES, parseGemini(), parseGroq(), parseOpenRouter() (+11 more)
+### Community 141 - "charts.tsx"
+Cohesion: 0.49
+Nodes (9): Bars(), clamp(), fmt(), Lines(), toPts(), safe(), smoothPath(), tipPos() (+1 more)
 
 ### Community 142 - "ambient.test.ts"
 Cohesion: 0.19
@@ -1397,7 +1381,7 @@ Cohesion: 0.08
 Nodes (25): 1.1. Introducción a la fisiología y la homeostasis, 1.2. Unidades para la medición de variables fisiológicas, 1.3. Distribución del agua corporal, 1.4. Propiedades biofísicas de las soluciones aplicadas a sistemas biológicos, 1.5. La célula y sus mecanismos de transporte, 1.6. Epitelios y sus mecanismos de transporte, 1.7. Regulación del medio intracelular, Fuerzas impulsoras (drive force) (+17 more)
 
 ### Community 145 - "04.00 Índice de Vasos presión y microcirculación.md"
-Cohesion: 0.27
+Cohesion: 0.26
 Nodes (7): 04.91 Resumen exprés de vasos presión y microcirculación, 04.92 Glosario de vasos presión y microcirculación, 04.93 Fórmulas y valores de vasos presión y microcirculación, 04.94 Comparativas de vasos presión y microcirculación, 04.95 Trampas de examen de vasos presión y microcirculación, 04.96 Casos clínicos de vasos presión y microcirculación, 04.97 Guía de simuladores de vasos presión y microcirculación
 
 ### Community 146 - "document.md"
@@ -1410,7 +1394,7 @@ Nodes (19): Browser Events Format, Cards (visual designs), Cleaning Up, CSS Clas
 
 ### Community 148 - "Per-component notes"
 Cohesion: 0.08
-Nodes (23): accordion, asChild -> render, breadcrumb / marker (Slot users), Coverage matrix, CSS custom properties, Data attributes / class hooks, dialog / alert-dialog / sheet, Doc-validation TODOs (before specs are final) (+15 more)
+Nodes (24): accordion, asChild -> render, breadcrumb / marker (Slot users), Coverage matrix, CSS custom properties, Data attributes / class hooks, dialog / alert-dialog / sheet, Doc-validation TODOs (before specs are final) (+16 more)
 
 ### Community 149 - "Quinto parcial"
 Cohesion: 0.08
@@ -1420,33 +1404,33 @@ Nodes (24): 78. Respiratorio: anatomía y difusión, 79. Presiones de los gases,
 Cohesion: 0.42
 Nodes (6): 08.91 Resumen exprés de Reproducción y sexualidad, Contenido, Fuente, Ideas imprescindibles, Relacionadas, Resumen
 
-### Community 151 - "start"
-Cohesion: 0.60
-Nodes (4): start(), move(), over(), up()
+### Community 151 - "PROMPT 15: Arreglar el minimapa del lienzo (Espacios)"
+Cohesion: 0.15
+Nodes (13): 1 · El lienzo consume todo el zoom (`src/lib/canvaszoom.ts`, `src/screens/spaces.tsx`), 2 · Visor de PDF: «Ver por página» al abrir (`src/screens/pdf.tsx`), 3 · Firma del desarrollador (`src/app.tsx`, `src/ui/background.tsx`, CSS), Prompt 7 — Lienzo estático, PDF por página y firma (rama `mejoras-5`), 1. Causas probables (verifícalas y reporta lo que encuentres), 2. Corrección (mínima, reutilizando el sistema de vista existente), 3. Pruebas, 4. Entrega (+5 more)
 
 ### Community 152 - "PROMPT 4: Mejoras y correcciones (debugs) para Engrama"
 Cohesion: 0.11
 Nodes (19): 0. Contexto y reglas, 10. Almacenamiento: borrar datos pesados, 11. Buscador en Notas, 12. Mapa de adherencia proporcional, 13. Espacios sin opciones predeterminadas, 14. Paneles conectados con sus secciones (una sola fuente de datos), 15. Crear y subir exámenes en la misma pantalla, 16. Clases y actividades con horas, enlazadas a temas (+11 more)
 
-### Community 153 - "study.tsx"
-Cohesion: 0.03
-Nodes (140): Mapa del código, 2. Modelo, colección y ficheros, Baja, Etapa 2.2 · errores de lógica en `src/cards/`, `src/srs/`, `src/data/` (2026-11-13), Media, Menores · lib/data/vault/ui, Plan 8 · IDs únicos y mazo ilegible (`92654be`), 2026-11-13 · Pendientes aprobados (subagente Opus) (+132 more)
+### Community 153 - "cardview.tsx"
+Cohesion: 0.07
+Nodes (49): Comandos, Engrama, Mapa del código, Regla obligatoria de Graphify, Reglas no negociables, Skills activas, Stack, Original + miniatura (A1) (+41 more)
 
 ### Community 154 - "PROMPT NOTAS-PRO (v2) · Fotos con posición y tamaño + add-ons de notas tipo Obsidian"
 Cohesion: 0.11
-Nodes (19): 1. Orden de ejecución y puntos de control, 6. Compatibilidad con otros cambios míos, 7. Pruebas y entrega, A1. Guardar el original y mostrar una miniatura, A2. Exportar siempre el original, A3. Sintaxis de tamaño y posición, A4. Controles en el editor, A5. Criterios de aceptación (+11 more)
+Nodes (18): 1. Orden de ejecución y puntos de control, 6. Compatibilidad con otros cambios míos, 7. Pruebas y entrega, A2. Exportar siempre el original, A3. Sintaxis de tamaño y posición, A4. Controles en el editor, A5. Criterios de aceptación, Fase A · Fotos: original guardado, miniatura ligera y acomodo libre (+10 more)
 
 ### Community 155 - "break-ui.mjs"
 Cohesion: 0.12
-Nodes (14): audit(), decks, errors, files, findings, go(), L200, nn (+6 more)
+Nodes (13): audit(), decks, errors, files, findings, go(), L200, nn (+5 more)
 
 ### Community 156 - "share.mjs"
 Cohesion: 0.11
 Nodes (8): external, now, pw, require, rev, server, VAULT, { zipSync, strToU8 }
 
 ### Community 157 - "vault-gen.mjs"
-Cohesion: 0.18
-Nodes (17): b36(), bigNote(), build(), deckText(), MATERIAS, noteText(), pick(), png() (+9 more)
+Cohesion: 0.12
+Nodes (25): b36(), bigNote(), build(), deckText(), MATERIAS, noteText(), pick(), png() (+17 more)
 
 ### Community 158 - "PROMPT: Vault de Engrama desde mis PDFs (notas con imágenes, mazos, simulacros, diagramas y calendario de estudio)"
 Cohesion: 0.12
@@ -1464,13 +1448,13 @@ Nodes (7): 03.91 Resumen exprés de Ciclo cardiaco y mecánica, 03.92 Glosario d
 Cohesion: 0.11
 Nodes (14): 06.00 Índice de Integración fisiológica, Conceptos transversales, Mapa del tema, Material de repaso, Notas, Objetivo, Simulacros, 06.91 Resumen exprés del modelo integrado (+6 more)
 
-### Community 162 - "notes/Fisiología cardiovascular y hematología/09. Hemostasia y coagulación/09.01 Hemostasia y coagulación.md"
-Cohesion: 0.12
-Nodes (14): 09.00 Índice de Hemostasia y coagulación, Conceptos transversales, Mapa del tema, Material de repaso, Notas, Objetivo, Simulacros, 09.91 Resumen exprés de hemostasia y coagulación (+6 more)
+### Community 162 - "09.00 Índice de Hemostasia y coagulación"
+Cohesion: 0.29
+Nodes (7): 09.00 Índice de Hemostasia y coagulación, Conceptos transversales, Mapa del tema, Material de repaso, Notas, Objetivo, Simulacros
 
-### Community 163 - "nexus.ts"
-Cohesion: 0.21
-Nodes (20): aborted(), fetchCatalog(), InstalledPkg, installNexusPkg(), isPackageCalendar(), NEXUS_PATH, NexusCounts, NexusPkg (+12 more)
+### Community 163 - "Prompt 21 · lo que falta"
+Cohesion: 0.22
+Nodes (9): Falta (en orden), Fase 3 (Prompt 21-B, rama `rendimiento-2`), Fase 4 (rama `rendimiento-2`), Fase 5 (rama `rendimiento-2`), Fase 6 (rama `rendimiento-2`), Hecho, Interrumpido (resuelto en la fase 3), Notas (+1 more)
 
 ### Community 164 - "animate.md"
 Cohesion: 0.09
@@ -1489,12 +1473,12 @@ Cohesion: 0.09
 Nodes (21): 10. Gesture design details (the "feel" checklist), 11. Frame-level smoothness, 12. Materials & depth — translucency conveys hierarchy, 13. Multimodal feedback — motion + sound + haptics, 14. Reduced motion & accessibility, 15. Typography — optical sizing, tracking, leading, 16. Design foundations — the eight principles, 17. Process (+13 more)
 
 ### Community 168 - "mermaid.ts"
-Cohesion: 0.13
-Nodes (15): src/diagrams/ (15 archivos + `diagram.css`) · Notas de diagramas (mapa, flujo, diagrama), mermaid@12.4.0, mermaid, cache, chain, enqueue(), MAX_BYTES, MAX_CACHE (+7 more)
+Cohesion: 0.07
+Nodes (29): 1. Mapa por carpeta, Grafo de dependencias entre carpetas (resumen), src/cards/ (1 archivo) · Parser de mazos, src/data/ (5 archivos) · Colección y operaciones sobre datos, src/diagrams/ (15 archivos + `diagram.css`) · Notas de diagramas (mapa, flujo, diagrama), src/io/ (8 archivos) · Importar, exportar, compartir, Workers de .apkg, src/lib/ (25 archivos) · Ajustes, estadísticas, exámenes, sonido y utilidades, src/md/ (2 archivos) · Markdown seguro e incrustaciones de imagen (+21 more)
 
 ### Community 169 - "Asistente · Contrato Fase 1"
 Cohesion: 0.10
-Nodes (19): 10 · Sin verificar, 1 · SDK (npm view + npm pack, 2026-11-23), 2 · Red y CSP, 3 · Proveedores (`src/chat/providers.ts`), 5 · Errores (`src/chat/errors.ts`), 7 · Uso y barra (`src/chat/usage.ts`), 8 · Interfaz y configuración, 9 · Pruebas Vitest (`tests/chat-*.test.ts`) (+11 more)
+Nodes (21): 10 · Sin verificar, 1 · SDK (npm view + npm pack, 2026-11-23), 2 · Red y CSP, 3 · Proveedores (`src/chat/providers.ts`), 5 · Errores (`src/chat/errors.ts`), 7 · Uso y barra (`src/chat/usage.ts`), 8 · Interfaz y configuración, 9 · Pruebas Vitest (`tests/chat-*.test.ts`) (+13 more)
 
 ### Community 170 - "PROMPT 17: Barra de herramientas del editor de notas (formato, tablas, imágenes, listas, orden)"
 Cohesion: 0.17
@@ -1506,7 +1490,7 @@ Nodes (21): 5. Prueba de importación (e2e/p10.mjs), errors, openImport(), pw, r
 
 ### Community 172 - "Auditoría · Etapa 0 · herramientas automáticas"
 Cohesion: 0.12
-Nodes (15): 1. TypeScript con `--noUnusedLocals --noUnusedParameters`, 2. Knip (archivos, exportaciones, tipos, dependencias), 3. Madge (ciclos), 4. jscpd (duplicados, mínimo 15 líneas), 5. Cobertura (Vitest 5.1.0 + @vitest/coverage-v8 5.1.0, --no-save), 6. Bundle (`npm run build`, 10 mayores de dist/assets), Archivos sin uso, Auditoría · Etapa 0 · herramientas automáticas (+7 more)
+Nodes (14): 1. TypeScript con `--noUnusedLocals --noUnusedParameters`, 2. Knip (archivos, exportaciones, tipos, dependencias), 3. Madge (ciclos), 4. jscpd (duplicados, mínimo 15 líneas), 6. Bundle (`npm run build`, 10 mayores de dist/assets), Archivos sin uso, Auditoría · Etapa 0 · herramientas automáticas, Dependencias (+6 more)
 
 ### Community 173 - "Contenido"
 Cohesion: 0.09
@@ -1557,20 +1541,20 @@ Cohesion: 0.12
 Nodes (17): Common Mistakes (Same as TDD), Example: TDD Skill Bulletproofing, GREEN Phase: Write Minimal Skill (Make It Pass), Initial Test (Failed), Iteration 1 - Add Counter, Iteration 2 - Add Foundational Principle, Meta-Testing (When GREEN Isn't Working), Overview (+9 more)
 
 ### Community 185 - "noise.ts"
-Cohesion: 0.26
-Nodes (12): brown(), fadeGain(), generate(), loopable(), lowpass(), mix(), normalize(), pink() (+4 more)
+Cohesion: 0.20
+Nodes (15): applyBackground(), mediaSession(), target(), brown(), fadeGain(), generate(), loopable(), lowpass() (+7 more)
 
 ### Community 186 - "ui-audit-integral.mjs"
 Cohesion: 0.12
-Nodes (11): analyze(), ARGS, errors, found, isA(), only, PAGE(), pw (+3 more)
+Nodes (10): analyze(), ARGS, errors, found, isA(), only, pw, require (+2 more)
 
-### Community 187 - "Prompt 11 — Rendimiento con PDF pesados y Lienzo (rama `perf-pdf-lienzo`)"
-Cohesion: 0.25
-Nodes (8): 2 · Abrir por rangos (`src/pdf/open.ts`), 3 · Visor virtualizado (`src/pdf/virtual.ts`, `src/screens/pdf.tsx`), 4 · Biblioteca, 5 · Lienzo (`src/screens/spaces.tsx`, `src/lib/canvaszoom.ts`), Límites conocidos de Safari, Medición (`npm run e2e:perf`, `?perf`), Modo `?perf`, Prompt 11 — Rendimiento con PDF pesados y Lienzo (rama `perf-pdf-lienzo`)
+### Community 187 - "04.91 Resumen exprés de Potenciales de membrana"
+Cohesion: 0.22
+Nodes (9): 04.91 Resumen exprés de Potenciales de membrana, Contenido, Fuente, Potencial de acción, Propagación, Relacionadas, Reposo, Resumen (+1 more)
 
 ### Community 188 - "pdf.tsx"
-Cohesion: 0.11
-Nodes (31): emptyInk(), InkDoc, Annots, annotsIssue(), CharBox, emptyAnnots(), emptyPage(), fin() (+23 more)
+Cohesion: 0.08
+Nodes (37): Drawing, emptyInk(), InkDoc, Annots, CharBox, emptyAnnots(), emptyPage(), fin() (+29 more)
 
 ### Community 189 - "Contenido"
 Cohesion: 0.10
@@ -1580,9 +1564,9 @@ Nodes (21): 08.94 Comparativas de Reproducción y sexualidad, Alteraciones testi
 Cohesion: 0.10
 Nodes (21): 08.01 Biometría y anemias, Absorción de la vitamina B12, Anemia ferropénica, Anemias macrocíticas: B12 y folato, Anemias microcíticas y panel de hierro, Anemias normocíticas, Contenido, Diagrama (+13 more)
 
-### Community 191 - "chat-contexto.test.ts"
-Cohesion: 0.11
-Nodes (14): BUDGET, CtxMode, SYS_TOKENS, asked, enc(), MODES, PROVS, store (+6 more)
+### Community 191 - "03.91 Resumen exprés de Temperatura sed y hambre"
+Cohesion: 0.22
+Nodes (9): 03.91 Resumen exprés de Temperatura sed y hambre, Contenido, Fiebre, Fuente, Hambre, saciedad y obesidad, Relacionadas, Resumen, Sed y volemia (+1 more)
 
 ### Community 192 - "createLiveBrowserDomHelpers"
 Cohesion: 0.16
@@ -1632,9 +1616,9 @@ Nodes (9): 11 · XSS (Playwright Chromium, build de producción y servidor dev),
 Cohesion: 0.12
 Nodes (8): mammoth, pdfjs-dist/build/pdf.worker.min.mjs?url, sql.js, sql.js/dist/sql-wasm-browser.js, sql.js/dist/sql-wasm-browser.wasm?url, turndown, Rule, TurndownService
 
-### Community 204 - "ImageBar"
-Cohesion: 0.31
-Nodes (6): ImageBar(), box(), onDown(), onUp(), pct(), setW()
+### Community 204 - "Los 10 cuellos, por impacto"
+Cohesion: 0.25
+Nodes (7): 4 · Integridad completa al arrancar y tras cada cambio  (impacto medio-alto · M · Fase 4 · sonnet), 5 · Respaldo  (impacto medio · M · Fase 7 · sonnet), Cómo se midió, Hallazgo transversal: el Worker de OPFS es una cola única, Los 10 cuellos, por impacto, Plan por fase (objetivos medibles; mismos criterios que `baseline.md`), Rendimiento · Fase 1 · cuellos de botella (Prompt 21)
 
 ### Community 205 - "Contenido"
 Cohesion: 0.10
@@ -1646,7 +1630,7 @@ Nodes (20): 06.01 Modelo integrado L2 a L8, Contenido, Diagrama, Escenario C2: e
 
 ### Community 207 - "PdfViewer"
 Cohesion: 0.17
-Nodes (18): AskButton(), annotsPath(), NoteSheet(), Outline(), PdfViewer(), goTo(), histOf(), markSelection() (+10 more)
+Nodes (19): annotsPath(), updatePdfMeta(), NoteSheet(), Outline(), PdfViewer(), goTo(), histOf(), markSelection() (+11 more)
 
 ### Community 208 - "actOnAgentTarget"
 Cohesion: 0.25
@@ -1661,8 +1645,8 @@ Cohesion: 0.11
 Nodes (19): Block anatomy, Checklist, Color roles, Components: Tiers and Block Anatomy, Contents, Do and Don't, Edge Cases, Elevation (+11 more)
 
 ### Community 211 - "shadcn/ui"
-Cohesion: 0.11
-Nodes (19): Chat & Messaging → [chat.md](./rules/chat.md), CLI, Component Docs, Examples, and Usage, Component Structure → [composition.md](./rules/composition.md), Critical Rules, Current Project Context, Design Systems from DESIGN.md, Detailed References (+11 more)
+Cohesion: 0.10
+Nodes (21): Chat & Messaging → [chat.md](./rules/chat.md), CLI, Component Docs, Examples, and Usage, Component Selection, Component Structure → [composition.md](./rules/composition.md), Critical Rules, Current Project Context, Design Systems from DESIGN.md (+13 more)
 
 ### Community 212 - "Fisiología — Guía de estudio"
 Cohesion: 0.11
@@ -1718,7 +1702,7 @@ Nodes (10): ARGS, BIG, FIXED, go(), PHONES, pw, require, SCREENS (+2 more)
 
 ### Community 225 - "tabsbar.tsx"
 Cohesion: 0.09
-Nodes (31): Bloqueantes, activateTab(), closeOthers(), closeRight(), closeTab(), emptyTabs(), MAX_TABS, moveTab() (+23 more)
+Nodes (34): Bloqueantes, Comprobado y correcto, Menores, Re-verificación (agente independiente, rama con 5b99103 + c68049e + 51b9025), Resultados, Veredicto: NO LISTO (2 bloqueantes menores de corregir; sin pérdida irrecuperable de datos), Verificación independiente · notas-pestanas (3b903eb, 9508314), activateTab() (+26 more)
 
 ### Community 226 - "ui-audit-notas.mjs"
 Cohesion: 0.15
@@ -1729,12 +1713,12 @@ Cohesion: 0.27
 Nodes (6): 04.00 Índice de Gastroenterología, Conceptos transversales, Mapa del tema, Notas del tema, Objetivo, Simulacro del tema
 
 ### Community 228 - "dircache.test.ts"
-Cohesion: 0.20
-Nodes (7): enc(), FDir, FFile, fs(), mismatch(), notFound(), writeFile()
+Cohesion: 0.25
+Nodes (4): FDir, FFile, mismatch(), notFound()
 
-### Community 229 - "package.json"
-Cohesion: 0.11
-Nodes (20): markdown-it@^15.0.3, minisearch@^7.2.0, description, devDependencies, happy-dom@^21.0.4, jsdom@^31.0.0, @types/markdown-it@^14.2.0, typescript@^7.0.2 (+12 more)
+### Community 229 - "Aplicadas"
+Cohesion: 0.25
+Nodes (7): 1 · Integridad en reposo (`c9598a8`, cuello #4), 2 · `dayKey` con desfase por hora UTC (`4f5ccc8`, cuello #7), 4 · Paquete inicial (`107b609`), Aplicadas, Descartadas, Rendimiento · Fase 2 · arranque y paquete (Prompt 21), Verificación
 
 ### Community 230 - "Contenido"
 Cohesion: 0.11
@@ -1777,8 +1761,8 @@ Cohesion: 0.14
 Nodes (14): 0. Contexto y reglas, 1. Mover mazos y submazos, 2. Mover notas `.md` entre carpetas y subcarpetas, 3. Ajustes dentro de Perfil, 4. Ajustes con secciones plegables, 5. Respaldo dentro de Perfil, 6. Ocultar la Bandeja por ahora, 7. Mini reproductor que se extiende al pasar el cursor (+6 more)
 
 ### Community 240 - "readTextOr"
-Cohesion: 0.04
-Nodes (110): Alta, 3 · Un solo documento en memoria (NoteStore), 4 · Reconciliación por ID y mover, 6 · Workers y ciclo de vida en Safari, 7 · Calendario, Etapa 3 · críticos (2026-11-13), PLAN de corrección (priorizado, ataca causas raíz), Plan 10 · DeckEditor en NoteStore (`b29ce1e`) (+102 more)
+Cohesion: 0.03
+Nodes (170): RFC-5545, Alta, 3 · Un solo documento en memoria (NoteStore), 4 · Reconciliación por ID y mover, 6 · Workers y ciclo de vida en Safari, 7 · Calendario, Etapa 3 · críticos (2026-11-13), PLAN de corrección (priorizado, ataca causas raíz) (+162 more)
 
 ### Community 241 - "notaspro.mjs"
 Cohesion: 0.14
@@ -1829,8 +1813,8 @@ Cohesion: 0.17
 Nodes (7): ARGS, fresh(), MONITOR(), pw, R, require, server
 
 ### Community 253 - "ref_node_fs"
-Cohesion: 0.05
-Nodes (25): components, missing, source, [uiArg, ...roots], uiDir, walk(), d, errors (+17 more)
+Cohesion: 0.04
+Nodes (28): components, missing, source, [uiArg, ...roots], uiDir, walk(), d, pw (+20 more)
 
 ### Community 254 - "note-fixtures.mjs"
 Cohesion: 0.22
@@ -1881,20 +1865,20 @@ Cohesion: 0.12
 Nodes (17): 2.1. Potencial de membrana en reposo, 2.2. La neurona y el potencial de membrana en acción, 2.3. La célula muscular, e. CMPC, Generación del potencial de acción, La neurona, Mecanismo de la transducción celular, Mecánica de la contracción (+9 more)
 
 ### Community 266 - "PROMPT 5: Pencil, PDFs, sonido ambiente y control por teclado/mando para Engrama"
-Cohesion: 0.14
-Nodes (12): 0. Contexto y reglas, 1. Add-on "Sonido ambiente", 2. Motor de tinta compartido, 3. Sección "PDFs", 4. Escribir a mano en las notas, 5. Control del repaso sin tocar la pantalla, 6. Pruebas y entrega, PROMPT 5: Pencil, PDFs, sonido ambiente y control por teclado/mando para Engrama (+4 more)
+Cohesion: 0.20
+Nodes (10): 0. Contexto y reglas, 1. Add-on "Sonido ambiente", 2. Motor de tinta compartido, 3. Sección "PDFs", 4. Escribir a mano en las notas, 5. Control del repaso sin tocar la pantalla, 6. Pruebas y entrega, PROMPT 5: Pencil, PDFs, sonido ambiente y control por teclado/mando para Engrama (+2 more)
 
 ### Community 267 - "Prompt 5 — Pencil, PDFs, sonido ambiente y control por teclado/mando"
 Cohesion: 0.22
 Nodes (9): A · Sonido ambiente (add-on, apagado por defecto), B · Motor de tinta (`src/ink/`), Barra de secciones en iPad (opción b, confirmada por el usuario), C · PDFs (`#/pdfs`), D · Notas manuscritas, E · Atajos de teclado, clicker y mando, Pendiente de validar con Apple Pencil, teclado Bluetooth y mando reales, Prompt 5 — Pencil, PDFs, sonido ambiente y control por teclado/mando (+1 more)
 
 ### Community 268 - "Revisión (Opus) — rama `claude/awesome-cori-5d6jxf`"
-Cohesion: 0.25
-Nodes (7): 1 · Regresiones de comportamiento, 2 · `vite.config.ts` / `ENGRAMA_PROD`, 3 · CSP (`index.html:56`), 4 · Textos legales y `SECURITY_REPORT.md`, 5 · CI, 6 · i18n, Revisión (Opus) — rama `claude/awesome-cori-5d6jxf`
+Cohesion: 0.29
+Nodes (6): 2 · `vite.config.ts` / `ENGRAMA_PROD`, 3 · CSP (`index.html:56`), 4 · Textos legales y `SECURITY_REPORT.md`, 5 · CI, 6 · i18n, Revisión (Opus) — rama `claude/awesome-cori-5d6jxf`
 
-### Community 269 - "glass-perf.mjs"
+### Community 269 - "02.97 Mecanismos y regulación de Agua corporal y osmolaridad"
 Cohesion: 0.25
-Nodes (4): pw, R, require, server
+Nodes (8): 02.97 Mecanismos y regulación de Agua corporal y osmolaridad, Contenido, Estímulo y cadena causal, Fuente, Mecanismo transcapilar ([[02.04 Fuerzas de Starling y transporte transcapilar]]), Relacionadas, Resumen, Retroalimentación
 
 ### Community 270 - "markdownToPdf"
 Cohesion: 0.18
@@ -1945,8 +1929,8 @@ Cohesion: 0.20
 Nodes (8): addPanel(), errors, newSpace(), only, pw, require, SCREENS, server
 
 ### Community 282 - "canvaszoom.ts"
-Cohesion: 0.19
-Nodes (14): 1 · El lienzo consume todo el zoom (`src/lib/canvaszoom.ts`, `src/screens/spaces.tsx`), 2 · Visor de PDF: «Ver por página» al abrir (`src/screens/pdf.tsx`), 3 · Firma del desarrollador (`src/app.tsx`, `src/ui/background.tsx`, CSS), Prompt 7 — Lienzo estático, PDF por página y firma (rama `mejoras-5`), 1. Causas probables (verifícalas y reporta lo que encuentres), awakePanels(), clampZoom(), LITE_ZOOM (+6 more)
+Cohesion: 0.16
+Nodes (17): 2 · Abrir por rangos (`src/pdf/open.ts`), 3 · Visor virtualizado (`src/pdf/virtual.ts`, `src/screens/pdf.tsx`), 4 · Biblioteca, 5 · Lienzo (`src/screens/spaces.tsx`, `src/lib/canvaszoom.ts`), Límites conocidos de Safari, Medición (`npm run e2e:perf`, `?perf`), Modo `?perf`, Prompt 11 — Rendimiento con PDF pesados y Lienzo (rama `perf-pdf-lienzo`) (+9 more)
 
 ### Community 283 - "Mortal"
 Cohesion: 0.14
@@ -1976,9 +1960,9 @@ Nodes (17): 02.03 Ritmo y conducción, Bloqueos AV, Conducción ventricular, Con
 Cohesion: 0.17
 Nodes (5): KEYS, pw, require, SEL, server
 
-### Community 291 - "ics.ts"
-Cohesion: 0.13
-Nodes (28): RFC-5545, Plan 13 · Calendario (`7726d20`), dateOnly(), esc(), exdateUtc(), Extras, fold(), fromICS() (+20 more)
+### Community 291 - "02.91 Resumen exprés de Sensibilidad somática y dolor"
+Cohesion: 0.25
+Nodes (8): 02.91 Resumen exprés de Sensibilidad somática y dolor, Contenido, Dolor, Fuente, Receptores y codificación, Relacionadas, Resumen, Tacto, temperatura y vías
 
 ### Community 292 - "05.02 Lazo del barorreflejo"
 Cohesion: 0.12
@@ -2033,12 +2017,16 @@ Cohesion: 0.18
 Nodes (11): Causas (verificadas en el código; el oído solo en un dispositivo real), Mini prompt — Mini reproductor unificado y que suene (rama `fix-reproductor`), Mini reproductor: una sola pieza, Sin verificar sin audio real, 1. Sonido: reproduce y diagnostica antes de tocar (`src/lib/ambient.ts`, `src/lib/noise.ts`, `src/screens/ambient.tsx`, el mini reproductor), 2. Mini reproductor: que se vea y funcione como UNO, 3. Pruebas y entrega, MINI PROMPT: Mini reproductor unificado + que SÍ suene por los altavoces (+3 more)
 
 ### Community 305 - "preact"
-Cohesion: 0.12
-Nodes (26): preact, Lang, captureInstall(), Crear(), submit(), Instalar(), Chrome, LangSeg() (+18 more)
+Cohesion: 0.07
+Nodes (37): firstDayOfWeek(), fmtParam(), getLang(), Lang, LANGS, LOADERS, numFmtCache, pseudo() (+29 more)
 
 ### Community 306 - "p16.mjs"
 Cohesion: 0.27
 Nodes (9): check(), errors, fresh(), nums(), pw, requests, require, roundTrip() (+1 more)
+
+### Community 307 - "FFile"
+Cohesion: 0.13
+Nodes (3): FDir, FFile, mk()
 
 ### Community 308 - "UI SDK"
 Cohesion: 0.12
@@ -2124,9 +2112,9 @@ Nodes (6): 1 · Asa de redimensionar, 3 · Imágenes grandes en el lienzo, Desca
 Cohesion: 0.25
 Nodes (6): addPanel(), errors, newSpace(), pw, require, server
 
-### Community 330 - "acciones.mjs"
+### Community 330 - "07.91 Resumen exprés de Conducta y funciones superiores"
 Cohesion: 0.25
-Nodes (4): CORS, pw, require, server
+Nodes (8): 07.91 Resumen exprés de Conducta y funciones superiores, Aprendizaje y memoria ([[07.02 Aprendizaje y memoria]]), Contenido, Fuente, Lenguaje y hemisferios ([[07.03 Lenguaje y lateralización cerebral]]), Relacionadas, Resumen, Sistema límbico ([[07.01 Sistema límbico y emociones]])
 
 ### Community 331 - "06.04 Músculo liso y cardiaco"
 Cohesion: 0.12
@@ -2180,6 +2168,10 @@ Nodes (7): Additional Gemini CLI tools, Gemini CLI Tool Mapping, Instructions fi
 Cohesion: 0.25
 Nodes (7): Best Practices, Common Pitfall, Decision Tree: Choosing Your Approach, Example: Using with_server.py, Reconnaissance-Then-Action Pattern, Reference Files, Web Application Testing
 
+### Community 344 - "InkSurface.tsx"
+Cohesion: 0.16
+Nodes (7): defaultTools(), commit(), InkToolbar(), StrokePreview(), InkSurface(), useInkTools(), History
+
 ### Community 345 - "Registro · Prompt 20 (notas de diagramas)"
 Cohesion: 0.25
 Nodes (7): Costo frente a un solo modelo (estimación), Costo real frente a un solo modelo (estimación), Fragmentos (gzip), Notas, Registro · Prompt 20 (notas de diagramas), Registro · Prompt 22 (mejoras del editor de diagramas), Subagentes por tarea
@@ -2197,8 +2189,8 @@ Cohesion: 0.25
 Nodes (7): Auditorías que fallan, Bundle inicial (`dist/index.html`, modulepreload + entrada), Pendientes (fuera de R16), Puntuaciones (0-100), R16 · Lighthouse y bundle, Umbrales de `lighthouserc.json` (R15), Verificación
 
 ### Community 349 - "PROMPT 3: Mejoras 1 para Engrama (ya desplegada)"
-Cohesion: 0.25
-Nodes (8): 0. Contexto y reglas de alcance, 1. Color de acento (solo para ciertas cosas), 2. Calendario: vincular temas de mazos y notas, 3. Espacio de notas más grande, 4. Paneles minimizables como cuadritos, 5. Logo e icono de la app, 6. Pruebas y entrega, PROMPT 3: Mejoras 1 para Engrama (ya desplegada)
+Cohesion: 0.13
+Nodes (14): 0. Contexto y reglas de alcance, 1. Color de acento (solo para ciertas cosas), 2. Calendario: vincular temas de mazos y notas, 3. Espacio de notas más grande, 4. Paneles minimizables como cuadritos, 5. Logo e icono de la app, 6. Pruebas y entrega, MINI PROMPT: Exportar nota a PDF sale con las hojas negras (+6 more)
 
 ### Community 350 - "06.01 Corteza suprarrenal y síntesis de esteroides"
 Cohesion: 0.12
@@ -2209,20 +2201,20 @@ Cohesion: 0.12
 Nodes (16): 06.06 Patologías de la corteza suprarrenal, Andrógenos suprarrenales, Casos de Cushing en los exámenes, Contenido, Diagrama, Exceso frente a déficit de cortisol, Fuente, Glucocorticoides sintéticos y sobredosis (+8 more)
 
 ### Community 352 - "MemoryBackend"
-Cohesion: 0.04
-Nodes (34): Plan 1 · Lectura estricta (`5a2b1cf`), Etapa 2.4 · vault (2026-11-13) · subagente Sonnet, 3b. Opciones para mostrar pantallas reales, FSAccessBackend, HandleFS, next(), isNotFound(), NameCodec (+26 more)
+Cohesion: 0.06
+Nodes (16): 3b. Opciones para mostrar pantallas reales, FSAccessBackend, HandleFS, next(), isNotFound(), NameCodec, idb(), openVault() (+8 more)
 
-### Community 353 - "ref_node_module"
-Cohesion: 0.03
-Nodes (42): pw, require, server, pw, require, server, pw, require (+34 more)
+### Community 353 - "ref_node_child_process"
+Cohesion: 0.04
+Nodes (24): CORS, pw, require, server, pw, require, server, pw (+16 more)
 
 ### Community 354 - "06.08 Feocromocitoma"
 Cohesion: 0.12
 Nodes (16): 06.08 Feocromocitoma, Caso de examen: cefalea, palpitaciones y masa suprarrenal, Contenido, Diagnóstico, Diagnóstico diferencial de hipertensión con masa suprarrenal, Diagrama, Fuente, Manifestaciones clínicas (+8 more)
 
 ### Community 355 - "tools-app.ts"
-Cohesion: 0.04
-Nodes (53): runAct(), DeleteCard(), confirm(), refresh(), undo(), DERR, derr(), DiagramPeek() (+45 more)
+Cohesion: 0.06
+Nodes (26): addonEntry(), amb(), App, applySetting(), buildSetting(), buildSettings(), CATALOG, Change (+18 more)
 
 ### Community 356 - "Clase 1 · ECG básico"
 Cohesion: 0.25
@@ -2288,13 +2280,13 @@ Nodes (16): 04.01 Vasos y presión, Capacitancia, Caso: mujer de 70 años con pr
 Cohesion: 0.12
 Nodes (16): 05.06 Calor frío y piel, Contenido, Contraejemplo: piel pálida y fría, Del baño caliente a ponerse de pie, Diagrama, Ejemplo trabajado: calor ambiental de 35 °C, Errores comunes, Frío, fiebre, miedo y hemorragia (+8 more)
 
-### Community 372 - "stickies.mjs"
+### Community 372 - "Cuello #6 · `appendLog` reescribía todo"
 Cohesion: 0.29
-Nodes (3): pw, require, server
+Nodes (6): 2 · Punto de control y `state.json` diferido (`706566e`), Cuello #6 · `appendLog` reescribía todo, Fase 4 · Datos y FSRS (Prompt 21-B), Medición (`ONLY=estudio,fsrs`, M y L, 5 corridas), Pruebas (`tests/fsrs-checkpoint.test.ts`), Verificación
 
-### Community 373 - "diagrams-export-ui.test.ts"
-Cohesion: 0.38
-Nodes (5): btn(), flush(), openPdf(), PdfExportError, state
+### Community 373 - "smoke.mjs"
+Cohesion: 0.29
+Nodes (4): errors, pw, require, server
 
 ### Community 374 - "07.01 Hemoglobina y transporte de oxígeno"
 Cohesion: 0.12
@@ -2352,13 +2344,13 @@ Nodes (11): Comps, Directions, Operate, Comps, Directions, Persuade and Experien
 Cohesion: 0.33
 Nodes (6): 1 · Idiomas (es / en / fr), 3 · Minimizar todos los paneles, 4 · Tooltip, Límites encontrados (bloque A), Mejoras 2 — bloque A, Pendiente de validar en iPad real (bloque A)
 
-### Community 389 - "noteMeta"
-Cohesion: 0.20
-Nodes (15): Decisión de ubicación (la más simple y retrocompatible), 0. Contexto y problema, 1. Formulario «Nueva nota», 2. Dónde se guarda una nota sin materia o sin tema, 3. Todo lo que debe seguir funcionando con notas «sin clasificar», 4. Pruebas, 5. Entrega, PROMPT 12: Crear notas pidiendo solo un dato (el título) (+7 more)
+### Community 389 - "01.00 Índice de Homeostasis y unidades"
+Cohesion: 0.29
+Nodes (7): 01.00 Índice de Homeostasis y unidades, Conceptos transversales, Mapa del tema, Material de repaso, Notas, Objetivo, Simulacro del tema
 
 ### Community 390 - "md/embed.ts"
-Cohesion: 0.27
-Nodes (14): Sintaxis (A3), Align, ALIGN, codeRanges(), Embed, IMG_EXT, inRanges(), nthImageEmbed() (+6 more)
+Cohesion: 0.20
+Nodes (16): Sintaxis (A3), Align, ALIGN, codeRanges(), Embed, inRanges(), nthImageEmbed(), parseEmbed() (+8 more)
 
 ### Community 391 - "Práctica 24. Electrocardiografía"
 Cohesion: 0.13
@@ -2372,9 +2364,13 @@ Nodes (6): Alta, Baja, Etapa 2.5 · errores de lógica en `src/screens/`, `src/u
 Cohesion: 0.13
 Nodes (15): 9.1. Mecanismos del tubo digestivo, 9.2. Tubo digestivo alto, 9.3. Tubo digestivo bajo, Absorción intestinal, Colon, Deglución, Duodeno, Estomago y digestión (+7 more)
 
-### Community 395 - "Verificación independiente · notas-pestanas (3b903eb, 9508314)"
+### Community 394 - "spaces.tsx"
+Cohesion: 0.05
+Nodes (66): Plan 14 · Workers con salida (`8612545`), 0. Contexto y síntoma, docxToHtml(), cachePath(), imageSize(), neededSide(), reducedImage(), SAFARI_MAX_PX (+58 more)
+
+### Community 395 - "06.93 Fórmulas y valores de Estados cerebrales y regulación"
 Cohesion: 0.29
-Nodes (6): Comprobado y correcto, Menores, Re-verificación (agente independiente, rama con 5b99103 + c68049e + 51b9025), Resultados, Veredicto: NO LISTO (2 bloqueantes menores de corregir; sin pérdida irrecuperable de datos), Verificación independiente · notas-pestanas (3b903eb, 9508314)
+Nodes (7): 06.93 Fórmulas y valores de Estados cerebrales y regulación, Contenido, Fuente, Relacionadas, Relaciones numéricas, Resumen, Valores y cifras
 
 ### Community 396 - "Contenido"
 Cohesion: 0.13
@@ -2460,9 +2456,9 @@ Nodes (5): Codex App Finishing, Environment Detection, Model routing on spawns, 
 Cohesion: 0.33
 Nodes (5): Platform Adaptation, Red Flags, Skill Priority, The Rule, User Instructions
 
-### Community 417 - "PROMPTS.md"
-Cohesion: 0.11
-Nodes (17): 1. Elegir la colección correcta, 2. Add-on «Sticky notes» (`sticky-notes`, apagado por defecto), 2. Soportar el formato nuevo (`anki21b`), 3. Add-on «Tareas» (`tasks`, apagado por defecto), 3. Dejar de tragarse los errores, 4. Hoja de importación, 4. Orden, 5. Pruebas (+9 more)
+### Community 417 - "PROMPT 10: Corregir la importación de `.apkg` de Anki (formato nuevo) y errores visibles"
+Cohesion: 0.25
+Nodes (8): 0. Contexto y síntoma, 1. Elegir la colección correcta, 2. Soportar el formato nuevo (`anki21b`), 3. Dejar de tragarse los errores, 4. Hoja de importación, 5. Pruebas, 6. Entrega, PROMPT 10: Corregir la importación de `.apkg` de Anki (formato nuevo) y errores visibles
 
 ### Community 418 - "Mejoras 2 — bloque C (ajustes y datos)"
 Cohesion: 0.33
@@ -2472,9 +2468,9 @@ Nodes (6): 10 · Almacenamiento, 6 · Add-ons dentro de Ajustes, 7 · Perfil, 8 
 Cohesion: 0.13
 Nodes (15): 03.03 Sed y volemia, Acciones de la ADH, Apetito de sal, Aplicación a casos de examen, Contenido, Diagrama, Dos defensas del agua corporal, Estímulos (+7 more)
 
-### Community 420 - "Inventario · mejoras-ui (solo lectura)"
-Cohesion: 0.33
-Nodes (5): 2. Mini reproductor `MiniAmbient`, 4. Notas (pantalla y solapes), 5. Diagramas (barra y zoom), 7. Tipografía, Inventario · mejoras-ui (solo lectura)
+### Community 420 - "02.00 Índice de Electrocardiograma"
+Cohesion: 0.29
+Nodes (7): 02.00 Índice de Electrocardiograma, Conceptos transversales, Mapa del tema, Material de repaso, Notas, Objetivo, Simulacros
 
 ### Community 421 - "Mejoras 2 — bloque B (iPhone)"
 Cohesion: 0.40
@@ -2568,9 +2564,9 @@ Nodes (15): 04.01 Mecanismos del tubo digestivo, Contenido, Control nervioso, Di
 Cohesion: 0.13
 Nodes (15): 04.06 Organización y motilidad del intestino, Ayuno: complejo motor migratorio, Contenido, Control del movimiento, Diagrama, Fuente, Las partes del intestino, Mezclar: contracciones de segmentación (+7 more)
 
-### Community 445 - "Auditoría · Etapa 1 · mapa del código"
-Cohesion: 0.40
-Nodes (4): 4.1 Los 15 archivos más largos de src/ (líneas), 4.2 Los 15 archivos con más imports (líneas `^import`), 4. Zonas de riesgo, Auditoría · Etapa 1 · mapa del código
+### Community 445 - "08.00 Índice de Biometría y anemias"
+Cohesion: 0.29
+Nodes (7): 08.00 Índice de Biometría y anemias, Conceptos transversales, Mapa del tema, Material de repaso, Notas, Objetivo, Simulacros
 
 ### Community 446 - "04.10 Absorción intestinal"
 Cohesion: 0.13
@@ -2781,16 +2777,16 @@ Cohesion: 0.40
 Nodes (4): Claves i18n nuevas (43 `diag.*` en es/en/fr, mismo orden; `pegar_creadas` con `.one`/`.other`), Estado P22 · CSS/i18n (ola 2), Tokens (`diagram.css`; `:root` = oscuro, `[data-glass="light"]` = claro, como el tema), Verificación
 
 ### Community 499 - "DiagramKind"
-Cohesion: 0.09
-Nodes (24): Base UI only props worth knowing (slider), Data-attribute mapping (slider), (new part) Slider.Control, slider, Slider.Range → Slider.Indicator (renamed), Slider.Root → Slider.Root, Slider.Track → Slider.Track (moved inside Control), DiagramCanvasProps (+16 more)
+Cohesion: 0.08
+Nodes (23): Base UI only props worth knowing (slider), Data-attribute mapping (slider), (new part) Slider.Control, slider, Slider.Range → Slider.Indicator (renamed), Slider.Root → Slider.Root, Slider.Track → Slider.Track (moved inside Control), Claves i18n nuevas (fallback es en el código con `raw(k) ?? …`) (+15 more)
 
 ### Community 500 - "PROMPT 7: Lienzo estático al alejar, PDF por página y firma del desarrollador"
 Cohesion: 0.33
 Nodes (6): 0. Contexto y reglas, 1. Interfaz estática al alejar en el lienzo infinito, 2. Visores de PDF: «Ver por página» por defecto, 3. Firma discreta del desarrollador, 4. Pruebas y entrega, PROMPT 7: Lienzo estático al alejar, PDF por página y firma del desarrollador
 
 ### Community 501 - "optimize.md"
-Cohesion: 0.15
-Nodes (12): Animation Performance, Assess Performance Issues, Core Web Vitals Optimization, Cumulative Layout Shift (CLS < 0.1), Interaction to Next Paint (INP < 200ms), Largest Contentful Paint (LCP < 2.5s), Loading Performance, Network Optimization (+4 more)
+Cohesion: 0.14
+Nodes (13): Animation Performance, Assess Performance Issues, Core Web Vitals Optimization, Cumulative Layout Shift (CLS < 0.1), Interaction to Next Paint (INP < 200ms), Largest Contentful Paint (LCP < 2.5s), Loading Performance, Network Optimization (+5 more)
 
 ### Community 502 - "Component Composition"
 Cohesion: 0.15
@@ -2872,9 +2868,9 @@ Nodes (3): Dudé (conservados), Etapa 4b · limpieza de texto sobrante, Verifica
 Cohesion: 0.15
 Nodes (13): 05.98 Fichas de conceptos de Control motor, Ataxia cerebelosa, Contenido, Células de Purkinje, Enfermedad de Parkinson, Fuente, Neurona motora superior vs inferior (lesión), Reflejo miotático (+5 more)
 
-### Community 522 - "Prompt 10 — Importar `.apkg` del formato nuevo de Anki (rama `fix-apkg`)"
-Cohesion: 0.21
-Nodes (8): 16 · Clases y actividades con horas, Causa real (reproducida, no supuesta), Límites conocidos, Mejoras 2 — bloque F (calendario), Paquete de Anki que llega como `.zip` (probado con el archivo real del usuario), Pendiente de validar en iPad/iPhone real (E y F), Prompt 10 — Importar `.apkg` del formato nuevo de Anki (rama `fix-apkg`), Pruebas (E y F)
+### Community 522 - "Mejoras 2 — bloque F (calendario)"
+Cohesion: 0.50
+Nodes (4): 16 · Clases y actividades con horas, Mejoras 2 — bloque F (calendario), Pendiente de validar en iPad/iPhone real (E y F), Pruebas (E y F)
 
 ### Community 523 - "Estado · E2E de diagramas (`npm run e2e:diagramas`)"
 Cohesion: 0.50
@@ -3059,6 +3055,10 @@ Nodes (12): 04.94 Comparativas de Potenciales de membrana, Clasificaciones de fi
 ### Community 576 - "Contenido"
 Cohesion: 0.17
 Nodes (12): 05.94 Comparativas de Sinapsis y neurotransmisores, Botulínica vs tetánica ([[05.01 Sinapsis]]), Contenido, Fuente, Gs vs Gi vs Gq ([[05.02 Transducción de señales y segundos mensajeros]]), Ionotrópico vs metabotrópico ([[05.03 Neurotransmisores]]), Miastenia gravis vs Lambert-Eaton ([[05.03 Neurotransmisores]]), Nicotínico vs muscarínico ([[05.03 Neurotransmisores]]) (+4 more)
+
+### Community 577 - "01.00 Índice de Organización y fluidos del sistema nervioso.md"
+Cohesion: 0.08
+Nodes (31): 01.00 Índice de Organización y fluidos del sistema nervioso, Mapa del tema, Material de repaso, Notas, Objetivo, Simulacro del tema, 01.92 Glosario de Organización y fluidos del sistema nervioso, Contenido (+23 more)
 
 ### Community 578 - "Contenido"
 Cohesion: 0.17
@@ -3324,9 +3324,9 @@ Nodes (10): 09.94 Comparativas de Embarazo parto y lactancia, Contenido, Fuente,
 Cohesion: 0.20
 Nodes (10): 09.97 Ejes y retroalimentación de Embarazo parto y lactancia, Contenido, Eje gonadal en embarazo y lactancia, Fuente, Inicio del parto, Reflejo eyectolácteo, Relacionadas, Rescate del cuerpo lúteo (+2 more)
 
-### Community 644 - "chat/state.ts"
-Cohesion: 0.36
-Nodes (8): ChatEvent, ChatState, Rest, step(), useChatView(), go(), View, view()
+### Community 644 - "10.00 Índice de Inmunidad y grupos sanguíneos"
+Cohesion: 0.29
+Nodes (7): 10.00 Índice de Inmunidad y grupos sanguíneos, Conceptos transversales, Mapa del tema, Material de repaso, Notas, Objetivo, Simulacros
 
 ### Community 645 - "pdf/open.ts"
 Cohesion: 0.29
@@ -3464,21 +3464,21 @@ Nodes (8): 4.6. Glándula suprarrenal, adrenalina y noradrenalina, antinflamator
 Cohesion: 0.25
 Nodes (8): 02.93 Fórmulas y valores de Agua corporal y osmolaridad, Contenido, Ejemplos numéricos resueltos, Fuente, Fórmulas, Relacionadas, Resumen, Valores y cifras
 
-### Community 694 - "04.93 Fórmulas y valores de Potenciales de membrana"
-Cohesion: 0.25
-Nodes (8): 04.93 Fórmulas y valores de Potenciales de membrana, Contenido, Fibras (Erlanger-Gasser), Fuente, Fórmulas, Relacionadas, Resumen, Valores de referencia
+### Community 694 - "Etapa 2.4 · errores de lógica en `src/vault/`"
+Cohesion: 0.33
+Nodes (5): Alta, Baja, Etapa 2.4 · errores de lógica en `src/vault/`, Para etapa 3, Raíz de «`readTextOr(…, '')` y luego escribir»
 
 ### Community 695 - "05.91 Resumen exprés de Sinapsis y neurotransmisores"
 Cohesion: 0.25
 Nodes (8): 05.91 Resumen exprés de Sinapsis y neurotransmisores, Contenido, Fuente, Neurotransmisores, Relacionadas, Resumen, Sinapsis, Transducción
 
-### Community 696 - "05.92 Glosario de Sinapsis y neurotransmisores"
-Cohesion: 0.25
-Nodes (8): 05.92 Glosario de Sinapsis y neurotransmisores, Contenido, Fuente, Neurotransmisores ([[05.03 Neurotransmisores]]), Relacionadas, Resumen, Sinapsis ([[05.01 Sinapsis]]), Transducción ([[05.02 Transducción de señales y segundos mensajeros]])
+### Community 696 - "notes/Fisiología general y celular/05. Sinapsis y neurotransmisores/05.01 Sinapsis.md"
+Cohesion: 0.06
+Nodes (41): 05.00 Índice de Sinapsis y neurotransmisores, Conceptos transversales, Mapa del tema, Material de repaso, Notas, Objetivo, Simulacro del tema, 05.92 Glosario de Sinapsis y neurotransmisores (+33 more)
 
-### Community 697 - "05.97 Mecanismos y regulación de Sinapsis y neurotransmisores"
-Cohesion: 0.25
-Nodes (8): 05.97 Mecanismos y regulación de Sinapsis y neurotransmisores, Catecolaminas ([[05.03 Neurotransmisores]]), Contenido, Fuente, Liberación y respuesta postsináptica ([[05.01 Sinapsis]]), Relacionadas, Resumen, Transducción por proteína G ([[05.02 Transducción de señales y segundos mensajeros]])
+### Community 697 - "01.92 Glosario de Homeostasis y unidades"
+Cohesion: 0.33
+Nodes (6): 01.92 Glosario de Homeostasis y unidades, Contenido, Fuente, Relacionadas, Resumen, Términos
 
 ### Community 698 - "06.97 Mecanismos y regulación de Músculo"
 Cohesion: 0.25
@@ -3504,9 +3504,9 @@ Nodes (8): 04.92 Glosario de Sentidos químicos y audición, Audición, Contenid
 Cohesion: 0.25
 Nodes (8): 05.93 Fórmulas y valores de Control motor, Contenido, Escalas, Fuente, Relacionadas, Relaciones, Resumen, Valores y cifras
 
-### Community 704 - "01.97 Ejes y retroalimentación de Generalidades y receptores"
-Cohesion: 0.25
-Nodes (8): 01.97 Ejes y retroalimentación de Generalidades y receptores, Cadena del eje, Contenido, Fallos según el nivel, Fuente, Relacionadas, Resumen, Retroalimentación
+### Community 704 - "03.98 Fichas de conceptos de Membrana y transporte"
+Cohesion: 0.33
+Nodes (6): 03.98 Fichas de conceptos de Membrana y transporte, Contenido, Fichas, Fuente, Relacionadas, Resumen
 
 ### Community 705 - "06.93 Fórmulas y valores de Suprarrenales"
 Cohesion: 0.25
@@ -3564,13 +3564,13 @@ Nodes (7): 03.00 Índice de Membrana y transporte, Conceptos transversales, Mapa
 Cohesion: 0.29
 Nodes (7): 03.93 Fórmulas y valores de Membrana y transporte, Contenido, Ecuaciones, Fuente, Relacionadas, Resumen, Valores y ejemplos
 
-### Community 719 - "05.00 Índice de Sinapsis y neurotransmisores"
-Cohesion: 0.29
-Nodes (7): 05.00 Índice de Sinapsis y neurotransmisores, Conceptos transversales, Mapa del tema, Material de repaso, Notas, Objetivo, Simulacro del tema
+### Community 719 - "02.00 Índice de Sensibilidad somática y dolor"
+Cohesion: 0.33
+Nodes (6): 02.00 Índice de Sensibilidad somática y dolor, Mapa del tema, Material de repaso, Notas, Objetivo, Simulacro del tema
 
-### Community 720 - "01.93 Fórmulas y valores de Organización y fluidos del sistema nervioso"
-Cohesion: 0.29
-Nodes (7): 01.93 Fórmulas y valores de Organización y fluidos del sistema nervioso, Contenido, Fuente, Fórmula, Relacionadas, Resumen, Valores
+### Community 720 - "05.00 Índice de Control motor"
+Cohesion: 0.33
+Nodes (6): 05.00 Índice de Control motor, Mapa del tema, Material de repaso, Notas, Objetivo, Simulacro del tema
 
 ### Community 721 - "00. Pendientes de revisar de Fisiología endocrina"
 Cohesion: 0.29
@@ -3656,57 +3656,45 @@ Nodes (6): 9. Transporte transcapilar (fuerzas de Starling), ↑ Pc (edema), ↓
 Cohesion: 0.33
 Nodes (6): 03.92 Glosario de Membrana y transporte, Contenido, Fuente, Relacionadas, Resumen, Términos
 
-### Community 742 - "03.95 Trampas de examen de Membrana y transporte"
+### Community 742 - "05.91 Resumen exprés de Control motor"
 Cohesion: 0.33
-Nodes (6): 03.95 Trampas de examen de Membrana y transporte, Contenido, Fuente, Relacionadas, Resumen, Trampas
+Nodes (6): 05.91 Resumen exprés de Control motor, Contenido, Fuente, Ideas imprescindibles, Relacionadas, Resumen
 
-### Community 743 - "05.93 Fórmulas y valores de Sinapsis y neurotransmisores"
-Cohesion: 0.33
-Nodes (6): 05.93 Fórmulas y valores de Sinapsis y neurotransmisores, Cifras del tema, Contenido, Fuente, Relacionadas, Resumen
+### Community 743 - "PROMPT 19: «Compartir estadísticas» (imagen para Instagram) + Sticky notes + Tareas en Hoy"
+Cohesion: 0.40
+Nodes (5): 2. Add-on «Sticky notes» (`sticky-notes`, apagado por defecto), 3. Add-on «Tareas» (`tasks`, apagado por defecto), 4. Orden, 5. Pruebas y entrega, PROMPT 19: «Compartir estadísticas» (imagen para Instagram) + Sticky notes + Tareas en Hoy
 
-### Community 744 - "05.98 Fichas de conceptos de Sinapsis y neurotransmisores"
-Cohesion: 0.33
-Nodes (6): 05.98 Fichas de conceptos de Sinapsis y neurotransmisores, Contenido, Fichas, Fuente, Relacionadas, Resumen
+### Community 744 - "02.92 Glosario de Sensibilidad somática y dolor"
+Cohesion: 0.40
+Nodes (5): 02.92 Glosario de Sensibilidad somática y dolor, Contenido, Fuente, Relacionadas, Resumen
 
-### Community 745 - "01.00 Índice de Organización y fluidos del sistema nervioso"
-Cohesion: 0.33
-Nodes (6): 01.00 Índice de Organización y fluidos del sistema nervioso, Mapa del tema, Material de repaso, Notas, Objetivo, Simulacro del tema
+### Community 745 - "02.95 Trampas de examen de Sensibilidad somática y dolor"
+Cohesion: 0.40
+Nodes (5): 02.95 Trampas de examen de Sensibilidad somática y dolor, Contenido, Fuente, Relacionadas, Resumen
 
-### Community 746 - "01.92 Glosario de Organización y fluidos del sistema nervioso"
-Cohesion: 0.33
-Nodes (6): 01.92 Glosario de Organización y fluidos del sistema nervioso, Contenido, Fuente, Relacionadas, Resumen, Términos
+### Community 746 - "02.98 Fichas de conceptos de Sensibilidad somática y dolor"
+Cohesion: 0.40
+Nodes (5): 02.98 Fichas de conceptos de Sensibilidad somática y dolor, Contenido, Fuente, Relacionadas, Resumen
 
-### Community 747 - "01.95 Trampas de examen de Organización y fluidos del sistema nervioso"
-Cohesion: 0.33
-Nodes (6): 01.95 Trampas de examen de Organización y fluidos del sistema nervioso, Contenido, Fuente, Relacionadas, Resumen, Trampas
+### Community 747 - "05.92 Glosario de Control motor"
+Cohesion: 0.40
+Nodes (5): 05.92 Glosario de Control motor, Contenido, Fuente, Relacionadas, Resumen
 
-### Community 748 - "01.98 Fichas de conceptos de Organización y fluidos del sistema nervioso"
-Cohesion: 0.33
-Nodes (6): 01.98 Fichas de conceptos de Organización y fluidos del sistema nervioso, Contenido, Fichas, Fuente, Relacionadas, Resumen
+### Community 748 - "05.95 Trampas de examen de Control motor"
+Cohesion: 0.40
+Nodes (5): 05.95 Trampas de examen de Control motor, Contenido, Fuente, Relacionadas, Resumen
 
-### Community 749 - "03.00 Índice de Visión"
-Cohesion: 0.33
-Nodes (6): 03.00 Índice de Visión, Mapa del tema, Material de repaso, Notas, Objetivo, Simulacro del tema
+### Community 749 - "notes/Neurofisiología/03. Visión/03.01 Óptica del ojo y acomodación.md"
+Cohesion: 0.07
+Nodes (36): 03.00 Índice de Visión, Mapa del tema, Material de repaso, Notas, Objetivo, Simulacro del tema, 03.91 Resumen exprés de Visión, Contenido (+28 more)
 
-### Community 750 - "03.91 Resumen exprés de Visión"
-Cohesion: 0.33
-Nodes (6): 03.91 Resumen exprés de Visión, Contenido, Fuente, Ideas imprescindibles, Relacionadas, Resumen
+### Community 751 - "Mejoras 2 — bloque E (lienzo conectado y simulacros)"
+Cohesion: 0.50
+Nodes (4): 13 · Espacios vacíos, 14 · Paneles conectados (una sola fuente), 15 · Editor visual de exámenes, Mejoras 2 — bloque E (lienzo conectado y simulacros)
 
-### Community 751 - "03.92 Glosario de Visión"
-Cohesion: 0.33
-Nodes (6): 03.92 Glosario de Visión, Contenido, Fuente, Relacionadas, Resumen, Términos
-
-### Community 752 - "03.93 Fórmulas y valores de Visión"
-Cohesion: 0.33
-Nodes (6): 03.93 Fórmulas y valores de Visión, Cifras y relaciones, Contenido, Fuente, Relacionadas, Resumen
-
-### Community 753 - "03.95 Trampas de examen de Visión"
-Cohesion: 0.33
-Nodes (6): 03.95 Trampas de examen de Visión, Contenido, Fuente, Relacionadas, Resumen, Trampas frecuentes
-
-### Community 754 - "03.98 Fichas de conceptos de Visión"
-Cohesion: 0.33
-Nodes (6): 03.98 Fichas de conceptos de Visión, Contenido, Fichas, Fuente, Relacionadas, Resumen
+### Community 752 - "Prompt 10 — Importar `.apkg` del formato nuevo de Anki (rama `fix-apkg`)"
+Cohesion: 0.50
+Nodes (4): Causa real (reproducida, no supuesta), Límites conocidos, Paquete de Anki que llega como `.zip` (probado con el archivo real del usuario), Prompt 10 — Importar `.apkg` del formato nuevo de Anki (rama `fix-apkg`)
 
 ### Community 755 - "06.91 Resumen exprés de Suprarrenales"
 Cohesion: 0.33
@@ -3763,14 +3751,6 @@ Nodes (4): Impeccable Documenter, Input Contract, Output Contract, Workflow
 ### Community 768 - "Separator.Root → Separator"
 Cohesion: 0.40
 Nodes (5): Base UI only props worth knowing, CSS variables, Data attributes, separator, Separator.Root → Separator
-
-### Community 769 - "PROMPT 15: Arreglar el minimapa del lienzo (Espacios)"
-Cohesion: 0.40
-Nodes (5): 0. Contexto y síntoma, 2. Corrección (mínima, reutilizando el sistema de vista existente), 3. Pruebas, 4. Entrega, PROMPT 15: Arreglar el minimapa del lienzo (Espacios)
-
-### Community 770 - "PROMPT 14: Asa de redimensionar del panel de nota + rendimiento de notas e imágenes grandes"
-Cohesion: 0.40
-Nodes (5): 1. Bug: el asa de redimensionar se queda atrás al desplazar la nota, 2. Rendimiento de notas pesadas, 3. Rendimiento de imágenes en paneles del lienzo, 4. Pruebas y entrega, PROMPT 14: Asa de redimensionar del panel de nota + rendimiento de notas e imágenes grandes
 
 ### Community 771 - "4.2. Regulación hipotalámica"
 Cohesion: 0.40
@@ -3853,24 +3833,24 @@ Cohesion: 0.67
 Nodes (3): 20. Flujo y metabolismo cerebral, Barrera hematoencefálica, Reguladores del flujo
 
 ## Knowledge Gaps
-- **12 isolated node(s):** `RFC-6455`, `RFC-4180`, `RFC-5545`, `Helvetica Neue (--font)`, `Layout sin solapamiento (.row, .grow min-width:0, .stack minmax(0,1fr), .glass, .panel)` (+7 more)
+- **12 isolated node(s):** `RFC-4180`, `RFC-5545`, `RFC-6455`, `Helvetica Neue (--font)`, `Layout sin solapamiento (.row, .grow min-width:0, .stack minmax(0,1fr), .glass, .panel)` (+7 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 8292 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **106 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **107 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `t()` connect `t` to `PROMPT 15: Arreglar el minimapa del lienzo (Espacios)`, `conv.tsx`, `tools-actions.ts`, `tools.ts`, `export.ts`, `noteMeta`, `profile.tsx`, `canvas.tsx`, `toolbar.tsx`, `spaces.tsx`, `ambient.tsx`, `examedit.tsx`, `sim-review.test.ts`, `background.tsx`, `store.ts`, `NoteEditor`, `util.ts`, `chat-security.test.ts`, `turn.ts`, `delete.ts`, `SafeVault`, `Plan · caza de bugs y rediseño de interfaz (Asistente, barras, reproductor)`, `study.tsx`, `analitica.tsx`, `break-ui.mjs`, `vitest`, `keyview.tsx`, `chat/usage.ts`, `PROMPTS.md`, `ics.ts`, `modern-screenshot.umd.js`, `assistant.tsx`, `nexus.ts`, `dock.tsx`, `index.ts`, `settings.ts`, `Auditoría · bitácora (Prompt 13)`, `MINI PROMPT: Mini reproductor unificado + que SÍ suene por los altavoces`, `notes/model.ts`, `preact`, `notes.tsx`, `calendar.tsx`, `ink/model.ts`, `Page`, `editorbar.tsx`, `RUTAS de trabajo (fichas para subagentes)`, `keys.tsx`, `pdf.tsx`, `collection.ts`, `diagramtype.ts`, `CanvasView`, `sim/parse.ts`, `ImageBar`, `PdfViewer`, `DrawingBlock.tsx`, `view.tsx`, `tasks/tile.tsx`, `proposal.ts`, `tabsbar.tsx`, `tools-app.ts`, `MemoryBackend`, `PROMPT 6: Mover mazos y notas, Ajustes y Respaldo dentro de Perfil, Bandeja oculta y mini reproductor`, `quick.tsx`, `readTextOr`, `PROMPT 7: Lienzo estático al alejar, PDF por página y firma del desarrollador`, `pdfs.tsx`, `ambient.ts`, `note-fixtures.mjs`?**
+- **Why does `t()` connect `t` to `conv.tsx`, `tools-actions.ts`, `notes.tsx`, `state.tsx`, `export.ts`, `toolbar.tsx`, `canvas.tsx`, `tools.ts`, `vitest`, `spaces.tsx`, `ambient.tsx`, `store.ts`, `collection.ts`, `background.tsx`, `Sheet`, `turn.ts`, `Plan · caza de bugs y rediseño de interfaz (Asistente, barras, reproductor)`, `cardview.tsx`, `study.tsx`, `break-ui.mjs`, `vitest`, `providers.ts`, `keyview.tsx`, `PROMPT 10: Corregir la importación de `.apkg` de Anki (formato nuevo) y errores visibles`, `modern-screenshot.umd.js`, `analytics.ts`, `dock.tsx`, `index.ts`, `preview.tsx`, `MINI PROMPT: Mini reproductor unificado + que SÍ suene por los altavoces`, `preact`, `notes/model.ts`, `calendar.tsx`, `ink/model.ts`, `Page`, `pdf.tsx`, `RUTAS de trabajo (fichas para subagentes)`, `keys.tsx`, `engine.ts`, `search-client.ts`, `CanvasView`, `sim/parse.ts`, `DrawingBlock.tsx`, `PdfViewer`, `view.tsx`, `Decisiones y límites encontrados`, `InkSurface.tsx`, `PROMPT 3: Mejoras 1 para Engrama (ya desplegada)`, `tasks/tile.tsx`, `proposal.ts`, `tabsbar.tsx`, `tools-app.ts`, `MemoryBackend`, `PROMPT 19: «Compartir estadísticas» (imagen para Instagram) + Sticky notes + Tareas en Hoy`, `PROMPT 6: Mover mazos y notas, Ajustes y Respaldo dentro de Perfil, Bandeja oculta y mini reproductor`, `quick.tsx`, `readTextOr`, `PROMPT 7: Lienzo estático al alejar, PDF por página y firma del desarrollador`, `pdfs.tsx`, `map.ts`, `ambient.ts`, `note-fixtures.mjs`?**
   _High betweenness centrality (0.068) - this node is a cross-community bridge._
 - **Are the 34 inferred relationships involving `t()` (e.g. with `Reglas no negociables` and `ne()`) actually correct?**
   _`t()` has 34 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `RFC-6455`, `RFC-4180`, `RFC-5545` to the rest of the system?**
+- **What connects `RFC-4180`, `RFC-5545`, `RFC-6455` to the rest of the system?**
   _12 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `conv.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.06299603174603174 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07337526205450734 - nodes in this community are weakly interconnected._
 - **Why does `state()` connect `actOnAgentTarget` to `connectSSE`, `p14.mjs`, `syncPageChatFocus`?**
-  _High betweenness centrality (0.044) - this node is a cross-community bridge._
+  _High betweenness centrality (0.046) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `useApp()` (e.g. with `Archivos sueltos de src/ (7 .ts/.tsx + sw + CSS)` and `3. Componentes: ¿se pueden renderizar solos?`) actually correct?**
   _`useApp()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Should `tools.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.057539682539682536 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05961538461538462 - nodes in this community are weakly interconnected._

@@ -11,9 +11,17 @@ export const NEXUS_PATH = '.app/nexus.json';
 /** Calendario propio del usuario: ningún paquete puede borrarlo; solo se limpia si es 100 % de un paquete antiguo. */
 const OWN_CAL = 'calendar/estudio.ics';
 const PKG_UID = /^(engrama-(plan|integrado)-|fisiologia-)/;
-async function isPackageCalendar(vault: VaultAdapter): Promise<boolean> {
-  const uids = [...(await readTextOr(vault, OWN_CAL, '')).matchAll(/^UID:(\S+)/gm)].map((m) => m[1]!);
-  return uids.length > 0 && uids.every((u) => PKG_UID.test(u));
+/** Quita de `estudio.ics` solo los eventos de paquetes antiguos (los del usuario se quedan); sin eventos, borra el archivo. */
+async function stripPackageEvents(tx: VaultAdapter): Promise<void> {
+  const text = await readTextOr(tx, OWN_CAL, '');
+  if (!text) return;
+  const events = text.match(/BEGIN:VEVENT[\s\S]*?END:VEVENT\r?\n?/g) ?? [];
+  const mine = events.filter((e) => !PKG_UID.test(/^UID:(\S+)/m.exec(e)?.[1] ?? ''));
+  if (mine.length === events.length) return;
+  if (!mine.length) return tx.remove(OWN_CAL);
+  let out = text;
+  for (const e of events) if (!mine.includes(e)) out = out.replace(e, '');
+  await tx.write(OWN_CAL, out);
 }
 
 export interface NexusCounts {
@@ -126,12 +134,12 @@ export async function installNexusPkg(
     for (const [k, other] of Object.entries(reg)) {
       if (k !== pkg.id) for (const f of other.files) keep.add(f);
     }
-    const wrote = new Set(applyRes.written);
-    const legacyCal = prev.files.includes(OWN_CAL) && !wrote.has(OWN_CAL) && (await isPackageCalendar(vault));
-    const orphans = prev.files.filter((f) => (f === OWN_CAL ? legacyCal : !keep.has(f)));
-    if (orphans.length) {
+    const legacyCal = prev.files.includes(OWN_CAL) && !keep.has(OWN_CAL);
+    const orphans = prev.files.filter((f) => f !== OWN_CAL && !keep.has(f));
+    if (orphans.length || legacyCal) {
       await batch(vault, async (tx) => {
         for (const f of orphans) await tx.remove(f);
+        if (legacyCal) await stripPackageEvents(tx);
       });
     }
   }
@@ -157,11 +165,12 @@ export async function removeNexusPkg(vault: VaultAdapter, id: string): Promise<v
     if (k !== id) for (const f of other.files) keep.add(f);
   }
 
-  const delCal = cur.files.includes(OWN_CAL) && !keep.has(OWN_CAL) && (await isPackageCalendar(vault));
-  const toDelete = cur.files.filter((f) => (f === OWN_CAL ? delCal : !keep.has(f)));
-  if (toDelete.length) {
+  const delCal = cur.files.includes(OWN_CAL) && !keep.has(OWN_CAL);
+  const toDelete = cur.files.filter((f) => f !== OWN_CAL && !keep.has(f));
+  if (toDelete.length || delCal) {
     await batch(vault, async (tx) => {
       for (const f of toDelete) await tx.remove(f);
+      if (delCal) await stripPackageEvents(tx);
     });
   }
 
