@@ -7,31 +7,31 @@ VAULTS = ["1. Cosas básicas", "2. Neurofisiología", "3. Endocrino", "4. Cardio
 SHORT = {"1. Cosas básicas": "Básicas", "2. Neurofisiología": "Neuro", "3. Endocrino": "Endocrino", "4. Cardio, hemato e inmunidad": "Cardio-hemato", "5. Neumo, nefro y gastro": "Neumo-nefro-gastro"}
 HORA0, TOPE, GAP = 12 * 60 + 30, 23 * 60 + 30, 3
 CENA = (19 * 60 + 30, 40)           # hueco libre de 40 min a partir de las 19:30
-START, EXAMEN = datetime.date(2026, 12, 10), datetime.date(2026, 12, 16)
+START, EXAMEN = datetime.date(2026, 12, 8), datetime.date(2026, 12, 16)
 DOW = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
 # (día, [(vault, tema), (vault, tema)], por qué van juntos)
 PAIRS = [
  (0, ("1", "01"), ("3", "01"), "control por retroalimentación, mensajeros y receptores"),
  (0, ("1", "03"), ("4", "01"), "gradientes, canales y bombas: la célula cardiaca es membrana excitable"),
- (0, ("1", "04"), ("4", "02"), "del potencial de acción al ECG"),
+ (1, ("1", "04"), ("4", "02"), "del potencial de acción al ECG"),
  (1, ("1", "02"), ("2", "01"), "compartimentos líquidos y LCR"),
- (1, ("3", "02"), ("5", "02"), "ADH, aldosterona y el manejo renal del agua"),
- (1, ("5", "03"), ("4", "07"), "amortiguadores y transporte de gases en sangre"),
- (2, ("1", "05"), ("2", "02"), "neurotransmisores y vías sensoriales/dolor"),
- (2, ("1", "06"), ("2", "05"), "placa motora, husos y reflejos"),
- (2, ("2", "03"), ("2", "04"), "órganos de los sentidos y transducción"),
- (2, ("2", "06"), ("2", "07"), "sueño, memoria, emoción y conducta"),
- (3, ("4", "04"), ("5", "01"), "presión, flujo y resistencia; circulación pulmonar"),
- (3, ("4", "05"), ("3", "06"), "regulación de la presión: SRAA, cortisol y catecolaminas"),
- (3, ("4", "03"), ("4", "06"), "ciclo cardiaco e integración"),
- (4, ("4", "08"), ("5", "04"), "absorción de hierro/B12 y anemias"),
- (4, ("4", "09"), ("3", "07"), "el calcio en la coagulación, el hueso y la vitamina K/D"),
- (4, ("4", "10"), ("3", "05"), "autoinmunidad y diabetes tipo 1; páncreas"),
- (5, ("3", "03"), ("3", "04"), "termogénesis, hambre, sed y metabolismo"),
- (5, ("3", "08"), ("3", "09"), "eje reproductivo, embarazo, parto y lactancia"),
+ (2, ("3", "02"), ("5", "02"), "ADH, aldosterona y el manejo renal del agua"),
+ (2, ("5", "03"), ("4", "07"), "amortiguadores y transporte de gases en sangre"),
+ (2, ("4", "03"), ("4", "06"), "ciclo cardiaco e integración"),
+ (3, ("1", "05"), ("2", "02"), "neurotransmisores y vías sensoriales/dolor"),
+ (3, ("1", "06"), ("2", "05"), "placa motora, husos y reflejos"),
+ (4, ("2", "03"), ("2", "04"), "órganos de los sentidos y transducción"),
+ (4, ("2", "06"), ("2", "07"), "sueño, memoria, emoción y conducta"),
+ (4, ("3", "08"), ("3", "09"), "eje reproductivo, embarazo, parto y lactancia (conducta sexual y hormonas)"),
+ (5, ("4", "04"), ("5", "01"), "presión, flujo y resistencia; circulación pulmonar"),
+ (5, ("4", "05"), ("3", "06"), "regulación de la presión: SRAA, cortisol y catecolaminas"),
+ (6, ("4", "08"), ("5", "04"), "absorción de hierro/B12 y anemias"),
+ (6, ("4", "09"), ("3", "07"), "el calcio en la coagulación, el hueso y la vitamina K/D"),
+ (6, ("4", "10"), ("3", "05"), "autoinmunidad y diabetes tipo 1; páncreas"),
+ (7, ("3", "03"), ("3", "04"), "termogénesis, hambre, sed y metabolismo"),
 ]
-DIAS_TXT = ["Bases y excitabilidad", "Agua, riñón y ácido-base", "Neurofisiología: sinapsis, músculo y sentidos",
-            "Corazón, circulación y respiración", "Sangre, digestión e inmunidad", "Termorregulación, metabolismo y reproducción"]
+DIAS_TXT = ["Bases: control, membrana y célula excitable", "Potenciales, ECG y compartimentos líquidos", "Riñón, ácido-base, gases y ciclo cardiaco", "Sinapsis, músculo y vías sensoriales", "Sentidos, sueño, conducta y reproducción", "Circulación, presión y respiración", "Sangre, digestión e inmunidad", "Termorregulación y metabolismo; integrador final"]
+ND = len(DIAS_TXT)
 def fold(s):
     out, cur = [], ""
     for ch in s:
@@ -72,8 +72,8 @@ def build():
     for p in PAIRS:
         for x in p[1:3]: modo[x] = "completo"
     for _ in range(120):
-        dias = [[] for _ in range(6)]; over = False; reporte = []
-        for dia in range(6):
+        dias = [[] for _ in range(ND)]; over = False; reporte = []
+        for dia in range(ND):
             t = HORA0; cena = False; ev = []
             def add(vk, kind, summ, minutos, link, desc=None):
                 nonlocal t, cena
@@ -94,12 +94,12 @@ def build():
                 for x, e in ((p[1], a), (p[2], b)):
                     m = modo[x]
                     if m == "sin": continue
-                    q, mi, er = (10, 12, 5) if m == "completo" else (5, 7, 3)
+                    q, mi, er = (15, 18, 7) if m == "completo" else (5, 7, 3)
                     add(e["vk"], "examen", f"Simulacro corto · {tname(e)} ({q} preguntas)", mi, topic(e),
                         f"En Engrama: Simulacros → Crear simulacro → tema «{tname(e)}», {q} preguntas")
                     add(e["vk"], "estudio", f"Revisar errores · {tname(e)}", er, topic(e))
             dias[dia] = ev
-            if t - GAP > TOPE - (65 if dia == 5 else 0): over = True; reporte.append(dia)
+            if t - GAP > TOPE - (65 if dia == ND - 1 else 0): over = True; reporte.append(dia)
         if not over: return dias, modo
         # degradar el tema con más mazos del primer día que no cabe
         dia = reporte[0]; cand = [x for p in PAIRS if p[0] == dia for x in p[1:3] if modo[x] != "sin"]
@@ -110,22 +110,22 @@ dias, modo = build()
 for d in dias:
     for e in d: events[e["vk"]].append(e)
 # repaso acumulado la noche del último día y repaso final
-ult = dias[-1]; t = max(e["fin"] for e in ult) + GAP
-for summ, mi, desc in (("Simulacro integrador nivel medio (50 preguntas, todas las áreas)", 70, "Banco: Fisiología - Simulacro integrador nivel medio. En Engrama: Simulacros → Crear simulacro"), ("Revisar errores del integrador", 20, None)):
-    e = dict(vk="5", kind="examen" if desc else "estudio", summ=summ, ini=t, fin=t + mi, link="engrama://tag/" + TAG["5"], desc=desc, dia=5)
+ult = dias[ND - 1]; t = max(e["fin"] for e in ult) + GAP
+for summ, mi, desc in (("Simulacro integrador nivel medio (50 preguntas, todas las áreas)", 70, "Banco: Fisiología - Simulacro integrador nivel medio. En Engrama: Simulacros → Crear simulacro"), ("Revisar errores del integrador", 20, None), ("Simulacro integrador nivel difícil (50 preguntas, todas las áreas)", 70, "Banco: Fisiología - Simulacro integrador nivel difícil. En Engrama: Simulacros → Crear simulacro"), ("Revisar errores del integrador", 20, None)):
+    e = dict(vk="5", kind="examen" if desc else "estudio", summ=summ, ini=t, fin=t + mi, link="engrama://tag/" + TAG["5"], desc=desc, dia=ND - 1)
     events["5"].append(e); ult.append(e); t += mi + GAP
 for vk in "12345":
-    e = dict(vk=vk, kind="estudio", summ=f"Repaso acumulado · {MAT[vk]}", ini=t, fin=t + 8, link="engrama://tag/" + TAG[vk], desc=None, dia=5)
+    e = dict(vk=vk, kind="estudio", summ=f"Repaso acumulado · {MAT[vk]}", ini=t, fin=t + 8, link="engrama://tag/" + TAG[vk], desc=None, dia=ND - 1)
     events[vk].append(e); ult.append(e); t += 13
 final = []
 t = 8 * 60
 for vk in "12345":
-    e = dict(vk=vk, kind="estudio", summ=f"Repaso final: fórmulas y trampas · {MAT[vk]}", ini=t, fin=t + 12, link="engrama://tag/" + TAG[vk], desc=None, dia=6)
+    e = dict(vk=vk, kind="estudio", summ=f"Repaso final: fórmulas y trampas · {MAT[vk]}", ini=t, fin=t + 12, link="engrama://tag/" + TAG[vk], desc=None, dia=ND)
     events[vk].append(e); final.append(e); t += 17
 dias.append(final)
-fin_ult = max(e["fin"] for e in dias[5])
+fin_ult = max(e["fin"] for e in dias[ND - 1])
 # ---- ICS
-def fecha(dia): return START + datetime.timedelta(days=dia) if dia < 6 else EXAMEN
+def fecha(dia): return START + datetime.timedelta(days=dia) if dia < ND else EXAMEN
 for vk, vd in zip("12345", VAULTS):
     L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Engrama//Plan integrado//ES", "CALSCALE:GREGORIAN", fold(f"X-WR-CALNAME:Plan integrado 16 dic · {MAT[vk]}")]
     for i, e in enumerate(sorted(events[vk], key=lambda e: (e["dia"], e["ini"])), 1):
@@ -140,7 +140,7 @@ for vk, vd in zip("12345", VAULTS):
 def dia_txt(dia): f = fecha(dia); return f"{DOW[f.weekday()]} {f.isoformat()}"
 def resumen_dias():
     L = []
-    for dia in range(6):
+    for dia in range(ND):
         L += [f"### {dia_txt(dia)} · {DIAS_TXT[dia]}", ""]
         for p in [p for p in PAIRS if p[0] == dia]:
             a, b = INV[p[1]], INV[p[2]]
@@ -158,9 +158,9 @@ recortes = [f"{SHORT[INV[k]['vault']]} {INV[k]['carpeta']}: " + ("simulacro de 5
 INTRO = [
  "Plan único para el **examen de segundas del 2026-12-16** (todos los parciales). Las cinco bóvedas siguen separadas: cada una trae solo sus bloques, pero los horarios están coordinados, así que al importar los cinco `calendar/estudio.ics` los días se complementan sin solaparse.",
  "",
- f"**Cómo está armado:** 6 días (2026-12-10 a 2026-12-15) con 6 a 8 temas por día, siempre en parejas de parciales distintos que se parecen o se complementan; arranca a las {hhmm(HORA0)} con un hueco libre de {CENA[1]} min hacia las {hhmm(CENA[0])}. Cada tema: resumen exprés (o índice), un bloque de Anki por mazo (≈ 0,2 min por tarjeta nueva, entre 6 y 15 min), simulacro corto del banco y revisión de errores; cada día empieza con 6 min de repaso Anki de cada tema del día anterior. El 2026-12-15 cierra con repaso acumulado y el 2026-12-16 a las 08:00 va el repaso final de fórmulas y trampas.",
+ f"**Cómo está armado:** 8 días (2026-12-08 a 2026-12-15) con 4 a 6 temas por día, siempre en parejas de parciales distintos que se parecen o se complementan; arranca a las {hhmm(HORA0)} con un hueco libre de {CENA[1]} min hacia las {hhmm(CENA[0])}. Cada tema: resumen exprés (o índice), un bloque de Anki por mazo (≈ 0,2 min por tarjeta nueva, entre 6 y 15 min), simulacro corto del banco y revisión de errores; cada día después del primero empieza con 6 min de repaso Anki de cada tema del día anterior. El 2026-12-15 cierra con repaso acumulado y el 2026-12-16 a las 08:00 va el repaso final de fórmulas y trampas.",
  "",
- f"**Lo que no cabe:** son ≈ {tot // 60} h de bloques en 6 días (≈ {tot // 360} h por día); es una **primera pasada**, no un dominio. No hay lectura completa de las notas de subtema (solo el resumen exprés de cada tema; las notas completas quedan para dudas), los simulacros son cortos (10 preguntas de los bancos de 50); solo el último día hay un integrador completo (nivel medio, neumo-nefro-gastro). Quedan fuera los bancos completos, los bancos 2 y 3, las cascadas de cardio y los integradores difícil e imposible. Si sobra tiempo, hazlos en ese orden de prioridad: integradores, cascadas, bancos completos de los temas que más falles." + (" Recortes por falta de tiempo: " + "; ".join(recortes) + "." if recortes else ""),
+ f"**Lo que no cabe:** son ≈ {tot // 60} h de bloques en 8 días (≈ {tot // 480} h por día); es una **primera pasada**, no un dominio. No hay lectura completa de las notas de subtema (solo el resumen exprés de cada tema; las notas completas quedan para dudas), los simulacros son cortos (15 preguntas de los bancos de 50); solo el último día hay dos integradores completos (nivel medio y difícil, de neumo-nefro-gastro). Quedan fuera los bancos completos, los bancos 2 y 3, las cascadas de cardio y el integrador imposible. Si sobra tiempo, hazlos en ese orden de prioridad: integradores, cascadas, bancos completos de los temas que más falles." + (" Recortes por falta de tiempo: " + "; ".join(recortes) + "." if recortes else ""),
  "",
  "**Prioridad si te atrasas:** conserva las parejas de Anki y los simulacros cortos; recorta primero los resúmenes de los temas que ya dominas. Marca en Engrama las tarjetas fallidas y repásalas al día siguiente.",
  "",
