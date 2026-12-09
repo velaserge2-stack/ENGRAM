@@ -512,6 +512,13 @@ body.notes-full .app { padding-top: calc(env(safe-area-inset-top) + 64px); }
 .tree a, .tree button.ti { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 10px; border-radius: 10px; text-decoration: none; font-size: .9375rem; width: 100%; text-align: left; border: 0; background: none; }
 .tree a[aria-current="page"] { background: var(--inverse-bg); color: var(--inverse-fg); }
 .tree button.ti > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tree .ti > svg { flex: none; }
+/* Notas: menos aire entre el árbol y la nota; botones del árbol más chicos y sin encimarse con el título */
+html:not(.is-phone) .notes:has(> .divider) { column-gap: 2px; }
+html:not(.is-phone) .tree .btn.small { min-height: 30px; padding: 0 9px; font-size: .8125rem; }
+html:not(.is-phone) .tree .btn.icon.small { width: 30px; padding: 0; }
+html:not(.is-phone) .tree > .row:first-child { flex-wrap: nowrap; gap: 4px; }
+html:not(.is-phone) .tree > .row:first-child > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html:not(.is-phone) .tree > .row:first-child > .btn { flex: none; }
 .tree .lvl1 { padding-left: 22px; } .tree .lvl2 { padding-left: 38px; }
 .doc { padding: 26px 30px; min-height: 70dvh; }
 /* Prompt 14: en notas largas (> 80 bloques), los tramos fuera de pantalla no se maquetan ni se pintan (siguen en el DOM: buscar,
