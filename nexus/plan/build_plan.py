@@ -135,7 +135,7 @@ for vk, vd in zip("12345", VAULTS):
         if e["desc"]: L.append(fold("DESCRIPTION:" + e["desc"]))
         L += [f"X-ENGRAMA-KIND:{e['kind']}", fold("X-ENGRAMA-LINK:" + e["link"]), "BEGIN:VALARM", "ACTION:DISPLAY", fold("DESCRIPTION:" + e["summ"]), "TRIGGER:-PT10M", "END:VALARM", "END:VEVENT"]
     L.append("END:VCALENDAR")
-    (N / vd / "calendar" / "estudio.ics").write_bytes(("\r\n".join(L) + "\r\n").encode("utf-8"))
+    (N / vd / "calendar" / f"plan-integrado-{vk}.ics").write_bytes(("\r\n".join(L) + "\r\n").encode("utf-8"))
 # ---- notas de plan por bóveda y reporte global
 def dia_txt(dia): f = fecha(dia); return f"{DOW[f.weekday()]} {f.isoformat()}"
 def resumen_dias():
@@ -156,7 +156,7 @@ horas = {dia: (min(e["ini"] for e in d), max(e["fin"] for e in d)) for dia, d in
 tot = sum(e["fin"] - e["ini"] for d in dias for e in d)
 recortes = [f"{SHORT[INV[k]['vault']]} {INV[k]['carpeta']}: " + ("simulacro de 5 preguntas" if m == "medio" else "sin simulacro") for k, m in modo.items() if m != "completo"]
 INTRO = [
- "Plan único para el **examen de segundas del 2026-12-16** (todos los parciales). Las cinco bóvedas siguen separadas: cada una trae solo sus bloques, pero los horarios están coordinados, así que al importar los cinco `calendar/estudio.ics` los días se complementan sin solaparse.",
+ "Plan único para el **examen de segundas del 2026-12-16** (todos los parciales). Las cinco bóvedas siguen separadas: cada una trae solo sus bloques, pero los horarios están coordinados, así que al importar los cinco `calendar/plan-integrado-N.ics` los días se complementan sin solaparse.",
  "",
  f"**Cómo está armado:** 8 días (2026-12-08 a 2026-12-15) con 4 a 6 temas por día, siempre en parejas de parciales distintos que se parecen o se complementan; arranca a las {hhmm(HORA0)} con un hueco libre de {CENA[1]} min hacia las {hhmm(CENA[0])}. Cada tema: resumen exprés (o índice), un bloque de Anki por mazo (≈ 0,2 min por tarjeta nueva, entre 6 y 15 min), simulacro corto del banco y revisión de errores; cada día después del primero empieza con 6 min de repaso Anki de cada tema del día anterior. El 2026-12-15 cierra con repaso acumulado y el 2026-12-16 a las 08:00 va el repaso final de fórmulas y trampas.",
  "",
