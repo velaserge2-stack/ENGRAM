@@ -252,6 +252,19 @@ function SimHome() {
   const [rev, setRev] = useState<BankRef | null>(null);
   const due = data ? dueFailed(data.banks.flatMap((b) => b.bank.questions.filter((q) => !q.problems.length).map((q) => ({ bank: b.path, q }))), data.attempts, Date.now()) : [];
   const rg = useReplaceGuard();
+  // un clic: simulacro con todas las preguntas válidas del banco, con su tiempo, orden aleatorio y aprobado al 60 %
+  const startBank = (b: { path: string; bank: Bank }) => rg.guard(async () => {
+    const seed = String(Date.now());
+    const pool = b.bank.questions.filter((q) => !q.problems.length).map((q) => ({ bank: b.path, q }));
+    const cfg = simConfig({ n: pool.length, minutes: b.bank.minutes ?? 60, penalty: 0, pass: 60 }, pool.length);
+    const at: Attempt = {
+      id: Date.now().toString(36), title: b.bank.name, banks: [b.path], mode: 'sim', kind: 'normal',
+      qs: shuffle(pool, seed).slice(0, cfg.n).map((x) => ({ ...x, order: shuffle(x.q.options.map((o) => o.key), seed + x.q.id) })),
+      answers: {}, checked: [], marked: [], startedAt: Date.now(), endAt: Date.now() + cfg.minutes * 60_000, perQ: {}, cur: 0, penalty: cfg.penalty, pass: cfg.pass / 100,
+    };
+    await app.vault.write(CURRENT, JSON.stringify(at));
+    simGo('hacer');
+  });
   const repeatDue = () => rg.guard(async () => {
     const seed = String(Date.now());
     const at: Attempt = { id: Date.now().toString(36), title: tr('examen2.falladas_titulo'), banks: [...new Set(due.map((x) => x.bank))], mode: 'errors', kind: 'normal', qs: due.map((x) => ({ ...x, order: shuffle(x.q.options.map((o) => o.key), seed + x.q.id) })), answers: {}, checked: [], marked: [], startedAt: Date.now(), endAt: null, perQ: {}, cur: 0, penalty: 0, pass: 0.6 };
@@ -276,7 +289,7 @@ function SimHome() {
       {!data ? <p class="t2">{tr('deck.cargando')}</p> : data.banks.length === 0 ? (
         <Empty icon={<ClipboardCheck size={44} />} title={tr('simulacros.sin_bancos_de_preguntas')} action={<a class="btn primary" href="#/simulacros/importar">{tr('simulacros.importar_examen')}</a>}>{tr('simulacros.importa_un_archivo_markdown_csv_json')}</Empty>
       ) : (
-        <div class="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))' }}>
+        <div class="grid sim-cols">
           <section class="glass panel">
             <h2 style={{ fontSize: 'var(--t-3)', marginBottom: '8px' }}>{tr('simulacros.bancos')}</h2>
             {data.banks.map((b) => {
@@ -286,6 +299,7 @@ function SimHome() {
                   <span class="k" data-user-content>{b.bank.name}</span>
                   <span class="v">{tr('examedit.n_listas', { n: ok })}{b.bank.questions.length - ok ? tr('simulacros.p_borrador', { p: b.bank.questions.length - ok }) : ''}</span>
                   {(data.pending[b.path] ?? 0) > 0 && <button type="button" class="btn small" onClick={() => setRev(b)}>{tr('examen2.ia_pendientes', { n: data.pending[b.path] })}</button>}
+                  {ok > 0 && <button type="button" class="btn icon" aria-label={tr('simulacros.hacer_ahora_x', { name: b.bank.name })} onClick={() => startBank(b)}><Play size={16} /></button>}
                   <button type="button" class="btn icon ghost" aria-label={tr('examen2.ia_btn') + ': ' + b.bank.name} onClick={() => setAi(b)}><Sparkles size={16} /></button>
                   <a class="btn icon ghost" href={`#/simulacros/editar/${b.path.split('/').map(encodeURIComponent).join('/')}`} aria-label={tr('examedit.editar_x', { name: b.bank.name })}><Pencil size={16} /></a>
                   <button type="button" class="btn icon ghost" aria-label={tr('simulacros.borrar_banco_x', { name: b.bank.name })} onClick={() => delBank.ask(b)}><Trash2 size={16} /></button>
@@ -323,7 +337,9 @@ function SimHome() {
 function CreateSim(props: { banks: { path: string; bank: Bank }[]; attempts: Attempt[]; onClose: () => void }) {
   const simGo = useSimGo();
   const app = useApp();
-  const [sel, setSel] = useState<string[]>(props.banks.map((b) => b.path));
+  const [sel, setSel] = useState<string[]>([]);
+  const [q, setQ] = useState('');
+  const shown = props.banks.filter((b) => !q.trim() || b.bank.name.toLowerCase().includes(q.trim().toLowerCase()));
   const pool = props.banks.filter((b) => sel.includes(b.path)).flatMap((b) => b.bank.questions.filter((q) => !q.problems.length).map((q) => ({ bank: b.path, q })));
   const topics = [...new Set(pool.map((x) => x.q.topic || tr('simulacros.sin_tema')))].sort();
   const [tsel, setTsel] = useState<string[] | null>(null);
@@ -361,7 +377,12 @@ function CreateSim(props: { banks: { path: string; bank: Bank }[]; attempts: Att
       <div class="stack">
         {rg.sheet}
         <fieldset class="field" style={{ border: 0, padding: 0 }}><legend>{tr('simulacros.bancos')}</legend>
-          <div class="row wrap">{props.banks.map((b) => <button type="button" class={`btn small${sel.includes(b.path) ? ' primary' : ''}`} aria-pressed={sel.includes(b.path)} onClick={() => setSel(sel.includes(b.path) ? sel.filter((x) => x !== b.path) : [...sel, b.path])}>{b.bank.name}</button>)}</div>
+          <div class="row wrap">
+            <input class="input" type="search" style={{ flex: '1', minWidth: '160px' }} placeholder={tr('simulacros.buscar_banco')} aria-label={tr('simulacros.buscar_banco')} value={q} onInput={(e) => setQ((e.target as HTMLInputElement).value)} />
+            <button type="button" class="btn small" onClick={() => setSel([...new Set([...sel, ...shown.map((b) => b.path)])])}>{tr('simulacros.todos_bancos')}</button>
+            <button type="button" class="btn small" onClick={() => setSel([])}>{tr('simulacros.ningun_banco')}</button>
+          </div>
+          <div class="row wrap sim-banks">{shown.map((b) => <button type="button" class={`btn small${sel.includes(b.path) ? ' primary' : ''}`} aria-pressed={sel.includes(b.path)} onClick={() => setSel(sel.includes(b.path) ? sel.filter((x) => x !== b.path) : [...sel, b.path])}>{b.bank.name}</button>)}</div>
         </fieldset>
         <fieldset class="field" style={{ border: 0, padding: 0 }}><legend>{tr('simulacros.temas')}</legend>
           <div class="row wrap">{topics.map((t) => { const on = !tsel || tsel.includes(t); return <button type="button" class={`btn small${on ? ' primary' : ''}`} aria-pressed={on} onClick={() => setTsel(on ? (tsel ?? topics).filter((x) => x !== t) : [...(tsel ?? []), t])}>{t}</button>; })}</div>

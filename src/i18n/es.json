@@ -2890,5 +2890,9 @@
  "nexus.notes": "{n} notas",
  "nexus.cards": "{n} tarjetas",
  "nexus.questions": "{n} preguntas",
- "nexus.events": "{n} eventos"
+ "nexus.events": "{n} eventos",
+ "simulacros.hacer_ahora_x": "Hacer simulacro ahora: {name}",
+ "simulacros.todos_bancos": "Todos",
+ "simulacros.ningun_banco": "Ninguno",
+ "simulacros.buscar_banco": "Buscar banco…"
 }
