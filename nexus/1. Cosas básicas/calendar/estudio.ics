@@ -1,0 +1,708 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Engrama//Plan integrado//ES
+CALSCALE:GREGORIAN
+X-WR-CALNAME:Plan integrado 16 dic · Fisiología general y celular
+BEGIN:VEVENT
+UID:engrama-integrado-1-001@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T123000
+DTEND:20261210T124000
+SUMMARY:Resumen exprés · 01.91 Homeostasis y unidades
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://note/vbpmmo
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Resumen exprés · 01.91 Homeostasis y unidades
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-002@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T125600
+DTEND:20261210T130500
+SUMMARY:Anki · 01.01 Homeostasis y mecanismos de control
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/ycjww6
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 01.01 Homeostasis y mecanismos de control
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-003@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T130800
+DTEND:20261210T131700
+SUMMARY:Anki · 01.02 Sistema internacional y unidades de concentración
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/q39uvd
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 01.02 Sistema internacional y unidades de concentraci
+ ón
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-004@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T132000
+DTEND:20261210T132700
+SUMMARY:Anki · 01.03 pH gases y conversiones
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/hn3gm1
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 01.03 pH gases y conversiones
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-005@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T141200
+DTEND:20261210T142400
+SUMMARY:Simulacro corto · Homeostasis y unidades (10 preguntas)
+DESCRIPTION:En Engrama: Simulacros → Crear simulacro → tema «Homeost
+ asis y unidades», 10 preguntas
+X-ENGRAMA-KIND:examen
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20general%20y%20celular/01
+ .%20Homeostasis%20y%20unidades
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Simulacro corto · Homeostasis y unidades (10 preguntas)
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-006@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T142700
+DTEND:20261210T143200
+SUMMARY:Revisar errores · Homeostasis y unidades
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20general%20y%20celular/01
+ .%20Homeostasis%20y%20unidades
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Revisar errores · Homeostasis y unidades
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-007@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T145800
+DTEND:20261210T150800
+SUMMARY:Resumen exprés · 03.91 Membrana y transporte
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://note/mc6vxq
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Resumen exprés · 03.91 Membrana y transporte
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-008@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T152400
+DTEND:20261210T153200
+SUMMARY:Anki · 03.01 Membrana celular y difusión
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/lj1kna
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 03.01 Membrana celular y difusión
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-009@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T153500
+DTEND:20261210T154200
+SUMMARY:Anki · 03.02 Transporte no vesicular
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/fz48w1
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 03.02 Transporte no vesicular
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-010@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T154500
+DTEND:20261210T155100
+SUMMARY:Anki · 03.03 Transporte vesicular
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/br7zh7
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 03.03 Transporte vesicular
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-011@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T155400
+DTEND:20261210T160000
+SUMMARY:Anki · 03.04 Epitelios y transporte transepitelial
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/jsanjs
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 03.04 Epitelios y transporte transepitelial
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-012@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T160300
+DTEND:20261210T161000
+SUMMARY:Anki · 03.05 Regulación del medio intracelular
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/wfng3d
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 03.05 Regulación del medio intracelular
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-013@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T161300
+DTEND:20261210T162100
+SUMMARY:Anki · 03.06 Comunicación intercelular y receptores
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/lf2s6r
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 03.06 Comunicación intercelular y receptores
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-014@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T165900
+DTEND:20261210T171100
+SUMMARY:Simulacro corto · Membrana y transporte (10 preguntas)
+DESCRIPTION:En Engrama: Simulacros → Crear simulacro → tema «Membran
+ a y transporte», 10 preguntas
+X-ENGRAMA-KIND:examen
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20general%20y%20celular/03
+ .%20Membrana%20y%20transporte
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Simulacro corto · Membrana y transporte (10 preguntas)
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-015@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T171400
+DTEND:20261210T171900
+SUMMARY:Revisar errores · Membrana y transporte
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20general%20y%20celular/03
+ .%20Membrana%20y%20transporte
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Revisar errores · Membrana y transporte
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-016@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T174500
+DTEND:20261210T175500
+SUMMARY:Resumen exprés · 04.91 Potenciales de membrana
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://note/jml4z8
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Resumen exprés · 04.91 Potenciales de membrana
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-017@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T181100
+DTEND:20261210T182300
+SUMMARY:Anki · 04.01 Potencial de membrana en reposo
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/hxht67
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 04.01 Potencial de membrana en reposo
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-018@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T182600
+DTEND:20261210T183500
+SUMMARY:Anki · 04.02 Potencial de acción
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/rlgvm8
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 04.02 Potencial de acción
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-019@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T183800
+DTEND:20261210T184700
+SUMMARY:Anki · 04.03 Propagación del potencial de acción
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/f5ijed
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 04.03 Propagación del potencial de acción
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-020@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T185000
+DTEND:20261210T185800
+SUMMARY:Anki · 04.04 Trastornos iónicos
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/fnzuit
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 04.04 Trastornos iónicos
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-021@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T204100
+DTEND:20261210T205300
+SUMMARY:Simulacro corto · Potenciales de membrana (10 preguntas)
+DESCRIPTION:En Engrama: Simulacros → Crear simulacro → tema «Potenci
+ ales de membrana», 10 preguntas
+X-ENGRAMA-KIND:examen
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20general%20y%20celular/04
+ .%20Potenciales%20de%20membrana
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Simulacro corto · Potenciales de membrana (10 preguntas)
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-022@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261210T205600
+DTEND:20261210T210100
+SUMMARY:Revisar errores · Potenciales de membrana
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20general%20y%20celular/04
+ .%20Potenciales%20de%20membrana
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Revisar errores · Potenciales de membrana
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-023@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261211T123000
+DTEND:20261211T123600
+SUMMARY:Anki · repaso de Homeostasis y unidades
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20general%20y%20celular/01
+ .%20Homeostasis%20y%20unidades
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · repaso de Homeostasis y unidades
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-024@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261211T124800
+DTEND:20261211T125400
+SUMMARY:Anki · repaso de Membrana y transporte
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20general%20y%20celular/03
+ .%20Membrana%20y%20transporte
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · repaso de Membrana y transporte
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-025@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261211T130600
+DTEND:20261211T131200
+SUMMARY:Anki · repaso de Potenciales de membrana
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20general%20y%20celular/04
+ .%20Potenciales%20de%20membrana
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · repaso de Potenciales de membrana
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-026@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261211T132400
+DTEND:20261211T133400
+SUMMARY:Resumen exprés · 02.91 Agua corporal y osmolaridad
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://note/hvyb6x
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Resumen exprés · 02.91 Agua corporal y osmolaridad
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-027@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261211T135000
+DTEND:20261211T135700
+SUMMARY:Anki · 02.01 Compartimentos líquidos corporales
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/xqm7xv
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 02.01 Compartimentos líquidos corporales
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-028@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261211T140000
+DTEND:20261211T141000
+SUMMARY:Anki · 02.02 Osmolaridad y presión osmótica
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/jm3f0x
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 02.02 Osmolaridad y presión osmótica
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-029@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261211T141300
+DTEND:20261211T142000
+SUMMARY:Anki · 02.03 Contracciones y expansiones
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/c8i9ax
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 02.03 Contracciones y expansiones
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-030@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261211T142300
+DTEND:20261211T143100
+SUMMARY:Anki · 02.04 Fuerzas de Starling y transporte transcapilar
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/h3dgyq
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 02.04 Fuerzas de Starling y transporte transcapilar
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-031@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261211T150300
+DTEND:20261211T151500
+SUMMARY:Simulacro corto · Agua corporal y osmolaridad (10 preguntas)
+DESCRIPTION:En Engrama: Simulacros → Crear simulacro → tema «Agua co
+ rporal y osmolaridad», 10 preguntas
+X-ENGRAMA-KIND:examen
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20general%20y%20celular/02
+ .%20Agua%20corporal%20y%20osmolaridad
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Simulacro corto · Agua corporal y osmolaridad (10 preguntas)
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-032@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261211T151800
+DTEND:20261211T152300
+SUMMARY:Revisar errores · Agua corporal y osmolaridad
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20general%20y%20celular/02
+ .%20Agua%20corporal%20y%20osmolaridad
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Revisar errores · Agua corporal y osmolaridad
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-033@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T123000
+DTEND:20261212T123600
+SUMMARY:Anki · repaso de Agua corporal y osmolaridad
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20general%20y%20celular/02
+ .%20Agua%20corporal%20y%20osmolaridad
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · repaso de Agua corporal y osmolaridad
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-034@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T132400
+DTEND:20261212T133400
+SUMMARY:Resumen exprés · 05.91 Sinapsis y neurotransmisores
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://note/bc755c
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Resumen exprés · 05.91 Sinapsis y neurotransmisores
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-035@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T135000
+DTEND:20261212T140000
+SUMMARY:Anki · 05.01 Sinapsis
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/ksge7w
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 05.01 Sinapsis
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-036@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T140300
+DTEND:20261212T141300
+SUMMARY:Anki · 05.02 Transducción de señales y segundos mensajeros
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/t094bj
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 05.02 Transducción de señales y segundos mensajeros
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-037@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T141600
+DTEND:20261212T142800
+SUMMARY:Anki · 05.03 Neurotransmisores
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/z9h02k
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 05.03 Neurotransmisores
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-038@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T150400
+DTEND:20261212T151600
+SUMMARY:Simulacro corto · Sinapsis y neurotransmisores (10 preguntas)
+DESCRIPTION:En Engrama: Simulacros → Crear simulacro → tema «Sinapsi
+ s y neurotransmisores», 10 preguntas
+X-ENGRAMA-KIND:examen
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20general%20y%20celular/05
+ .%20Sinapsis%20y%20neurotransmisores
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Simulacro corto · Sinapsis y neurotransmisores (10 preguntas
+ )
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-039@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T151900
+DTEND:20261212T152400
+SUMMARY:Revisar errores · Sinapsis y neurotransmisores
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20general%20y%20celular/05
+ .%20Sinapsis%20y%20neurotransmisores
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Revisar errores · Sinapsis y neurotransmisores
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-040@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T155000
+DTEND:20261212T160000
+SUMMARY:Resumen exprés · 06.91 Músculo
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://note/sphbc2
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Resumen exprés · 06.91 Músculo
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-041@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T161600
+DTEND:20261212T162800
+SUMMARY:Anki · 06.01 Músculo esquelético y placa mioneural
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/mldy50
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 06.01 Músculo esquelético y placa mioneural
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-042@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T163100
+DTEND:20261212T164300
+SUMMARY:Anki · 06.02 Mecánica de la contracción muscular
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/owzzjb
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 06.02 Mecánica de la contracción muscular
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-043@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T164600
+DTEND:20261212T165200
+SUMMARY:Anki · 06.03 Metabolismo muscular y tipos de fibras
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/v1ynvi
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 06.03 Metabolismo muscular y tipos de fibras
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-044@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T165500
+DTEND:20261212T170600
+SUMMARY:Anki · 06.04 Músculo liso y cardiaco
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/jaernx
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 06.04 Músculo liso y cardiaco
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-045@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261213T123000
+DTEND:20261213T123600
+SUMMARY:Anki · repaso de Sinapsis y neurotransmisores
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20general%20y%20celular/05
+ .%20Sinapsis%20y%20neurotransmisores
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · repaso de Sinapsis y neurotransmisores
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-046@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261213T124800
+DTEND:20261213T125400
+SUMMARY:Anki · repaso de Músculo
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Fisiolog%C3%ADa%20general%20y%20celular/06
+ .%20M%C3%BAsculo
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · repaso de Músculo
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-047@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261215T221600
+DTEND:20261215T222400
+SUMMARY:Repaso acumulado · Fisiología general y celular
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://tag/fisiologia-general
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Repaso acumulado · Fisiología general y celular
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-1-048@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261216T080000
+DTEND:20261216T081200
+SUMMARY:Repaso final: fórmulas y trampas · Fisiología general y celula
+ r
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://tag/fisiologia-general
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Repaso final: fórmulas y trampas · Fisiología general y ce
+ lular
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

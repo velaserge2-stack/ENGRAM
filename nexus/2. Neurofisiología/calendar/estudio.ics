@@ -1,0 +1,759 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Engrama//Plan integrado//ES
+CALSCALE:GREGORIAN
+X-WR-CALNAME:Plan integrado 16 dic · Neurofisiología
+BEGIN:VEVENT
+UID:engrama-integrado-2-001@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261211T133700
+DTEND:20261211T134700
+SUMMARY:Resumen exprés · 01.91 Organización y fluidos del sistema nerv
+ ioso
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://note/ntsgx8
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Resumen exprés · 01.91 Organización y fluidos del sistema 
+ nervioso
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-002@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261211T143400
+DTEND:20261211T144000
+SUMMARY:Anki · 01.01 Organización del sistema nervioso
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/prg5hu
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 01.01 Organización del sistema nervioso
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-003@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261211T144300
+DTEND:20261211T145000
+SUMMARY:Anki · 01.02 Flujo sanguíneo y metabolismo cerebral
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/k9i2bp
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 01.02 Flujo sanguíneo y metabolismo cerebral
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-004@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261211T145300
+DTEND:20261211T150000
+SUMMARY:Anki · 01.03 Líquido cefalorraquídeo y presión intracraneal
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/q3maot
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 01.03 Líquido cefalorraquídeo y presión intracrane
+ al
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-005@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261211T152600
+DTEND:20261211T153800
+SUMMARY:Simulacro corto · Organización y fluidos del sistema nervioso (
+ 10 preguntas)
+DESCRIPTION:En Engrama: Simulacros → Crear simulacro → tema «Organiz
+ ación y fluidos del sistema nervioso», 10 preguntas
+X-ENGRAMA-KIND:examen
+X-ENGRAMA-LINK:engrama://topic/Neurofisiolog%C3%ADa/01.%20Organizaci%C3%B
+ 3n%20y%20fluidos%20del%20sistema%20nervioso
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Simulacro corto · Organización y fluidos del sistema nervio
+ so (10 preguntas)
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-006@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261211T154100
+DTEND:20261211T154600
+SUMMARY:Revisar errores · Organización y fluidos del sistema nervioso
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Neurofisiolog%C3%ADa/01.%20Organizaci%C3%B
+ 3n%20y%20fluidos%20del%20sistema%20nervioso
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Revisar errores · Organización y fluidos del sistema nervio
+ so
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-007@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T123900
+DTEND:20261212T124500
+SUMMARY:Anki · repaso de Organización y fluidos del sistema nervioso
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Neurofisiolog%C3%ADa/01.%20Organizaci%C3%B
+ 3n%20y%20fluidos%20del%20sistema%20nervioso
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · repaso de Organización y fluidos del sistema nervios
+ o
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-008@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T133700
+DTEND:20261212T134700
+SUMMARY:Resumen exprés · 02.91 Sensibilidad somática y dolor
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://note/m9utbw
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Resumen exprés · 02.91 Sensibilidad somática y dolor
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-009@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T143100
+DTEND:20261212T143800
+SUMMARY:Anki · 02.01 Receptores sensoriales y codificación
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/x23eab
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 02.01 Receptores sensoriales y codificación
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-010@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T144100
+DTEND:20261212T145000
+SUMMARY:Anki · 02.02 Tacto temperatura y vías somatosensoriales
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/cieecj
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 02.02 Tacto temperatura y vías somatosensoriales
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-011@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T145300
+DTEND:20261212T150100
+SUMMARY:Anki · 02.03 Dolor y temperatura
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/prrr25
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 02.03 Dolor y temperatura
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-012@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T152700
+DTEND:20261212T153900
+SUMMARY:Simulacro corto · Sensibilidad somática y dolor (10 preguntas)
+DESCRIPTION:En Engrama: Simulacros → Crear simulacro → tema «Sensibi
+ lidad somática y dolor», 10 preguntas
+X-ENGRAMA-KIND:examen
+X-ENGRAMA-LINK:engrama://topic/Neurofisiolog%C3%ADa/02.%20Sensibilidad%20
+ som%C3%A1tica%20y%20dolor
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Simulacro corto · Sensibilidad somática y dolor (10 pregunt
+ as)
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-013@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T154200
+DTEND:20261212T154700
+SUMMARY:Revisar errores · Sensibilidad somática y dolor
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Neurofisiolog%C3%ADa/02.%20Sensibilidad%20
+ som%C3%A1tica%20y%20dolor
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Revisar errores · Sensibilidad somática y dolor
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-014@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T160300
+DTEND:20261212T161300
+SUMMARY:Resumen exprés · 05.91 Control motor
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://note/s2nmdh
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Resumen exprés · 05.91 Control motor
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-015@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T170900
+DTEND:20261212T171700
+SUMMARY:Anki · 05.01 Corteza motora y vías descendentes
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/vun3l7
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 05.01 Corteza motora y vías descendentes
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-016@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T172000
+DTEND:20261212T172900
+SUMMARY:Anki · 05.02 Reflejos medulares y lesiones
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/gwsfuv
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 05.02 Reflejos medulares y lesiones
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-017@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T173200
+DTEND:20261212T173900
+SUMMARY:Anki · 05.03 Núcleos basales
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/eta4kn
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 05.03 Núcleos basales
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-018@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T174200
+DTEND:20261212T174900
+SUMMARY:Anki · 05.04 Cerebelo
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/j11qp3
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 05.04 Cerebelo
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-019@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T175200
+DTEND:20261212T180200
+SUMMARY:Resumen exprés · 03.91 Visión
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://note/kejqhu
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Resumen exprés · 03.91 Visión
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-020@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T180500
+DTEND:20261212T181500
+SUMMARY:Resumen exprés · 04.91 Sentidos químicos y audición
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://note/efamlm
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Resumen exprés · 04.91 Sentidos químicos y audición
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-021@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T181800
+DTEND:20261212T182800
+SUMMARY:Anki · 03.01 Óptica del ojo y acomodación
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/jvr6ng
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 03.01 Óptica del ojo y acomodación
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-022@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T183100
+DTEND:20261212T184100
+SUMMARY:Anki · 03.02 Retina y fototransducción
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/zmttag
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 03.02 Retina y fototransducción
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-023@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T184400
+DTEND:20261212T185500
+SUMMARY:Anki · 03.03 Vía visual y movimientos oculares
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/dv50qv
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 03.03 Vía visual y movimientos oculares
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-024@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T185800
+DTEND:20261212T190800
+SUMMARY:Anki · 04.01 Olfato y gusto
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/hu18po
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 04.01 Olfato y gusto
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-025@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T191100
+DTEND:20261212T192000
+SUMMARY:Anki · 04.02 Audición
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/njqhvf
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 04.02 Audición
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-026@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T192300
+DTEND:20261212T193100
+SUMMARY:Anki · 04.03 Equilibrio y aparato vestibular
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/ilhk1v
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 04.03 Equilibrio y aparato vestibular
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-027@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T201400
+DTEND:20261212T202600
+SUMMARY:Simulacro corto · Visión (10 preguntas)
+DESCRIPTION:En Engrama: Simulacros → Crear simulacro → tema «Visión
+ », 10 preguntas
+X-ENGRAMA-KIND:examen
+X-ENGRAMA-LINK:engrama://topic/Neurofisiolog%C3%ADa/03.%20Visi%C3%B3n
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Simulacro corto · Visión (10 preguntas)
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-028@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T202900
+DTEND:20261212T203400
+SUMMARY:Revisar errores · Visión
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Neurofisiolog%C3%ADa/03.%20Visi%C3%B3n
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Revisar errores · Visión
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-029@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T203700
+DTEND:20261212T204900
+SUMMARY:Simulacro corto · Sentidos químicos y audición (10 preguntas)
+DESCRIPTION:En Engrama: Simulacros → Crear simulacro → tema «Sentido
+ s químicos y audición», 10 preguntas
+X-ENGRAMA-KIND:examen
+X-ENGRAMA-LINK:engrama://topic/Neurofisiolog%C3%ADa/04.%20Sentidos%20qu%C
+ 3%ADmicos%20y%20audici%C3%B3n
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Simulacro corto · Sentidos químicos y audición (10 pregunt
+ as)
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-030@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T205200
+DTEND:20261212T205700
+SUMMARY:Revisar errores · Sentidos químicos y audición
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Neurofisiolog%C3%ADa/04.%20Sentidos%20qu%C
+ 3%ADmicos%20y%20audici%C3%B3n
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Revisar errores · Sentidos químicos y audición
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-031@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T210000
+DTEND:20261212T211000
+SUMMARY:Resumen exprés · 06.91 Estados cerebrales y regulación
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://note/a1thwv
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Resumen exprés · 06.91 Estados cerebrales y regulación
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-032@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T211300
+DTEND:20261212T212300
+SUMMARY:Resumen exprés · 07.91 Conducta y funciones superiores
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://note/oof85h
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Resumen exprés · 07.91 Conducta y funciones superiores
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-033@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T212600
+DTEND:20261212T213400
+SUMMARY:Anki · 06.01 Electroencefalograma y epilepsia
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/rymfrw
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 06.01 Electroencefalograma y epilepsia
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-034@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T213700
+DTEND:20261212T214500
+SUMMARY:Anki · 06.02 Sueño y vigilia
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/c87vkh
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 06.02 Sueño y vigilia
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-035@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T214800
+DTEND:20261212T215500
+SUMMARY:Anki · 06.03 Cronobiología y melatonina
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/dgpyp2
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 06.03 Cronobiología y melatonina
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-036@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T215800
+DTEND:20261212T220500
+SUMMARY:Anki · 06.04 Sistema nervioso autónomo
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/dovlp4
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 06.04 Sistema nervioso autónomo
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-037@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T220800
+DTEND:20261212T221900
+SUMMARY:Anki · 07.01 Sistema límbico y emociones
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/xmo4sh
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 07.01 Sistema límbico y emociones
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-038@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T222200
+DTEND:20261212T223200
+SUMMARY:Anki · 07.02 Aprendizaje y memoria
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/zyxeu9
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 07.02 Aprendizaje y memoria
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-039@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T223500
+DTEND:20261212T224200
+SUMMARY:Anki · 07.03 Lenguaje y lateralización cerebral
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://deck/gynwfq
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · 07.03 Lenguaje y lateralización cerebral
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-040@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T224500
+DTEND:20261212T225700
+SUMMARY:Simulacro corto · Estados cerebrales y regulación (10 preguntas
+ )
+DESCRIPTION:En Engrama: Simulacros → Crear simulacro → tema «Estados
+  cerebrales y regulación», 10 preguntas
+X-ENGRAMA-KIND:examen
+X-ENGRAMA-LINK:engrama://topic/Neurofisiolog%C3%ADa/06.%20Estados%20cereb
+ rales%20y%20regulaci%C3%B3n
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Simulacro corto · Estados cerebrales y regulación (10 pregu
+ ntas)
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-041@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T230000
+DTEND:20261212T230500
+SUMMARY:Revisar errores · Estados cerebrales y regulación
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Neurofisiolog%C3%ADa/06.%20Estados%20cereb
+ rales%20y%20regulaci%C3%B3n
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Revisar errores · Estados cerebrales y regulación
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-042@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T230800
+DTEND:20261212T232000
+SUMMARY:Simulacro corto · Conducta y funciones superiores (10 preguntas)
+DESCRIPTION:En Engrama: Simulacros → Crear simulacro → tema «Conduct
+ a y funciones superiores», 10 preguntas
+X-ENGRAMA-KIND:examen
+X-ENGRAMA-LINK:engrama://topic/Neurofisiolog%C3%ADa/07.%20Conducta%20y%20
+ funciones%20superiores
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Simulacro corto · Conducta y funciones superiores (10 pregun
+ tas)
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-043@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261212T232300
+DTEND:20261212T232800
+SUMMARY:Revisar errores · Conducta y funciones superiores
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Neurofisiolog%C3%ADa/07.%20Conducta%20y%20
+ funciones%20superiores
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Revisar errores · Conducta y funciones superiores
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-044@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261213T123900
+DTEND:20261213T124500
+SUMMARY:Anki · repaso de Sensibilidad somática y dolor
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Neurofisiolog%C3%ADa/02.%20Sensibilidad%20
+ som%C3%A1tica%20y%20dolor
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · repaso de Sensibilidad somática y dolor
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-045@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261213T125700
+DTEND:20261213T130300
+SUMMARY:Anki · repaso de Control motor
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Neurofisiolog%C3%ADa/05.%20Control%20motor
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · repaso de Control motor
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-046@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261213T130600
+DTEND:20261213T131200
+SUMMARY:Anki · repaso de Visión
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Neurofisiolog%C3%ADa/03.%20Visi%C3%B3n
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · repaso de Visión
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-047@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261213T131500
+DTEND:20261213T132100
+SUMMARY:Anki · repaso de Sentidos químicos y audición
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Neurofisiolog%C3%ADa/04.%20Sentidos%20qu%C
+ 3%ADmicos%20y%20audici%C3%B3n
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · repaso de Sentidos químicos y audición
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-048@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261213T132400
+DTEND:20261213T133000
+SUMMARY:Anki · repaso de Estados cerebrales y regulación
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Neurofisiolog%C3%ADa/06.%20Estados%20cereb
+ rales%20y%20regulaci%C3%B3n
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · repaso de Estados cerebrales y regulación
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-049@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261213T133300
+DTEND:20261213T133900
+SUMMARY:Anki · repaso de Conducta y funciones superiores
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://topic/Neurofisiolog%C3%ADa/07.%20Conducta%20y%20
+ funciones%20superiores
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anki · repaso de Conducta y funciones superiores
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-050@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261215T222900
+DTEND:20261215T223700
+SUMMARY:Repaso acumulado · Neurofisiología
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://tag/neurofisiologia
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Repaso acumulado · Neurofisiología
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:engrama-integrado-2-051@engrama.local
+DTSTAMP:20261209T000000Z
+DTSTART:20261216T081700
+DTEND:20261216T082900
+SUMMARY:Repaso final: fórmulas y trampas · Neurofisiología
+X-ENGRAMA-KIND:estudio
+X-ENGRAMA-LINK:engrama://tag/neurofisiologia
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Repaso final: fórmulas y trampas · Neurofisiología
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+END:VCALENDAR
