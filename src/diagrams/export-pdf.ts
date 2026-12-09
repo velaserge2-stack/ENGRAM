@@ -5,6 +5,7 @@
 import { buildScene, CANVAS_MAX_PX, CANVAS_MAX_SIDE, gridPath, lineH, sceneToSvg, svgToPng, type Scene, type TextStyle } from './export';
 import type { Measured } from './measure';
 import type { Backdrop, DiagramDoc, Layout } from './types';
+import { assertNotNexus, NexusBlockedError } from '../lib/guard';
 
 export interface PdfOpts {
   page: 'ajustar' | 'a4' | 'carta'; fit: 'una' | 'varias'; margin: number /* pt */; title?: string; date?: string;
@@ -95,6 +96,8 @@ async function defaultRender(svg: string, w: number, h: number): Promise<Uint8Ar
 }
 
 export async function exportPdf(doc: DiagramDoc, layout: Layout, measured: Map<string, Measured>, opts: PdfOpts): Promise<PdfResult> {
+  if (opts.title) assertNotNexus(opts.title);
+  if (opts.date) assertNotNexus(opts.date);
   const lib = await import('pdf-lib');
   const { PDFDocument, StandardFonts, rgb, LineCapStyle, pushGraphicsState, popGraphicsState, rectangle, clip, endPath } = lib;
   const sc = buildScene(doc, layout, measured, opts.backdrop);
@@ -186,8 +189,8 @@ export async function exportPdf(doc: DiagramDoc, layout: Layout, measured: Map<s
 
   if (!opts.forceRaster) {
     try { const r = await build('vector'); if (r) return r; }
-    catch (e) { if (e instanceof PdfExportError) throw e; }
+    catch (e) { if (e instanceof PdfExportError || e instanceof NexusBlockedError) throw e; }
   }
   try { return (await build('raster'))!; }
-  catch (e) { throw e instanceof PdfExportError ? e : new PdfExportError('fallo', String((e as Error)?.message ?? e)); }
+  catch (e) { throw e instanceof PdfExportError || e instanceof NexusBlockedError ? e : new PdfExportError('fallo', String((e as Error)?.message ?? e)); }
 }

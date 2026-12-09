@@ -3,8 +3,9 @@ import type { Collection } from '../data/collection';
 import { pdfText } from '../io/extract';
 import type { VaultAdapter } from '../vault/types';
 import { readTextOr } from '../vault/util';
+import { isNexusContent, isNexusPath } from '../lib/guard';
 import { budget, toolCap } from './providers';
-import { MAX_PDF_BYTES, validPath, type Source } from './tools';
+import { markNexusCtx, MAX_PDF_BYTES, validPath, type Source } from './tools';
 
 type CtxKind = 'nota' | 'pdf' | 'mazo' | 'espacio';
 export interface ChatCtx { kind: CtxKind; ref: string; page?: number }
@@ -39,9 +40,12 @@ export async function loadCtx(env: { vault: VaultAdapter; col: Collection | null
   try {
     if (c.kind === 'nota') {
       if (!validPath(c.ref, 'notes', /\.md$/)) return null;
-      const text = (await readTextOr(env.vault, c.ref, '')).replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '');
+      const raw = await readTextOr(env.vault, c.ref, '');
+      const text = raw.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '');
       if (!text.trim()) return null;
-      sources.push({ tipo: 'nota', ruta: c.ref, titulo: label });
+      const nex = isNexusContent(raw);
+      if (nex) markNexusCtx(sources);
+      sources.push({ tipo: 'nota', ruta: c.ref, titulo: label, ...(nex ? { origen: 'nexus' as const } : {}) });
       return { label, body: clip(text, cap) };
     }
     if (c.kind === 'pdf') {
@@ -51,13 +55,17 @@ export async function loadCtx(env: { vault: VaultAdapter; col: Collection | null
       const from = Math.max(1, (c.page ?? 1) - 1), to = (c.page ?? 1) + 1; // la página abierta y sus vecinas
       const pages = (await pdfText(bytes, from, to)).pages.map((p, i) => ({ n: from + i, t: p.lines.map((l) => l.text).join('\n') })).filter((p) => p.t.trim());
       if (!pages.length) return null;
+      const nex = await isNexusPath(env.vault, c.ref);
+      if (nex) markNexusCtx(sources);
       const per = Math.floor(cap / pages.length), name = base(c.ref);
-      for (const p of pages) sources.push({ tipo: 'pdf', ruta: c.ref, titulo: name, pagina: p.n });
+      for (const p of pages) sources.push({ tipo: 'pdf', ruta: c.ref, titulo: name, pagina: p.n, ...(nex ? { origen: 'nexus' as const } : {}) });
       return { label, body: pages.map((p) => `[PDF: ${name} p.${p.n}]\n${clip(p.t, per)}`).join('\n\n') };
     }
     if (c.kind === 'mazo') {
       const body = deckText(env.col, c.ref);
-      return body ? { label, body: clip(body, cap) } : null;
+      if (!body) return null;
+      if (isNexusContent(env.col?.decks.find((d) => d.path === c.ref))) markNexusCtx(sources);
+      return { label, body: clip(body, cap) };
     }
     // espacio: sus paneles (nota/PDF/mazo por nombre; el texto solo de las notas, repartido)
     const sp = JSON.parse(await readTextOr(env.vault, `.app/spaces/${c.ref.replace(/[^\w-]/g, '')}.json`, 'null')) as { name?: string; panels?: { type?: string; arg?: string }[] } | null;
@@ -66,11 +74,22 @@ export async function loadCtx(env: { vault: VaultAdapter; col: Collection | null
     const notes = ps.filter((p) => p.type === 'nota' && validPath(p.arg!.split('#')[0], 'notes', /\.md$/)).slice(0, 4);
     const lines = ps.map((p) => `- ${p.type}: ${base(p.arg!.split('#')[0]!)}`).join('\n');
     let body = lines;
+    const checkedNotes = new Set<string>();
     for (const p of notes) {
       const path = p.arg!.split('#')[0]!, room = Math.floor((cap - lines.length) / notes.length);
       if (room < 80) break;
-      body += `\n\n[[${base(path)}]]\n${clip((await readTextOr(env.vault, path, '')).replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, ''), room)}`;
-      sources.push({ tipo: 'nota', ruta: path, titulo: base(path) });
+      const raw = await readTextOr(env.vault, path, '');
+      checkedNotes.add(path);
+      const nex = isNexusContent(raw);
+      if (nex) markNexusCtx(sources);
+      body += `\n\n[[${base(path)}]]\n${clip(raw.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, ''), room)}`;
+      sources.push({ tipo: 'nota', ruta: path, titulo: base(path), ...(nex ? { origen: 'nexus' as const } : {}) });
+    }
+    for (const p of ps) {
+      const path = p.arg!.split('#')[0]!;
+      if (p.type === 'pdf' && validPath(path, 'docs', /\.pdf$/i) && await isNexusPath(env.vault, path)) markNexusCtx(sources);
+      else if (p.type === 'mazo' && (isNexusContent(env.col?.decks.find((d) => d.path === path)) || await isNexusPath(env.vault, path))) markNexusCtx(sources);
+      else if (p.type === 'nota' && !checkedNotes.has(path) && validPath(path, 'notes', /\.md$/) && isNexusContent(await readTextOr(env.vault, path, ''))) markNexusCtx(sources);
     }
     return { label: sp?.name || label, body: clip(body, cap) };
   } catch { return null; }

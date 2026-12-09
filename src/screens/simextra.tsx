@@ -9,6 +9,7 @@ import { type Bank, type Question } from '../sim/parse';
 import { useApp } from '../state';
 import { Bar, Sheet } from '../ui/kit';
 import { readTextOr } from '../vault/util';
+import { isNexusContent, NEXUS_BLOCKED_MSG } from '../lib/guard';
 
 type Att = AttemptLike & { id: string; title: string; startedAt: number };
 
@@ -88,8 +89,8 @@ export function AiSheet(p: { b: BankRef; attempts: AttemptLike[]; onClose: () =>
       <div class="stack">
         <p class="t2">{tr('examen2.ia_pasos')}</p>
         <label class="field">{tr('examen2.ia_cuantas')}<input class="input" type="number" min={1} max={15} value={n} onInput={(e) => setN(Number((e.target as HTMLInputElement).value))} /></label>
-        <textarea class="input code" readOnly style={{ minHeight: '18dvh' }} value={prompt} aria-label={tr('examen2.ia_copiar')} />
-        <button type="button" class="btn" onClick={async () => { if ('clipboard' in navigator) { await navigator.clipboard.writeText(prompt); app.toast(tr('examen2.ia_copiada')); } }}>{tr('examen2.ia_copiar')}</button>
+        <textarea class="input code" readOnly style={{ minHeight: '18dvh' }} value={prompt} aria-label={tr('examen2.ia_copiar')} data-origen={isNexusContent(p.b.bank) ? 'nexus' : 'propio'} />
+        <button type="button" class="btn" onClick={async () => { if (isNexusContent(p.b.bank) || isNexusContent(prompt)) return app.toast(NEXUS_BLOCKED_MSG); if ('clipboard' in navigator) { await navigator.clipboard.writeText(prompt); app.toast(tr('examen2.ia_copiada')); } }}>{tr('examen2.ia_copiar')}</button>
         <textarea class="input code" style={{ minHeight: '20dvh' }} value={text} onInput={(e) => setText((e.target as HTMLTextAreaElement).value)} aria-label={tr('examen2.ia_pegar')} placeholder={tr('examen2.ia_pegar')} />
         <button type="button" class="btn primary" disabled={!text.trim()} onClick={send}><Sparkles size={16} />{' '}{tr('examen2.ia_enviar')}</button>
       </div>

@@ -16,6 +16,7 @@ import { unzipSync } from 'fflate';
 import { isExportable, parseZip, type VaultFile } from './zip';
 import { exactSize, mediaBlob } from './zipblob';
 import { readZipIndex, type ZipRef } from './zipindex';
+import { isNexusContent, NEXUS_BLOCKED_MSG } from '../lib/guard';
 
 const VAULT_ROOTS = ['decks/', 'notes/', 'media/', 'templates/', 'exams-bank/', 'exams/', 'docs/', 'calendar/', '.app/'];
 const IMAGE_OR_AUDIO = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'heic', 'svg', 'avif', 'bmp', 'mp3', 'm4a', 'wav', 'ogg', 'aac']);
@@ -221,8 +222,18 @@ export async function gather(incoming: IncomingFile[], opts: GatherOptions = {})
       warnings.push(t('import.rel_ruta_no_permitida_omitido', { rel: rel }));
     }
   }
-  // también desde carpeta o archivos sueltos: diario, temporales y cachés no se importan
-  return { files: files.filter((f) => isExportable(f.path)), warnings, fromVaultZip, log, failures, anki };
+  // también desde carpeta o archivos sueltos: diario, temporales y cachés no se importan, ni contenido Nexus sellado
+  const cleanFiles = files.filter((f) => {
+    if (!isExportable(f.path)) return false;
+    if (!f.blob && !f.lazy && /\.(md|markdown|txt|csv|ics|json)$/i.test(f.path)) {
+      if (isNexusContent(decodeText(f.data))) {
+        warnings.push(`${f.path}: ${NEXUS_BLOCKED_MSG}`);
+        return false;
+      }
+    }
+    return true;
+  });
+  return { files: cleanFiles, warnings, fromVaultZip, log, failures, anki };
 }
 
 type ItemStatus = 'new' | 'same' | 'conflict';
@@ -328,6 +339,10 @@ async function applyPlanIn(vault: VaultAdapter, plan: PlanItem[], resolve: (item
         continue;
       }
       if (r === 'duplicate') {
+        if (!item.blob && !item.lazy && /\.(md|markdown|txt|csv|ics|json)$/i.test(item.path) && isNexusContent(decodeText(item.data))) {
+          res.skipped.push(item.path);
+          continue;
+        }
         let n = 2;
         while (await vault.exists(withSuffix(item.path, n))) n++;
         target = withSuffix(item.path, n);

@@ -17,6 +17,7 @@ function foldMap(s: string): { text: string; map: number[] } {
   let text = '';
   const map: number[] = [];
   for (let i = 0; i < s.length; i++) {
+    if (/[\u200B-\u200D\u2060\u2063\uFEFF]/.test(s[i]!)) continue;
     const f = s[i]!.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
     for (const ch of f) (text += ch, map.push(i));
   }

@@ -20,6 +20,7 @@ import type { VaultAdapter } from '../vault/types';
 import { readTextOr, walk } from '../vault/util';
 import { DAILY, FOLDER_MARK, noteMeta } from './model';
 import { noteTexts } from './textcache';
+import { isNexusContent } from '../lib/guard';
 
 export type NoteClash = 'rename' | 'replace';
 const HISTORY = '.app/history';
@@ -191,7 +192,12 @@ async function moveNotesIn(vault: VaultAdapter, paths: string[], dest: string, c
     if (doc.hasFrontmatter && depth <= 3 && m.materia !== DAILY && ('materia' in doc.data || 'tema' in doc.data)) {
       // Prompt 12: se escriben solo si tienen valor («Sin clasificar» o «Sin tema» los quitan)
       // solo esas dos líneas (setKeys): lo demás del frontmatter del usuario no se reescribe
-      await write(vault, log, to, setKeys(text, { materia: m.structured && m.materia ? m.materia : undefined, tema: m.structured && m.tema ? m.tema : undefined }));
+      const patch = {
+        materia: m.structured && m.materia ? m.materia : undefined,
+        tema: m.structured && m.tema ? m.tema : undefined,
+        ...(isNexusContent(text) ? { origen: 'nexus' } : {}),
+      };
+      await write(vault, log, to, setKeys(text, patch));
     }
     for (const h of await walk(vault, `${HISTORY}/${from}`)) await move(vault, log, h.path, `${HISTORY}/${to}/${h.path.slice(`${HISTORY}/${from}/`.length)}`);
     moved.push([from, to]);

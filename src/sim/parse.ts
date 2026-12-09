@@ -10,7 +10,7 @@ import { t as tr } from '../i18n';
  *   Clave: 1-B, 2-A     (alternativa al final del archivo)
  * Nunca adivina la respuesta: sin respuesta marcada → borrador.
  */
-import { parseFrontmatter, stringifyFrontmatter } from '../lib/frontmatter';
+import { normalizeOrigen, type Origen, parseFrontmatter, stringifyFrontmatter } from '../lib/frontmatter';
 import { parseCSV } from '../io/csv';
 
 export interface Question {
@@ -30,6 +30,7 @@ export interface Bank {
   minutes: number;
   shuffle: boolean;
   questions: Question[];
+  origen?: Origen;
 }
 
 export function qid(text: string, opts: { text: string }[]): string {
@@ -180,6 +181,7 @@ export function parseBankMarkdown(text: string, fallbackName: string): Bank {
     minutes: typeof data.minutos === 'number' ? clampMinutes(data.minutos) : 60,
     shuffle: data.aleatorio !== false,
     questions: parseText(body),
+    origen: normalizeOrigen(data.origen),
   };
 }
 
@@ -243,7 +245,10 @@ export function serializeBank(b: Bank): string {
     if (q.topic) parts.push(`   Tema: ${q.topic}`);
     return parts.join('\n');
   });
-  return stringifyFrontmatter({ examen: b.name, minutos: b.minutes, aleatorio: b.shuffle }, body.join('\n\n') + '\n');
+  return stringifyFrontmatter(
+    { examen: b.name, minutos: b.minutes, aleatorio: b.shuffle, ...(b.origen === 'nexus' ? { origen: 'nexus' } : {}) },
+    body.join('\n\n') + '\n',
+  );
 }
 
 /** Tope de minutos de un simulacro (12 h). */

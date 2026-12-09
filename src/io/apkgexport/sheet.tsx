@@ -11,21 +11,21 @@ import { resolveMedia } from '../../data/ops';
 import { safeSegment } from '../../notes/model';
 import { useApp } from '../../state';
 import { Sheet } from '../../ui/kit';
-import { readTextOr } from '../../vault/util';
+import { readTextOr, walk } from '../../vault/util';
 import { LIMITS } from '../limits';
 import { deliver, stamp } from '../share';
 import { deckNameOf, mapDeck, type MapResult } from './map';
 import { buildSched, cardIdMapOf } from './sched';
-import { bundleZip, containsFsrs, historyCsv } from './bundle';
 import { crtOf, type BuildStats } from './write';
 import type { ExportRequest } from './worker';
+import { isNexusContent, NEXUS_BLOCKED_MSG } from '../../lib/guard';
 
 const WEIGHT = { notes: [0, 60], media: [60, 85], zip: [85, 100] } as const;
 
 export function ExportAnkiSheet(props: { onClose: () => void }) {
   const app = useApp();
   const decks = app.col?.decks ?? [];
-  const [sel, setSel] = useState<Set<string>>(() => new Set(decks.filter((d) => d.cards.length).map((d) => d.path)));
+  const [sel, setSel] = useState<Set<string>>(() => new Set(decks.filter((d) => d.cards.length && !isNexusContent(d)).map((d) => d.path)));
   const [history, setHistory] = useState(false);
   const [pct, setPct] = useState<number | null>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -34,7 +34,7 @@ export function ExportAnkiSheet(props: { onClose: () => void }) {
   const [err, setErr] = useState('');
   const worker = useRef<Worker | null>(null);
   useEffect(() => () => worker.current?.terminate(), []);
-  const usable = decks.filter((d) => d.cards.length);
+  const usable = decks.filter((d) => d.cards.length && !isNexusContent(d));
   const busy = pct !== null;
   const reset = () => { setFile(null); setStats(null); setErr(''); setSaved(false); };
   const toggle = (p: string) => { reset(); setSel((s) => { const x = new Set(s); x.has(p) ? x.delete(p) : x.add(p); return x; }); };
@@ -48,17 +48,30 @@ export function ExportAnkiSheet(props: { onClose: () => void }) {
     setPct(0);
     try {
       const picked = col.decks.filter((d) => sel.has(d.path));
+      if (picked.some((d) => isNexusContent(d))) {
+        setErr(NEXUS_BLOCKED_MSG);
+        setPct(null);
+        return;
+      }
       const used = new Set<number>();
       const mapped: MapResult[] = [];
       for (const d of picked) {
         await new Promise<void>((r) => setTimeout(r, 0)); // cede el hilo entre mazos
-        mapped.push(mapDeck(deckNameOf(d.path), parseDeck(await readTextOr(app.vault, d.path, '')), { used }));
+        const raw = await readTextOr(app.vault, d.path, '');
+        if (isNexusContent(raw)) {
+          setErr(NEXUS_BLOCKED_MSG);
+          setPct(null);
+          return;
+        }
+        mapped.push(mapDeck(deckNameOf(d.path), parseDeck(raw), { used }));
       }
       const media = new Map<string, Uint8Array>();
+      const mediaFiles = await walk(app.vault, 'media').catch(() => []);
+      const mediaIndex = new Map(mediaFiles.map((f) => [f.name, f.path]));
       let bytes = 0;
       for (const m of mapped) for (const orig of m.media.keys()) {
         if (media.has(orig)) continue;
-        const p = await resolveMedia(app.vault, orig);
+        const p = await resolveMedia(app.vault, orig, mediaIndex);
         if (!p || !p.startsWith('media/') || p.includes('..')) continue; // solo medios de la bóveda
         const b = await app.vault.read(p);
         // tope antes de acumular en memoria (el Worker vuelve a comprobarlo)
@@ -88,10 +101,7 @@ export function ExportAnkiSheet(props: { onClose: () => void }) {
       });
       const label = picked.length === 1 ? safeSegment(picked[0]!.name) || 'mazo' : all ? 'todos' : 'mazos';
       const base = `Engrama-${label}-${stamp().slice(0, 10)}`;
-      if (containsFsrs({ history, revlog: r.stats.revlog, sched: req.sched ?? new Map() })) {
-        const zip = await bundleZip({ apkg: r.bytes, baseName: base, historyCsv: historyCsv(col.log, new Set(ids.keys())), readme: t('apkgexport.leeme') });
-        setFile(new File([zip], `${base}.zip`, { type: 'application/zip' }));
-      } else setFile(new File([r.bytes as BlobPart], `${base}.apkg`, { type: 'application/octet-stream' }));
+      setFile(new File([r.bytes as BlobPart], `${base}.apkg`, { type: 'application/octet-stream' }));
       setStats(r.stats);
     } catch (e) {
       setErr((e as { code?: string }).code === 'apkg_export_too_big' ? t('apkgexport.demasiado_grande') : t('apkgexport.error', { msg: errMsg(e) }));
@@ -101,7 +111,6 @@ export function ExportAnkiSheet(props: { onClose: () => void }) {
     setPct(null);
   };
 
-  const isZip = !!file?.name.endsWith('.zip');
   const conv = stats ? Object.values(stats.converted).reduce((a, b) => a + (b ?? 0), 0) : 0;
   const parts = stats && [
     tn('apkgexport.mazos', stats.decks), tn('apkgexport.tarjetas', stats.cards), tn('apkgexport.imagenes', stats.media), tn('apkgexport.repasos', stats.revlog),
@@ -124,7 +133,7 @@ export function ExportAnkiSheet(props: { onClose: () => void }) {
           {decks.map((d) => (
             <li key={d.path}>
               <label class="row" style={{ flex: 1, gap: '10px', minHeight: '44px' }}>
-                <input type="checkbox" checked={sel.has(d.path)} disabled={busy || !d.cards.length} onChange={() => toggle(d.path)} />
+                <input type="checkbox" checked={sel.has(d.path)} disabled={busy || !d.cards.length || isNexusContent(d)} onChange={() => toggle(d.path)} />
                 <span data-user-content style={{ flex: 1 }}>{d.full}</span>
                 <span class="t2">{d.cards.length ? tn('apkgexport.tarjetas', d.cards.length) : t('apkgexport.vacio')}</span>
               </label>
@@ -143,11 +152,11 @@ export function ExportAnkiSheet(props: { onClose: () => void }) {
         )}
         {err && <p role="alert" class="import-fail" style={{ margin: 0 }}>{err}</p>}
         {file && stats && <p class="import-sum" role="status" style={{ margin: 0 }}><b>{parts!.join(' · ')}</b><br />{t('apkgexport.archivo', { name: file.name })}</p>}
-        {(isZip || (history && file && !isZip)) && <p role="note" class="t2" style={{ margin: 0 }}>{isZip ? t('apkgexport.aviso_zip') : t('apkgexport.sin_repasos')}</p>}
+        {history && file && stats && stats.revlog === 0 && <p role="note" class="t2" style={{ margin: 0 }}>{t('apkgexport.sin_repasos')}</p>}
         {file ? (
           <button type="button" class="btn primary" onClick={async () => { const r = await deliver(file); if (r !== 'cancelled') { setSaved(true); app.toast(t('apkgexport.listo')); } }}><Download size={18} />{' '}{saved ? t('apkgexport.guardar_de_nuevo') : t('apkgexport.guardar_compartir')}</button>
         ) : (
-          <button type="button" class="btn primary" disabled={busy || sel.size === 0 || total === 0} onClick={prepare}>{history ? t('apkgexport.preparar_zip') : t('apkgexport.preparar')}</button>
+          <button type="button" class="btn primary" disabled={busy || sel.size === 0 || total === 0} onClick={prepare}>{t('apkgexport.preparar')}</button>
         )}
       </div>
     </Sheet>

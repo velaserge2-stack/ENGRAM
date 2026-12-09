@@ -21,6 +21,7 @@ import { dueFailed, EXAM_KINDS, type ExamKind, pickExam } from '../sim/pick';
 import { loadPending } from '../sim/review';
 import { CURRENT, discardPaused, listPaused, pauseCurrent, resumePaused, type Run } from '../sim/paused';
 import { AiSheet, ComparePanel, DistractorPanel, ReviewSheet } from './simextra';
+import { isNexusContent } from '../lib/guard';
 
 export interface Attempt {
   id: string;
@@ -481,7 +482,7 @@ function Runner() {
       <section class="glass panel"><div class="qnav" role="navigation" aria-label={tr('simulacros.preguntas')}>
         {at.qs.map((x, i) => <button type="button" class={`${at.answers[x.q.id]?.length ? 'answered' : ''}${at.marked.includes(x.q.id) ? ' marked' : ''}${i === at.cur ? ' cur' : ''}`} aria-label={tr('simulacros.pregunta_pp2p3', { p: i + 1, p2: at.answers[x.q.id]?.length ? ', respondida' : ', sin responder', p3: at.marked.includes(x.q.id) ? ', marcada' : '' })} onClick={() => goTo(i)}>{i + 1}</button>)}
       </div></section>
-      <article class="study-card glass strong" data-user-content style={{ fontSize: '1.2rem' }}>
+      <article class="study-card glass strong" data-user-content data-origen={isNexusContent(q.q) ? 'nexus' : 'propio'} style={{ fontSize: '1.2rem' }}>
         {q.q.case && <div class="inset" style={{ padding: '12px 14px', borderRadius: 'var(--r-row)', fontSize: '1rem' }}><b>{tr('simulacros.caso_clinico')}</b> {q.q.case}</div>}
         <p><b>{at.cur + 1}.</b> {q.q.text}</p>
         <div class="stack-s">

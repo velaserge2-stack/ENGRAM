@@ -48,6 +48,7 @@ import { pressArmed, usePressDrag } from '../ui/pressdrag';
 import { MoveNotesSheet, type NoteItems, useNoteMover } from './notemove';
 import { addonOn } from './addons';
 import { TabsBar, type TabsApi, TitleRename, useTabs } from '../notes/tabsbar';
+import { isNexusContent, NEXUS_BLOCKED_MSG } from '../lib/guard';
 
 // tras cada guardado (venga de la pestaña o de un panel): historial de versiones e índice de búsqueda
 // Prompt 14: el índice se actualiza al quedar quieto (~1 s tras la última tecla: 500 ms del guardado + 500 ms)
@@ -1053,6 +1054,7 @@ function NoteEditor(props: { path: string; data: NotesData; ui: NotesUI; setUi: 
       case 'dup': case 'del': case 'merge': {
         const i = blockIdx();
         if (i === null) return;
+        if (a.k === 'dup' && isNexusContent(blocks[i] ?? '')) return app.toast(NEXUS_BLOCKED_MSG);
         const next = a.k === 'dup' ? duplicateBlock(blocks, i) : a.k === 'del' ? removeBlock(blocks, i) : mergeWithPrev(blocks, i);
         if (!next) return;
         setBlocks(next);
@@ -1115,11 +1117,11 @@ function NoteEditor(props: { path: string; data: NotesData; ui: NotesUI; setUi: 
           slash={SLASH().filter(([k]) => k !== 'img').map(([k, l]) => [k, l])} />
         <span class="sr-only" aria-live="polite">{said}</span>
         {find !== null && <FindBar root={() => docRef.current} initial={find} dep={mode === 'doc' ? settled : mode} onClose={() => setFind(null)} />}
-        <article class="glass strong doc" ref={docRef} onPaste={(e) => void onPaste(e as ClipboardEvent)} onDragOver={(e) => e.dataTransfer?.types.includes('Files') && e.preventDefault()} onDrop={(e) => void onDrop(e as DragEvent)}>
+        <article class="glass strong doc" data-origen={isNexusContent(text) ? 'nexus' : 'propio'} ref={docRef} onPaste={(e) => void onPaste(e as ClipboardEvent)} onDragOver={(e) => e.dataTransfer?.types.includes('Files') && e.preventDefault()} onDrop={(e) => void onDrop(e as DragEvent)}>
           <div class="print-only"><h1>{meta.title}</h1></div>
           <div class="doc-inner" style={tipo !== 'nota' ? undefined : { maxWidth: LINE[props.ui.width] }}>
           {mode === 'md' ? (
-            <textarea class="input code" style={{ minHeight: '70dvh', width: '100%', border: 0, background: 'transparent' }} value={text} onInput={(e) => set((e.target as HTMLTextAreaElement).value, 'type')} aria-label={tr('notes.markdown_de_la_nota')} spellcheck />
+            <textarea class="input code" data-origen={isNexusContent(text) ? 'nexus' : 'propio'} style={{ minHeight: '70dvh', width: '100%', border: 0, background: 'transparent' }} value={text} onInput={(e) => set((e.target as HTMLTextAreaElement).value, 'type')} aria-label={tr('notes.markdown_de_la_nota')} spellcheck />
           ) : tipo !== 'nota' ? (
             <DiagramSlot kind={tipo} src={doc.body} onText={setBody} full title={meta.title} backdrop={readBackdrop(doc.body, typeof doc.data.fondo === 'string' ? doc.data.fondo : undefined)} onBackdrop={setBackdrop} />
           ) : (
@@ -1382,7 +1384,7 @@ function Properties(p: { fm: Frontmatter; onChange: (fm: Frontmatter) => void })
  * se marca la nota abierta; al terminar (`afterprint`) se quita todo.
  */
 function markPrint(el: HTMLElement | null) {
-  if (!el) return;
+  if (!el || el.dataset.origen === 'nexus') return;
   document.querySelectorAll('.print-target').forEach((x) => x.classList.remove('print-target'));
   el.classList.add('print-target');
   document.documentElement.classList.add('printing-note');
@@ -1392,18 +1394,25 @@ let diagPrint: typeof import('../diagrams/print') | null = null;
 const loadDiagPrint = () => { if (!diagPrint) void import('../diagrams/print').then((m) => { diagPrint = m; }).catch(() => {}); };
 if (typeof window !== 'undefined') {
   addEventListener(DIAGRAM_READY, loadDiagPrint);
-  addEventListener('beforeprint', () => { diagPrint?.printDiagrams(); dispatchEvent(new Event(PAINT_ALL)); if (!document.querySelector('.print-target')) markPrint(document.querySelector<HTMLElement>('article.doc')); });
+  addEventListener('beforeprint', () => {
+    diagPrint?.printDiagrams();
+    dispatchEvent(new Event(PAINT_ALL));
+    const doc = document.querySelector<HTMLElement>('article.doc');
+    if (!document.querySelector('.print-target') && doc?.dataset.origen !== 'nexus') markPrint(doc);
+  });
   addEventListener('afterprint', () => { diagPrint?.unprintDiagrams(); document.documentElement.classList.remove('printing-note'); document.querySelectorAll('.print-target').forEach((x) => x.classList.remove('print-target')); });
 }
 
 function ShareNote(p: { path: string; title: string; text: string; doc: () => HTMLElement | null; onClose: () => void }) {
   const app = useApp();
+  const blocked = isNexusContent(p.text);
   const [links, setLinks] = useState(false);
   const [colors, setColors] = useState<'keep' | 'html' | 'plain'>('keep');
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [converted, setConverted] = useState<string[]>([]);
   const prep = async (kind: 'md' | 'docx' | 'pdf') => {
+    if (blocked) return app.toast(NEXUS_BLOCKED_MSG);
     setBusy(true);
     try {
       const md = compatibleMarkdown(p.text, { links, colors });
@@ -1453,6 +1462,7 @@ function ShareNote(p: { path: string; title: string; text: string; doc: () => HT
     return () => { dead = true; clearTimeout(cap); if (!printed.current) restoreRef.current(); };
   }, []);
   const printNow = () => {
+    if (blocked) return app.toast(NEXUS_BLOCKED_MSG);
     if (typeof window.print !== 'function') return app.toast(tr('notes.pdf_imprimir'));
     printed.current = true;
     const restore = restoreRef.current;
@@ -1471,6 +1481,13 @@ function ShareNote(p: { path: string; title: string; text: string; doc: () => HT
     try { window.print(); } catch (e) { app.toast(errMsg(e)); }
     p.onClose();
   };
+  if (blocked) {
+    return (
+      <Sheet title={tr('notes.compartir_nota')} onClose={p.onClose}>
+        <p class="err" role="alert">{NEXUS_BLOCKED_MSG}</p>
+      </Sheet>
+    );
+  }
   return (
     <Sheet title={tr('notes.compartir_nota')} onClose={p.onClose}>
       <div class="stack">
@@ -1511,6 +1528,7 @@ export function PromptSheet(p: { path: string; title: string; body: string; onCl
   const [items, setItems] = useState<{ block: string; ok: boolean; errors: string[]; state: 'pending' | 'accepted' | 'discarded' }[] | null>(null);
   const [deck, setDeck] = useState(app.col?.decks[0]?.path ?? '');
   const copy = async () => {
+    if (isNexusContent(p.body)) return app.toast(NEXUS_BLOCKED_MSG);
     const t = buildPrompt(p.title, p.body);
     try {
       await navigator.clipboard.writeText(t);

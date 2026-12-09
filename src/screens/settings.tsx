@@ -23,6 +23,7 @@ import { FSAccessBackend } from '../vault/fsaccess';
 import { rememberFolder } from '../vault/open';
 import { readTextOr, walk } from '../vault/util';
 import { InstallSteps } from './install';
+import { isNexusContent } from '../lib/guard';
 
 /** Lee un número entero acotado; vacío o inválido conserva el valor actual (y repone el campo). */
 function intIn(e: Event, cur: number, min: number, max: number): number {
@@ -369,7 +370,8 @@ export function SettingsScreen(props: { focus?: string | null } = {}) {
       <Group id="fsrs" summary={sum.fsrs} title={tr('settings.parametros_fsrs')} footer={reviews >= 1000 ? tr('settings.ya_tienes_historial_suficiente_para_optimi') : tr('settings.se_usan_los_parametros_por_defecto', { reviews: reviews })}>
         <Row k={tr('settings.exportar_historial_csv_para_optimizador')}>
           <button type="button" class="btn small" disabled={!col} onClick={async () => {
-            const lines = ['card_id,review_time,review_rating,review_state,review_duration', ...col!.log.filter((e) => e.rating).map((e) => `${e.id},${e.ts},${e.rating},${e.state ?? ''},${e.ms ?? 0}`)];
+            const nexusCids = new Set(col!.decks.filter((d) => isNexusContent(d)).flatMap((d) => d.cards.map((c) => c.cid)));
+            const lines = ['card_id,review_time,review_rating,review_state,review_duration', ...col!.log.filter((e) => e.rating && !nexusCids.has(e.id)).map((e) => `${e.id},${e.ts},${e.rating},${e.state ?? ''},${e.ms ?? 0}`)];
             await deliver(new File([lines.join('\n')], 'engrama-revlog.csv', { type: 'text/csv' }));
           }}>{tr('deck.exportar')}</button>
         </Row>

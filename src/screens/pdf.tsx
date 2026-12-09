@@ -15,6 +15,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { pdfjs } from '../io/extract';
 import { deliver } from '../io/share';
 import { useApp } from '../state';
+import { isNexusPath, NEXUS_BLOCKED_MSG } from '../lib/guard';
 import { readTextOr } from '../vault/util';
 import { Segmented, Sheet } from '../ui/kit';
 import { CardForm } from './deck';
@@ -253,6 +254,7 @@ export function PdfViewer(props: { path: string; page?: number }) {
     setSel(null);
   };
   const exportPdf = async () => {
+    if (await isNexusPath(app.vault, props.path)) return app.toast(NEXUS_BLOCKED_MSG);
     const bytes = await app.vault.read(props.path);
     const { PDFDocument, rgb, StandardFonts, BlendMode } = await import('pdf-lib');
     const pdf = await PDFDocument.load(bytes, { ignoreEncryption: true });
@@ -276,6 +278,7 @@ export function PdfViewer(props: { path: string; page?: number }) {
     setExporting(new File([out as BlobPart], props.path.split('/').pop()!.replace(/\.pdf$/i, '') + ' (anotado).pdf', { type: 'application/pdf' }));
   };
   const exportMd = async () => {
+    if (await isNexusPath(app.vault, props.path)) return app.toast(NEXUS_BLOCKED_MSG);
     const name = props.path.split('/').pop()!.replace(/\.pdf$/i, '');
     await deliver(new File([marksToMarkdown(name, props.path, ann, (p) => pdfLink(props.path, p))], `${name} (resaltados).md`, { type: 'text/markdown' }));
   };

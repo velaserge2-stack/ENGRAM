@@ -6,6 +6,7 @@ import { t, tn } from '../i18n';
 import { Sheet } from '../ui/kit';
 import { diagramToPngBlob, diagramToSvg, exportLayout } from './export';
 import type { Backdrop, DiagramDoc } from './types';
+import { isNexusContent, NEXUS_BLOCKED_MSG } from '../lib/guard';
 
 function download(file: File) {
   const url = URL.createObjectURL(file);
@@ -21,6 +22,7 @@ type PdfOpts = { page: 'ajustar' | 'a4' | 'carta'; fit: 'una' | 'varias'; margin
 
 // `title`: título de la nota (opcional); `backdrop`: fondo resuelto por el editor (frontmatter `fondo:` o `# fondo:`).
 export function ExportSheet(props: { doc: DiagramDoc; src: string; onClose: () => void; title?: string; backdrop?: Backdrop }) {
+  const blocked = isNexusContent(props.src);
   const { doc } = props;
   const [tab, setTab] = useState<'img' | 'pdf'>('img');
   const [o, setO] = useState<PdfOpts>({ page: 'ajustar', fit: 'una', margin: 12, title: props.title ?? '', date: false });
@@ -93,6 +95,14 @@ export function ExportSheet(props: { doc: DiagramDoc; src: string; onClose: () =
   );
   const previewUrl = useMemo(() => (png ? URL.createObjectURL(png) : ''), [png]);
   useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
+
+  if (blocked) {
+    return (
+      <Sheet title={t('diag.exportar')} onClose={props.onClose}>
+        <p class="err" role="alert">{NEXUS_BLOCKED_MSG}</p>
+      </Sheet>
+    );
+  }
 
   return (
     <Sheet title={t('diag.exportar')} onClose={props.onClose}>

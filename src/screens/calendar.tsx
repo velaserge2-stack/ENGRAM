@@ -19,6 +19,7 @@ import { LinkChips, LinkPicker, startBlock, useLinkIndex } from '../ui/links';
 import { noteTexts } from '../notes/textcache';
 import { type LinkIndex, resolveLink } from '../lib/links';
 import { Link2 } from 'lucide-preact';
+import { isNexusContent, isNexusPath, NEXUS_BLOCKED_MSG } from '../lib/guard';
 
 const DOW = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 type View = 'mes' | 'semana' | 'dia' | 'agenda';
@@ -240,8 +241,8 @@ export function Calendar() {
             <a class="btn small" href={href('notas', '+diaria', sel)}><NotebookPen size={16} />{' '}{tr('calendar.nota_diaria')}</a>
           </div>
           <div class="row wrap" style={{ marginTop: '8px' }}>
-            <button type="button" class="btn small" onClick={async () => { if (!data) return; try { await deliver(new File([toICS(data.own, undefined, label)], 'engrama-estudio.ics', { type: 'text/calendar' })); } catch (e) { app.toast(tr('app.error_de_almacenamiento', { e: e instanceof Error ? e.message : String(e) })); } }}><Download size={16} />{' '}{tr('calendar.exportar_ics')}</button>
-            <label class="btn small"><Upload size={16} />{' '}{tr('calendar.importar_ics')}<input type="file" hidden accept=".ics,text/calendar" onChange={async (e) => { const inp = e.target as HTMLInputElement; const f = inp.files?.[0]; inp.value = ''; if (!f) return; try { const t = await f.text(); const n = fromICS(t, f.name).length; let dest = `calendar/${f.name.replace(/[^\w.-]+/g, '_')}`; if (dest === 'calendar/estudio.ics') dest = 'calendar/estudio-importado.ics'; for (let k = 2; await app.vault.exists(dest); k++) dest = withSuffix(dest.replace(/ \(\d+\)(?=\.[^.]*$|$)/, ''), k); await app.vault.write(dest, t); app.changed(); app.toast(tr('calendar.eventos_importados', { n })); } catch (err) { app.toast(tr('app.error_de_almacenamiento', { e: err instanceof Error ? err.message : String(err) })); } }} /></label>
+            <button type="button" class="btn small" onClick={async () => { if (!data) return; try { if (await isNexusPath(app.vault, CAL)) return app.toast(NEXUS_BLOCKED_MSG); const safe = data.own.filter((b) => !isNexusContent(b.title) && !isNexusContent(b.note)); await deliver(new File([toICS(safe, undefined, label)], 'engrama-estudio.ics', { type: 'text/calendar' })); } catch (e) { app.toast(tr('app.error_de_almacenamiento', { e: e instanceof Error ? e.message : String(e) })); } }}><Download size={16} />{' '}{tr('calendar.exportar_ics')}</button>
+            <label class="btn small"><Upload size={16} />{' '}{tr('calendar.importar_ics')}<input type="file" hidden accept=".ics,text/calendar" onChange={async (e) => { const inp = e.target as HTMLInputElement; const f = inp.files?.[0]; inp.value = ''; if (!f) return; try { const t = await f.text(); if (isNexusContent(t)) return app.toast(NEXUS_BLOCKED_MSG); const n = fromICS(t, f.name).length; let dest = `calendar/${f.name.replace(/[^\w.-]+/g, '_')}`; if (dest === 'calendar/estudio.ics') dest = 'calendar/estudio-importado.ics'; for (let k = 2; await app.vault.exists(dest); k++) dest = withSuffix(dest.replace(/ \(\d+\)(?=\.[^.]*$|$)/, ''), k); await app.vault.write(dest, t); app.changed(); app.toast(tr('calendar.eventos_importados', { n })); } catch (err) { app.toast(tr('app.error_de_almacenamiento', { e: err instanceof Error ? err.message : String(err) })); } }} /></label>
           </div>
           <p class="foot">{tr('calendar.una_web_no_puede_escribir_en')}</p>
         </section>

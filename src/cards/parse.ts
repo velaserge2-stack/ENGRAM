@@ -5,7 +5,7 @@ import { t } from '../i18n';
  * (`Q::`, `Cloze:` …) y termina en una línea en blanco. El bloque acaba con un
  * ID `^xxxx` que la app añade si falta (ensureIds).
  */
-import { parseFrontmatter, type Frontmatter } from '../lib/frontmatter';
+import { normalizeOrigen, type Origen, parseFrontmatter, type Frontmatter } from '../lib/frontmatter';
 
 export type NoteType = 'basic' | 'reverse' | 'type' | 'cloze' | 'io' | 'list' | 'olist' | 'mc' | 'match' | 'order';
 
@@ -52,6 +52,7 @@ export interface ParsedDeck {
   /** Bloques sin ID (ensureIds los completa). */
   missingIds: number;
   errors: string[];
+  origen: Origen;
 }
 
 const START = /^(QR|Q|T|LO|L|MC|MATCH|ORD)::\s?(.*)$|^(Cloze|IO):\s?(.*)$/;
@@ -204,7 +205,7 @@ export function parseDeck(text: string): ParsedDeck {
     }
     seen.add(n.id);
   }
-  return { data: doc.data, body: doc.body, notes, missingIds: notes.filter((n) => !n.id).length, errors };
+  return { data: doc.data, body: doc.body, notes, missingIds: notes.filter((n) => !n.id).length, errors, origen: normalizeOrigen(doc.data.origen) };
 }
 
 /** Tarjetas que genera una nota. */
