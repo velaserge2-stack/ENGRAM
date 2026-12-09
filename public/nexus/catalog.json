@@ -1,5 +1,81 @@
 {
   "catalogVersion": 1,
-  "updatedAt": "2026-12-07T00:00:00Z",
-  "packages": []
+  "updatedAt": "2026-12-09T00:00:00Z",
+  "packages": [
+    {
+      "id": "fisiologia-general-p1",
+      "title": "Fisiología general y celular · 1.er parcial",
+      "subject": "Fisiología",
+      "summary": "Homeostasis, agua y osmolaridad, membrana, potenciales, sinapsis y músculo. Plan integrado para el examen del 16-dic-2026.",
+      "version": "1.0.0",
+      "sizeBytes": 344205,
+      "url": "nexus/packages/fisiologia-general-p1.zip",
+      "counts": {
+        "notes": 81,
+        "cards": 1049,
+        "questions": 300,
+        "events": 48
+      }
+    },
+    {
+      "id": "neurofisiologia-p2",
+      "title": "Neurofisiología · 2.º parcial",
+      "subject": "Fisiología",
+      "summary": "Organización y fluidos del SN, sensibilidad, visión, sentidos químicos y audición, control motor, estados cerebrales y conducta. Plan integrado para el examen del 16-dic-2026.",
+      "version": "1.0.0",
+      "sizeBytes": 345012,
+      "url": "nexus/packages/neurofisiologia-p2.zip",
+      "counts": {
+        "notes": 88,
+        "cards": 951,
+        "questions": 350,
+        "events": 51
+      }
+    },
+    {
+      "id": "endocrino",
+      "title": "Fisiología endocrina",
+      "subject": "Fisiología",
+      "summary": "Hipotálamo-hipófisis, tiroides, páncreas, suprarrenales, calcio y hueso, reproducción y embarazo. Plan integrado para el examen del 16-dic-2026.",
+      "version": "1.0.0",
+      "sizeBytes": 681920,
+      "url": "nexus/packages/endocrino.zip",
+      "counts": {
+        "notes": 140,
+        "cards": 1978,
+        "questions": 600,
+        "events": 87
+      }
+    },
+    {
+      "id": "cardio-hemato",
+      "title": "Cardiovascular, hematología e inmunidad",
+      "subject": "Fisiología",
+      "summary": "ECG, ciclo cardiaco, vasos, regulación, eritrocito, anemias, hemostasia, inmunidad y grupos sanguíneos. Plan integrado para el examen del 16-dic-2026.",
+      "version": "1.0.0",
+      "sizeBytes": 17833419,
+      "url": "nexus/packages/cardio-hemato.zip",
+      "counts": {
+        "notes": 120,
+        "cards": 1186,
+        "questions": 1130,
+        "events": 76
+      }
+    },
+    {
+      "id": "neumo-nefro-gastro",
+      "title": "Neumología, nefrología y gastroenterología",
+      "subject": "Fisiología",
+      "summary": "Respiración, riñón, ácido-base y aparato digestivo, con simulacros integradores. Plan integrado para el examen del 16-dic-2026.",
+      "version": "1.0.0",
+      "sizeBytes": 478188,
+      "url": "nexus/packages/neumo-nefro-gastro.zip",
+      "counts": {
+        "notes": 39,
+        "cards": 873,
+        "questions": 500,
+        "events": 51
+      }
+    }
+  ]
 }
