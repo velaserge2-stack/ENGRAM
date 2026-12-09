@@ -1,3 +1,4 @@
+import { Portal } from './overlay';
 import { t } from '../i18n';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { ACTIONS, bindingOf, defaultConfig, hasModifier, isTyping, KEYMAP_PATH, type KeyConfig, keysOf, PAD_NAMES, padActions, padOf, parseConfig, resolve, type Scope, showKey } from '../lib/keys';
@@ -97,7 +98,7 @@ export function GlobalKeys(p: { run: (id: string) => void }) {
 
 let audio: AudioContext | null = null;
 /** Indicador discreto del último botón o tecla, con sonido opcional (no hay vibración web en iPad). */
-export function KeyFeedback(p: { last: { via: Via; action: string; at: number } | null }) {
+export function KeyFeedback(p: { last: { via: Via; action: string; at: number } | null; low?: boolean }) {
   const [show, setShow] = useState(false);
   useEffect(() => {
     if (!p.last) return;
@@ -118,7 +119,8 @@ export function KeyFeedback(p: { last: { via: Via; action: string; at: number } 
     return () => clearTimeout(tm);
   }, [p.last?.at]);
   if (!p.last || !show) return null;
-  return <div class="key-feedback glass strong" role="status" aria-live="polite">{p.last.via.kind === 'pad' ? '🎮' : '⌨'} {p.last.via.label} → {actionLabel(p.last.action)}</div>;
+  const pill = <div class={`key-feedback glass strong${p.low ? ' low' : ''}`} role="status" aria-live="polite">{p.last.via.kind === 'pad' ? '🎮' : '⌨'} {p.last.via.label} → {actionLabel(p.last.action)}</div>;
+  return p.low ? <Portal>{pill}</Portal> : pill; // `low`: abajo al centro de la ventana (fuera del contenedor, que lo recortaba)
 }
 
 const SCOPES: Scope[] = ['global', 'study', 'sim', 'ink', 'editor', 'chat'];

@@ -858,6 +858,7 @@ mark.hit { background: var(--fill-sel); color: inherit; font-weight: 700; border
 .shortcut-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
 .shortcut-grid .v { display: inline-flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
 .key-feedback { position: fixed; z-index: var(--z-toast); left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 124px + var(--kb-inset, 0px)); padding: 8px 14px; border-radius: var(--r-pill); font-size: var(--t-note); font-weight: 600; animation: fade .12s; white-space: nowrap; max-width: calc(100vw - 32px); pointer-events: none; }
+html:not(.is-phone) .key-feedback.low { bottom: calc(env(safe-area-inset-bottom) + 20px + var(--kb-inset, 0px)); } /* Estudiar: abajo al centro, en el espacio libre bajo los botones de calificar */
 /* iPad (601–1100 px, no teléfono): Respaldo y Ajustes van en «⋯» para que la barra de secciones quepa entera */
 .topbar .more-pill { display: none; }
 @media (min-width: 601px) and (max-width: 1100px) {
