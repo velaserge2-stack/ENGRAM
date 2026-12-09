@@ -157,6 +157,8 @@ button.pill, a.pill { border: var(--hair) solid var(--border); }
 .semantic .btn.danger { color: #ff453a; }
 .link { background: none; border: 0; padding: 0; min-height: 44px; color: var(--t1); text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
 .chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; min-height: 24px; border-radius: var(--r-pill); border: 1px solid var(--border-strong); font-size: 12px; color: var(--t2); white-space: nowrap; }
+.link-chips, .link-chips > [role=listitem] { min-width: 0; max-width: 100%; }
+.link-chips .chip { white-space: normal; text-align: left; max-width: 100%; border-radius: 14px; overflow-wrap: anywhere; padding-block: 4px; }
 .chip.solid { background: var(--inverse-bg); color: var(--inverse-fg); border-color: transparent; font-weight: 600; }
 .kbd { font-family: var(--mono); font-size: 11px; padding: 1px 5px; border-radius: 5px; border: 1px solid var(--line); color: var(--t3); }
 

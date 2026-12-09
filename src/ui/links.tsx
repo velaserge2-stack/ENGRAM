@@ -47,7 +47,7 @@ export function LinkChips(p: { links: string[]; idx: LinkIndex | null | undefine
   const app = useApp();
   if (!p.links.length) return null;
   return (
-    <div class="row wrap" role="list" aria-label={t('calendar.vinculos')}>
+    <div class="row wrap link-chips" role="list" aria-label={t('calendar.vinculos')}>
       {p.links.map((u) => {
         const r = p.idx ? resolveLink(u, p.idx) : { uri: u, kind: 'note' as LinkKind, target: null, label: u };
         const data = p.live && r.target ? liveData(app, r) : '';
