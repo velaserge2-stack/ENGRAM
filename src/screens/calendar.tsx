@@ -222,15 +222,15 @@ export function Calendar() {
           {suggestDeck && suggestDeck.n > 0 && <p class="note">{tr('calendar.sugerencia_estudia')}{' '}<b>{suggestDeck.dk.full}</b> {tr('calendar.n_vencen', { n: suggestDeck.n })}</p>}
           {d.exams.map((e) => <div class="chip solid" data-user-content>🎯 {e.name}</div>)}
           {[...d.blocks, ...d.imported].map((o) => (
-            <div class="inset row" style={{ padding: '8px 10px', borderRadius: 'var(--r-row)' }}>
-              <div class="grow stack-s"><b style={{ textDecoration: o.b.done.includes(sel) ? 'line-through' : 'none' }} data-user-content>{o.b.kind && KIND_ICON[o.b.kind]({})} {o.b.title}</b><div class="foot">{o.b.kind ? `${kindLabel(o.b.kind)} · ` : ''}{o.b.allDay ? tr('cal.todo_el_dia') : `${new Date(o.start).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}–${new Date(o.end).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}`}{o.b.location ? ` · ${o.b.location}` : ''}{o.b.subject ? ` · ${o.b.subject}` : ''}{o.b.rrule ? ` · ${tr('cal.se_repite')}` : ''}{o.b.readonly ? tr('calendar.importado') : ''}</div>
+            <div class="inset stack-s" style={{ padding: '8px 10px', borderRadius: 'var(--r-row)' }}>
+              <div class="stack-s" style={{ minWidth: '0' }}><b style={{ textDecoration: o.b.done.includes(sel) ? 'line-through' : 'none' }} data-user-content>{o.b.kind && KIND_ICON[o.b.kind]({})} {o.b.title}</b><div class="foot">{o.b.kind ? `${kindLabel(o.b.kind)} · ` : ''}{o.b.allDay ? tr('cal.todo_el_dia') : `${new Date(o.start).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}–${new Date(o.end).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}`}{o.b.location ? ` · ${o.b.location}` : ''}{o.b.subject ? ` · ${o.b.subject}` : ''}{o.b.rrule ? ` · ${tr('cal.se_repite')}` : ''}{o.b.readonly ? tr('calendar.importado') : ''}</div>
                 <LinkChips links={o.b.links ?? []} idx={lidx} live onRepair={() => setEdit({ block: o.b, date: sel })} /></div>
               {!o.b.readonly && (
-                <>
+                <div class="row" style={{ justifyContent: 'flex-end', gap: '8px' }}>
                   <button type="button" class="btn icon small" aria-label={tr('calendar.marcar_como_hecho')} aria-pressed={o.b.done.includes(sel)} onClick={() => data && saveOwn(data.own.map((x) => (x.uid === o.b.uid ? { ...x, done: x.done.includes(sel) ? x.done.filter((y) => y !== sel) : [...x.done, sel] } : x)))}><Check size={16} /></button>
                   <button type="button" class="btn icon small" aria-label={tr('calendar.iniciar_bloque')} onClick={() => void startBlock(app, o.b, lidx)}><Play size={16} /></button>
                   <button type="button" class="btn icon small" aria-label={tr('cal.editar_x', { name: o.b.title })} onClick={() => setEdit({ block: o.b, date: sel })}><CalendarPlus size={16} /></button>
-                </>
+                </div>
               )}
             </div>
           ))}
