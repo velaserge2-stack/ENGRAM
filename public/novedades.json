@@ -1,19 +1,28 @@
 {
-  "id": "2026-12-09b",
+  "id": "2026-12-09c",
   "es": {
-    "nuevo": [],
+    "nuevo": [
+      "Estudiar: toca a GREX para preguntarle sobre el mazo de la tarjeta",
+      "Simulacros: botón ▶ en cada banco para empezar al instante"
+    ],
     "mejoro": [
       "Nexus: el plan de estudio de cada paquete ya no se pisa con el de los demás; instala/actualiza los 5 y verás todos los bloques en el Calendario"
     ]
   },
   "en": {
-    "nuevo": [],
+    "nuevo": [
+      "Study: tap GREX to ask about the card's deck",
+      "Simulations: ▶ button on each bank to start instantly"
+    ],
     "mejoro": [
       "Nexus: each package's study plan no longer overwrites the others; install/update all 5 to see every block in Calendar"
     ]
   },
   "fr": {
-    "nuevo": [],
+    "nuevo": [
+      "Étude : touche GREX pour l'interroger sur le paquet de la carte",
+      "Examens : bouton ▶ sur chaque banque pour démarrer aussitôt"
+    ],
     "mejoro": [
       "Nexus : le plan d'étude de chaque paquet n'écrase plus les autres ; installe/mets à jour les 5 pour voir tous les blocs"
     ]
