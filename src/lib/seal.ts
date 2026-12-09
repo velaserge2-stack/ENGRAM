@@ -120,10 +120,61 @@ function maskRegex(line: string, blocked: Uint8Array, re: RegExp) {
   }
 }
 
+function scanMathLine(line: string, inMath: boolean): { inMath: boolean; spans: [number, number][] } {
+  const spans: [number, number][] = [];
+  let start = inMath ? 0 : -1;
+  let i = 0;
+  while (i < line.length) {
+    if (!inMath) {
+      if (line[i] === '\\') {
+        i += 2;
+        continue;
+      }
+      if (line[i] === '`') {
+        let ticks = 1;
+        while (i + ticks < line.length && line[i + ticks] === '`') ticks++;
+        const close = line.indexOf('`'.repeat(ticks), i + ticks);
+        if (close !== -1) {
+          i = close + ticks;
+          continue;
+        }
+        i += ticks;
+        continue;
+      }
+      if (line[i] === '$' && line[i + 1] === '$') {
+        inMath = true;
+        start = i;
+        i += 2;
+        continue;
+      }
+      i++;
+    } else {
+      if (line[i] === '\\' && i + 1 < line.length) {
+        i += 2;
+        continue;
+      }
+      if (line[i] === '$' && line[i + 1] === '$') {
+        spans.push([start, i + 2]);
+        inMath = false;
+        start = -1;
+        i += 2;
+        continue;
+      }
+      i++;
+    }
+  }
+  if (inMath && start !== -1) spans.push([start, line.length]);
+  return { inMath, spans };
+}
+
 /** Devuelve offsets seguros dentro de una línea (evitando enlaces, código, math, ^id y sintaxis). */
-function safePositionsInLine(line: string): number[] {
+function safePositionsInLine(line: string, extraBlocked?: [number, number][]): number[] {
   if (!line.trim()) return [];
+  if (/^\s*#\s*fondo\s*:/i.test(line)) return [];
   const blocked = new Uint8Array(line.length);
+  if (extraBlocked) {
+    for (const [a, b] of extraBlocked) blockSpan(blocked, a, b);
+  }
 
   // Prefijos estructurales de inicio de línea
   const leadPatterns = [
@@ -209,6 +260,8 @@ export function sellar(texto: string, idInstalacion: string): string {
   const lines = clean.split(/\r?\n/);
 
   let inFm = false;
+  let hasFm = false;
+  let isDiagram = false;
   let fence = '';
   let inMath = false;
   let inTypeCard = false;
@@ -222,9 +275,11 @@ export function sellar(texto: string, idInstalacion: string): string {
 
     if (idx === 0 && trimmed === '---') {
       inFm = true;
+      hasFm = true;
       continue;
     }
     if (inFm) {
+      if (/^tipo\s*:\s*(?:mapa|flujo|diagrama)\s*$/i.test(trimmed)) isDiagram = true;
       if (trimmed === '---') inFm = false;
       continue;
     }
@@ -243,14 +298,13 @@ export function sellar(texto: string, idInstalacion: string): string {
     }
     if (fence) continue;
 
-    if (trimmed.startsWith('$$')) {
-      const closesSameLine = trimmed.length > 2 && trimmed.endsWith('$$');
-      if (!closesSameLine) {
-        inMath = !inMath;
-        continue;
-      }
-    }
-    if (inMath) continue;
+    const wasInMath = inMath;
+    const math = scanMathLine(raw, inMath);
+    inMath = math.inMath;
+    if (wasInMath && inMath) continue;
+
+    if (!hasFm && /^\s*#\s*fondo\s*:/i.test(trimmed)) isDiagram = true;
+    if (isDiagram && trimmed.startsWith('#')) continue;
 
     // Tablas Markdown
     if (trimmed.startsWith('|') || /^\|?[\s:]*-{3,}[\s:]*\|/.test(trimmed)) continue;
@@ -266,18 +320,35 @@ export function sellar(texto: string, idInstalacion: string): string {
     if (/^\s*(?:Respuesta|Resp\.?|Correcta|Answer|Clave|Tema)\s*:/i.test(line)) continue;
     if (/^\s*(?:[-*]\s+)?[A-Fa-f][.)]\s+/.test(line)) continue;
 
-    const positions = safePositionsInLine(raw);
+    const positions = safePositionsInLine(raw, math.spans);
     if (positions.length) candidates.push({ lineIdx: idx, positions });
   }
 
   if (!candidates.length) {
-    // Texto plano sin líneas candidatas (p. ej. solo una línea de título/ítem): sellar fuera de frontmatter/fence
+    // Texto plano sin líneas candidatas (p. ej. solo una línea de título/ítem): sellar fuera de frontmatter/fence/math
+    inFm = false;
+    fence = '';
+    inMath = false;
     for (let idx = 0; idx < lines.length; idx++) {
       const raw = lines[idx]!;
-      const t = raw.trim();
-      if (!t || t === '---' || t.startsWith('```') || t.startsWith('~~~') || t.startsWith('|')) continue;
+      const line = idx === 0 ? raw.replace(/^\uFEFF/, '') : raw;
+      const t = line.trim();
+      if (idx === 0 && t === '---') { inFm = true; continue; }
+      if (inFm) { if (t === '---') inFm = false; continue; }
+      const fenceMatch = /^\s{0,3}(`{3,}|~{3,})/.exec(line);
+      if (!inMath && fenceMatch) {
+        const marker = fenceMatch[1]!;
+        if (!fence) { fence = marker; continue; }
+        if (marker[0] === fence[0] && marker.length >= fence.length && t === marker) { fence = ''; continue; }
+      }
+      if (fence) continue;
+      const wasInMath = inMath;
+      const math = scanMathLine(raw, inMath);
+      inMath = math.inMath;
+      if (wasInMath && inMath) continue;
+      if (!t || t.startsWith('|') || (isDiagram && t.startsWith('#'))) continue;
       if (/^IO:/.test(raw)) continue;
-      const positions = safePositionsInLine(raw);
+      const positions = safePositionsInLine(raw, math.spans);
       if (positions.length) {
         candidates.push({ lineIdx: idx, positions });
         break;
@@ -287,18 +358,7 @@ export function sellar(texto: string, idInstalacion: string): string {
 
   if (!candidates.length) return clean;
 
-  const MAX_POINTS = 6;
-  const picked = new Set<number>();
-  if (candidates.length <= MAX_POINTS) {
-    for (let i = 0; i < candidates.length; i++) picked.add(i);
-  } else {
-    for (let k = 0; k < MAX_POINTS; k++) {
-      picked.add(Math.round((k * (candidates.length - 1)) / (MAX_POINTS - 1)));
-    }
-  }
-
-  for (const cIdx of picked) {
-    const c = candidates[cIdx]!;
+  for (const c of candidates) {
     const usePos = candidates.length === 1 ? c.positions.slice(0, 2) : [c.positions[0]!];
     lines[c.lineIdx] = insertAtPositions(lines[c.lineIdx]!, usePos, token);
   }

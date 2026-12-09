@@ -17,6 +17,7 @@ import { isExportable, parseZip, type VaultFile } from './zip';
 import { exactSize, mediaBlob } from './zipblob';
 import { readZipIndex, type ZipRef } from './zipindex';
 import { isNexusContent, NEXUS_BLOCKED_MSG } from '../lib/guard';
+import { tieneSello } from '../lib/seal';
 
 const VAULT_ROOTS = ['decks/', 'notes/', 'media/', 'templates/', 'exams-bank/', 'exams/', 'docs/', 'calendar/', '.app/'];
 const IMAGE_OR_AUDIO = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'heic', 'svg', 'avif', 'bmp', 'mp3', 'm4a', 'wav', 'ogg', 'aac']);
@@ -223,10 +224,32 @@ export async function gather(incoming: IncomingFile[], opts: GatherOptions = {})
     }
   }
   // también desde carpeta o archivos sueltos: diario, temporales y cachés no se importan, ni contenido Nexus sellado
+  const BINARY_EXT = /\.(png|jpe?g|gif|webp|heic|heif|svg|avif|bmp|ico|mp3|m4a|wav|ogg|aac|mp4|mov|webm|pdf|docx|xlsx|pptx|zip|apkg|colpkg)$/i;
+  const nexusPaths = new Set<string>();
+  let hasNexusReg = false;
+  for (const f of files) {
+    if (f.path !== '.app/nexus.json' || f.blob || f.lazy) continue;
+    try {
+      const reg = JSON.parse(decodeText(f.data)) as Record<string, { files?: unknown }>;
+      if (reg && typeof reg === 'object' && !Array.isArray(reg)) {
+        for (const pkg of Object.values(reg)) {
+          if (pkg && Array.isArray(pkg.files)) {
+            hasNexusReg = true;
+            for (const p of pkg.files) if (typeof p === 'string') nexusPaths.add(p);
+          }
+        }
+      }
+    } catch { /* JSON inválido */ }
+  }
   const cleanFiles = files.filter((f) => {
     if (!isExportable(f.path)) return false;
-    if (!f.blob && !f.lazy && /\.(md|markdown|txt|csv|ics|json)$/i.test(f.path)) {
-      if (isNexusContent(decodeText(f.data))) {
+    if (nexusPaths.has(f.path) || (f.path === '.app/nexus.json' && hasNexusReg)) {
+      warnings.push(`${f.path}: ${NEXUS_BLOCKED_MSG}`);
+      return false;
+    }
+    if (!f.blob && !f.lazy && !BINARY_EXT.test(f.path)) {
+      const text = decodeText(f.data);
+      if (tieneSello(text) || isNexusContent(text)) {
         warnings.push(`${f.path}: ${NEXUS_BLOCKED_MSG}`);
         return false;
       }

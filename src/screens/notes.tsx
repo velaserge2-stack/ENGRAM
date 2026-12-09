@@ -7,7 +7,7 @@ import { appendCard } from '../data/ops';
 import { deliver } from '../io/share';
 import { buildZip } from '../io/zip';
 import { dayKey } from '../lib/days';
-import { type Frontmatter, parseFrontmatter, setKeys } from '../lib/frontmatter';
+import { type Frontmatter, type Origen, parseFrontmatter, setKeys } from '../lib/frontmatter';
 import { renderMarkdown, renderMarkdownCached } from '../md/render';
 import { memo } from 'preact/compat';
 import { type DiagramEmbed, embedName, resolveDiagramEmbed } from '../diagrams/embed';
@@ -574,9 +574,10 @@ function expandBlock(b: string, data: NotesData, col: ReturnType<typeof useApp>[
 
 /** Un bloque en vista de documento. `memo`: escribir en otro bloque no lo vuelve a pintar. */
 /** Vista de un diagrama dentro de la nota: carga `src/diagrams/mount` bajo demanda; mientras tanto (o si falla) se ve el texto. */
-function DiagramView(p: { kind: DiagramKind; src: string; onText?: (body: string, k?: 'type' | 'action') => void; fill?: boolean; height?: number; backdrop?: Backdrop; onBackdrop?: (b: Backdrop) => void; title?: string }) {
+function DiagramView(p: { kind: DiagramKind; src: string; origen?: Origen; onText?: (body: string, k?: 'type' | 'action') => void; fill?: boolean; height?: number; backdrop?: Backdrop; onBackdrop?: (b: Backdrop) => void; title?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
+  const origen: Origen = p.origen === 'nexus' || isNexusContent(p.src) ? 'nexus' : 'propio';
   // nota de diagrama completa: editor (carga perezosa, único `import()`); el fence dentro de una nota solo se ve
   const [Ed, setEd] = useState<typeof import('../diagrams/editor').DiagramEditor | null>(null);
   const edit = !!p.onText;
@@ -599,7 +600,7 @@ function DiagramView(p: { kind: DiagramKind; src: string; onText?: (body: string
   }, [p.kind, p.src, p.backdrop, edit]);
   if (Ed && p.onText) return <Ed kind={p.kind} src={p.src} onText={p.onText} {...(p.fill ? { fill: true } : {})} {...(p.height ? { height: p.height } : {})} {...(p.backdrop ? { backdrop: p.backdrop } : {})} {...(p.onBackdrop ? { onBackdrop: p.onBackdrop } : {})} {...(p.title ? { title: p.title } : {})} />;
   return (
-    <div ref={ref} class="diag-host" data-user-content>
+    <div ref={ref} class="diag-host" data-origen={origen} data-user-content>
       {!ready && <pre><code>{p.src}</code></pre>}
     </div>
   );
@@ -623,14 +624,15 @@ function MermaidSlot({ src }: { src: string }) {
 const FRAME_H = 320;
 
 /** Pantalla completa del diagrama (por `overlay.tsx`): Esc o el botón la cierran. */
-function DiagramFull(p: { kind: DiagramKind; src: string; onText?: (body: string, k?: 'type' | 'action') => void; backdrop?: Backdrop; title?: string; onClose: () => void }) {
+function DiagramFull(p: { kind: DiagramKind; src: string; origen?: Origen; onText?: (body: string, k?: 'type' | 'action') => void; backdrop?: Backdrop; title?: string; onClose: () => void }) {
   const el = useRef<HTMLDivElement>(null);
+  const origen: Origen = p.origen === 'nexus' || isNexusContent(p.src) ? 'nexus' : 'propio';
   useLayer(p.onClose, { modal: true, el: () => el.current });
   return (
     <Portal>
-      <div ref={el} class="diag-full glass strong" role="dialog" aria-modal="true" aria-label={tr('diag.expandir')} tabIndex={-1}>
+      <div ref={el} class="diag-full glass strong" data-origen={origen} role="dialog" aria-modal="true" aria-label={tr('diag.expandir')} tabIndex={-1}>
         <div class="diag-full-bar"><button type="button" class="btn icon" aria-label={tr('diag.contraer')} onClick={p.onClose}><Minimize2 size={20} aria-hidden="true" /></button></div>
-        <div class="diag-full-body"><DiagramView kind={p.kind} src={p.src} {...(p.onText ? { onText: p.onText } : {})} {...(p.backdrop ? { backdrop: p.backdrop } : {})} {...(p.title ? { title: p.title } : {})} /></div>
+        <div class="diag-full-body"><DiagramView kind={p.kind} src={p.src} origen={origen} {...(p.onText ? { onText: p.onText } : {})} {...(p.backdrop ? { backdrop: p.backdrop } : {})} {...(p.title ? { title: p.title } : {})} /></div>
       </div>
     </Portal>
   );
@@ -641,10 +643,11 @@ function DiagramFull(p: { kind: DiagramKind; src: string; onText?: (body: string
  * compacto con «Expandir» y asa en el borde inferior (arrastrar o flechas). Al soltar el asa se avisa con `onAlto`
  * (el padre escribe `alto=` del fence o `alto:` del frontmatter, §P22.1); sin `onAlto` queda solo en memoria.
  */
-function DiagramSlot(p: { kind: DiagramKind; src: string; onText?: (body: string, k?: 'type' | 'action') => void; onBackdrop?: (b: Backdrop) => void; backdrop?: Backdrop; title?: string; full?: boolean; alto?: number; onAlto?: (h: number) => void }) {
+function DiagramSlot(p: { kind: DiagramKind; src: string; origen?: Origen; onText?: (body: string, k?: 'type' | 'action') => void; onBackdrop?: (b: Backdrop) => void; backdrop?: Backdrop; title?: string; full?: boolean; alto?: number; onAlto?: (h: number) => void }) {
   const [h, setH] = useState(p.alto ?? FRAME_H);
   const [big, setBig] = useState(false);
-  const vp = { ...(p.backdrop ? { backdrop: p.backdrop } : {}), ...(p.title ? { title: p.title } : {}) };
+  const origen: Origen = p.origen === 'nexus' || isNexusContent(p.src) ? 'nexus' : 'propio';
+  const vp = { origen, ...(p.backdrop ? { backdrop: p.backdrop } : {}), ...(p.title ? { title: p.title } : {}) };
   if (p.full) return <DiagramView kind={p.kind} src={p.src} {...(p.onText ? { onText: p.onText } : {})} {...(p.onBackdrop ? { onBackdrop: p.onBackdrop } : {})} {...vp} fill />;
   const commit = (v: number) => { const c = clampHeight(v); setH(c); if (c !== h && p.onAlto) p.onAlto(c); };
   const down = (e: PointerEvent) => {
@@ -660,7 +663,7 @@ function DiagramSlot(p: { kind: DiagramKind; src: string; onText?: (body: string
     if (d) { e.preventDefault(); commit(h + d); }
   };
   return (
-    <div class="diag-frame" style={{ '--diag-fh': h + 'px' }}>
+    <div class="diag-frame" data-origen={origen} style={{ '--diag-fh': h + 'px' }}>
       <button type="button" class="btn icon glass diag-expand" aria-label={tr('diag.expandir')} onClick={() => setBig(true)}><Maximize2 size={20} aria-hidden="true" /></button>
       <div class={`diag-frame-body${p.onText ? ' edit' : ''}`}><DiagramView kind={p.kind} src={p.src} {...(p.onText ? { onText: p.onText, height: h } : {})} {...vp} /></div>
       <div class="diag-grip" role="slider" tabIndex={0} aria-orientation="vertical" aria-label={tr('diag.alto_lienzo')} aria-valuemin={H_MIN} aria-valuemax={H_MAX} aria-valuenow={h}
@@ -697,7 +700,7 @@ function DiagramEmbedBlock(p: { e: Extract<NonNullable<DiagramEmbed>, { state: '
         <button type="button" class="btn small" onClick={() => go('notas', ...p.e.path.split('/').slice(1))}>{tr('diag.embed_abrir')}</button>
         <button type="button" class="btn small" aria-pressed={editing} onClick={() => (editing ? setEditing(false) : void edit())}>{editing ? tr('diag.embed_listo') : tr('diag.embed_editar_aqui')}</button>
       </div>
-      <DiagramSlot kind={p.e.kind} src={editing && live !== null ? live : p.e.src} backdrop={readBackdrop(editing && live !== null ? live : p.e.src, p.e.fondo)} title={p.e.title}
+      <DiagramSlot kind={p.e.kind} src={editing && live !== null ? live : p.e.src} origen={isNexusContent(noteStore.peek(p.e.path) ?? p.e.src) ? 'nexus' : 'propio'} backdrop={readBackdrop(editing && live !== null ? live : p.e.src, p.e.fondo)} title={p.e.title}
         {...(readHeight(undefined, p.e.alto) ? { alto: readHeight(undefined, p.e.alto)! } : {})} onAlto={onAlto} {...(editing ? { onText } : {})} />
     </div>
   );
@@ -708,11 +711,11 @@ function blockEmbed(b: string, data: NotesData): DiagramEmbed {
   return name && data ? resolveDiagramEmbed(name, data.notes, data.texts) : null;
 }
 
-const ViewBlock = memo(function ViewBlock(p: { html: string; i: number; onEdit: (i: number, img?: Element) => void; diagram?: { kind: DiagramKind; src: string; alto?: number } | null; mermaid?: string | null; embed?: DiagramEmbed; onAlto?: (i: number, h: number) => void }) {
+const ViewBlock = memo(function ViewBlock(p: { html: string; i: number; onEdit: (i: number, img?: Element) => void; origen?: Origen; diagram?: { kind: DiagramKind; src: string; alto?: number } | null; mermaid?: string | null; embed?: DiagramEmbed; onAlto?: (i: number, h: number) => void }) {
   // tocar (o Intro sobre) una imagen la selecciona para su barra (Notas-Pro · A4); el resto abre el bloque
   return (
     <div class="doc-block" data-block={p.i} role="button" tabIndex={0} onClick={(e) => { const im = (e.target as HTMLElement).closest('img[data-media]'); if (im) return p.onEdit(p.i, im); if ((e.target as HTMLElement).closest('a, summary, audio, input, [role=slider]')) return; p.onEdit(p.i); }} onKeyDown={(e) => { if (e.key !== 'Enter') return; const im = (e.target as HTMLElement).closest('img[data-media]'); if (im) e.preventDefault(); p.onEdit(p.i, im ?? undefined); }} style={{ cursor: 'text', borderRadius: '10px' }} aria-label={tr('notes.editar_bloque')}>
-      {p.embed?.state === 'diagram' ? <DiagramEmbedBlock e={p.embed} /> : p.embed?.state === 'missing' ? <span class="chip">{tr('md.falta_media', { media: p.embed.name })}</span> : p.mermaid !== null && p.mermaid !== undefined ? <MermaidSlot src={p.mermaid} /> : p.diagram ? <DiagramSlot kind={p.diagram.kind} src={p.diagram.src} {...(p.diagram.alto ? { alto: p.diagram.alto } : {})} {...(p.onAlto ? { onAlto: (h: number) => p.onAlto!(p.i, h) } : {})} /> : <Html html={p.html} />}
+      {p.embed?.state === 'diagram' ? <DiagramEmbedBlock e={p.embed} /> : p.embed?.state === 'missing' ? <span class="chip">{tr('md.falta_media', { media: p.embed.name })}</span> : p.mermaid !== null && p.mermaid !== undefined ? <MermaidSlot src={p.mermaid} /> : p.diagram ? <DiagramSlot kind={p.diagram.kind} src={p.diagram.src} {...(p.origen ? { origen: p.origen } : {})} {...(p.diagram.alto ? { alto: p.diagram.alto } : {})} {...(p.onAlto ? { onAlto: (h: number) => p.onAlto!(p.i, h) } : {})} /> : <Html html={p.html} />}
     </div>
   );
 });
@@ -1054,7 +1057,7 @@ function NoteEditor(props: { path: string; data: NotesData; ui: NotesUI; setUi: 
       case 'dup': case 'del': case 'merge': {
         const i = blockIdx();
         if (i === null) return;
-        if (a.k === 'dup' && isNexusContent(blocks[i] ?? '')) return app.toast(NEXUS_BLOCKED_MSG);
+        if (a.k === 'dup' && isNexusContent(text)) return app.toast(NEXUS_BLOCKED_MSG);
         const next = a.k === 'dup' ? duplicateBlock(blocks, i) : a.k === 'del' ? removeBlock(blocks, i) : mergeWithPrev(blocks, i);
         if (!next) return;
         setBlocks(next);
@@ -1123,7 +1126,7 @@ function NoteEditor(props: { path: string; data: NotesData; ui: NotesUI; setUi: 
           {mode === 'md' ? (
             <textarea class="input code" data-origen={isNexusContent(text) ? 'nexus' : 'propio'} style={{ minHeight: '70dvh', width: '100%', border: 0, background: 'transparent' }} value={text} onInput={(e) => set((e.target as HTMLTextAreaElement).value, 'type')} aria-label={tr('notes.markdown_de_la_nota')} spellcheck />
           ) : tipo !== 'nota' ? (
-            <DiagramSlot kind={tipo} src={doc.body} onText={setBody} full title={meta.title} backdrop={readBackdrop(doc.body, typeof doc.data.fondo === 'string' ? doc.data.fondo : undefined)} onBackdrop={setBackdrop} />
+            <DiagramSlot kind={tipo} src={doc.body} origen={isNexusContent(text) ? 'nexus' : 'propio'} onText={setBody} full title={meta.title} backdrop={readBackdrop(doc.body, typeof doc.data.fondo === 'string' ? doc.data.fondo : undefined)} onBackdrop={setBackdrop} />
           ) : (
             <div class={`stack-s${blocks.length > 2 * CHUNK ? ' doc-cv' : ''}`}>
               {/* «＋ Escribe…» abre un bloque vacío al final (en la misma lista, para no perder el foco) */}
@@ -1137,7 +1140,7 @@ function NoteEditor(props: { path: string; data: NotesData; ui: NotesUI; setUi: 
               ) : DRAW_RE.test(b.trim()) ? (
                 <DrawingBlock key={`d${i}`} id={DRAW_RE.exec(b.trim())![1]!} />
               ) : (
-                <ViewBlock key={i} i={i} onEdit={onEditBlock} html={renderMarkdownCached(expandBlock(b, props.data, app.col, app.settings))} diagram={diagramFence(b)} mermaid={mermaidFence(b)} embed={blockEmbed(b, props.data)} onAlto={onAlto} />
+                <ViewBlock key={i} i={i} onEdit={onEditBlock} origen={isNexusContent(text) ? 'nexus' : 'propio'} html={renderMarkdownCached(expandBlock(b, props.data, app.col, app.settings))} diagram={diagramFence(b)} mermaid={mermaidFence(b)} embed={blockEmbed(b, props.data)} onAlto={onAlto} />
               )))}
               <button type="button" class="btn ghost" style={{ justifySelf: 'start' }} onClick={() => setEditing(blocks.length)}>{tr('notes.escribe_o_usa_para_insertar')}</button>
             </div>
@@ -1176,8 +1179,8 @@ function NoteEditor(props: { path: string; data: NotesData; ui: NotesUI; setUi: 
       {sheet === 'share' && <ShareNote path={props.path} title={meta.title} text={text} doc={() => docRef.current} onClose={() => setSheet(null)} />}
       {sheet === 'history' && <HistorySheet path={props.path} onRestore={(t) => (set(t), setSheet(null))} onClose={() => setSheet(null)} />}
       {sheet === 'move' && props.data && <MoveNotesSheet items={{ notes: [props.path], folders: [] }} all={props.data.notes.map((n) => n.path)} folders={props.data.folders} current={props.embedded ? null : props.path} onClose={() => setSheet(null)} />}
-      {sheet === 'prompt' && <PromptSheet path={props.path} title={meta.title} body={doc.body} onClose={() => setSheet(null)} />}
-      {sheet === 'card' && cardSeed && <CardFromNote seed={cardSeed} path={props.path} paraIdx={paragraphs(doc.body).find((p) => p.text.includes(cardSeed.text.slice(0, 40)))?.idx ?? cardSeed.para} onClose={() => setSheet(null)} />}
+      {sheet === 'prompt' && <PromptSheet path={props.path} title={meta.title} body={doc.body} origen={isNexusContent(text) ? 'nexus' : 'propio'} raw={text} onClose={() => setSheet(null)} />}
+      {sheet === 'card' && cardSeed && <CardFromNote seed={cardSeed} path={props.path} paraIdx={paragraphs(doc.body).find((p) => p.text.includes(cardSeed.text.slice(0, 40)))?.idx ?? cardSeed.para} origen={isNexusContent(text) ? 'nexus' : 'propio'} raw={text} onClose={() => setSheet(null)} />}
     </>
   );
 
@@ -1371,7 +1374,7 @@ function Properties(p: { fm: Frontmatter; onChange: (fm: Frontmatter) => void })
       <div class="field">{tr('notes.mazos_relacionados')}<div class="row wrap">{decks.map((d) => <button type="button" class="chip" onClick={() => set('mazos', decks.filter((x) => x !== d))}>{d} ✕</button>)}</div>
         <select aria-label={tr('notes.anadir_mazo')} value="" onChange={(e) => { const v = (e.target as HTMLSelectElement).value; if (v) set('mazos', [...decks, v]); }}><option value="">{tr('notes.anadir')}</option>{app.col?.decks.map((d) => <option>{d.full}</option>)}</select>
       </div>
-      {Object.entries(p.fm).filter(([k]) => !['fecha', 'tags', 'mazos', 'materia', 'tema', 'id'].includes(k)).map(([k, v]) => (
+      {Object.entries(p.fm).filter(([k]) => !['fecha', 'tags', 'mazos', 'materia', 'tema', 'id', 'origen'].includes(k)).map(([k, v]) => (
         <label class="field">{k}<input class="input" value={Array.isArray(v) ? v.join(', ') : String(v ?? '')} onChange={(e) => set(k, (e.target as HTMLInputElement).value)} /></label>
       ))}
     </div>
@@ -1522,13 +1525,14 @@ function HistorySheet(p: { path: string; onRestore: (t: string) => void; onClose
 }
 
 /** Tarjetas desde notas — modo B "Copiar prompt": se copia, se pega la respuesta y se revisa una por una. */
-export function PromptSheet(p: { path: string; title: string; body: string; onClose: () => void; onAccepted?: (n: number) => void }) {
+export function PromptSheet(p: { path: string; title: string; body: string; origen?: Origen; raw?: string; onClose: () => void; onAccepted?: (n: number) => void }) {
   const app = useApp();
   const [resp, setResp] = useState('');
   const [items, setItems] = useState<{ block: string; ok: boolean; errors: string[]; state: 'pending' | 'accepted' | 'discarded' }[] | null>(null);
   const [deck, setDeck] = useState(app.col?.decks[0]?.path ?? '');
+  const isNx = p.origen === 'nexus' || isNexusContent(p.raw ?? p.body);
   const copy = async () => {
-    if (isNexusContent(p.body)) return app.toast(NEXUS_BLOCKED_MSG);
+    if (isNx) return app.toast(NEXUS_BLOCKED_MSG);
     const t = buildPrompt(p.title, p.body);
     try {
       await navigator.clipboard.writeText(t);
@@ -1540,7 +1544,7 @@ export function PromptSheet(p: { path: string; title: string; body: string; onCl
   };
   return (
     <Sheet title={tr('notes.tarjetas_desde_la_nota')} onClose={p.onClose} wide>
-      <div class="stack">
+      <div class="stack" data-origen={isNx ? 'nexus' : 'propio'}>
         <ol class="note" style={{ margin: 0 }}>
           <li>{tr('notes.copia_el_prompt_y_pegalo_en')}</li>
           <li>{tr('notes.pega_aqui_la_respuesta_la_app')}</li>
@@ -1563,7 +1567,12 @@ export function PromptSheet(p: { path: string; title: string; body: string; onCl
                   {n && <NotePreview note={n} />}
                   <textarea class="input code" rows={3} value={it.block} onInput={(e) => setItems(items.map((x, k) => (k === i ? { ...x, block: (e.target as HTMLTextAreaElement).value, ok: !parseDeck((e.target as HTMLTextAreaElement).value + ' ^v').notes[0]?.errors.length } : x)))} aria-label={tr('notes.editar_tarjeta')} />
                   <div class="row">
-                    <button type="button" class="btn small primary" disabled={!it.ok || it.state !== 'pending' || !deck} onClick={async () => { await appendCard(app.vault, deck, withOrigin(it.block, p.path, true), app.col); setItems(items.map((x, k) => (k === i ? { ...x, state: 'accepted' } : x))); }}>{it.state === 'accepted' ? tr('notes.aceptada') : tr('notes.aceptar')}</button>
+                    <button type="button" class="btn small primary" disabled={!it.ok || it.state !== 'pending' || !deck} onClick={async () => {
+                      const targetDeck = app.col?.decks.find((d) => d.path === deck);
+                      if ((isNx || isNexusContent(it.block)) && targetDeck?.origen !== 'nexus') return app.toast(NEXUS_BLOCKED_MSG);
+                      await appendCard(app.vault, deck, withOrigin(it.block, p.path, true), app.col);
+                      setItems(items.map((x, k) => (k === i ? { ...x, state: 'accepted' } : x)));
+                    }}>{it.state === 'accepted' ? tr('notes.aceptada') : tr('notes.aceptar')}</button>
                     <button type="button" class="btn small" disabled={it.state !== 'pending'} onClick={() => setItems(items.map((x, k) => (k === i ? { ...x, state: 'discarded' } : x)))}>{tr('notes.descartar')}</button>
                   </div>
                 </div>
@@ -1578,16 +1587,25 @@ export function PromptSheet(p: { path: string; title: string; body: string; onCl
 }
 
 /** Modo A: seleccionar texto → cloze o básica → elegir mazo (src apunta al párrafo). */
-function CardFromNote(p: { seed: { text: string; kind: 'cloze' | 'basic' }; path: string; paraIdx: number; onClose: () => void }) {
+function CardFromNote(p: { seed: { text: string; kind: 'cloze' | 'basic' }; path: string; paraIdx: number; origen?: Origen; raw?: string; onClose: () => void }) {
   const app = useApp();
   const [deck, setDeck] = useState(app.col?.decks[0]?.path ?? '');
   const [front, setFront] = useState(p.seed.kind === 'cloze' ? `{{c1::${p.seed.text}}}` : p.seed.text);
   const [back, setBack] = useState('');
   const block = p.seed.kind === 'cloze' ? tr('deck.cloze_p', { p: front.replace(/\n\s*\n/g, '\n') }) : `Q:: ${front.replace(/\n\s*\n/g, '\n')}\nA:: ${back.replace(/\n\s*\n/g, '\n')}`;
   const n = parseDeck(block + ' ^vista').notes[0];
+  const isNx = p.origen === 'nexus' || isNexusContent(p.raw ?? p.seed.text) || isNexusContent(block);
   return (
     <Sheet title={p.seed.kind === 'cloze' ? tr('notes.crear_cloze') : tr('notes.crear_basica')} onClose={p.onClose}>
-      <form class="stack" onSubmit={async (e) => { e.preventDefault(); await appendCard(app.vault, deck, withOrigin(block, `${p.path}#p${p.paraIdx}`, false), app.col); app.changed(); app.toast(tr('notes.tarjeta_creada_origen')); p.onClose(); }}>
+      <form class="stack" data-origen={isNx ? 'nexus' : 'propio'} onSubmit={async (e) => {
+        e.preventDefault();
+        const targetDeck = app.col?.decks.find((d) => d.path === deck);
+        if (isNx && targetDeck?.origen !== 'nexus') return app.toast(NEXUS_BLOCKED_MSG);
+        await appendCard(app.vault, deck, withOrigin(block, `${p.path}#p${p.paraIdx}`, false), app.col);
+        app.changed();
+        app.toast(tr('notes.tarjeta_creada_origen'));
+        p.onClose();
+      }}>
         <label class="field">{tr('deck.mazo')}<select value={deck} onChange={(e) => setDeck((e.target as HTMLSelectElement).value)}>{app.col?.decks.map((d) => <option value={d.path}>{d.full}</option>)}</select></label>
         <label class="field">{p.seed.kind === 'cloze' ? tr('notes.texto_amplia_el_contexto_alrededor_del') : tr('deck.pregunta')}<textarea class="input" rows={3} value={front} onInput={(e) => setFront((e.target as HTMLTextAreaElement).value)} /></label>
         {p.seed.kind === 'basic' && <label class="field">{tr('deck.respuesta')}<textarea class="input" rows={2} required value={back} onInput={(e) => setBack((e.target as HTMLTextAreaElement).value)} /></label>}

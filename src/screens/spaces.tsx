@@ -24,8 +24,10 @@ import { Html } from '../ui/md';
 import { Segmented, Sheet, usePhone } from '../ui/kit';
 import { acquireMediaUrl, releaseMediaUrl } from '../ui/background';
 import { imageSize, neededSide, reducedImage, stepFor, tooBig } from '../lib/imgview';
+import { fromFileList, gather } from '../io/import';
+import { isNexusContent, NEXUS_BLOCKED_MSG } from '../lib/guard';
 import { extname } from '../vault/paths';
-import { readTextOr, walk } from '../vault/util';
+import { decodeText, readTextOr, walk } from '../vault/util';
 import { PdfViewer } from './pdf';
 import { growIn, MinButton, shrinkToTray, Tray, type TrayItem } from '../ui/tray';
 import { fmt, remaining } from '../lib/pomodoro';
@@ -730,13 +732,17 @@ function FilePicker(p: { exts: string[]; dir: string; onPick: (path: string) => 
       <label class="btn" style={{ justifySelf: 'start' }}><Plus size={16} /> {p.label}<input type="file" hidden accept={p.exts.map((e) => '.' + e).join(',')} onChange={async (e) => {
         const f = (e.target as HTMLInputElement).files?.[0];
         if (!f) return;
+        const g = await gather(fromFileList([f]));
+        if (!g.files.length) return app.toast(g.warnings[0] ?? NEXUS_BLOCKED_MSG);
+        const picked = g.files[0]!;
+        if (!picked.blob && !picked.lazy && isNexusContent(decodeText(picked.data))) return app.toast(NEXUS_BLOCKED_MSG);
         if (/\.(png|jpe?g|webp|heic)$/i.test(f.name)) { try { return p.onPick(`media/${await saveImage(app.vault, f, f.name)}`); } catch (x) { return app.toast(errMsg(x)); } }
         const safe = f.name.replace(/[\\/]/g, '_');
         const dot = safe.lastIndexOf('.');
         const [stem, ext] = dot > 0 ? [safe.slice(0, dot), safe.slice(dot)] : [safe, ''];
         let path = `${p.dir}/${safe}`;
         for (let n = 2; await app.vault.exists(path); n++) path = `${p.dir}/${stem} (${n})${ext}`; // no pisar un archivo existente
-        await app.vault.write(path, new Uint8Array(await f.arrayBuffer()));
+        await app.vault.write(path, picked.blob ? new Uint8Array(await picked.blob.arrayBuffer()) : picked.data);
         app.changed();
         p.onPick(path);
       }} /></label>

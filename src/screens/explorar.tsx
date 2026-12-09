@@ -12,6 +12,8 @@ import { Html } from '../ui/md';
 import { NotePreview } from './deck';
 import { MoveCardsSheet } from './move';
 import { EditNote } from './study';
+import { isNexusContent } from '../lib/guard';
+import { tieneSello } from '../lib/seal';
 
 const STATE = () => ([t('explorar.nueva'), t('today.aprendiendo'), t('explorar.repaso'), t('explorar.reaprendiendo')]);
 type Key = 'front' | 'deck' | 'due' | 'lapses' | 'stability' | 'difficulty' | 'reps';
@@ -90,7 +92,7 @@ export function Explorar(props: { q?: string }) {
             {res.length > 400 && <p class="foot">{t('explorar.mostrando_400_de_n_afina_la', { n: res.length })}</p>}
           </div>
         </section>
-        <section class="glass strong panel stack-s" aria-label={t('deck.vista_previa')}>
+        <section class="glass strong panel stack-s" aria-label={t('deck.vista_previa')} data-origen={c && (isNexusContent(c.deck) || isNexusContent(c.ref.note) || tieneSello(c.ref.note.raw)) ? 'nexus' : 'propio'}>
           {c ? (
             <>
               <div class="row"><b class="grow" data-user-content>{c.deck.full}</b><button type="button" class="btn small" onClick={() => setEdit(true)}><Pencil size={14} />{' '}{t('exams.editar')}</button></div>
@@ -102,7 +104,7 @@ export function Explorar(props: { q?: string }) {
           ) : <p class="t2">{t('explorar.toca_una_tarjeta_para_ver_su')}</p>}
         </section>
       </div>
-      {edit && c && <EditNote deckPath={c.deck.path} noteId={c.ref.note.id} raw={c.ref.note.raw} onClose={() => setEdit(false)} />}
+      {edit && c && <EditNote deckPath={c.deck.path} noteId={c.ref.note.id} raw={c.ref.note.raw} origen={isNexusContent(c.deck) || isNexusContent(c.ref.note) || tieneSello(c.ref.note.raw) ? 'nexus' : 'propio'} onClose={() => setEdit(false)} />}
     </>
   );
 }

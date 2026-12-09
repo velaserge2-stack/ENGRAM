@@ -264,7 +264,14 @@ export function makeTools(ctx: ToolCtx): ToolSet {
         const max = dayOf(Date.parse(from) + 62 * 864e5);
         if (to > max) to = max;
         const blocks: StudyBlock[] = [];
-        for (const f of (await walk(vault, 'calendar')).filter((x) => x.path.endsWith('.ics'))) blocks.push(...fromICS(await readTextOr(vault, f.path, '').catch(() => ''), f.name));
+        for (const f of (await walk(vault, 'calendar')).filter((x) => x.path.endsWith('.ics'))) {
+          const raw = await readTextOr(vault, f.path, '').catch(() => '');
+          const parsed = fromICS(raw, f.name);
+          if (isNexusContent(raw) || (await isNexusPath(vault, f.path)) || parsed.some((b) => isNexusContent(b.title) || isNexusContent(b.note) || b.extra?.some((x) => isNexusContent(x)))) {
+            markNexusCtx(ctx.sources);
+          }
+          blocks.push(...parsed);
+        }
         const ev = blocks.flatMap((b) => occurrences(b, from, to, dayOf).map((o) => ({ fecha: o.date, hora: b.allDay ? 'todo el día' : new Date(o.start).toTimeString().slice(0, 5), titulo: b.title, tipo: b.kind ?? 'otro', materia: b.subject }))).sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
         return { aviso: AVISO, desde: from, hasta: to, eventos: ev.slice(0, 40), mas: Math.max(0, ev.length - 40) };
       }, used, ctx),

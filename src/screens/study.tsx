@@ -21,7 +21,9 @@ import { readTextOr } from '../vault/util';
 import { CardView, isInteractive } from './cardview';
 import { addonOn } from './addons';
 import { deckEmoji } from './decks';
-import { isNexusContent } from '../lib/guard';
+import { isNexusContent, isNexusPath } from '../lib/guard';
+import { type Origen } from '../lib/frontmatter';
+import { tieneSello } from '../lib/seal';
 
 const StudyMascot = lazy(() => import('../chat/study-mascot').then((m) => ({ default: m.StudyMascot })));
 
@@ -270,7 +272,7 @@ export function Study(props: { filter: string | null; embedded?: boolean }) {
           </div>
         </Sheet>
       )}
-      {edit && <EditNote deckPath={entry.deck.path} noteId={entry.ref.note.id} raw={entry.ref.note.raw} onClose={() => setEdit(false)} />}
+      {edit && <EditNote deckPath={entry.deck.path} noteId={entry.ref.note.id} raw={entry.ref.note.raw} origen={isNexusContent(entry.deck) || isNexusContent(entry.ref.note) ? 'nexus' : 'propio'} onClose={() => setEdit(false)} />}
       {more && (
         <Sheet title={tr('study.acciones')} onClose={() => setMore(false)}>
           <div class="stack">
@@ -285,12 +287,20 @@ export function Study(props: { filter: string | null; embedded?: boolean }) {
 }
 
 /** Editar durante el repaso (SPEC §9 add-on 5): cambia solo el bloque de esta nota. */
-export function EditNote(props: { deckPath: string; noteId: string; raw: string; onClose: () => void }) {
+export function EditNote(props: { deckPath: string; noteId: string; raw: string; origen?: Origen; onClose: () => void }) {
   const app = useApp();
   const [text, setText] = useState(props.raw.replace(/\s\^[A-Za-z0-9_-]+\s*$/, ''));
+  const [pathNexus, setPathNexus] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    void isNexusPath(app.vault, props.deckPath).then((v) => { if (alive) setPathNexus(v); });
+    return () => { alive = false; };
+  }, [props.deckPath]);
+  const deck = app.col?.decks.find((d) => d.path === props.deckPath);
+  const isNex = props.origen === 'nexus' || pathNexus || isNexusContent(deck) || isNexusContent(props.raw) || isNexusContent(text) || tieneSello(props.raw) || tieneSello(text);
   return (
     <Sheet title={tr('notes.editar_tarjeta')} onClose={props.onClose}>
-      <form class="stack" onSubmit={async (e) => {
+      <form class="stack" data-origen={isNex ? 'nexus' : 'propio'} onSubmit={async (e) => {
         e.preventDefault();
         const full = await readTextOr(app.vault, props.deckPath, '');
         await app.vault.write(props.deckPath, replaceBlock(full, props.noteId, text.replace(/\n\s*\n/g, '\n')));
@@ -298,7 +308,7 @@ export function EditNote(props: { deckPath: string; noteId: string; raw: string;
         props.onClose();
         app.toast(tr('study.tarjeta_guardada'));
       }}>
-        <textarea class="input code" style={{ minHeight: '30dvh' }} value={text} onInput={(e) => setText((e.target as HTMLTextAreaElement).value)} aria-label={tr('study.texto_de_la_tarjeta')} />
+        <textarea class="input code" data-origen={isNex ? 'nexus' : 'propio'} style={{ minHeight: '30dvh' }} value={text} onInput={(e) => setText((e.target as HTMLTextAreaElement).value)} aria-label={tr('study.texto_de_la_tarjeta')} />
         <p class="foot">{tr('study.el_id_noteid_se_conserva_asi', { noteId: props.noteId })}</p>
         <button class="btn primary" type="submit">{tr('calendar.guardar')}</button>
       </form>

@@ -1,11 +1,13 @@
-import { strFromU8, unzipSync } from 'fflate';
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
+import { h, render } from 'preact';
+import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { parseDeck } from '../src/cards/parse';
 import { loadCollection } from '../src/data/collection';
 import { moveCards, moveDeck } from '../src/data/move';
 import { appendCard, resolveMedia } from '../src/data/ops';
 import { diagramToSvg } from '../src/diagrams/export';
-import { parseDiagram } from '../src/diagrams/parse';
+import { parseDiagram, readBackdrop } from '../src/diagrams/parse';
 import { type SqlJs } from '../src/io/apkg';
 import { mapDeck } from '../src/io/apkgexport/map';
 import { buildSched, cardIdMapOf } from '../src/io/apkgexport/sched';
@@ -14,18 +16,23 @@ import { gather } from '../src/io/import';
 import { deliver } from '../src/io/share';
 import { buildZip, zipVault } from '../src/io/zip';
 import { loadCtx } from '../src/chat/context';
-import { clear as clearChat, getSessionOrigen } from '../src/chat/history';
+import { add as addChatMsg, clear as clearChat, getSessionOrigen } from '../src/chat/history';
+import { Preview } from '../src/chat/preview';
 import { applyProposal, buildCards, forgetProposals } from '../src/chat/proposal';
-import { makeTools } from '../src/chat/tools';
+import { hasNexusCtx, makeTools } from '../src/chat/tools';
 import { makeWriteTools } from '../src/chat/tools-write';
+import { toICS } from '../src/lib/ics';
 import { installClipboardGuard, isNexusContent, NexusBlockedError } from '../src/lib/guard';
 import { installNexusPkg, NEXUS_PATH, type NexusPkg } from '../src/lib/nexus';
 import { BACKUP_PRE_NEXUS_PATH, MIGRATED_PATH, migrateNexusOrigin } from '../src/lib/nexus-migrate';
 import { getInstallId, leerSello, sellar, tieneSello } from '../src/lib/seal';
+import { mergeSettings } from '../src/lib/settings';
 import { duplicateBlock } from '../src/notes/format';
 import { compatibleMarkdown, markdownToDocx, markdownToPdf } from '../src/notes/io';
 import { findHits, tokenize } from '../src/notes/search';
+import { parseBankMarkdown } from '../src/sim/parse';
 import { applyReview, DEFAULT_PARAMS, newState, replay, scheduler } from '../src/srs/engine';
+import { Ctx } from '../src/state';
 import { MemoryBackend } from '../src/vault/memory';
 import { SafeVault } from '../src/vault/safe';
 import { readText } from '../src/vault/util';
@@ -384,5 +391,205 @@ describe('tests/nexus-seal.test.ts', () => {
     expect(parseDeck(writtenDeck).origen).toBe('nexus');
     expect(tieneSello(writtenDeck)).toBe(true);
     expect(() => mapDeck('Renal IA', parseDeck(writtenDeck))).toThrow(NexusBlockedError);
+  });
+
+  it('9. sellar cubre fragmentos lejos del inicio (>6 bloques, >=20 chars) sin tope MAX_POINTS', async () => {
+    const id = await getInstallId(vault);
+    const blocks = Array.from({ length: 15 }, (_, i) => {
+      const n = String(i + 1).padStart(2, '0');
+      return `Bloque clinico ${n}: la insuficiencia renal aguda prerrenal responde a reposicion hidrica controlada.`;
+    });
+    const doc = ['---', 'titulo: Nefrología extensa', 'origen: nexus', '---', '', ...blocks.flatMap((b) => [b, ''])].join('\n');
+
+    const sealed = sellar(doc, id);
+    const sealedLines = sealed.split('\n').filter((l) => l.startsWith('Bloque clinico'));
+    expect(sealedLines).toHaveLength(15);
+
+    // Todos los bloques (>=20 chars), incluidos los posteriores al #6, conservan sello completo
+    for (let i = 0; i < sealedLines.length; i++) {
+      const line = sealedLines[i]!;
+      expect(line.length).toBeGreaterThanOrEqual(20);
+      expect(tieneSello(line)).toBe(true);
+      expect(leerSello(line)).toBe(id);
+      expect(isNexusContent(line)).toBe(true);
+    }
+    expect(findHits(sealed, 'prerrenal')).toHaveLength(15);
+  });
+
+  it('10. sellar no contamina $$...$$, > $$, # fondo: ... ni directivas de diagramas y bloquea export', async () => {
+    const id = await getInstallId(vault);
+    const mdWithMath = [
+      '---',
+      'titulo: Hemodinamia',
+      '---',
+      'Primer parrafo clinico sobre gasto cardiaco y perfusion tisular.',
+      '',
+      '$$',
+      'CO = HR \\times SV',
+      '$$',
+      '',
+      '> $$',
+      '> MAP = DBP + (SBP - DBP) / 3',
+      '> $$',
+      '',
+      '> $$PVR = (mPAP - PCWP) / CO$$',
+      '',
+      'Ultimo parrafo clinico posterior a las ecuaciones hemodinamicas.',
+    ].join('\n');
+
+    const sealedMd = sellar(mdWithMath, id);
+    const mdLines = sealedMd.split('\n');
+    for (const mathLine of mdLines.filter((l) => l.includes('CO = HR') || l.includes('MAP = DBP') || l.includes('PVR ='))) {
+      expect(tieneSello(mathLine)).toBe(false);
+      expect(mathLine).not.toContain('\u2063');
+    }
+    expect(tieneSello(mdLines.find((l) => l.includes('Primer parrafo'))!)).toBe(true);
+    expect(tieneSello(mdLines.find((l) => l.includes('Ultimo parrafo'))!)).toBe(true);
+
+    const diagSrc = [
+      '# fondo: oscuro',
+      '[Estenosis aortica severa con gradiente alto] --> [Hipertrofia concentrica ventricular] {color=2,dash}',
+      '[Hipertrofia concentrica ventricular] --> [Disfuncion diastolica progresiva] {x=120,y=80,h=60,fs=m}',
+    ].join('\n');
+    const sealedDiag = sellar(diagSrc, id);
+    const diagLines = sealedDiag.split('\n');
+
+    expect(diagLines[0]).toBe('# fondo: oscuro');
+    expect(tieneSello(diagLines[0]!)).toBe(false);
+    expect(readBackdrop(sealedDiag)).toBe('oscuro');
+    expect(sealedDiag).toContain('{color=2,dash}');
+    expect(sealedDiag).toContain('{x=120,y=80,h=60,fs=m}');
+
+    const parsed = parseDiagram(sealedDiag, 'diagrama');
+    expect(parsed.errors).toEqual([]);
+    expect(parsed.doc.nodes.some((n) => n.x === 120 && n.y === 80 && n.h === 60 && n.fs === 'm')).toBe(true);
+    expect(parsed.doc.edges.some((e) => e.color === 2 && e.dash === true)).toBe(true);
+    expect(() => diagramToSvg(parsed.doc)).toThrow(NexusBlockedError);
+  });
+
+  it('11. gather() bloquea rutas en .app/nexus.json y archivos sellados (.tsv), y detecta bancos Nexus', async () => {
+    const id = await getInstallId(vault);
+    const pdfStub = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34, 0x0a]);
+    const zipBytes = zipSync({
+      'manifest.json': strToU8(JSON.stringify({ format: 'engrama-vault', formatVersion: 1, app: '1.0.0', createdAt: '2026-01-01T00:00:00.000Z', counts: { files: 3, decks: 0, notes: 1, media: 0, bytes: 100 } })),
+      '.app/nexus.json': strToU8(JSON.stringify({ pkg1: { id: 'pkg1', version: '1.0.0', installedAt: '2026-01-01T00:00:00.000Z', files: ['docs/guia-nexus.pdf', 'notes/sin-sello-en-reg.md'] } })),
+      'docs/guia-nexus.pdf': pdfStub,
+      'notes/sin-sello-en-reg.md': strToU8('Contenido registrado en .app/nexus.json'),
+      'notes/propia-ok.md': strToU8('---\norigen: propio\n---\nNota libre del usuario.\n'),
+    });
+
+    const gZip = await gather([{ name: 'respaldo.zip', bytes: async () => zipBytes }]);
+    expect(gZip.files.map((f) => f.path)).toEqual(['notes/propia-ok.md']);
+    expect(gZip.warnings.some((w) => w.includes('docs/guia-nexus.pdf'))).toBe(true);
+    expect(gZip.warnings.some((w) => w.includes('notes/sin-sello-en-reg.md'))).toBe(true);
+
+    const sealedTsv = sellar('pregunta\trespuesta\nFisiologia renal\tFiltracion glomerular normal en adultos\n', id);
+    const gTsv = await gather([{ name: 'hoja.tsv', bytes: async () => new TextEncoder().encode(sealedTsv) }]);
+    expect(gTsv.files).toHaveLength(0);
+    expect(gTsv.warnings.length).toBeGreaterThan(0);
+
+    // Banco de simulacro con sello o origen nexus debe ser detectado antes de importar en ImportBank
+    const sealedBank = sellar('---\nbanco: Cardio\norigen: nexus\n---\n1. ¿Causa frecuente de estenosis aórtica?\nA) Degenerativa calcificada\nB) Congénita\nRespuesta: A\n', id);
+    expect(isNexusContent(sealedBank)).toBe(true);
+    expect(parseBankMarkdown(sealedBank, 'Cardio').questions.length).toBe(1);
+    expect(isNexusContent(sealedBank.replace('origen: nexus', 'origen: propio'))).toBe(true);
+  });
+
+  it('12. ver_calendario marca contexto nexus y UI chat (Answer / WritePreview) propaga data-origen="nexus"', async () => {
+    const id = await getInstallId(vault);
+    const ics = toICS([
+      {
+        uid: 'nx-ev-1',
+        start: Date.UTC(2026, 11, 9, 14, 0),
+        end: Date.UTC(2026, 11, 9, 15, 0),
+        title: sellar('Clase magistral de cardiologia clinica avanzada sobre valvulopatias', id),
+        subject: 'Cardiologia',
+        note: sellar('Repasar criterios ecocardiograficos de severidad en estenosis aortica.', id),
+        rrule: '',
+        until: '',
+        done: [],
+        alarmMin: null,
+      },
+    ]);
+    await vault.write('calendar/nexus.ics', ics);
+
+    clearChat();
+    const sources: { tipo: 'nota' | 'pdf'; ruta: string; titulo: string; pagina?: number; origen?: 'nexus' | 'propio' }[] = [];
+    const tools = makeTools({ vault, col: null, today: '2026-12-09', sources });
+    const verCal = tools.ver_calendario as unknown as { execute: (a: { desde?: string; hasta?: string }, c: { toolCallId: string; messages: never[] }) => Promise<unknown> };
+    await verCal.execute({ desde: '2026-12-09', hasta: '2026-12-10' }, { toolCallId: 'cal1', messages: [] });
+    expect(hasNexusCtx(sources)).toBe(true);
+    expect(getSessionOrigen()).toBe('nexus');
+
+    // Renderizar Preview y Conversation en happy-dom temporal para verificar data-origen="nexus"
+    const { Window } = await import('happy-dom');
+    const win = new Window();
+    const prevGlobals = {
+      window: globalThis.window,
+      document: globalThis.document,
+      HTMLElement: globalThis.HTMLElement,
+      Element: globalThis.Element,
+      Node: globalThis.Node,
+      NodeFilter: globalThis.NodeFilter,
+      navigator: globalThis.navigator,
+    };
+    Object.assign(globalThis, {
+      window: win,
+      document: win.document,
+      HTMLElement: win.HTMLElement,
+      Element: win.Element,
+      Node: win.Node,
+      NodeFilter: win.NodeFilter,
+      navigator: win.navigator,
+    });
+    const host = win.document.createElement('div');
+    win.document.body.appendChild(host);
+    try {
+      const app = { vault, col: null, settings: mergeSettings({}), changed: vi.fn(), toast: vi.fn(), update: vi.fn(), pomo: { state: { phase: 'work' } } } as never;
+      const proposalMsg = addChatMsg('proposal', '', {
+        pstate: 'pending',
+        proposal: {
+          tipo: 'nota',
+          destino: 'notes/Resumen.md',
+          contenido: '---\ntitulo: Resumen\n---\nContenido derivado de Nexus.',
+          resumen: 'Resumen',
+          items: [],
+          origen: 'nexus',
+        },
+      });
+      act(() => {
+        render(h(Ctx.Provider, { value: app }, h(Preview, { m: proposalMsg })), host as unknown as HTMLElement);
+      });
+      const pvSection = host.querySelector('section.chat-pv');
+      expect(pvSection?.getAttribute('data-origen')).toBe('nexus');
+
+      // Abrir edición en Preview -> textarea también tiene data-origen="nexus"
+      const editBtn = Array.from(host.querySelectorAll('button')).find((b) => b.getAttribute('aria-label')?.toLowerCase().includes('editar'));
+      act(() => {
+        editBtn?.click();
+      });
+      const ta = host.querySelector('textarea');
+      expect(ta?.getAttribute('data-origen')).toBe('nexus');
+
+      act(() => {
+        render(null, host as unknown as HTMLElement);
+      });
+      const { default: Conversation } = await import('../src/chat/conv');
+      addChatMsg('assistant', 'Respuesta basada en calendario Nexus.', { sources });
+      act(() => {
+        render(
+          h(Ctx.Provider, { value: app }, h(Conversation, { size: 'compact', phone: false, onClose: () => {}, onSize: () => {} })),
+          host as unknown as HTMLElement,
+        );
+      });
+      const ansEl = host.querySelector('.chat-msg.assistant');
+      expect(ansEl?.getAttribute('data-origen')).toBe('nexus');
+      act(() => {
+        render(null, host as unknown as HTMLElement);
+      });
+    } finally {
+      Object.assign(globalThis, prevGlobals);
+      win.close();
+    }
   });
 });
