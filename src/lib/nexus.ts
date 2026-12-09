@@ -157,7 +157,8 @@ export async function removeNexusPkg(vault: VaultAdapter, id: string): Promise<v
     if (k !== id) for (const f of other.files) keep.add(f);
   }
 
-  const toDelete = cur.files.filter((f) => !keep.has(f) && f !== OWN_CAL);
+  const delCal = cur.files.includes(OWN_CAL) && !keep.has(OWN_CAL) && (await isPackageCalendar(vault));
+  const toDelete = cur.files.filter((f) => (f === OWN_CAL ? delCal : !keep.has(f)));
   if (toDelete.length) {
     await batch(vault, async (tx) => {
       for (const f of toDelete) await tx.remove(f);

@@ -380,7 +380,7 @@ function CreateSim(props: { banks: { path: string; bank: Bank }[]; attempts: Att
           <div class="row wrap">
             <input class="input" type="search" style={{ flex: '1', minWidth: '160px' }} placeholder={tr('simulacros.buscar_banco')} aria-label={tr('simulacros.buscar_banco')} value={q} onInput={(e) => setQ((e.target as HTMLInputElement).value)} />
             <button type="button" class="btn small" onClick={() => setSel([...new Set([...sel, ...shown.map((b) => b.path)])])}>{tr('simulacros.todos_bancos')}</button>
-            <button type="button" class="btn small" onClick={() => setSel([])}>{tr('simulacros.ningun_banco')}</button>
+            <button type="button" class="btn small" onClick={() => setSel(sel.filter((p) => !shown.some((b) => b.path === p)))}>{tr('simulacros.ningun_banco')}</button>
           </div>
           <div class="row wrap sim-banks">{shown.map((b) => <button type="button" class={`btn small${sel.includes(b.path) ? ' primary' : ''}`} aria-pressed={sel.includes(b.path)} onClick={() => setSel(sel.includes(b.path) ? sel.filter((x) => x !== b.path) : [...sel, b.path])}>{b.bank.name}</button>)}</div>
         </fieldset>
