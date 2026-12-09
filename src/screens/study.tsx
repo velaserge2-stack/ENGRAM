@@ -226,7 +226,7 @@ export function Study(props: { filter: string | null; embedded?: boolean }) {
       <KeyFeedback last={lastKey} />
       {addonOn(app.settings, 'assistant') && (
         <Suspense fallback={null}>
-          <StudyMascot react={react} pomoBreak={app.pomo.state.phase !== 'work'} accent={!!app.settings.chat?.mascotAccent} />
+          <StudyMascot react={react} pomoBreak={app.pomo.state.phase !== 'work'} accent={!!app.settings.chat?.mascotAccent} deckPath={entry.deck.path} />
         </Suspense>
       )}
       <div class="grades glass" role="group" aria-label={tr('design.calificacion')}>
