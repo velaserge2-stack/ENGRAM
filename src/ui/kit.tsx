@@ -26,9 +26,16 @@ export function Segmented<T extends string>(props: { value: T; options: [T, stri
   );
 }
 
+/** Enter/Espacio activan un `role="button"`; solo si la tecla llega al propio elemento (no a un control hijo). */
+export const activateKey = (fn: () => void) => (e: KeyboardEvent) => {
+  if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return;
+  e.preventDefault();
+  fn();
+};
+
 export function Row(props: { k: ComponentChildren; sub?: ComponentChildren; children?: ComponentChildren; onClick?: () => void }) {
   return (
-    <div class={`row-i${props.onClick ? ' tap' : ''}`} onClick={props.onClick} role={props.onClick ? 'button' : undefined} tabIndex={props.onClick ? 0 : undefined}>
+    <div class={`row-i${props.onClick ? ' tap' : ''}`} onClick={props.onClick} role={props.onClick ? 'button' : undefined} tabIndex={props.onClick ? 0 : undefined} onKeyDown={props.onClick && activateKey(props.onClick)}>
       <div class="k">
         {props.k}
         {props.sub && <small>{props.sub}</small>}
@@ -83,6 +90,20 @@ export function usePhone(): boolean {
   const [phone, setPhone] = useState(isPhone());
   useEffect(() => trackPhone(setPhone), []);
   return phone;
+}
+
+/** Media query reactiva (girar/redimensionar). Sin `matchMedia`: false. */
+export function useMedia(query: string): boolean {
+  const [on, setOn] = useState(() => typeof matchMedia === 'function' && matchMedia(query).matches);
+  useEffect(() => {
+    if (typeof matchMedia !== 'function') return;
+    const mq = matchMedia(query);
+    const f = () => setOn(mq.matches);
+    f();
+    mq.addEventListener('change', f);
+    return () => mq.removeEventListener('change', f);
+  }, [query]);
+  return on;
 }
 
 export function Sheet(props: { title: string; onClose: () => void; children: ComponentChildren; actions?: ComponentChildren; wide?: boolean }) {

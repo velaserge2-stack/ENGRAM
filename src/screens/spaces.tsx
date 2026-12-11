@@ -21,7 +21,7 @@ import { sanitize } from '../md/render';
 import { listNotes } from '../notes/model';
 import { go, href, routeFilePath, useApp, useAsync } from '../state';
 import { Html } from '../ui/md';
-import { Segmented, Sheet, usePhone } from '../ui/kit';
+import { Segmented, Sheet, useMedia, usePhone } from '../ui/kit';
 import { acquireMediaUrl, releaseMediaUrl } from '../ui/background';
 import { imageSize, neededSide, reducedImage, stepFor, tooBig } from '../lib/imgview';
 import { fromFileList, gather } from '../io/import';
@@ -96,6 +96,7 @@ export function Spaces(props: { route: string[] }) {
   const [creating, setCreating] = useState(false);
   const [sp, setSp] = useState<Space | null>(null);
   const isPhone = usePhone();
+  const narrow = useMedia('(max-width: 899px)');
   const [show, setShow] = useState<string | null>(null);
   const ph: Phone | undefined = isPhone ? { show, setShow } : undefined;
   // un temporizador por espacio: guardar B no cancela el guardado pendiente de A
@@ -151,7 +152,7 @@ export function Spaces(props: { route: string[] }) {
       <nav class="rail glass" aria-label={tr('spaces.espacios')}>
         {spaces?.map((s) => <button type="button" aria-current={sp?.id === s.id} aria-label={s.name} data-tip={s.name} onClick={() => go('espacios', s.id)}>{s.emoji}</button>)}
         <button type="button" aria-label={tr('spaces.nuevo_espacio')} onClick={() => setCreating(true)}><Plus size={20} /></button>
-        {sp && (innerWidth < 900 || ph) && <PanelTray sp={sp} save={save} vertical={!ph} ph={ph} />}
+        {sp && (narrow || ph) && <PanelTray sp={sp} save={save} vertical={!ph} ph={ph} />}
       </nav>
       <div style={{ minWidth: 0 }}>
         {!sp ? (
@@ -316,6 +317,7 @@ function PanelTray(p: { sp: Space; save: (s: Space) => void; vertical?: boolean;
 
 function Dock(p: { sp: Space; save: (s: Space) => void; ph?: Phone }) {
   const app = useApp();
+  const narrow = useMedia('(max-width: 899px)');
   const [menu, setMenu] = useState<HTMLElement | null>(null);
   const add = (t: PType, arg = '') => {
     const n = p.sp.panels.length;
@@ -332,7 +334,7 @@ function Dock(p: { sp: Space; save: (s: Space) => void; ph?: Phone }) {
   };
   return (
     <div class="dock no-print">
-      {innerWidth >= 900 && !p.ph && <PanelTray sp={p.sp} save={p.save} />}
+      {!narrow && !p.ph && <PanelTray sp={p.sp} save={p.save} />}
       <a class="pill glass" href="#/ajustes/addons"><Sparkles size={16} />{' '}{tr('design.extras')}</a>
       <button type="button" class="pill glass" aria-haspopup="menu" aria-expanded={!!menu} onClick={(e) => setMenu(menu ? null : (e.currentTarget as HTMLElement))}><Plus size={16} />{' '}{tr('design.anadir_panel')}</button>
       {menu && (

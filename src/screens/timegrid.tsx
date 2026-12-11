@@ -2,6 +2,7 @@ import { locale, t } from '../i18n';
 import { Activity, BookOpen, CircleDot, ClipboardCheck, GraduationCap } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { EventKind, StudyBlock } from '../lib/ics';
+import { activateKey } from '../ui/kit';
 
 /** Tipos de entrada (F16): se distinguen por icono y texto, nunca por color. */
 export const KIND_ICON: Record<EventKind, (p: { size?: number }) => preact.JSX.Element> = {
@@ -109,7 +110,7 @@ export function TimeGrid(p: { days: string[]; items: GridItem[]; today: string; 
                 return (
                   <div class={`tg-ev${it.b.done.includes(d) ? ' done' : ''}${ghost ? ' lift' : ''}${ro ? ' ro' : ''}`} style={{ top: `${(a / 60) * HOUR}px`, height: `${Math.max(18, ((b - a) / 60) * HOUR - 2)}px`, left: `${(L / n) * 100}%`, width: `${100 / n}%` }}
                     role="button" tabIndex={0} aria-label={`${it.b.kind ? kindLabel(it.b.kind) + ': ' : ''}${it.b.title}, ${hm(a)}–${hm(b)}`}
-                    onKeyDown={(e) => e.key === 'Enter' && p.onOpen(it)}
+                    onKeyDown={activateKey(() => p.onOpen(it))}
                     onPointerDown={(e) => {
                       e.stopPropagation();
                       if (ro) return p.onOpen(it);

@@ -148,7 +148,7 @@ export function Calendar() {
   };
 
   const d = byDay(sel);
-  const suggestDeck = col?.decks.map((dk) => ({ dk, n: dk.cards.filter((c) => { const st = col.states.get(c.cid); return st && st.card.state !== 0 && localDay(st.card.due.getTime()) <= sel; }).length })).sort((a, b) => b.n - a.n)[0];
+  const suggestDeck = useMemo(() => col?.decks.map((dk) => ({ dk, n: dk.cards.filter((c) => { const st = col.states.get(c.cid); return st && st.card.state !== 0 && localDay(st.card.due.getTime()) <= sel; }).length })).sort((a, b) => b.n - a.n)[0], [col, sel, s.timeZone]);
 
   const proposePlan = () => {
     if (!ex || !col) return;
