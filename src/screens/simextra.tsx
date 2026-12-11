@@ -1,6 +1,6 @@
 // Simulacros · análisis (distractores, comparar intentos) y preguntas de IA con revisión una por una.
 import { locale, t as tr } from '../i18n';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Check, Pencil, Sparkles, Trash2 } from 'lucide-preact';
 import { compare, distractors, type AttemptLike } from '../sim/analysis';
 import { qStats } from '../sim/pick';
@@ -95,7 +95,7 @@ export function AiSheet(p: { b: BankRef; attempts: AttemptLike[]; onClose: () =>
   const [n, setN] = useState(5);
   const [text, setText] = useState('');
   const k = Math.min(15, Math.max(1, Math.round(n) || 5));
-  const prompt = equivalentPrompt(examples(p.b.bank.questions, 6, p.b.path + qStats(p.attempts).size), k);
+  const prompt = useMemo(() => equivalentPrompt(examples(p.b.bank.questions, 6, p.b.path + qStats(p.attempts).size), k), [p.b.bank, p.b.path, p.attempts, k]);
   const send = async () => {
     if (isNexusBank(p.b.bank) || await isNexusPath(app.vault, p.b.path)) return app.toast(NEXUS_BLOCKED_MSG);
     const found = toPending(text, p.b.bank.questions);
