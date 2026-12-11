@@ -72,6 +72,7 @@ try {
   await page.getByRole('button', { name: 'Crear simulacro' }).click();
   await page.locator('.sheet').getByRole('button', { name: 'Examen real', exact: true }).click();
   check((await page.locator('.sheet').getByRole('group', { name: 'Modo' }).count()) === 0, 'examen real: sin selector de modo');
+  await page.locator('.sheet').getByRole('button', { name: 'Todos', exact: true }).click(); // la hoja ya no preselecciona bancos
   await page.locator('.sheet').getByRole('button', { name: /^Empezar/ }).click();
   await page.locator('.study-card').waitFor();
   check((await page.getByRole('button', { name: 'Comprobar' }).count()) === 0, 'examen real: sin «Comprobar»');

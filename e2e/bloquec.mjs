@@ -271,6 +271,7 @@ try {
     await page.getByRole('button', { name: 'Crear simulacro' }).click();
     const sh = page.locator('.sheet');
     await sh.waitFor();
+    { const todos = sh.getByRole('button', { name: 'Todos', exact: true }); if (await todos.count()) await todos.click(); } // la hoja ya no preselecciona bancos
     await sh.getByRole('button', { name: /Empezar|Comenzar|Iniciar/ }).first().click();
     for (let i = 0; i < 5; i++) {
       await page.keyboard.press('a');

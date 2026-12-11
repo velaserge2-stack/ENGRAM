@@ -56,6 +56,7 @@ try {
   await page.getByRole('button', { name: /Guardar banco \(5 listas\)/ }).click();
   await page.getByRole('heading', { name: 'Simulacros' }).waitFor();
   await page.getByRole('button', { name: 'Crear simulacro' }).click();
+  await page.locator('.sheet').getByRole('button', { name: 'Todos', exact: true }).click(); // la hoja ya no preselecciona bancos
   await page.getByRole('button', { name: /Empezar \(5 preguntas\)/ }).click();
   await page.getByRole('timer').waitFor();
   await page.keyboard.press('a');
