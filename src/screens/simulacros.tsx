@@ -17,6 +17,8 @@ import { extname } from '../vault/paths';
 import { appendLines, readTextOr, walk } from '../vault/util';
 import { shuffle } from './cardview';
 import { useKeyScope } from '../ui/keys';
+import { saveUnlessFinishing } from '../sim/analysis';
+import { MAX_OPTIONS } from '../sim/draft';
 import { dueFailed, EXAM_KINDS, type ExamKind, pickExam } from '../sim/pick';
 import { loadPending } from '../sim/review';
 import { CURRENT, discardPaused, listPaused, pauseCurrent, resumePaused, type Run } from '../sim/paused';
@@ -249,9 +251,8 @@ function BankTrash() {
 
 /** Preguntas pendientes de revisión por banco (archivos `.app/exam-pending/`). */
 async function pendingCounts(vault: ReturnType<typeof useApp>['vault']): Promise<Record<string, number>> {
-  const out: Record<string, number> = {};
-  for (const b of await walk(vault, 'exams-bank')) if (b.path.endsWith('.md')) out[b.path] = (await loadPending(vault, b.path)).length;
-  return out;
+  const files = (await walk(vault, 'exams-bank')).filter((b) => b.path.endsWith('.md'));
+  return Object.fromEntries(await Promise.all(files.map(async (b) => [b.path, (await loadPending(vault, b.path)).length] as const)));
 }
 
 function SimHome() {
@@ -462,12 +463,12 @@ function Runner() {
   // ref con el intento vigente: teclas rápidas seguidas no deben usar un estado viejo
   const atRef = useRef<Attempt | null>(null);
   atRef.current = atRef.current && at && atRef.current.id === at.id && (atRef.current.startedAt === at.startedAt) ? atRef.current : at;
-  const save = async (next: Attempt) => {
-    atRef.current = next;
-    setAt(next);
-    await app.vault.write(CURRENT, JSON.stringify(next));
-  };
   const finishing = useRef(false);
+  const save = (next: Attempt) => saveUnlessFinishing(finishing, next, async (n) => { // carrera save vs finish
+    atRef.current = n;
+    setAt(n);
+    await app.vault.write(CURRENT, JSON.stringify(n));
+  });
   const finish = async (a: Attempt) => {
     if (finishing.current) return; // el tick del reloj y el botón no añaden dos veces el mismo intento
     finishing.current = true;
@@ -587,11 +588,8 @@ function Results(props: { id: string }) {
     const att = attempts.find((x) => x.id === props.id);
     const paths = att ? [...new Set([...att.banks, ...att.qs.map((x) => x.bank)].filter(Boolean))] : [];
     const bankMap = new Map(banks.map((b) => [b.path, b.bank]));
-    const nexus = new Set<string>();
-    for (const p of paths) {
-      const b = bankMap.get(p);
-      if ((b && isNexusBank(b)) || await isBankPathNexus(app.vault, p)) nexus.add(p);
-    }
+    const flags = await Promise.all(paths.map(async (p) => { const b = bankMap.get(p); return (b && isNexusBank(b)) || await isBankPathNexus(app.vault, p); }));
+    const nexus = new Set(paths.filter((_, i) => flags[i]));
     return { attempts, nexus };
   }, [app.version, app.notesVersion, props.id]);
   const [onlyBad, setOnlyBad] = useState(false);
@@ -762,7 +760,7 @@ function ImportBank() {
                       <td class="num">{i + 1}{q.problems.length > 0 && <div class="chip" data-tip={q.problems.join(', ')}>⚠ {q.problems[0]}</div>}</td>
                       <td style={{ minWidth: '220px' }}><textarea class="input wide" rows={2} value={q.text} onChange={(e) => upd(i, { text: (e.target as HTMLTextAreaElement).value })} aria-label={tr('simulacros.pregunta_p', { p: i + 1 })} /></td>
                       <td style={{ minWidth: '200px' }}>{q.options.map((o, k) => <div class="row"><b>{o.key}</b><input class="input grow" value={o.text} onChange={(e) => upd(i, { options: q.options.map((x, j) => (j === k ? { ...x, text: (e.target as HTMLInputElement).value } : x)) })} aria-label={tr('simulacros.opcion_key', { key: o.key })} /></div>)}
-                        <button type="button" class="btn small" onClick={() => upd(i, { options: [...q.options, { key: 'ABCDEF'[q.options.length] ?? 'F', text: '' }] })}>{tr('simulacros.opcion')}</button></td>
+                        <button type="button" class="btn small" disabled={q.options.length >= MAX_OPTIONS} onClick={() => upd(i, { options: [...q.options, { key: 'ABCDEF'[q.options.length]!, text: '' }] })}>{tr('simulacros.opcion')}</button></td>
                       <td><input class="input" style={{ width: '80px' }} value={q.answer.join(', ')} onChange={(e) => upd(i, { answer: [...new Set(((e.target as HTMLInputElement).value.toUpperCase().match(/[A-F]/g) ?? []))] })} aria-label={tr('simulacros.respuesta_p', { p: i + 1 })} /></td>
                       <td><input class="input" style={{ width: '140px' }} value={q.topic} onChange={(e) => upd(i, { topic: (e.target as HTMLInputElement).value })} aria-label={tr('simulacros.tema_p', { p: i + 1 })} /></td>
                     </tr>

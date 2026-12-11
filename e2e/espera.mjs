@@ -40,6 +40,7 @@ try {
   const start = async () => {
     await home();
     await page.getByRole('button', { name: /Crear simulacro/ }).first().click();
+    await page.locator('.sheet').getByRole('button', { name: 'Todos', exact: true }).click(); // la hoja ya no preselecciona bancos
     await page.locator('.sheet').getByRole('button', { name: /^Empezar/ }).click();
     await page.waitForURL(/#\/simulacros\/hacer/);
     await page.waitForTimeout(500);
