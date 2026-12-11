@@ -55,3 +55,26 @@ describe('buscador de notas', () => {
     expect(core.query('120/80').length).toBe(1);
   });
 });
+
+describe('notesIndex.sync', () => {
+  it('equivale a reset y aplica añadir/editar/borrar', async () => {
+    const { notesIndex } = await import('../src/notes/search-client');
+    const mk = (n: number, w: string) => new Map<string, string>(Array.from({ length: n }, (_, i) => [`notes/M/T/n${i}.md`, `# n${i}\n${i === 0 ? w : 'relleno'} común`]));
+    await notesIndex.reset(mk(4, 'alfa'));
+    const t = mk(4, 'alfa');
+    t.set('notes/M/T/n0.md', '# n0\nbeta común'); // edita
+    t.delete('notes/M/T/n3.md'); // borra
+    t.set('notes/M/T/n9.md', '# n9\ngamma'); // agrega (3 de 4 cambios: > 50 % → reset); luego caso incremental
+    await notesIndex.sync(t);
+    const ids = async (q: string) => (await notesIndex.query(q)).map((r) => r.id).sort();
+    expect(await ids('alfa')).toEqual([]);
+    expect(await ids('beta')).toEqual(['notes/M/T/n0.md']);
+    expect(await ids('gamma')).toEqual(['notes/M/T/n9.md']);
+    const big = mk(6, 'beta'); // 6 notas; difiere en 3+ → igual de válido; un cambio simple:
+    await notesIndex.reset(big);
+    big.set('notes/M/T/n1.md', '# n1\ndelta');
+    await notesIndex.sync(big);
+    expect(await ids('delta')).toEqual(['notes/M/T/n1.md']);
+    expect(await ids('beta')).toEqual(['notes/M/T/n0.md']);
+  });
+});

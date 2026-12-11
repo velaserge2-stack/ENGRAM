@@ -161,7 +161,7 @@ export function Notes(props: { route: string[] }) {
   const [q, setQ] = useState('');
   const [filters, setFilters] = useState<Filters>({});
   const [results, setResults] = useState<Result[] | null>(null);
-  useEffect(() => { if (data) void notesIndex.reset(data.texts); }, [data]);
+  useEffect(() => { if (data) void notesIndex.sync(data.texts); }, [data]);
   useEffect(() => {
     if (!q.trim()) return setResults(null);
     let alive = true;
