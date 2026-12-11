@@ -250,9 +250,8 @@ function BankTrash() {
 
 /** Preguntas pendientes de revisión por banco (archivos `.app/exam-pending/`). */
 async function pendingCounts(vault: ReturnType<typeof useApp>['vault']): Promise<Record<string, number>> {
-  const out: Record<string, number> = {};
-  for (const b of await walk(vault, 'exams-bank')) if (b.path.endsWith('.md')) out[b.path] = (await loadPending(vault, b.path)).length;
-  return out;
+  const files = (await walk(vault, 'exams-bank')).filter((b) => b.path.endsWith('.md'));
+  return Object.fromEntries(await Promise.all(files.map(async (b) => [b.path, (await loadPending(vault, b.path)).length] as const)));
 }
 
 function SimHome() {
@@ -589,11 +588,8 @@ function Results(props: { id: string }) {
     const att = attempts.find((x) => x.id === props.id);
     const paths = att ? [...new Set([...att.banks, ...att.qs.map((x) => x.bank)].filter(Boolean))] : [];
     const bankMap = new Map(banks.map((b) => [b.path, b.bank]));
-    const nexus = new Set<string>();
-    for (const p of paths) {
-      const b = bankMap.get(p);
-      if ((b && isNexusBank(b)) || await isBankPathNexus(app.vault, p)) nexus.add(p);
-    }
+    const flags = await Promise.all(paths.map(async (p) => { const b = bankMap.get(p); return (b && isNexusBank(b)) || await isBankPathNexus(app.vault, p); }));
+    const nexus = new Set(paths.filter((_, i) => flags[i]));
     return { attempts, nexus };
   }, [app.version, app.notesVersion, props.id]);
   const [onlyBad, setOnlyBad] = useState(false);
