@@ -88,7 +88,10 @@ export function PdfViewer(props: { path: string; page?: number }) {
   const flushSave = () => {
     const p = pendingSave.current;
     pendingSave.current = null;
-    if (p) void app.vault.write(p.path, p.json);
+    if (p) void app.vault.write(p.path, p.json).catch((e) => {
+      pendingSave.current ??= p; // no se pierde: el siguiente guardado o salida lo reintenta
+      app.toast(errMsg(e));
+    });
   };
   const [, bump] = useState(0);
   // Prompt 11 · Fase 3: virtualización (alturas, ventana, cola de render, presupuesto de píxeles)
@@ -135,7 +138,7 @@ export function PdfViewer(props: { path: string; page?: number }) {
         // alturas: proporción de la pág. 1 (o la guardada) y las excepciones medidas antes; cero getPage de páginas lejanas
         const meta = await updatePdfMeta(app.vault, props.path, { pages: d.numPages, opened: Date.now() });
         let ratio = meta.ratio;
-        if (!ratio) { const p1 = await d.getPage(1); const v = p1.getViewport({ scale: 1 }); ratio = v.height / v.width; p1.cleanup(); void updatePdfMeta(app.vault, props.path, { ratio }); }
+        if (!ratio) { const p1 = await d.getPage(1); const v = p1.getViewport({ scale: 1 }); ratio = v.height / v.width; p1.cleanup(); void updatePdfMeta(app.vault, props.path, { ratio }).catch(() => {}); }
         heights.current = new Heights(d.numPages, ratio, meta.aspects ?? {});
         bump((x) => x + 1);
         if (!props.page && meta.last && meta.last > 1) { setCur(meta.last); setTimeout(() => goTo(meta.last!, d.numPages), 350); }
@@ -158,7 +161,7 @@ export function PdfViewer(props: { path: string; page?: number }) {
   // última página vista (para volver ahí)
   useEffect(() => {
     if (!doc) return;
-    const tm = setTimeout(() => void updatePdfMeta(app.vault, props.path, { last: cur, pages: doc.numPages }), 800);
+    const tm = setTimeout(() => void updatePdfMeta(app.vault, props.path, { last: cur, pages: doc.numPages }).catch(() => {}), 800);
     return () => clearTimeout(tm);
   }, [cur, doc]);
 
@@ -199,7 +202,7 @@ export function PdfViewer(props: { path: string; page?: number }) {
     if (mode === 'scroll' && b && top < b.scrollTop) b.scrollTop += delta;
     bump((x) => x + 1);
     clearTimeout(aspectT.current);
-    aspectT.current = setTimeout(() => void updatePdfMeta(app.vault, props.path, { aspects: h.exceptions(h.ratio(1)) }), 1500);
+    aspectT.current = setTimeout(() => void updatePdfMeta(app.vault, props.path, { aspects: h.exceptions(h.ratio(1)) }).catch(() => {}), 1500);
   };
   // prioridad de los renders pendientes: la página central primero
   const curRef = useRef(cur);
@@ -459,7 +462,7 @@ function SearchBox(p: { doc: PDFDoc; path: string; hash: { size: number; hash: s
       const out = await textsMain(doc, (done) => setProg({ done, total: doc.numPages }), () => token === finding.current);
       if (!out) return; // cancelada (nueva búsqueda o el visor se cerró)
       all = out;
-      void app.vault.write(cacheFile, JSON.stringify(out));
+      void app.vault.write(cacheFile, JSON.stringify(out)).catch(() => {}); // caché reconstruible
     }
     texts.current = { doc, t: all };
     if (token !== finding.current) return;
