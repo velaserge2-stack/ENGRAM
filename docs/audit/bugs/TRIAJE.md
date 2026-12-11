@@ -94,3 +94,8 @@ Prioridad: P0 datos/SafeVault/FSRS/XSS · P1 función rota o bloqueo · P2 perf 
 3. Ola 3: L9 (claves i18n de B-vault-7 por el orquestador), L10 **después de unir L2** (toca notes.tsx:1206; rebase sobre L2).
 4. O-orquestador: en serie entre olas, sin trabajadores sobre CSS/i18n; `graphify update .` tras cada fusión.
 5. Fuera de lotes: B-io-2 (diseño) y D-1..D-3 (usuario).
+
+## Decisiones del usuario
+- D-1: las menciones descriptivas de Safari/iPad/iPhone/Apple Pencil en i18n **se quedan**. Sin cambios.
+- D-2: **no** tocar los `@media` de `theme-cristal.css`.
+- D-3: **no** subir `select`/`.input`/`.seg button` a 44 px (B-ui-5 y afines: fuera de alcance).
