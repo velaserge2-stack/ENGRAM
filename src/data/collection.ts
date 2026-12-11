@@ -8,7 +8,7 @@ import { t } from '../i18n';
 import { type CardRef, cardsOf, carryIds, ensureIds, type Note, noteIdOf, parseDeck } from '../cards/parse';
 import { DECK_TRASH } from './decktrash';
 import { noteStore } from '../notes/store';
-import type { Frontmatter } from '../lib/frontmatter';
+import type { Frontmatter, Origen } from '../lib/frontmatter';
 import { type CardState, ENGINE_VERSION, type LogEntry, parseLog, replay, type SrsParams } from '../srs/engine';
 import type { VaultAdapter } from '../vault/types';
 import { appendLinesAt, decodeText, FNV_INIT, fnvHex, fnvUpdate, isNotFound, readTextOr, walk } from '../vault/util';
@@ -30,6 +30,7 @@ export interface Deck {
   newPerDay: number | null;
   tags: string[];
   errors: string[];
+  origen: Origen;
 }
 
 export interface Collection {
@@ -206,6 +207,7 @@ export async function loadCollection(vault: VaultAdapter, params: SrsParams, now
       path, name, full: folder ? `${folder}/${name}` : name, folder, data: p.data, notes: p.notes,
       cards: [], newPerDay: typeof p.data.new_per_day === 'number' ? p.data.new_per_day : null, tags,
       errors: [...p.errors, ...p.notes.flatMap((n) => n.errors.map((e) => t('collection.linea_n_e', { n: n.line + 1, e })))],
+      origen: p.origen,
     };
     d.cards = p.notes.filter((n) => !n.errors.length).flatMap(cardsOf);
     decks.push(d);

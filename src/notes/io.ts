@@ -9,6 +9,7 @@ import type MarkdownItType from 'markdown-it';
 import { sanitize } from '../md/render';
 import { replaceNotAfter } from '../lib/nolookbehind';
 import { pdfText } from '../io/extract';
+import { assertNotNexus } from '../lib/guard';
 
 type Tok = ReturnType<InstanceType<typeof MarkdownItType>['parse']>[number];
 
@@ -20,6 +21,7 @@ const SIZE_EM: Record<string, number> = { pequeno: 0.85, grande: 1.25, muygrande
 const encLink = (s: string) => encodeURI(s).replace(/\(/g, '%28').replace(/\)/g, '%29');
 
 export function compatibleMarkdown(md: string, opts: { links: boolean; colors: 'keep' | 'html' | 'plain' }): string {
+  assertNotNexus(md);
   // los bloques ```mermaid pasan intactos (`A[[Subrutina]]` no es un enlace)
   return md.split(/(^```mermaid[^\n]*\n[\s\S]*?^```[ \t]*$)/m).map((part, i) => (i % 2 ? part : compatiblePart(part, opts))).join('');
 }
@@ -50,6 +52,7 @@ interface DocxOpts {
 }
 
 export async function markdownToDocx(md: string, title: string, loadImage: (name: string) => Promise<Uint8Array | null>, opts: DocxOpts = {}): Promise<Blob> {
+  assertNotNexus(md);
   const d = await import('docx');
   const MarkdownIt = (await import('markdown-it')).default;
   const tokens = new MarkdownIt({ html: false, linkify: true }).parse(md.replace(/^---\n[\s\S]*?\n---\n/, ''), {});
@@ -228,6 +231,7 @@ export async function markdownToPdf(
   loadImage: (name: string) => Promise<Uint8Array | null>,
   opts: DocxOpts = {},
 ): Promise<Blob> {
+  assertNotNexus(md);
   const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib');
   const MarkdownIt = (await import('markdown-it')).default;
   const tokens = new MarkdownIt({ html: false, linkify: true }).parse(md.replace(/^---\n[\s\S]*?\n---\n/, ''), {});

@@ -5,6 +5,8 @@ import type { Collection } from '../data/collection';
 import { addEvent, atMinutes, blankEvent, CAL, editOccurrence } from '../lib/calendar-edit';
 import { headOf, parseFrontmatter, rewriteDoc, setKeys, stringifyFrontmatter } from '../lib/frontmatter';
 import { fromICS, KINDS, occurrences, type EventKind, type StudyBlock, toICS } from '../lib/ics';
+import { isNexusContent, isNexusPath } from '../lib/guard';
+import { getInstallId, sellar } from '../lib/seal';
 import type { DiagramKind } from '../diagrams/types';
 import { safeSegment, trash } from '../notes/model';
 import { noteStore } from '../notes/store';
@@ -53,6 +55,8 @@ export interface Proposal {
   cambios?: { path: string; antes: number | null; despues: number }[];
   /** borrar: cifras para la tarjeta de confirmación (se traducen en la interfaz) */
   datos?: Record<string, string | number>;
+  /** origen heredado si la propuesta deriva de contenido Nexus */
+  origen?: 'nexus' | 'propio';
 }
 export type Bad = { error: string; detail?: string };
 export const isBad = (x: unknown): x is Bad => typeof x === 'object' && x !== null && 'error' in x;
@@ -186,6 +190,7 @@ function appendMergeNote(prev: Proposal, next: Proposal): string | null {
 
 export function mergeProposal(prev: Proposal, next: Proposal): Proposal | null {
   if (prev.destino !== next.destino) return null;
+  const inheritOrigen = (p: Proposal): Proposal => (prev.origen === 'nexus' || next.origen === 'nexus' ? { ...p, origen: 'nexus' } : p);
   if (prev.tipo === 'tarjetas' && next.tipo === 'tarjetas') {
     const seen = new Set<string>(), raws: string[] = [];
     const keyOf = (front: string, raw: string) => norm((front || raw).replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, ' '));
@@ -205,7 +210,7 @@ export function mergeProposal(prev: Proposal, next: Proposal): Proposal | null {
     const out: Proposal = { ...prev, mazo, contenido: v.contenido, items: v.items, resumen: `${v.items.length} → ${mazo}` };
     if (next.aviso) { out.aviso = next.aviso; if (next.datos) out.datos = next.datos; else delete out.datos; }
     else { delete out.aviso; delete out.datos; }
-    return out;
+    return inheritOrigen(out);
   }
   if (prev.tipo === 'examen' && (next.tipo === 'examen' || next.tipo === 'edicion') && prev.destino.startsWith('exams-bank/')) {
     const pb = parseBankMarkdown(prev.contenido, ''), nb = parseBankMarkdown(next.contenido, '');
@@ -225,14 +230,14 @@ export function mergeProposal(prev: Proposal, next: Proposal): Proposal | null {
     const out: Proposal = { ...prev, tipo: prev.tipo, huella: prev.huella, contenido, items: v.items, resumen: `${v.items.length} → ${v.name || pb.name}` };
     if (aviso) { out.aviso = aviso; if (next.datos) out.datos = next.datos; else delete out.datos; }
     else { delete out.aviso; delete out.datos; }
-    return out;
+    return inheritOrigen(out);
   }
   if (prev.tipo === 'edicion' && next.tipo === 'edicion') {
     const editOut = (out: Proposal, items: string[]): Proposal => {
       const nextAviso = next.aviso && !/^asist2\.aviso_(diff_largo|linea_larga)$/.test(next.aviso) ? next.aviso : undefined;
       if (nextAviso) { out.aviso = nextAviso; if (next.datos) out.datos = next.datos; else delete out.datos; }
       else { const cut = cutAviso(items); if (cut) { out.aviso = cut; delete out.datos; } else { delete out.aviso; delete out.datos; } }
-      return out;
+      return inheritOrigen(out);
     };
     if (prev.destino.startsWith('exams-bank/')) {
       const pb = parseBankMarkdown(prev.contenido, ''), nb = parseBankMarkdown(next.contenido, '');
@@ -266,7 +271,7 @@ export function mergeProposal(prev: Proposal, next: Proposal): Proposal | null {
     if (contenido === null) return null;
     const nextAviso = next.aviso && !/^asist2\.aviso_(diff_largo|linea_larga)$/.test(next.aviso) ? next.aviso : undefined;
     const aviso = nextAviso ?? prev.aviso;
-    return { ...prev, tipo: 'nota', contenido, ...(aviso ? { aviso } : {}) };
+    return inheritOrigen({ ...prev, tipo: 'nota', contenido, ...(aviso ? { aviso } : {}) });
   }
   return null;
 }
@@ -344,7 +349,7 @@ export function revalidate(p: Proposal, edit: { contenido?: string; evento?: Par
     return isBad(v) ? v : { ...p, contenido: text, items: v.items, resumen: `${v.items.length} → ${v.name}` };
   }
   const v = validateEvent({ ...p.evento, ...edit.evento });
-  return isBad(v) ? v : { ...evProposal(v, p.op) };
+  return isBad(v) ? v : { ...evProposal(v, p.op), ...(p.origen ? { origen: p.origen } : {}) };
 }
 
 // ───────── aplicar y deshacer (solo la interfaz, tras «Aceptar») ─────────
@@ -355,20 +360,26 @@ const inflight = new Map<number, Promise<Entry[]>>();
 const groups = new Map<number, Entry[]>();
 const restorers = new Map<number, () => Promise<void>>(); // borrar: restaurar desde la papelera
 
-async function write(vault: VaultAdapter, col: Collection | null, p: Proposal, w: (path: string, text: string) => Promise<void>): Promise<void> {
+async function write(vault: VaultAdapter, col: Collection | null, p: Proposal, w: (path: string, text: string) => Promise<void>): Promise<string | undefined> {
+  const isNex = p.origen === 'nexus' || isNexusContent(p.contenido) || (p.antes ? isNexusContent(p.antes) : false) || (await isNexusPath(vault, p.destino));
+  const installId = isNex ? await getInstallId(vault) : '';
+  const sealMd = (text: string) => (isNex ? sellar(setKeys(text, { origen: 'nexus' }), installId) : text);
+
   if (p.tipo === 'tarjetas') {
     const cur = (await vault.exists(p.destino)) ? await readTextOr(vault, p.destino, '') : '';
     if (noteStore.peek(p.destino) !== null || noteStore.listening(p.destino)) throw new Error('open'); // abierto en el editor: no se pisa
-    const base = cur.trim() ? cur : stringifyFrontmatter({ deck: p.mazo ?? '', tags: [] }, '\n'); // vacío (lo dejó «Deshacer») = nuevo
+    let base = cur.trim() ? cur : stringifyFrontmatter({ deck: p.mazo ?? '', tags: [] }, '\n'); // vacío (lo dejó «Deshacer») = nuevo
+    if (isNex) base = setKeys(base, { origen: 'nexus' });
     const taken = new Set<string>(col ? [...col.byCid.keys(), ...col.log.map((e) => e.id)].map(noteIdOf) : []);
     for (const n of parseDeck(base).notes) if (n.id) taken.add(n.id);
-    await w(p.destino, `${base.replace(/\s*$/, '')}\n\n${ensureIds(p.contenido.trim(), taken).text}\n`);
+    const out = `${base.replace(/\s*$/, '')}\n\n${ensureIds(p.contenido.trim(), taken).text}\n`;
+    await w(p.destino, isNex ? sellar(out, installId) : out);
     await noteStore.refresh(vault, p.destino);
   } else if (p.tipo === 'edicion') {
     // solo sobre lo que se vio al proponer: si el archivo cambió o está abierto en el editor, no se pisa
     if (fingerprint(await readTextOr(vault, p.destino, '')) !== p.huella) throw new Error('changed');
     if (noteStore.peek(p.destino) !== null || noteStore.listening(p.destino)) throw new Error('open');
-    await w(p.destino, p.contenido);
+    await w(p.destino, sealMd(p.contenido));
   } else if (p.tipo === 'objetivos') {
     const cs = p.cambios ?? [];
     for (const c of cs) { // el archivo debe seguir como se propuso: si no, `changed` y no se escribe nada
@@ -379,33 +390,44 @@ async function write(vault: VaultAdapter, col: Collection | null, p: Proposal, w
     for (const c of cs) await w(c.path, setKeys(await readTextOr(vault, c.path, ''), { new_per_day: c.despues }));
   } else if (p.tipo === 'nota' || p.tipo === 'diagrama' || p.tipo === 'fecha') {
     if (await vault.exists(p.destino)) throw new Error('exists'); // nunca se sobrescribe
-    await w(p.destino, p.contenido);
+    const out = sealMd(p.contenido);
+    await w(p.destino, out);
+    return out;
   } else if (p.tipo === 'accion') {
-    await writeAct(vault, p.destino, p.accion!, p.contenido, w);
+    let written: string | undefined;
+    await writeAct(vault, p.destino, p.accion!, p.contenido, async (path, text) => {
+      const out = isNex && writes(p.accion!) && /\.md$/i.test(path) ? sellar(setKeys(text, { origen: 'nexus' }), installId) : text;
+      written = out;
+      await w(path, out);
+    });
+    return written;
   } else if (p.tipo === 'examen') {
     if ((await readTextOr(vault, p.destino, '')).trim()) throw new Error('exists'); // nunca se sobrescribe un banco (uno vacío, dejado por «Deshacer», cuenta como libre)
-    await w(p.destino, p.contenido);
+    await w(p.destino, sealMd(p.contenido));
   } else {
     const own = fromICS(await readTextOr(vault, CAL, ''));
     const f = p.evento!;
+    const titulo = isNex && f.titulo ? sellar(f.titulo, installId) : f.titulo;
+    const nota = isNex && f.nota ? sellar(f.nota, installId) : f.nota;
     let list: StudyBlock[];
     if (p.op) {
       const b = own.find((x) => x.uid === p.op!.uid);
       if (!b) throw new Error('gone');
-      const next = { ...b, title: f.titulo, subject: f.materia, note: f.nota, kind: f.tipo, start: atMinutes(f.fecha, mins(f.inicio)), end: atMinutes(f.fecha, mins(f.fin)) };
+      const next = { ...b, title: titulo, subject: f.materia, note: nota, kind: f.tipo, start: atMinutes(f.fecha, mins(f.inicio)), end: atMinutes(f.fecha, mins(f.fin)) };
       list = editOccurrence(own, b.uid, p.op.fecha, next, p.op.scope);
     } else {
-      list = addEvent(own, { ...blankEvent(f.fecha, mins(f.inicio), mins(f.fin)), title: f.titulo, subject: f.materia, note: f.nota, kind: f.tipo });
+      list = addEvent(own, { ...blankEvent(f.fecha, mins(f.inicio), mins(f.fin)), title: titulo, subject: f.materia, note: nota, kind: f.tipo });
     }
     await w(CAL, toICS(list));
   }
+  return undefined;
 }
 
 /** Deshacer de un archivo NUEVO (nota, diagrama, examen con fecha): si sigue tal cual se escribió, las notas van a la papelera de notas
  *  (se pueden restaurar) y el examen se quita (un examen vacío estorbaría en Exámenes). Si cambió, `changed`. */
-async function removeNew(vault: VaultAdapter, p: Proposal): Promise<void> {
+async function removeNew(vault: VaultAdapter, p: Proposal, expected = p.contenido): Promise<void> {
   if (!(await vault.exists(p.destino))) throw new Error('gone');
-  if ((await readTextOr(vault, p.destino, '')) !== p.contenido) throw new Error('changed');
+  if ((await readTextOr(vault, p.destino, '')) !== expected) throw new Error('changed');
   if (p.tipo === 'fecha') { await vault.remove(p.destino); return; }
   if (noteStore.listening(p.destino)) throw new Error('open'); // abierta en un panel: no se mueve
   await trash(vault, p.destino);
@@ -421,7 +443,7 @@ export function applyProposal(vault: VaultAdapter, col: Collection | null, p: Pr
   const prev = inflight.get(id);
   if (prev) return prev;
   if (!safeDest(p)) return Promise.reject(new Error('path'));
-  const run = serial(() => tracked(vault, async (w) => { if (p.tipo === 'borrar') { const a = await applyDelete(vault, col, p, w); if (p.objetivo !== 'evento') restorers.set(id, a.restore); } else { await write(vault, col, p, w); if (p.tipo === 'nota' || p.tipo === 'diagrama' || p.tipo === 'fecha') restorers.set(id, () => removeNew(vault, p)); else if (p.tipo === 'accion' && p.accion?.k === 'sticky' && p.accion.op.op === 'new') restorers.set(id, () => removeNew(vault, p)); } })).then((g) => (groups.set(id, g), g), (e) => (inflight.delete(id), Promise.reject(e)));
+  const run = serial(() => tracked(vault, async (w) => { if (p.tipo === 'borrar') { const a = await applyDelete(vault, col, p, w); if (p.objetivo !== 'evento') restorers.set(id, a.restore); } else { const written = await write(vault, col, p, w); if (p.tipo === 'nota' || p.tipo === 'diagrama' || p.tipo === 'fecha') restorers.set(id, () => removeNew(vault, p, written)); else if (p.tipo === 'accion' && p.accion?.k === 'sticky' && p.accion.op.op === 'new') restorers.set(id, () => removeNew(vault, p, written)); } })).then((g) => (groups.set(id, g), g), (e) => (inflight.delete(id), Promise.reject(e)));
   inflight.set(id, run);
   return run;
 }

@@ -21,6 +21,7 @@ import { isPlanCal } from '../lib/calendar-edit';
 import { readTextOr, walk } from '../vault/util';
 import type { Collection, Deck } from './collection';
 import { withSubdecks } from './decktrash';
+import { isNexusContent, NexusBlockedError } from '../lib/guard';
 
 type UndoOp = { kind: 'move'; from: string; to: string } | { kind: 'write'; path: string; before: string | null };
 export type Undo = UndoOp[];
@@ -170,7 +171,10 @@ async function moveDeckIn(vault: VaultAdapter, col: Collection, d: Deck, folder:
   let name = d.name;
   let moved = other?.path ?? '';
   if (other && clash === 'merge') {
-    await write(vault, log, other.path, appendBody(await readTextOr(vault, other.path, ''), await readTextOr(vault, d.path, '')));
+    const srcText = await readTextOr(vault, d.path, '');
+    const dstText = await readTextOr(vault, other.path, '');
+    if (isNexusContent(srcText) !== isNexusContent(dstText)) throw new NexusBlockedError();
+    await write(vault, log, other.path, appendBody(dstText, srcText));
     await remove(vault, log, d.path);
   } else {
     let to = `${dirOf(folder)}/${fileOf(d.path)}`;
@@ -258,9 +262,13 @@ async function moveCardsIn(vault: VaultAdapter, col: Collection, cids: string[],
   for (const id of ids) {
     const src = col.decks.find((d) => d.notes.some((n) => n.id === id));
     if (!src || src.path === target.path) continue;
+    const noteObj = src.notes.find((n) => n.id === id);
+    const srcIsNexus = isNexusContent(src) || isNexusContent(noteObj);
+    if (srcIsNexus && !isNexusContent(dest) && !isNexusContent(target)) throw new NexusBlockedError();
     if (destIds.has(id)) {
       if (onClash === 'skip') { skipped++; continue; }
-      const raw = src.notes.find((n) => n.id === id)!.raw.replace(/\s*\^[A-Za-z0-9_-]+\s*$/, '');
+      if (srcIsNexus) throw new NexusBlockedError();
+      const raw = noteObj!.raw.replace(/\s*\^[A-Za-z0-9_-]+\s*$/, '');
       const nid = newId(taken);
       taken.add(nid);
       adds.push(`${raw.trim()} ^${nid}\n`);

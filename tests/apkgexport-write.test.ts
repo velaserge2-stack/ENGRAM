@@ -56,7 +56,7 @@ describe('apkgexport/write', () => {
     expect(Object.keys(files).sort()).toEqual(['0', 'collection.anki2', 'media']);
     expect(JSON.parse(strFromU8(files.media!))).toEqual({ 0: 'foto.png' });
     expect([...files['0']!]).toEqual([...PNG]);
-    expect(stats).toMatchObject({ decks: 2, notes: 5, cards: 7, media: 1, revlog: 0, skipped: 1, missingMedia: 1, converted: { list: 1 } });
+    expect(stats).toMatchObject({ decks: 2, notes: 6, cards: 8, media: 1, revlog: 0, skipped: 0, missingMedia: 1, converted: { list: 1 } });
     expect(progress).toContain('zip');
     const coll = files['collection.anki2']!;
     const tables = q(SQL, coll, "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").map((r) => r[0]);
@@ -64,12 +64,12 @@ describe('apkgexport/write', () => {
     expect(q(SQL, coll, "SELECT count(*) FROM sqlite_master WHERE type='index' AND name LIKE 'ix_%'")[0]![0]).toBe(7);
     const cols = q(SQL, coll, 'PRAGMA table_info(cards)').map((r) => r[1]);
     expect(cols).toEqual(['id', 'nid', 'did', 'ord', 'mod', 'usn', 'type', 'queue', 'due', 'ivl', 'factor', 'reps', 'lapses', 'left', 'odue', 'odid', 'flags', 'data']);
-    expect(q(SQL, coll, 'SELECT ord FROM cards ORDER BY id').map((r) => r[0]).sort()).toEqual([0, 0, 0, 0, 0, 1, 1]);
+    expect(q(SQL, coll, 'SELECT ord FROM cards ORDER BY id').map((r) => r[0]).sort()).toEqual([0, 0, 0, 0, 0, 0, 1, 1]);
     expect(q(SQL, coll, 'SELECT DISTINCT type, queue, usn FROM cards')).toEqual([[0, 0, -1]]);
-    expect(q(SQL, coll, 'SELECT due FROM cards ORDER BY due').map((r) => r[0])).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(q(SQL, coll, 'SELECT due FROM cards ORDER BY due').map((r) => r[0])).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
     const [ver, conf, models, decks, dconf, tags] = q(SQL, coll, 'SELECT ver, conf, models, decks, dconf, tags FROM col')[0]!;
     expect(ver).toBe(11);
-    expect(JSON.parse(String(conf)).nextPos).toBe(8);
+    expect(JSON.parse(String(conf)).nextPos).toBe(9);
     const m = JSON.parse(String(models));
     expect(m[MODELS.reversed.id].tmpls).toHaveLength(2);
     expect(m[MODELS.cloze.id].type).toBe(1);
@@ -86,7 +86,7 @@ describe('apkgexport/write', () => {
     const p = join(dir, 'collection.anki2');
     writeFileSync(p, unzipSync(bytes)['collection.anki2']!);
     const r = spawnSync('python3', ['-I', '-c', 'import sqlite3,sys;c=sqlite3.connect(sys.argv[1]);print(c.execute("PRAGMA integrity_check").fetchone()[0], c.execute("select count(*) from cards").fetchone()[0])', p], { encoding: 'utf8' });
-    expect(r.stdout.trim()).toBe('ok 7');
+    expect(r.stdout.trim()).toBe('ok 8');
   });
 
   it('mismo input → mismos ids y mismos bytes', async () => {
@@ -110,8 +110,8 @@ describe('apkgexport/write', () => {
   it('ida y vuelta con convertApkg', async () => {
     const { bytes, SQL } = await build();
     const r = convertApkg(bytes, SQL, true, 'x.apkg');
-    expect(r.info).toMatchObject({ format: 'legacy', schema: 'v11', notes: 5, cards: 7, media: 1 });
-    expect(r.decks.map((d) => [d.path, d.cards]).sort()).toEqual([['decks/Bio/Cel.md', 6], ['decks/Idiomas.md', 1]]);
+    expect(r.info).toMatchObject({ format: 'legacy', schema: 'v11', notes: 6, cards: 8, media: 1 });
+    expect(r.decks.map((d) => [d.path, d.cards]).sort()).toEqual([['decks/Bio/Cel.md', 7], ['decks/Idiomas.md', 1]]);
     expect(r.media.map((m) => m.name)).toEqual(['foto.png']);
     const cel = r.decks.find((d) => d.path === 'decks/Bio/Cel.md')!.text;
     expect(cel).toContain('Q:: ¿Capital?');
@@ -131,5 +131,13 @@ describe('apkgexport/write', () => {
     } finally {
       LIMITS.maxApkgEntryBytes = prev;
     }
+  });
+
+  it('col.tags recoge los tags de las notas', async () => {
+    const decks = [mapDeck('Bio', parseDeck('---\ntags: [alfa, "beta gamma"]\n---\nQ:: p\nA:: r ^t0001\n'))];
+    const { bytes, SQL } = await build({ decks });
+    const coll = unzipSync(bytes)['collection.anki2']!;
+    expect(JSON.parse(String(q(SQL, coll, 'SELECT tags FROM col')[0]![0]))).toEqual({ alfa: 0, beta_gamma: 0 });
+    expect(q(SQL, coll, 'SELECT tags FROM notes')[0]![0]).toBe(' alfa beta_gamma ');
   });
 });

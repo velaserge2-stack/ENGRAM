@@ -13,11 +13,14 @@ interface Status { busy: boolean; /** herramienta en curso */ tool?: string; /**
 let msgs: Msg[] = [];
 let status: Status = { busy: false };
 let seq = 0, epoch = 0;
+let sessionOrigen: 'nexus' | 'propio' = 'propio';
 const subs = new Set<() => void>();
 const emit = () => subs.forEach((f) => f());
 
 export const messages = (): readonly Msg[] => msgs;
 export const getStatus = (): Status => status;
+export const getSessionOrigen = (): 'nexus' | 'propio' => sessionOrigen;
+export const markSessionNexus = (): void => { sessionOrigen = 'nexus'; };
 /** Cambia con cada «Nueva conversación»: un turno viejo que termina tarde no escribe en la nueva. */
 export const generation = (): number => epoch;
 export function subscribe(f: () => void): () => void { subs.add(f); return () => void subs.delete(f); }
@@ -48,6 +51,7 @@ export function clear(): void {
   msgs = [];
   epoch++;
   status = { busy: false };
+  sessionOrigen = 'propio';
   emit();
 }
 

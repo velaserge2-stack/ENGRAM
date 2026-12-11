@@ -65,8 +65,9 @@ describe('apkgexport/map', () => {
     expect(by.aaa06!.fields[1]).toContain('a → 1');
     expect(by.aaa07!.fields[1]).toMatch(/^<ol>/);
     expect(by.aaa09!.fields[0]).toBe('<img src="mapa.png">');
-    expect(r.notes).toHaveLength(9); // la de sin id no se exporta
-    expect(r.skipped).toBe(1);
+    expect(by.aaa09!.fields[1]).toBe('<div class="engrama-io" data-io="1,2,3,4;5,6,7,8"><img src="mapa.png"><!-- io: 1,2,3,4;5,6,7,8 --></div>');
+    expect(r.notes).toHaveLength(10); // sin id también se exporta con id determinista
+    expect(r.skipped).toBe(0);
     expect(MODELS.cloze.fields).toEqual(['Text', 'Back Extra']);
   });
 
@@ -134,5 +135,16 @@ describe('apkgexport/map', () => {
   it('nombre de mazo', () => {
     expect(deckNameOf('decks/Bio/Cel: "A".md')).toBe("Bio::Cel- 'A'");
     expect(deckNameOf('decks/Mazo.md')).toBe('Mazo');
+  });
+
+  it('tags desde frontmatter, io-all y noid determinista', () => {
+    const d = parseDeck('---\ntags: ["bio 1", "a,b", "bio 1", "x\x1fy", "  "]\n---\nIO: ![[x.png]]\n<!-- io-all: 1,2,3,4 -->\n\nCloze: {{c1::a}} y {{c2::b}}\n');
+    const r = mapDeck('T', d);
+    expect(r.notes).toHaveLength(2);
+    expect(r.notes[0]!.src).toMatch(/^noid-[0-9a-f]{8}$/);
+    expect(r.notes[0]!.tags).toEqual(['bio_1', 'a_b', 'x_y']);
+    expect(r.notes[0]!.fields[1]).toBe('<div class="engrama-io" data-io-all="1,2,3,4"><img src="x.png"><!-- io-all: 1,2,3,4 --></div>');
+    expect(r.notes[1]!.src).toMatch(/^noid-[0-9a-f]{8}$/);
+    expect(r.notes[1]!.cards.map((c) => c.ord)).toEqual([0, 1]);
   });
 });

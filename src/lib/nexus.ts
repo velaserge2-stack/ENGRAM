@@ -3,9 +3,11 @@
  * Registro persistido en `.app/nexus.json` con archivos instalados por paquete.
  */
 import { applyPlan, buildPlan, gather } from '../io/import';
+import { setKeys } from './frontmatter';
+import { getInstallId, sellar } from './seal';
 import { batch } from '../vault/safe';
 import type { VaultAdapter } from '../vault/types';
-import { readTextOr } from '../vault/util';
+import { decodeText, readTextOr } from '../vault/util';
 
 export const NEXUS_PATH = '.app/nexus.json';
 /** Calendario propio del usuario: ningún paquete puede borrarlo; solo se limpia si es 100 % de un paquete antiguo. */
@@ -22,6 +24,56 @@ async function stripPackageEvents(tx: VaultAdapter): Promise<void> {
   let out = text;
   for (const e of events) if (!mine.includes(e)) out = out.replace(e, '');
   await tx.write(OWN_CAL, out);
+}
+
+const TEXT_EXT_RE = /\.(md|markdown|txt|csv|ics|json)$/i;
+const MD_EXT_RE = /\.(md|markdown)$/i;
+
+function sealJsonFields(v: unknown, installId: string): unknown {
+  if (Array.isArray(v)) return v.map((item) => sealJsonFields(item, installId));
+  if (v && typeof v === 'object') {
+    const obj = { ...(v as Record<string, unknown>) };
+    for (const k of ['pregunta', 'question', 'explicacion', 'explicación', 'explanation', 'caso', 'case', 'titulo', 'title', 'texto', 'text']) {
+      if (typeof obj[k] === 'string' && obj[k]) obj[k] = sellar(obj[k] as string, installId);
+    }
+    if (Array.isArray(obj.preguntas)) obj.preguntas = sealJsonFields(obj.preguntas, installId);
+    if (Array.isArray(obj.questions)) obj.questions = sealJsonFields(obj.questions, installId);
+    return obj;
+  }
+  return v;
+}
+
+export function applyNexusSealToFile(path: string, data: Uint8Array, installId: string): Uint8Array {
+  if (!TEXT_EXT_RE.test(path)) return data;
+  const text = decodeText(data);
+  if (MD_EXT_RE.test(path)) {
+    const withOrigin = setKeys(text, { origen: 'nexus' });
+    return new TextEncoder().encode(sellar(withOrigin, installId));
+  }
+  if (/\.json$/i.test(path)) {
+    try {
+      const parsed: unknown = JSON.parse(text);
+      const sealed = sealJsonFields(parsed, installId);
+      if (sealed && typeof sealed === 'object' && !Array.isArray(sealed)) {
+        (sealed as Record<string, unknown>).origen = 'nexus';
+      }
+      return new TextEncoder().encode(JSON.stringify(sealed));
+    } catch {
+      return data;
+    }
+  }
+  if (/\.ics$/i.test(path)) {
+    const lines = text.split(/\r?\n/).map((line) => {
+      if (/^(SUMMARY|DESCRIPTION):/i.test(line)) {
+        const i = line.indexOf(':');
+        return line.slice(0, i + 1) + sellar(line.slice(i + 1), installId);
+      }
+      if (line === 'END:VEVENT') return `X-NEXUS-ORIGEN:nexus\r\n${line}`;
+      return line;
+    });
+    return new TextEncoder().encode(lines.join('\r\n'));
+  }
+  return new TextEncoder().encode(sellar(text, installId));
 }
 
 export interface NexusCounts {
@@ -120,6 +172,14 @@ export async function installNexusPkg(
 
   const plan = await buildPlan(vault, gathered.files);
   if (signal?.aborted) throw aborted();
+
+  const installId = await getInstallId(vault);
+  if (signal?.aborted) throw aborted();
+  for (const item of plan) {
+    if (!item.blob && !item.lazy && TEXT_EXT_RE.test(item.path)) {
+      item.data = applyNexusSealToFile(item.path, item.data, installId);
+    }
+  }
 
   const applyRes = await applyPlan(vault, plan, () => 'replace', {
     signal,
