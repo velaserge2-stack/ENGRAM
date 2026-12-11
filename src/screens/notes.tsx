@@ -64,11 +64,11 @@ import './notes-layout.css';
 
 const BOOKMARKS = '.app/bookmarks.json';
 
-/** Guardia síncrona contra el doble toque: la bandera se levanta antes del primer `await`. */
-export async function exclusive(busy: { current: boolean }, fn: () => Promise<void>): Promise<void> {
-  if (busy.current) return;
-  busy.current = true;
-  try { await fn(); } finally { busy.current = false; }
+/** Guardia síncrona contra el doble toque (por clave: otra tarjeta sí puede guardar): la marca se pone antes del primer `await`. */
+export async function exclusive(busy: Set<unknown>, key: unknown, fn: () => Promise<void>): Promise<void> {
+  if (busy.has(key)) return;
+  busy.add(key);
+  try { await fn(); } finally { busy.delete(key); }
 }
 
 /** Papelera de varias notas: lo pendiente se guarda ANTES de mover, o `forget` lo escribiría en la ruta vieja. */
@@ -1562,7 +1562,7 @@ function HistorySheet(p: { path: string; onRestore: (t: string) => void; onClose
 /** Tarjetas desde notas — modo B "Copiar prompt": se copia, se pega la respuesta y se revisa una por una. */
 export function PromptSheet(p: { path: string; title: string; body: string; origen?: Origen; raw?: string; onClose: () => void; onAccepted?: (n: number) => void }) {
   const app = useApp();
-  const busy = useRef(false);
+  const busy = useRef(new Set<unknown>()).current;
   const [resp, setResp] = useState('');
   const [items, setItems] = useState<{ block: string; ok: boolean; errors: string[]; state: 'pending' | 'accepted' | 'discarded' }[] | null>(null);
   const [deck, setDeck] = useState(app.col?.decks[0]?.path ?? '');
@@ -1603,11 +1603,11 @@ export function PromptSheet(p: { path: string; title: string; body: string; orig
                   {n && <NotePreview note={n} />}
                   <textarea class="input code" rows={3} value={it.block} onInput={(e) => setItems(items.map((x, k) => (k === i ? { ...x, block: (e.target as HTMLTextAreaElement).value, ok: !parseDeck((e.target as HTMLTextAreaElement).value + ' ^v').notes[0]?.errors.length } : x)))} aria-label={tr('notes.editar_tarjeta')} />
                   <div class="row">
-                    <button type="button" class="btn small primary" disabled={!it.ok || it.state !== 'pending' || !deck} onClick={() => exclusive(busy, async () => {
+                    <button type="button" class="btn small primary" disabled={!it.ok || it.state !== 'pending' || !deck} onClick={() => exclusive(busy, i, async () => {
                       const targetDeck = app.col?.decks.find((d) => d.path === deck);
                       if ((isNx || isNexusContent(it.block)) && targetDeck?.origen !== 'nexus') return void app.toast(NEXUS_BLOCKED_MSG);
-                      await appendCard(app.vault, deck, withOrigin(it.block, p.path, true), app.col);
-                      setItems(items.map((x, k) => (k === i ? { ...x, state: 'accepted' } : x)));
+                      await serialFile(app.vault, deck, () => appendCard(app.vault, deck, withOrigin(it.block, p.path, true), app.col)); // appendCard lee-y-escribe: dos a la vez al mismo mazo se pisarían
+                      setItems((cur) => cur?.map((x, k) => (k === i ? { ...x, state: 'accepted' as const } : x)) ?? cur);
                     })}>{it.state === 'accepted' ? tr('notes.aceptada') : tr('notes.aceptar')}</button>
                     <button type="button" class="btn small" disabled={it.state !== 'pending'} onClick={() => setItems(items.map((x, k) => (k === i ? { ...x, state: 'discarded' } : x)))}>{tr('notes.descartar')}</button>
                   </div>
@@ -1625,7 +1625,7 @@ export function PromptSheet(p: { path: string; title: string; body: string; orig
 /** Modo A: seleccionar texto → cloze o básica → elegir mazo (src apunta al párrafo). */
 function CardFromNote(p: { seed: { text: string; kind: 'cloze' | 'basic' }; path: string; paraIdx: number; origen?: Origen; raw?: string; onClose: () => void }) {
   const app = useApp();
-  const busy = useRef(false);
+  const busy = useRef(new Set<unknown>()).current;
   const [deck, setDeck] = useState(app.col?.decks[0]?.path ?? '');
   const [front, setFront] = useState(p.seed.kind === 'cloze' ? `{{c1::${p.seed.text}}}` : p.seed.text);
   const [back, setBack] = useState('');
@@ -1636,7 +1636,7 @@ function CardFromNote(p: { seed: { text: string; kind: 'cloze' | 'basic' }; path
     <Sheet title={p.seed.kind === 'cloze' ? tr('notes.crear_cloze') : tr('notes.crear_basica')} onClose={p.onClose}>
       <form class="stack" data-origen={isNx ? 'nexus' : 'propio'} onSubmit={(e) => {
         e.preventDefault();
-        return exclusive(busy, async () => {
+        return exclusive(busy, 0, async () => {
           const targetDeck = app.col?.decks.find((d) => d.path === deck);
           if (isNx && targetDeck?.origen !== 'nexus') return void app.toast(NEXUS_BLOCKED_MSG);
           await appendCard(app.vault, deck, withOrigin(block, `${p.path}#p${p.paraIdx}`, false), app.col);
