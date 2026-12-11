@@ -253,7 +253,7 @@ export async function markdownToPdf(
   type RGB = ReturnType<typeof rgb>;
   type PDFFont = typeof fReg;
   type Align = 'centro' | 'der' | 'justificado' | null;
-  interface Span { text: string; font: PDFFont; color: RGB; size?: number; highlight?: boolean; underline?: boolean }
+  interface Span { text: string; font: PDFFont; color: RGB; size?: number; highlight?: boolean; underline?: boolean; pre?: boolean }
   interface Piece { text: string; font: PDFFont; color: RGB; size: number; w: number; highlight?: boolean; underline?: boolean }
 
   const BLACK = rgb(0.1, 0.11, 0.13);
@@ -276,7 +276,7 @@ export async function markdownToPdf(
       for (let si = 0; si < segs.length; si++) {
         if (si > 0) flush();
         for (const tok of segs[si]!.split(/( +)/).filter(Boolean)) {
-          if (!tok.trim() && cur.length === 0) continue;
+          if (!tok.trim() && cur.length === 0 && !sp.pre) continue; // en bloques de código se conserva la sangría
           const w = sp.font.widthOfTextAtSize(tok, sz);
           if (cur.length > 0 && curW + w > maxW && tok.trim()) flush();
           if (w > maxW && tok.trim()) {
@@ -287,7 +287,7 @@ export async function markdownToPdf(
               curW += cw;
             }
           } else {
-            if (!tok.trim() && cur.length === 0) continue;
+            if (!tok.trim() && cur.length === 0 && !sp.pre) continue;
             cur.push({ text: tok, font: sp.font, color: sp.color, size: sz, w, highlight: sp.highlight, underline: sp.underline });
             curW += w;
           }
@@ -520,7 +520,7 @@ export async function markdownToPdf(
       i += 2;
     } else if (t.type === 'fence' || t.type === 'code_block') {
       const padX = 8, cSize = 9, cLh = 13;
-      const codeLines = wrapSpans([{ text: t.content.replace(/\n$/, ''), font: fMono, color: BLACK, size: cSize }], USABLE - 2 * padX, cSize);
+      const codeLines = wrapSpans([{ text: t.content.replace(/\n$/, ''), font: fMono, color: BLACK, size: cSize, pre: true }], USABLE - 2 * padX, cSize);
       y -= 2;
       for (const cl of codeLines) {
         ensureSpace(cLh);
