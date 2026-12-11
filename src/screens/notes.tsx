@@ -27,7 +27,7 @@ import { go, href, useApp, useAsync } from '../state';
 import { Empty, PageTitle, Segmented, Sheet } from '../ui/kit';
 import { Html, hydrateAllMedia } from '../ui/md';
 import type { VaultAdapter } from '../vault/types';
-import { readTextOr, walk } from '../vault/util';
+import { readTextOr, serialFile, walk } from '../vault/util';
 import { noteTexts } from '../notes/textcache';
 import { type DiagramKind, type NoteKind, diagramFence, diagramKindOf, mermaidFence, newDiagramText, replaceBlockAt, setFenceAlto } from '../notes/diagramtype';
 import { createFolder, createNote, removeEmptyFolder } from '../notes/create';
@@ -80,11 +80,11 @@ export async function trashNotes(vault: VaultAdapter, paths: string[]) {
 }
 
 /** Marcadores: relee el archivo justo antes de escribir (dos marcas seguidas, desde pestañas, no se pisan). */
-export async function toggleBookmark(vault: VaultAdapter, path: string, marked: boolean) {
+export const toggleBookmark = (vault: VaultAdapter, path: string, marked: boolean) => serialFile(vault, BOOKMARKS, async () => {
   let b: string[] = [];
-  try { b = JSON.parse(await readTextOr(vault, BOOKMARKS, '[]')) as string[]; } catch { b = []; }
+  try { const j: unknown = JSON.parse(await readTextOr(vault, BOOKMARKS, '[]')); if (Array.isArray(j)) b = j as string[]; } catch { b = []; }
   await vault.write(BOOKMARKS, JSON.stringify(marked ? b.filter((x) => x !== path) : b.includes(path) ? b : [...b, path]));
-}
+});
 
 /** Inserta `![[name]]` tras el bloque `i` del texto vigente de la nota; `block` es el índice del bloque nuevo. */
 export function insertImageBlock(cur: string, i: number, name: string) {
