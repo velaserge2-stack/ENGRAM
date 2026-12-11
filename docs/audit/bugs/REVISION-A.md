@@ -30,3 +30,4 @@ Método: `git diff origin/claude/nice-hopper-h4spt8...<rama>`, código conectado
 - 53bf7b1 · tests/audit-notes-store.test.ts:39-52 · la prueba no teclea durante el movimiento: no cubre el caso anterior · añadir `noteStore.set(… 'X')` desde un `write` interceptado (envolver `v.write` para teclear antes de resolver) y esperar que `peek` conserve `X` y el enlace nuevo.
 
 ## Suite
+`npx vitest run` en los 5 worktrees: verde (L1 1589, L2 1585, L3 1583, L4 1582, L5 1582 pasan; 3 omitidas cada una). Typecheck y e2e no re-ejecutados por el revisor.
