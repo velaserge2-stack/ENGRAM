@@ -84,12 +84,15 @@ export function PdfViewer(props: { path: string; page?: number }) {
   const acts = useRef<{ undo: Act[]; redo: Act[] }>({ undo: [], redo: [] });
   const saveT = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const pendingSave = useRef<{ path: string; json: string } | null>(null);
+  const saveSeq = useRef(0); // número de la última escritura lanzada: una vieja que falla no restaura su JSON
   /** Escribe ya lo pendiente (también al salir antes de los 400 ms: no se pierde lo recién anotado). */
   const flushSave = () => {
     const p = pendingSave.current;
     pendingSave.current = null;
-    if (p) void app.vault.write(p.path, p.json).catch((e) => {
-      pendingSave.current ??= p; // no se pierde: el siguiente guardado o salida lo reintenta
+    if (!p) return;
+    const seq = ++saveSeq.current;
+    void app.vault.write(p.path, p.json).catch((e) => {
+      if (seq === saveSeq.current) pendingSave.current ??= p; // no se pierde: el siguiente guardado o salida lo reintenta
       app.toast(errMsg(e));
     });
   };
