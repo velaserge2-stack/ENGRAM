@@ -1,0 +1,17 @@
+# Auditoría · UI visual y accesibilidad (src/ui, CSS, theme.ts, screens sin notes/pdf/assistant/analitica/simulacros/simextra)
+
+[ALTA] [regla] src/theme-cristal.css:128 · `@media (max-width: 700px)` (también :171, :172, :307, :401, :413, :488) responde al ancho fuera de `html.is-phone`; entre 601 y 700 px (ventana de escritorio, Split View) el CSS cambia mientras `isPhone()` dice que no es teléfono · pasar estas reglas bajo `html.is-phone` o cambiarlas a la regla única · confianza alta.
+[MEDIA] [regla] src/screens/spaces.tsx:154 y :335 · `innerWidth < 900` / `>= 900` en render, otro punto de corte distinto de `PHONE_QUERY` · usar un hook reactivo al cambiar de tamaño o un solo punto de corte · confianza media.
+[ALTA] [lógica] src/ui/kit.tsx:31 · `Row` con `onClick` pone `role="button"` y `tabIndex=0` sin `onKeyDown`: Enter y Espacio no activan la fila · añadir `onKeyDown` (Enter/Espacio, `preventDefault`) · confianza alta.
+[BAJA] [lógica] src/screens/timegrid.tsx:111 · `role="button"` atiende solo Enter, no Espacio · aceptar también `' '` · confianza alta.
+[MEDIA] [visual] src/theme-cristal.css:292 · `select, .input, textarea.input { min-height: 40px }` (< 44 px) sin área táctil extendida (no hay `::before`) · `min-height: 44px` o pseudo-elemento como en `.btn.small` · confianza alta.
+[MEDIA] [visual] src/theme-cristal.css:289 · `.seg button { min-height: 34px }` sin área extendida; lo usa `Segmented` (src/ui/kit.tsx:17) · 44 px o `::before` con inset -5px · confianza alta.
+[BAJA] [visual] src/theme-cristal.css:281 · `.switch` mide 51×31 px sin área extendida · `::before` con inset negativo vertical · confianza media.
+[MEDIA] [regla] src/screens/profile.tsx:88-89 · «NEXUS» y «THE MEDICAL KNOWLEDGE HUB» escritos a mano en inglés, sin `t()` · pasar por `t()` (es/en/fr) · confianza alta.
+[MEDIA] [perf] src/screens/calendar.tsx:151 · `suggestDeck` recorre todas las tarjetas y ordena los mazos en cada render, sin `useMemo` (a diferencia de `fc` en :64) · `useMemo` con `[col, sel, s.timeZone]` · confianza alta.
+[BAJA] [lógica] src/ui/pressdrag.tsx:20 y :50-52 · si el componente se desmonta durante una pulsación, los listeners de `window` (pointermove/pointerup) siguen vivos y `up` llama a `cb.current.onMenu` de un componente desmontado · quitar los listeners en el cleanup del efecto · confianza media.
+[BAJA] [lógica] src/ui/pressdrag.tsx:23-28 · una segunda pulsación (multitáctil) sobrescribe `timer` y la variable global `armed`; el `up` del primer dedo pone `armed=false` mientras el otro sigue · confianza baja.
+
+Revisado sin hallazgos: px sin unidad en estilos inline (ninguno en el alcance); z-index fuera de `--z-*` (solo locales o `calc(var(--z-base) - 1)`); `title` nativo (ninguno); `beforeunload` (ninguno); `navigator.share` dentro del gesto; listeners y `createObjectURL` en el alcance (con limpieza); tooltip y overlay (capas y foco correctos); inputs con `font-size: max(16px, 1rem)`.
+
+No revisé: el contraste real de cada combinación (depende del guardián de fondos y de los tokens de color; no lo medí), `.dev-sign` con opacidad .38, cada botón de las pantallas grandes (solo un muestreo con grep: `decks`, `settings`, `stats`, `tray`, `links`), y la barra del teléfono (`phone-tabbar`) en medidas reales. Excluidos por el alcance: `notes.tsx` (usa `innerWidth < 760` sin `isPhone`, mismo problema de regla), `app.tsx`, `chat/*.css`, `diagrams/diagram.css`, `welcome/welcome.css`.
