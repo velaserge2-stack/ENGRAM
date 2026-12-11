@@ -1,6 +1,6 @@
 // Prompt 21 · Fase 0: línea base de rendimiento con bóvedas sintéticas (scripts/vault-gen.mjs).
 //   node scripts/vault-gen.mjs && npm run build && npm run perf
-// Variables: SIZES=S,M,L · RUNS=5 · RUNS_L=5 (corridas de L) · ONLY=inicio,pantallas,estudio,fsrs,busqueda,notas,mover,importar,respaldo
+// Variables: SIZES=S,M,L · RUNS=5 · RUNS_L=5 (corridas de L) · ONLY=inicio,pantallas,estudio,fsrs,busqueda,busqueda-pdf,notas,mover,importar,respaldo
 //            OUT=docs/rendimiento/baseline.json · BROWSER=webkit|chromium (WebKit si existe; si no, Chromium) · PLAYWRIGHT_PATH
 // Mide con ?app&perf: contadores `journal` (escrituras al diario de SafeVault), tareas largas (>50 ms, longtask),
 // memoria (CDP Performance.getMetrics JSHeapUsedSize, hilo principal; los Workers no cuentan) y ms de reloj.
@@ -293,6 +293,18 @@ async function search(size) {
   });
 }
 
+// Fase 4: primera búsqueda en un PDF de 300 páginas con texto (node scripts/pdf-fixture.mjs).
+async function pdfSearch(size = 'S') {
+  const bytes = [...readFileSync(FIX + 'pdf300.pdf')];
+  await withCopy(size, async (s) => {
+    for (let i = 0; i < runsOf(size); i++) {
+      const m = await measure(s, () => s.page.evaluate(([b, q]) => window.__perf.api.pdfSearch(b, q), [bytes, 'ritmo']));
+      rec('busqueda-pdf', size, m);
+      extra('busqueda-pdf', size, { parts: { pages: m.pages, hits: m.hits, openMs: r1(m.openMs) } });
+    }
+  });
+}
+
 async function notes(size = 'S') {
   await withCopy(size, async (s) => {
     const { page } = s;
@@ -404,6 +416,7 @@ try {
   if (want('estudio')) for (const sz of SIZES.filter((x) => x !== 'S')) await step('estudio ' + sz, () => study(sz));
   if (want('fsrs') && SIZES.includes('L')) await step('fsrs L', () => fsrs('L'));
   if (want('busqueda')) for (const sz of SIZES.filter((x) => x !== 'S')) await step('búsqueda ' + sz, () => search(sz));
+  if (want('busqueda-pdf')) await step('búsqueda en PDF', () => pdfSearch('S'));
   if (want('notas')) await step('notas grandes', () => notes('S'));
   if (want('mover')) for (const sz of SIZES.filter((x) => x !== 'S')) await step('mover ' + sz, () => moves(sz));
   if (want('importar')) await step('importar', imports);
