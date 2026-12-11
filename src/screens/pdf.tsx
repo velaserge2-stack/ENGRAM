@@ -699,7 +699,9 @@ const Page = memo(function Page(p: PageProps) {
         if (TL && !signal.aborted) {
           // la capa nueva se arma junto a la vieja y la reemplaza al terminar (sin parpadeo); si se cancela, se descarta
           const old = [...tl.childNodes];
-          const layer = new TL({ textContentSource: await pg.getTextContent(), container: tl, viewport: cssVp });
+          const textContentSource = await pg.getTextContent();
+          if (signal.aborted) return;
+          const layer = new TL({ textContentSource, container: tl, viewport: cssVp });
           const stop = () => layer.cancel();
           signal.addEventListener('abort', stop);
           try { await layer.render(); old.forEach((x) => x.remove()); } catch { [...tl.childNodes].filter((x) => !old.includes(x)).forEach((x) => x.remove()); }
