@@ -48,7 +48,7 @@ describe('P22 integración: fondo y alto del frontmatter', () => {
     const e = resolveDiagramEmbed('M', notes, new Map([['notes/M.md', nota]]));
     expect(e).toMatchObject({ state: 'diagram', fondo: 'puntos', alto: '480' });
     const v = resolveDiagramEmbed('M', notes, new Map([['notes/M.md', '---\ntipo: mapa\n---\nRaíz\n']]));
-    expect(v).toEqual({ state: 'diagram', kind: 'mapa', path: 'notes/M.md', title: 'M', src: 'Raíz\n' });
+    expect(v).toEqual({ state: 'diagram', kind: 'mapa', path: 'notes/M.md', title: 'M', src: 'Raíz\n', origen: 'propio' });
   });
   it('nota vieja sin claves: guardar sin cambios = mismo texto', () => {
     const vieja = '---\ntipo: flujo\nfecha: 2026-01-01\ntags: []\n---\n[A] --> [B]\n';
