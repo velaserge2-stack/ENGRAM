@@ -4,7 +4,7 @@ import { newId, noteIdOf, parseDeck } from '../cards/parse';
 import { noteStore } from '../notes/store';
 import { setKeys, stringifyFrontmatter } from '../lib/frontmatter';
 import type { VaultAdapter } from '../vault/types';
-import { readTextOr } from '../vault/util';
+import { readTextOr, serialFile } from '../vault/util';
 import { appendLog, type Collection } from './collection';
 import type { LogEntry, SrsParams } from '../srs/engine';
 import { newState } from '../srs/engine';
@@ -13,12 +13,15 @@ export function safeName(s: string): string {
   return s.replace(/[\\/:*?"<>|#^[\]]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || t('inbox.sin_titulo');
 }
 
-export async function createDeck(vault: VaultAdapter, name: string, folder = ''): Promise<string> {
+export function createDeck(vault: VaultAdapter, name: string, folder = ''): Promise<string> {
   const base = `decks/${folder ? folder + '/' : ''}${safeName(name)}`;
-  let path = `${base}.md`;
-  for (let i = 2; await vault.exists(path); i++) path = `${base} (${i}).md`;
-  await vault.write(path, stringifyFrontmatter({ deck: name.trim() || t('ops.nuevo_mazo'), tags: [] }, '\n'));
-  return path;
+  // en cola por nombre base: dos altas a la vez no comprueban `exists` antes de que la otra escriba
+  return serialFile(vault, base, async () => {
+    let path = `${base}.md`;
+    for (let i = 2; await vault.exists(path); i++) path = `${base} (${i}).md`;
+    await vault.write(path, stringifyFrontmatter({ deck: name.trim() || t('ops.nuevo_mazo'), tags: [] }, '\n'));
+    return path;
+  });
 }
 
 /** Añade un bloque de tarjeta al final del mazo con ID nuevo. */
