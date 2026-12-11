@@ -2,7 +2,7 @@
 //   node scripts/vault-gen.mjs && npm run build && npm run perf
 // Variables: SIZES=S,M,L · RUNS=5 · RUNS_L=5 (corridas de L) · ONLY=inicio,pantallas,estudio,fsrs,busqueda,notas,mover,importar,respaldo
 //            OUT=docs/rendimiento/baseline.json · BROWSER=webkit|chromium (WebKit si existe; si no, Chromium) · PLAYWRIGHT_PATH
-// Mide con ?perf: contadores `journal` (escrituras al diario de SafeVault), tareas largas (>50 ms, longtask),
+// Mide con ?app&perf: contadores `journal` (escrituras al diario de SafeVault), tareas largas (>50 ms, longtask),
 // memoria (CDP Performance.getMetrics JSHeapUsedSize, hilo principal; los Workers no cuentan) y ms de reloj.
 // Qué va por la interfaz y qué por ganchos (`window.__perf.api`, src/lib/perfhooks.ts): ver docs/rendimiento/baseline.md.
 import { spawn } from 'node:child_process';
@@ -105,14 +105,14 @@ const waitIn = (page, fnSrc, arg, timeout = 600000) => page.waitForFunction(fnSr
 
 // ───────── interfaz: empezar, importar ─────────
 async function startEmpty(s) {
-  await s.page.goto(URL_ + '?perf');
+  await s.page.goto(URL_ + '?app&perf');
   await s.page.getByRole('button', { name: 'Empezar' }).click();
   await s.page.getByRole('heading', { name: 'Hoy', level: 1 }).waitFor();
 }
 /** Importa un archivo por «Importar archivo» (Mazos). Devuelve fases: leer+plan (a), aplicar (b). */
 async function importFile(s, path, { timeout = 900000 } = {}) {
   const { page } = s;
-  await page.goto(URL_ + '?perf#/mazos');
+  await page.goto(URL_ + '?app&perf#/mazos');
   await page.getByRole('button', { name: /^Importar( archivo)?$/ }).first().click();
   const t0 = Date.now();
   await page.locator('.sheet input[type=file]').first().setInputFiles(path);
@@ -149,7 +149,7 @@ async function withCopy(size, fn) {
   const dir = PROF + 'work-' + size + '-' + Date.now();
   cpSync(profile(size), dir, { recursive: true });
   const s = await open(dir);
-  try { await s.page.goto(URL_ + '?perf'); await waitIn(s.page, () => window.__hoy); return await fn(s); } finally { await s.close(); rmSync(dir, { recursive: true, force: true }); }
+  try { await s.page.goto(URL_ + '?app&perf'); await waitIn(s.page, () => window.__hoy); return await fn(s); } finally { await s.close(); rmSync(dir, { recursive: true, force: true }); }
 }
 
 // ───────── tamaño del paquete ─────────
@@ -179,7 +179,7 @@ async function startup(size) {
     for (const kind of ['frio', 'caliente']) {
       reqs.n = 0; reqs.bytes = 0;
       const m = await measure(s, async () => {
-        await s.page.goto(URL_ + '?perf');
+        await s.page.goto(URL_ + '?app&perf');
         await waitIn(s.page, () => window.__hoy);
         const o = await s.page.evaluate(() => ({ hoyMs: window.__hoy, colMs: window.__perf.c.colMs }));
         return o;
@@ -197,7 +197,7 @@ async function startup(size) {
 const ROUTES = [['mazos', /^Mazos$/], ['notas', /^Notas$/], ['estadisticas', /^Estad[ií]sticas$/], ['hoy', /^Hoy$/]];
 async function screens(size) {
   const s = await open(profile(size));
-  await s.page.goto(URL_ + '?perf'); await waitIn(s.page, () => window.__hoy);
+  await s.page.goto(URL_ + '?app&perf'); await waitIn(s.page, () => window.__hoy);
   for (let i = 0; i < runsOf(size); i++) {
     for (const [route, re] of ROUTES) {
       const m = await measure(s, () => s.page.evaluate(([route, src]) => new Promise((res) => {
@@ -220,7 +220,7 @@ async function screens(size) {
 async function study(size) {
   await withCopy(size, async (s) => {
     const { page } = s;
-    await page.goto(URL_ + '?perf#/estudiar');
+    await page.goto(URL_ + '?app&perf#/estudiar');
     const show = page.getByRole('button', { name: /Mostrar respuesta/ });
     await show.waitFor({ timeout: 120000 });
     // Prompt 21-B · F6: además, la latencia DENTRO de la página (del timeStamp del clic al primer fotograma
@@ -302,8 +302,8 @@ async function notes(size = 'S') {
     for (const [label, name] of [['1MB', 'Nota 1 MB'], ['5MB', 'Nota 5 MB']]) {
       const path = encodeURI(`Grandes/${name}.md`);
       for (let i = 0; i < RUNS; i++) {
-        await page.goto(URL_ + '?perf#/hoy'); await sleep(400);
-        const mo = await measure(s, async () => { await page.goto(URL_ + '?perf#/notas/' + path); await page.locator('.doc [aria-label="Editar bloque"]').last().waitFor({ timeout: 180000 }); await sleep(1500); });
+        await page.goto(URL_ + '?app&perf#/hoy'); await sleep(400);
+        const mo = await measure(s, async () => { await page.goto(URL_ + '?app&perf#/notas/' + path); await page.locator('.doc [aria-label="Editar bloque"]').last().waitFor({ timeout: 180000 }); await sleep(1500); });
         rec('nota-abrir-' + label, 'nota', mo);
         // teclear 50 caracteres en un bloque (vista Documento)
         const blocks = page.locator('main .doc [aria-label="Editar bloque"]');
