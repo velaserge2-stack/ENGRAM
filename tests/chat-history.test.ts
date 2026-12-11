@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { add, append, clear, generation, getStatus, messages, patch, remove, setStatus, subscribe, toModel, trimMessages, trimMessagesWithMeta } from '../src/chat/history';
 import { ACTIONS, conflicts, defaultConfig, resolve } from '../src/lib/keys';
 import { defaultChat, mergeSettings } from '../src/lib/settings';
@@ -20,6 +20,20 @@ describe('Asistente · historial en memoria', () => {
     expect(messages()).toEqual([]);
     expect(generation()).toBe(g + 1);
     expect(getStatus()).toEqual({ busy: false });
+  });
+  it('B-chat-1: los append de un tramo avisan una sola vez (texto ya al día)', () => {
+    vi.useFakeTimers();
+    try {
+      const a = add('assistant', '');
+      let n = 0;
+      const off = subscribe(() => n++);
+      for (const d of ['a', 'b', 'c', 'd']) append(a.id, d);
+      expect(messages()[0]!.text).toBe('abcd');
+      expect(n).toBe(0);
+      vi.advanceTimersByTime(50);
+      expect(n).toBe(1);
+      off();
+    } finally { vi.useRealTimers(); }
   });
   it('avisa a los suscriptores', () => {
     let n = 0;
