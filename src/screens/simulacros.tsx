@@ -462,12 +462,13 @@ function Runner() {
   // ref con el intento vigente: teclas rápidas seguidas no deben usar un estado viejo
   const atRef = useRef<Attempt | null>(null);
   atRef.current = atRef.current && at && atRef.current.id === at.id && (atRef.current.startedAt === at.startedAt) ? atRef.current : at;
+  const finishing = useRef(false);
   const save = async (next: Attempt) => {
+    if (finishing.current) return; // tras empezar `finish`, un guardado reescribiría el borrador sin `finishedAt` (intento a medias duplicado)
     atRef.current = next;
     setAt(next);
     await app.vault.write(CURRENT, JSON.stringify(next));
   };
-  const finishing = useRef(false);
   const finish = async (a: Attempt) => {
     if (finishing.current) return; // el tick del reloj y el botón no añaden dos veces el mismo intento
     finishing.current = true;
