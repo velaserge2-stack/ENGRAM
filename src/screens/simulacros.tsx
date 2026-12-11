@@ -17,6 +17,7 @@ import { extname } from '../vault/paths';
 import { appendLines, readTextOr, walk } from '../vault/util';
 import { shuffle } from './cardview';
 import { useKeyScope } from '../ui/keys';
+import { MAX_OPTIONS } from '../sim/draft';
 import { dueFailed, EXAM_KINDS, type ExamKind, pickExam } from '../sim/pick';
 import { loadPending } from '../sim/review';
 import { CURRENT, discardPaused, listPaused, pauseCurrent, resumePaused, type Run } from '../sim/paused';
@@ -763,7 +764,7 @@ function ImportBank() {
                       <td class="num">{i + 1}{q.problems.length > 0 && <div class="chip" data-tip={q.problems.join(', ')}>⚠ {q.problems[0]}</div>}</td>
                       <td style={{ minWidth: '220px' }}><textarea class="input wide" rows={2} value={q.text} onChange={(e) => upd(i, { text: (e.target as HTMLTextAreaElement).value })} aria-label={tr('simulacros.pregunta_p', { p: i + 1 })} /></td>
                       <td style={{ minWidth: '200px' }}>{q.options.map((o, k) => <div class="row"><b>{o.key}</b><input class="input grow" value={o.text} onChange={(e) => upd(i, { options: q.options.map((x, j) => (j === k ? { ...x, text: (e.target as HTMLInputElement).value } : x)) })} aria-label={tr('simulacros.opcion_key', { key: o.key })} /></div>)}
-                        <button type="button" class="btn small" onClick={() => upd(i, { options: [...q.options, { key: 'ABCDEF'[q.options.length] ?? 'F', text: '' }] })}>{tr('simulacros.opcion')}</button></td>
+                        <button type="button" class="btn small" disabled={q.options.length >= MAX_OPTIONS} onClick={() => upd(i, { options: [...q.options, { key: 'ABCDEF'[q.options.length]!, text: '' }] })}>{tr('simulacros.opcion')}</button></td>
                       <td><input class="input" style={{ width: '80px' }} value={q.answer.join(', ')} onChange={(e) => upd(i, { answer: [...new Set(((e.target as HTMLInputElement).value.toUpperCase().match(/[A-F]/g) ?? []))] })} aria-label={tr('simulacros.respuesta_p', { p: i + 1 })} /></td>
                       <td><input class="input" style={{ width: '140px' }} value={q.topic} onChange={(e) => upd(i, { topic: (e.target as HTMLInputElement).value })} aria-label={tr('simulacros.tema_p', { p: i + 1 })} /></td>
                     </tr>
