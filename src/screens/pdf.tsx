@@ -28,6 +28,7 @@ import { History, type InkDoc, isFreeMarker, markerExport, outline, svgPath } fr
 import { type Annots, annotsPath, type CharBox, emptyPage, fingerprintFile, fromLegacy, legacyPath, type Mark, type MarkKind, marksToMarkdown, type PageAnn, markLineColor, annotsIssue, parseAnnots, samePdf, snapToText } from '../pdf/annots';
 import { pdfLink, updatePdfMeta } from '../pdf/library';
 import { fileOf, openPdfFile } from '../pdf/open';
+import { textsMain } from '../pdf/text';
 import { fitPixels, Heights, PAGE_GAP, RenderQueue, visibleRange } from '../pdf/virtual';
 import { perf } from '../lib/perf';
 
@@ -455,17 +456,8 @@ function SearchBox(p: { doc: PDFDoc; path: string; hash: { size: number; hash: s
       try { const c = JSON.parse(await readTextOr(app.vault, cacheFile, 'null')) as string[] | null; if (Array.isArray(c) && c.length === doc.numPages) all = c; } catch { /* sin caché */ }
     }
     if (!all) {
-      const out: string[] = [];
-      for (let i = 1; i <= doc.numPages; i++) {
-        if (token !== finding.current) return; // cancelada (nueva búsqueda o el visor se cerró)
-        const pg = await doc.getPage(i);
-        try {
-          out.push((await pg.getTextContent()).items.map((x) => (x as { str?: string }).str ?? '').join(' ').toLowerCase());
-        } finally {
-          pg.cleanup();
-        }
-        if (i % 4 === 0) { setProg({ done: i, total: doc.numPages }); await new Promise((r) => setTimeout(r, 0)); }
-      }
+      const out = await textsMain(doc, (done) => setProg({ done, total: doc.numPages }), () => token === finding.current);
+      if (!out) return; // cancelada (nueva búsqueda o el visor se cerró)
       all = out;
       void app.vault.write(cacheFile, JSON.stringify(out));
     }

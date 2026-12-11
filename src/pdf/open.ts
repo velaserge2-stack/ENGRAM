@@ -9,7 +9,7 @@ import { pdfjs } from '../io/extract';
 import { countGetPage, perf } from '../lib/perf';
 
 type PdfLib = Awaited<ReturnType<typeof pdfjs>>;
-type PDFDoc = Awaited<ReturnType<PdfLib['getDocument']>['promise']>;
+export type PDFDoc = Awaited<ReturnType<PdfLib['getDocument']>['promise']>;
 interface FileSource { file?(path: string): Promise<File>; read(path: string): Promise<Uint8Array> }
 
 /** Tamaño de cada rango pedido a pdf.js (bytes). */

@@ -6,6 +6,8 @@
  */
 import { REVIEWS, STATE, loadCollection, loadStates, verifyDeterminism } from '../data/collection';
 import { moveDeck } from '../data/move';
+import { openPdfFile } from '../pdf/open';
+import { allTexts } from '../pdf/text';
 import { zipVault } from '../io/zip';
 import { notesIndex } from '../notes/search-client';
 import { moveNotes } from '../notes/move';
@@ -65,7 +67,24 @@ export function install(vault: SafeVault) {
       const readMs = now() - t;
       t = now();
       await notesIndex.reset(texts);
-      return { notes: files.length, readMs, resetMs: now() - t };
+      const resetMs = now() - t;
+      const first = texts.keys().next().value as string;
+      texts.set(first, texts.get(first) + '\nx');
+      t = now();
+      await notesIndex.sync(texts);
+      return { notes: files.length, readMs, resetMs, syncMs: now() - t };
+    },
+    /** Primera búsqueda en un PDF recién abierto: abrir + texto de todas las páginas + coincidencias (como SearchBox, sin caché). */
+    async pdfSearch(bytes: number[], q: string) {
+      const file = new File([new Uint8Array(bytes)], 'perf.pdf');
+      const t = now();
+      const { doc, destroy } = await openPdfFile(file);
+      const openMs = now() - t;
+      const texts = await allTexts(doc, file);
+      const hits = texts.filter((x) => x.includes(q)).length;
+      const ms = now() - t;
+      await destroy();
+      return { pages: texts.length, hits, openMs, ms };
     },
     async query(q: string) {
       const t = now();

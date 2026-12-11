@@ -57,6 +57,16 @@ export const notesIndex = {
     for (const d of docs) mirror.set(d.id, d);
     return call<void>('reset', docs);
   },
+  /** Pone el índice al día con `texts`: solo toca lo que cambió; si está vacío o cambió > 50 %, `reset`. */
+  sync: async (texts: Map<string, string>) => {
+    const docs = new Map([...texts].map(([p, t]) => [p, toSearchDoc(p, t)] as const));
+    const same = (a: SearchDoc, b: SearchDoc) => (Object.keys(a) as (keyof SearchDoc)[]).every((k) => a[k] === b[k]);
+    const changed = [...docs].filter(([p, d]) => { const o = mirror.get(p); return !o || !same(o, d); });
+    const gone = [...mirror.keys()].filter((p) => !docs.has(p));
+    if (!mirror.size || (changed.length + gone.length) * 2 > Math.max(docs.size, mirror.size)) return notesIndex.reset(texts);
+    for (const p of gone) await notesIndex.remove(p);
+    for (const [p] of changed) await notesIndex.upsert(p, texts.get(p)!);
+  },
   upsert: (path: string, text: string) => { const d = toSearchDoc(path, text); mirror.set(path, d); return call<void>('upsert', d); },
   remove: (path: string) => { mirror.delete(path); return call<void>('remove', path); },
   query: (q: string, f: Filters = {}) => call<Result[]>('query', q, f),

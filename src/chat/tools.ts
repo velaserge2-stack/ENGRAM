@@ -79,7 +79,7 @@ async function ensureIndex(vault: VaultAdapter): Promise<void> {
   const files = (await walk(vault, 'notes')).filter((f) => f.path.endsWith('.md'));
   const s = vault.kind + '\n' + files.map((f) => `${f.path}|${f.size}|${f.mtime}`).join('\n');
   if (s === sig) return;
-  await notesIndex.reset(await noteTexts(vault, files));
+  await notesIndex.sync(await noteTexts(vault, files));
   sig = s;
 }
 
