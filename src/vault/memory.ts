@@ -1,4 +1,5 @@
 import { basename, normalizePath } from './paths';
+import { t } from '../i18n';
 import { type FileStat, type VaultAdapter, VaultError } from './types';
 import { CHUNK, checksum, FNV_INIT, fnvHex, fnvUpdate, toBytes } from './util';
 import type { BlobWriteOptions } from './types';
@@ -37,7 +38,7 @@ export class MemoryBackend implements VaultAdapter {
 
   async read(path: string): Promise<Uint8Array> {
     const f = this.files.get(normalizePath(path));
-    if (!f) throw new VaultError(`No existe: ${path}`, 'not-found', path);
+    if (!f) throw new VaultError(t('vault.err_not_found', { path }), 'not-found', path);
     return f.data.slice();
   }
 
@@ -48,7 +49,7 @@ export class MemoryBackend implements VaultAdapter {
   async appendAt(path: string, data: Uint8Array, at: number, sep = false): Promise<boolean> {
     const p = normalizePath(path);
     const prev = this.files.get(p)?.data ?? new Uint8Array();
-    if (at > prev.length) throw new VaultError(`Desplazamiento fuera del archivo: ${path}`, 'io', path);
+    if (at > prev.length) throw new VaultError(t('vault.err_offset', { path }), 'io', path);
     const add = sep && at > 0 && prev[at - 1] !== 10;
     const out = new Uint8Array(at + (add ? 1 : 0) + data.length);
     out.set(prev.subarray(0, at));
@@ -60,14 +61,14 @@ export class MemoryBackend implements VaultAdapter {
 
   async write(path: string, data: Uint8Array | string): Promise<void> {
     const p = normalizePath(path);
-    if (!p) throw new VaultError('Ruta vacía', 'invalid-path');
-    if ((await this.stat(p))?.kind === 'dir') throw new VaultError(`Es una carpeta: ${path}`, 'io', path); // como HandleFS
+    if (!p) throw new VaultError(t('vault.err_empty_path'), 'invalid-path');
+    if ((await this.stat(p))?.kind === 'dir') throw new VaultError(t('vault.err_dir', { path }), 'io', path); // como HandleFS
     this.files.set(p, { data: toBytes(data).slice(), mtime: Date.now() });
   }
 
   async create(path: string, data: Uint8Array): Promise<boolean> {
     const p = normalizePath(path);
-    if (!p) throw new VaultError('Ruta vacía', 'invalid-path');
+    if (!p) throw new VaultError(t('vault.err_empty_path'), 'invalid-path');
     if (await this.stat(p)) return false;
     this.files.set(p, { data: data.slice(), mtime: Date.now() });
     return true;
@@ -84,7 +85,7 @@ export class MemoryBackend implements VaultAdapter {
     const a = normalizePath(from);
     const b = normalizePath(to);
     if (a === b) {
-      if (!(await this.exists(a))) throw new VaultError(`No existe: ${from}`, 'not-found', from);
+      if (!(await this.exists(a))) throw new VaultError(t('vault.err_not_found', { path: from }), 'not-found', from);
       return;
     }
     const f = this.files.get(a);
@@ -101,7 +102,7 @@ export class MemoryBackend implements VaultAdapter {
         moved = true;
       }
     }
-    if (!moved) throw new VaultError(`No existe: ${from}`, 'not-found', from);
+    if (!moved) throw new VaultError(t('vault.err_not_found', { path: from }), 'not-found', from);
   }
 
   /** Por trozos como los demás (pruebas de cancelación y de corte a mitad). `failAfter`: simula un corte. */
@@ -131,7 +132,7 @@ export class MemoryBackend implements VaultAdapter {
   }
   async file(path: string): Promise<File> {
     const d = this.files.get(normalizePath(path));
-    if (!d) throw new VaultError(`No existe: ${path}`, 'not-found', path);
+    if (!d) throw new VaultError(t('vault.err_not_found', { path }), 'not-found', path);
     return new File([d.data as BlobPart], basename(path));
   }
 
