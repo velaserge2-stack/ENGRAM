@@ -1,0 +1,5 @@
+# Auditoría de bugs · instrucciones para auditores (Haiku)
+Solo LEER código; escribir únicamente tu resumen `docs/audit/bugs/<area>.md` (máx. 40 líneas). No edites código, no hagas commit.
+Método: `export PATH=$HOME/.local/bin:$PATH; graphify explain "X"` / `graphify query "..."` / `graphify path "A" "B"` sobre `graphify-out/graph.json` para ubicar; lee `docs/audit/MAPA.md` solo la sección de tu carpeta; abre solo los archivos sospechosos.
+Busca: (1) rendimiento (re-renders, bucles O(n²), lecturas en serie, leaks de listeners/URLs/timers), (2) errores visuales (z-index fuera de --z-*, overflow, px en estilos inline de Preact 11 sin cadena, contraste, targets < 44 px, inputs < 16 px, texto sin t()), (3) lógica que falla (carreras async, null no cubierto, estados sin limpiar, escrituras que no pasan por SafeVault), (4) reglas de CLAUDE.md violadas.
+Formato por hallazgo (una línea): `[ALTA|MEDIA|BAJA] [perf|visual|lógica|regla] ruta:línea · problema · arreglo sugerido · confianza (alta/media/baja)`. Solo hallazgos que verificaste leyendo el código; nada inventado. Termina con 2 líneas: qué no revisaste.
