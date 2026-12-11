@@ -31,6 +31,8 @@ export interface Bank {
   shuffle: boolean;
   questions: Question[];
   origen?: Origen;
+  /** `origen: ia` en el frontmatter: el banco contiene preguntas aceptadas desde IA. */
+  ia?: boolean;
 }
 
 export function qid(text: string, opts: { text: string }[]): string {
@@ -182,6 +184,7 @@ export function parseBankMarkdown(text: string, fallbackName: string): Bank {
     shuffle: data.aleatorio !== false,
     questions: parseText(body),
     origen: normalizeOrigen(data.origen),
+    ...(data.origen === 'ia' ? { ia: true } : {}),
   };
 }
 
@@ -246,7 +249,7 @@ export function serializeBank(b: Bank): string {
     return parts.join('\n');
   });
   return stringifyFrontmatter(
-    { examen: b.name, minutos: b.minutes, aleatorio: b.shuffle, ...(b.origen === 'nexus' ? { origen: 'nexus' } : {}) },
+    { examen: b.name, minutos: b.minutes, aleatorio: b.shuffle, ...(b.origen === 'nexus' ? { origen: 'nexus' } : b.ia ? { origen: 'ia' } : {}) },
     body.join('\n\n') + '\n',
   );
 }

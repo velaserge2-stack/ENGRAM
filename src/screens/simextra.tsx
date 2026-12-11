@@ -1,6 +1,6 @@
 // Simulacros · análisis (distractores, comparar intentos) y preguntas de IA con revisión una por una.
 import { locale, t as tr } from '../i18n';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Check, Pencil, Sparkles, Trash2 } from 'lucide-preact';
 import { compare, distractors, type AttemptLike } from '../sim/analysis';
 import { qStats } from '../sim/pick';
@@ -87,6 +87,7 @@ export function ComparePanel(p: { a: Att; all: Att[]; origen?: Origen; nexusBank
 }
 
 type BankRef = { path: string; bank: Bank };
+const isNexusBank = (b: Bank) => b.origen === 'nexus' || isNexusContent(b) || b.questions.some(isNexusQ);
 
 /** Plantilla para la IA + pegar lo generado: pasa a «pendiente de revisión», nunca al banco. */
 export function AiSheet(p: { b: BankRef; attempts: AttemptLike[]; onClose: () => void }) {
@@ -94,8 +95,9 @@ export function AiSheet(p: { b: BankRef; attempts: AttemptLike[]; onClose: () =>
   const [n, setN] = useState(5);
   const [text, setText] = useState('');
   const k = Math.min(15, Math.max(1, Math.round(n) || 5));
-  const prompt = equivalentPrompt(examples(p.b.bank.questions, 6, p.b.path + qStats(p.attempts).size), k);
+  const prompt = useMemo(() => equivalentPrompt(examples(p.b.bank.questions, 6, p.b.path + qStats(p.attempts).size), k), [p.b.bank, p.b.path, p.attempts, k]);
   const send = async () => {
+    if (isNexusBank(p.b.bank) || await isNexusPath(app.vault, p.b.path)) return app.toast(NEXUS_BLOCKED_MSG);
     const found = toPending(text, p.b.bank.questions);
     if (!found.length) return app.toast(tr('examen2.ia_nada'));
     await savePending(app.vault, p.b.path, [...(await loadPending(app.vault, p.b.path)), ...found]);
@@ -108,8 +110,8 @@ export function AiSheet(p: { b: BankRef; attempts: AttemptLike[]; onClose: () =>
       <div class="stack">
         <p class="t2">{tr('examen2.ia_pasos')}</p>
         <label class="field">{tr('examen2.ia_cuantas')}<input class="input" type="number" min={1} max={15} value={n} onInput={(e) => setN(Number((e.target as HTMLInputElement).value))} /></label>
-        <textarea class="input code" readOnly style={{ minHeight: '18dvh' }} value={prompt} aria-label={tr('examen2.ia_copiar')} data-origen={p.b.bank.origen === 'nexus' || isNexusContent(p.b.bank) || p.b.bank.questions.some(isNexusQ) || tieneSello(prompt) ? 'nexus' : 'propio'} />
-        <button type="button" class="btn" onClick={async () => { if (p.b.bank.origen === 'nexus' || isNexusContent(p.b.bank) || p.b.bank.questions.some(isNexusQ) || isNexusContent(prompt)) return app.toast(NEXUS_BLOCKED_MSG); if ('clipboard' in navigator) { await navigator.clipboard.writeText(prompt); app.toast(tr('examen2.ia_copiada')); } }}>{tr('examen2.ia_copiar')}</button>
+        <textarea class="input code" readOnly style={{ minHeight: '18dvh' }} value={prompt} aria-label={tr('examen2.ia_copiar')} data-origen={isNexusBank(p.b.bank) || tieneSello(prompt) ? 'nexus' : 'propio'} />
+        <button type="button" class="btn" onClick={async () => { if (isNexusBank(p.b.bank) || isNexusContent(prompt)) return app.toast(NEXUS_BLOCKED_MSG); if ('clipboard' in navigator) { await navigator.clipboard.writeText(prompt); app.toast(tr('examen2.ia_copiada')); } }}>{tr('examen2.ia_copiar')}</button>
         <textarea class="input code" style={{ minHeight: '20dvh' }} value={text} onInput={(e) => setText((e.target as HTMLTextAreaElement).value)} aria-label={tr('examen2.ia_pegar')} placeholder={tr('examen2.ia_pegar')} />
         <button type="button" class="btn primary" disabled={!text.trim()} onClick={send}><Sparkles size={16} />{' '}{tr('examen2.ia_enviar')}</button>
       </div>
@@ -126,7 +128,7 @@ export function ReviewSheet(p: { b: BankRef; onClose: () => void }) {
   const [chk, setChk] = useState([false, false, false]);
   const [edit, setEdit] = useState(false);
   const [bank, setBank] = useState(p.b.bank.questions);
-  const [bankNexus, setBankNexus] = useState(() => p.b.bank.origen === 'nexus' || isNexusContent(p.b.bank) || p.b.bank.questions.some(isNexusQ));
+  const [bankNexus, setBankNexus] = useState(() => isNexusBank(p.b.bank));
   useEffect(() => {
     void loadPending(app.vault, p.b.path).then((l) => setItems(l.map((x) => ({ q: x.q, errors: validateGenerated(x.q, bank) }))));
     let alive = true;
@@ -145,7 +147,9 @@ export function ReviewSheet(p: { b: BankRef; onClose: () => void }) {
     busy.current = true;
     try {
       if (!cur || !chk.every(Boolean) || validateGenerated(cur.q, bank).length) return; // la validación y la revisión son obligatorias, no solo un botón deshabilitado
-      const text = acceptInto(await readTextOr(app.vault, p.b.path, ''), p.b.bank.name, cur.q);
+      const raw = await readTextOr(app.vault, p.b.path, '');
+      if (bankNexus || isNexusContent(raw)) return app.toast(NEXUS_BLOCKED_MSG); // un banco Nexus no admite preguntas añadidas (rompería el sello)
+      const text = acceptInto(raw, p.b.bank.name, cur.q);
       await app.vault.write(p.b.path, text);
       setBank([...bank, cur.q]);
       app.toast(tr('examen2.rev_aceptada'));
@@ -155,7 +159,7 @@ export function ReviewSheet(p: { b: BankRef; onClose: () => void }) {
     }
   };
   const upd = (patch: Partial<Question>) => (setChk([false, false, false]), setItems(items!.map((x, i) => (i ? x : editPending(x, patch, bank, items!.slice(1).map((o) => o.q))))));
-  const ok = !!cur && !cur.errors.length && chk.every(Boolean);
+  const ok = !!cur && !cur.errors.length && chk.every(Boolean) && !bankNexus;
   const isNex = bankNexus || (cur ? isNexusQ(cur.q) : false);
   const fld = (label: string, value: string, set: (v: string) => void) => <label class="field">{label}<input class="input" value={value} onInput={(e) => set((e.target as HTMLInputElement).value)} /></label>;
   return (
