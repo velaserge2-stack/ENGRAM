@@ -121,3 +121,17 @@ describe('marcador', () => {
     expect(incMs).toBeLessThan(20); // holgado: la CI puede ir cargada
   });
 });
+
+describe('B-pdf-4: contorno en caché por trazo', () => {
+  const st = (n: number): Stroke => ({ id: 'c', tool: 'pen', color: '#000', size: 2, pts: Array.from({ length: n }, (_, i) => [i / 50, i / 80, 0.5] as [number, number, number]) });
+  it('repetir (mismo trazo y ancho) devuelve el mismo contorno; otro ancho o más puntos, uno nuevo', () => {
+    const s = st(10);
+    const a = outline(s, 600);
+    expect(outline(s, 600)).toBe(a);
+    expect(outline(s, 1200)).not.toBe(a);
+    expect(outline(s, 1200)).not.toEqual(a);
+    s.pts.push([0.9, 0.9, 0.5]);
+    expect(outline(s, 1200)).not.toBe(outline(st(10), 1200));
+    expect(outline(s, 1200).length).toBeGreaterThanOrEqual(1);
+  });
+});

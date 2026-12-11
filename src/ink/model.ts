@@ -68,8 +68,16 @@ export function inkIssue(text: string): 'invalid' | 'partial' | null {
   try { const c = cleanInk(JSON.parse(text)); return !c ? 'invalid' : c.dropped ? 'partial' : null; } catch { return 'invalid'; }
 }
 
-/** Contorno del trazo en píxeles para un ancho de superficie `w`. */
+const outlines = new WeakMap<Stroke, { w: number; n: number; poly: [number, number][] }>();
+/** Contorno del trazo en píxeles para un ancho de superficie `w` (en caché por trazo: el repintado no lo recalcula). */
 export function outline(s: Stroke, w: number): [number, number][] {
+  const hit = outlines.get(s);
+  if (hit && hit.w === w && hit.n === s.pts.length) return hit.poly;
+  const poly = outlineOf(s, w);
+  outlines.set(s, { w, n: s.pts.length, poly });
+  return poly;
+}
+function outlineOf(s: Stroke, w: number): [number, number][] {
   const pts = s.pts.map(([x, y, p]) => [x * w, y * w, p] as [number, number, number]);
   const size = s.size * (w / 600) * (s.tool === 'highlighter' ? WIDE : 1);
   const flat = isFreeMarker(s) ? { start: { cap: false }, end: { cap: false } } : {}; // marcador: puntas planas
