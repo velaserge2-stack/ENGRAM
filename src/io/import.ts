@@ -281,7 +281,7 @@ export async function buildPlan(vault: VaultAdapter, files: VaultFile[]): Promis
     else for (const st of await vault.list('')) if (st.kind === 'file') have.add(st.path);
   }
   const lower = new Set([...have].map((p) => p.toLowerCase()));
-  for (const f of seen.values()) {
+  const one = async (f: VaultFile) => {
     let status: ItemStatus = 'new';
     // solo coincide sin mayúsculas (disco sin distinción, p. ej. una carpeta en macOS): se pregunta al disco
     if (have.has(f.path) || (lower.has(f.path.toLowerCase()) && (await vault.exists(f.path)))) {
@@ -303,7 +303,10 @@ export async function buildPlan(vault: VaultAdapter, files: VaultFile[]): Promis
     }
     const isText = /\.(md|txt|json|jsonl|csv|ics)$/i.test(f.path);
     plan.push({ ...f, kind: kindOf(f.path), status, preview: isText ? decodeText(f.data.subarray(0, 600)) : '' });
-  }
+  };
+  // comparar existentes con concurrencia 6 (restaurar miles en serie = miles de viajes); el orden final lo da el sort
+  const queue = [...seen.values()];
+  await Promise.all(Array.from({ length: Math.min(6, queue.length) }, async () => { for (let f; (f = queue.shift()); ) await one(f); }));
   return plan.sort((a, b) => a.path.localeCompare(b.path));
 }
 
