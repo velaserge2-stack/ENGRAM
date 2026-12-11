@@ -133,7 +133,7 @@ export function useTabs(o: { data: { notes: { path: string }[] } | undefined; re
     moved(path, newPath);
     await noteStore.forget(path);
     void notesIndex.remove(path);
-    void readTextOr(app.vault, newPath, '').then((tx) => notesIndex.upsert(newPath, tx));
+    void readTextOr(app.vault, newPath, '').then((tx) => notesIndex.upsert(newPath, tx)).catch(() => {}); // el índice se rehace solo
     app.changed('notes');
     const parts = [tr('tabs.renombrada')];
     if (r.updated) parts.push(tn('tabs.enlaces', r.updated));
@@ -148,7 +148,7 @@ export function useTabs(o: { data: { notes: { path: string }[] } | undefined; re
       moved(newPath, path);
       await noteStore.forget(newPath);
       void notesIndex.remove(newPath);
-      void readTextOr(app.vault, path, '').then((tx) => notesIndex.upsert(path, tx));
+      void readTextOr(app.vault, path, '').then((tx) => notesIndex.upsert(path, tx)).catch(() => {});
       app.changed('notes');
       app.toast(tr('move.deshecho'));
     } });

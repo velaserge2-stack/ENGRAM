@@ -53,10 +53,10 @@ function scope(vault: VaultAdapter): string {
  */
 export async function noteTexts(vault: VaultAdapter, files: FileStat[], strict = false): Promise<Map<string, string>> {
   const out = new Map<string, string>();
-  const read = (p: string) => (strict ? readTextOr(vault, p, '') : readTextOr(vault, p, '').catch(() => '')); // vistas de solo lectura: tolerante
+  const read = (p: string) => (strict ? readTextOr(vault, p, '') : readTextOr(vault, p, '').catch(() => null)); // vistas de solo lectura: tolerante (null = no se pudo leer)
   const db = await open().catch(() => null);
   if (!db) {
-    for (const f of files) out.set(f.path, await read(f.path));
+    for (const f of files) out.set(f.path, (await read(f.path)) ?? '');
     return out;
   }
   const pre = scope(vault);
@@ -79,8 +79,9 @@ export async function noteTexts(vault: VaultAdapter, files: FileStat[], strict =
     if (c && f.mtime > 0 && c.size === f.size && c.mtime === f.mtime) out.set(f.path, c.text);
     else {
       const text = await read(f.path);
-      out.set(f.path, text);
-      if (f.mtime > 0) put.push({ k: pre + f.path, size: f.size, mtime: f.mtime, text });
+      out.set(f.path, text ?? '');
+      // una lectura fallida no se guarda: con su firma dejaría la nota vacía hasta que cambie el archivo
+      if (text !== null && f.mtime > 0) put.push({ k: pre + f.path, size: f.size, mtime: f.mtime, text });
     }
   }
   const gone = [...cached.keys()].filter((p) => !out.has(p));

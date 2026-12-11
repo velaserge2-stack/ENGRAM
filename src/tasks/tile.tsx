@@ -18,7 +18,7 @@ function useTasksText(): [string | null, (next: string) => void] {
   const [text, setText] = useState<string | null>(noteStore.peek(TASKS_PATH));
   useEffect(() => {
     let alive = true;
-    void noteStore.load(app.vault, TASKS_PATH).then((x) => alive && setText(x));
+    void noteStore.load(app.vault, TASKS_PATH).then((x) => alive && setText(x), () => {}); // ilegible: se queda como estaba
     const off = noteStore.subscribe(app.vault, TASKS_PATH, setText);
     return () => ((alive = false), off());
   }, [app.version, app.notesVersion]);
