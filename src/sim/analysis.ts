@@ -29,14 +29,22 @@ interface DistractorRow {
 /** Por pregunta de `only`: qué opciones incorrectas se eligieron y cuántas veces. «Atractivo»: ≥ 2 veces y ≥ la mitad de las elecciones incorrectas. Solo filas con alguna elección incorrecta, de más a menos. */
 export function distractors(attempts: AttemptLike[], only: Question[]): DistractorRow[] {
   const rows: DistractorRow[] = [];
-  for (const q of only) {
-    const mine = new Set(qids(q));
-    const counts = new Map<string, number>();
-    let total = 0, wrongPicks = 0;
-    for (const a of attempts) for (const x of a.qs) {
-      if (!mine.has(x.q.id) && !mine.has(legacyQid(x.q))) continue;
+  // respuestas por id (actual y antiguo) de cada intento, una sola vez
+  const byId = attempts.map((a) => {
+    const m = new Map<string, string[]>();
+    for (const x of a.qs) {
       const given = a.answers[x.q.id];
       if (!given?.length) continue;
+      for (const id of qids(x.q)) if (!m.has(id)) m.set(id, given);
+    }
+    return m;
+  });
+  for (const q of only) {
+    const counts = new Map<string, number>();
+    let total = 0, wrongPicks = 0;
+    for (const m of byId) {
+      const given = m.get(q.id) ?? m.get(legacyQid(q));
+      if (!given) continue;
       total++;
       for (const k of new Set(given)) if (!q.answer.includes(k)) (counts.set(k, (counts.get(k) ?? 0) + 1), wrongPicks++);
     }

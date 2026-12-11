@@ -25,6 +25,19 @@ describe('distractores', () => {
   });
 });
 
+describe('distractores · escala', () => {
+  it('600 preguntas × 150 intentos no es cúbico (B-sim-7)', () => {
+    const qs = Array.from({ length: 600 }, (_, i) => mk(i + 1, 'T'));
+    const attempts = Array.from({ length: 150 }, () => ({ qs: qs.map((q) => ({ q })), answers: Object.fromEntries(qs.map((q) => [q.id, ['B']])) }));
+    const t0 = performance.now();
+    const r = distractors(attempts, qs);
+    expect(performance.now() - t0).toBeLessThan(1000);
+    expect(r).toHaveLength(600);
+    expect(r[0]!.total).toBe(150);
+    expect(r[0]!.options.find((o) => o.key === 'B')!.count).toBe(150);
+  });
+});
+
 describe('comparar', () => {
   it('puntaje, tiempo, temas y vuelcos', () => {
     const a = at({ [q1.id]: 'B', [q2.id]: 'A' }, { elapsedMs: 600000 });
