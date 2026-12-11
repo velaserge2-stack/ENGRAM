@@ -253,7 +253,7 @@ export async function markdownToPdf(
   type RGB = ReturnType<typeof rgb>;
   type PDFFont = typeof fReg;
   type Align = 'centro' | 'der' | 'justificado' | null;
-  interface Span { text: string; font: PDFFont; color: RGB; size?: number; highlight?: boolean; underline?: boolean }
+  interface Span { text: string; font: PDFFont; color: RGB; size?: number; highlight?: boolean; underline?: boolean; pre?: boolean }
   interface Piece { text: string; font: PDFFont; color: RGB; size: number; w: number; highlight?: boolean; underline?: boolean }
 
   const BLACK = rgb(0.1, 0.11, 0.13);
@@ -276,7 +276,7 @@ export async function markdownToPdf(
       for (let si = 0; si < segs.length; si++) {
         if (si > 0) flush();
         for (const tok of segs[si]!.split(/( +)/).filter(Boolean)) {
-          if (!tok.trim() && cur.length === 0) continue;
+          if (!tok.trim() && cur.length === 0 && !sp.pre) continue; // en bloques de código se conserva la sangría
           const w = sp.font.widthOfTextAtSize(tok, sz);
           if (cur.length > 0 && curW + w > maxW && tok.trim()) flush();
           if (w > maxW && tok.trim()) {
@@ -287,7 +287,7 @@ export async function markdownToPdf(
               curW += cw;
             }
           } else {
-            if (!tok.trim() && cur.length === 0) continue;
+            if (!tok.trim() && cur.length === 0 && !sp.pre) continue;
             cur.push({ text: tok, font: sp.font, color: sp.color, size: sz, w, highlight: sp.highlight, underline: sp.underline });
             curW += w;
           }
@@ -520,7 +520,7 @@ export async function markdownToPdf(
       i += 2;
     } else if (t.type === 'fence' || t.type === 'code_block') {
       const padX = 8, cSize = 9, cLh = 13;
-      const codeLines = wrapSpans([{ text: t.content.replace(/\n$/, ''), font: fMono, color: BLACK, size: cSize }], USABLE - 2 * padX, cSize);
+      const codeLines = wrapSpans([{ text: t.content.replace(/\n$/, ''), font: fMono, color: BLACK, size: cSize, pre: true }], USABLE - 2 * padX, cSize);
       y -= 2;
       for (const cl of codeLines) {
         ensureSpace(cLh);
@@ -588,7 +588,7 @@ export async function markdownToPdf(
 }
 
 /** HTML (de Word, de mammoth o pegado) → Markdown, con tablas e imágenes de la bóveda. */
-export async function htmlToMarkdown(html: string): Promise<string> {
+export async function htmlToMarkdown(html: string, saveData?: (img: Blob) => Promise<string | null>): Promise<string> {
   const TurndownService = (await import('turndown')).default;
   const td = new TurndownService({ headingStyle: 'atx', bulletListMarker: '-', codeBlockStyle: 'fenced', emDelimiter: '*' });
   td.addRule('mediaImg', { filter: (n) => n.nodeName === 'IMG' && ((n as HTMLImageElement).getAttribute('src') ?? '').startsWith('media:'), replacement: (_c, n) => `![[${(n as HTMLImageElement).getAttribute('src')!.slice(6)}]]` });
@@ -604,7 +604,15 @@ export async function htmlToMarkdown(html: string): Promise<string> {
     },
   });
   td.remove(['script', 'style', 'meta', 'title' as keyof HTMLElementTagNameMap]);
-  return td.turndown(sanitize(html)).replace(/^(\s*)([-*]|\d+\.)\s{2,}/gm, '$1$2 ').replace(/\n{3,}/g, '\n\n').trim() + '\n';
+  // `<img src="data:…">`: se guarda en media/ con `saveData`; sin él (o si falla) se descarta, nunca base64 dentro del .md
+  const dom = new DOMParser().parseFromString(sanitize(html), 'text/html');
+  for (const im of [...dom.querySelectorAll('img[src^="data:" i]')]) {
+    const m = /^data:(image\/(?:png|jpe?g|gif|webp|bmp|avif));base64,([\s\S]*)$/i.exec(im.getAttribute('src')!.trim());
+    let name: string | null = null;
+    try { if (m && saveData) name = await saveData(new Blob([Uint8Array.from(atob(m[2]!), (c) => c.charCodeAt(0))], { type: m[1]!.toLowerCase().replace('jpg', 'jpeg') })); } catch { /* base64 inválido: se descarta */ }
+    if (name) im.setAttribute('src', `media:${name}`); else im.remove();
+  }
+  return td.turndown(dom.body.innerHTML).replace(/^(\s*)([-*]|\d+\.)\s{2,}/gm, '$1$2 ').replace(/\n{3,}/g, '\n\n').trim() + '\n';
 }
 
 export async function docxToMarkdown(bytes: Uint8Array): Promise<{ md: string; images: { name: string; data: Uint8Array }[] }> {

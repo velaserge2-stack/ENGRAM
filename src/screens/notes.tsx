@@ -1238,7 +1238,7 @@ function NoteEditor(props: { path: string; data: NotesData; ui: NotesUI; setUi: 
       if (!inText) (setEditing(null), setImgSel({ block: blocks.length, n: 0 }));
     } else if (html && /<(p|table|h\d|ul|ol|b|strong|span)[\s>]/i.test(html) && /mso-|Word|Pages|docs-internal/i.test(html + plain) || (html && html.length > plain.length * 3 && /<table/i.test(html))) {
       e.preventDefault();
-      insertAtCursor(await htmlToMarkdown(html));
+      insertAtCursor(await htmlToMarkdown(html, (b) => saveImg(b, 'pegado')));
       app.toast(tr('notes.pegado_desde_documento_formato_convertido_'));
     } else if (/^https?:\/\/\S+$/.test(plain.trim())) {
       e.preventDefault();

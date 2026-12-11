@@ -401,11 +401,13 @@ export function listAt(text: string, pos: number): ListKind | null {
 export function paraMap(oldBody: string, newBody: string): Map<number, number> {
   const a = oldBody.split(/\n\s*\n/).map((x) => x.trim());
   const b = newBody.split(/\n\s*\n/).map((x) => x.trim());
-  const used = new Set<number>();
+  const at = new Map<string, number[]>(); // texto → posiciones libres en `b`, en orden
+  b.forEach((u, k) => (at.get(u) ?? at.set(u, []).get(u)!).push(k));
+  const next = new Map<string, number>();
   const out = new Map<number, number>();
   a.forEach((t, i) => {
-    const j = b.findIndex((u, k) => u === t && !used.has(k));
-    if (j >= 0) (used.add(j), out.set(i, j));
+    const n = next.get(t) ?? 0, j = at.get(t)?.[n];
+    if (j !== undefined) (next.set(t, n + 1), out.set(i, j));
   });
   return out;
 }
