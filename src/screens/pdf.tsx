@@ -110,7 +110,7 @@ export function PdfViewer(props: { path: string; page?: number }) {
         // Prompt 11: por rangos sobre el File (sin leer el archivo entero ni copiarlo)
         const file = await fileOf(app.vault, props.path);
         fp.current = await fingerprintFile(file);
-        const o = await openPdfFile(file);
+        const o = await openPdfFile(file, (e) => app.toast(errMsg(e)));
         if (gone) return void o.destroy();
         opened = o;
         const d = o.doc as unknown as PDFDoc;
