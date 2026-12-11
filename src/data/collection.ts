@@ -227,7 +227,8 @@ export async function loadCollection(vault: VaultAdapter, params: SrsParams, now
   // Archivo: IDs con historial que ya no están en ningún mazo
   let archive: Record<string, number> = {};
   try {
-    archive = JSON.parse(archiveRaw) as Record<string, number>;
+    const a: unknown = JSON.parse(archiveRaw);
+    if (a && typeof a === 'object' && !Array.isArray(a)) archive = a as Record<string, number>;
   } catch {
     archive = {};
   }
