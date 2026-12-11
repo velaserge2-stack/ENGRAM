@@ -20,6 +20,7 @@ import type { VaultAdapter } from '../vault/types';
 import { isPlanCal } from '../lib/calendar-edit';
 import { readTextOr, walk } from '../vault/util';
 import { DAILY, FOLDER_MARK, noteMeta } from './model';
+import { noteStore } from './store';
 import { noteTexts } from './textcache';
 import { isNexusContent } from '../lib/guard';
 
@@ -219,10 +220,13 @@ async function moveNotesIn(vault: VaultAdapter, paths: string[], dest: string, c
   let updated = 0;
   for (const f of [...md, ...(await walk(vault, 'decks'))]) {
     if (!f.path.endsWith('.md')) continue;
-    const t = known.get(f.path) ?? (await readTextOr(vault, f.path, ''));
+    // abierta en un editor: el texto en memoria manda (puede llevar un guardado pendiente que pisaría el disco)
+    const open = noteStore.peek(f.path);
+    const t = open ?? known.get(f.path) ?? (await readTextOr(vault, f.path, ''));
     const next = rewrite(t);
     if (next !== t) {
       await write(vault, log, f.path, next);
+      if (open !== null) noteStore.set(vault, f.path, next); // el editor recibe los enlaces nuevos y el guardado pendiente los lleva
       updated++;
     }
   }
