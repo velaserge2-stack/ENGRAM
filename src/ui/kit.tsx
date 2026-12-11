@@ -26,9 +26,16 @@ export function Segmented<T extends string>(props: { value: T; options: [T, stri
   );
 }
 
+/** Enter/Espacio activan un `role="button"`; solo si la tecla llega al propio elemento (no a un control hijo). */
+export const activateKey = (fn: () => void) => (e: KeyboardEvent) => {
+  if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return;
+  e.preventDefault();
+  fn();
+};
+
 export function Row(props: { k: ComponentChildren; sub?: ComponentChildren; children?: ComponentChildren; onClick?: () => void }) {
   return (
-    <div class={`row-i${props.onClick ? ' tap' : ''}`} onClick={props.onClick} role={props.onClick ? 'button' : undefined} tabIndex={props.onClick ? 0 : undefined}>
+    <div class={`row-i${props.onClick ? ' tap' : ''}`} onClick={props.onClick} role={props.onClick ? 'button' : undefined} tabIndex={props.onClick ? 0 : undefined} onKeyDown={props.onClick && activateKey(props.onClick)}>
       <div class="k">
         {props.k}
         {props.sub && <small>{props.sub}</small>}
