@@ -284,7 +284,7 @@ async function search(size) {
     for (let i = 0; i < runsOf(size); i++) {
       const m = await measure(s, () => s.page.evaluate(() => window.__perf.api.buildIndex()));
       rec('busqueda-indice', size, { ...m, ms: m.readMs + m.resetMs });
-      extra('busqueda-indice', size, { parts: { readMs: r1(m.readMs), resetMs: r1(m.resetMs), notes: m.notes } });
+      extra('busqueda-indice', size, { parts: { readMs: r1(m.readMs), resetMs: r1(m.resetMs), syncMs: r1(m.syncMs), notes: m.notes } });
     }
     const lat = [];
     for (let r = 0; r < 5; r++) for (const q of qs) lat.push((await s.page.evaluate((q) => window.__perf.api.query(q), q)).ms);

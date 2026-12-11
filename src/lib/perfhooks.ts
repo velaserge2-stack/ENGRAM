@@ -65,7 +65,12 @@ export function install(vault: SafeVault) {
       const readMs = now() - t;
       t = now();
       await notesIndex.reset(texts);
-      return { notes: files.length, readMs, resetMs: now() - t };
+      const resetMs = now() - t;
+      const first = texts.keys().next().value as string;
+      texts.set(first, texts.get(first) + '\nx');
+      t = now();
+      await notesIndex.sync(texts);
+      return { notes: files.length, readMs, resetMs, syncMs: now() - t };
     },
     async query(q: string) {
       const t = now();
