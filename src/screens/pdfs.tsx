@@ -126,8 +126,9 @@ function Library() {
     let ok = 0;
     try {
       for (const [i, f] of pdfs.entries()) {
-        let path = `docs/${f.name.replace(/[\\/:*?"<>|#]+/g, '_')}`;
-        for (let n = 2; await app.vault.exists(path); n++) path = `docs/${f.name.replace(/\.pdf$/i, '')} (${n}).pdf`;
+        const safe = f.name.replace(/[\\/:*?"<>|#]+/g, '_');
+        let path = `docs/${safe}`;
+        for (let n = 2; await app.vault.exists(path); n++) path = `docs/${safe.replace(/\.pdf$/i, '')} (${n}).pdf`;
         setJob({ name: f.name, done: 0, total: f.size, i: i + 1, n: pdfs.length, ac });
         await app.vault.writeStream(path, f, { signal: ac.signal, onProgress: (done) => setJob((j) => j && { ...j, done }) });
         ok++;
