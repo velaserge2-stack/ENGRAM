@@ -6,7 +6,7 @@ import { renderMarkdown } from '../md/render';
 import { dayKey } from '../lib/days';
 import { go, useApp } from '../state';
 import { useLayer } from '../ui/overlay';
-import { getStatus, type Msg, messages, clear, subscribe } from './history';
+import { getSessionOrigen, getStatus, type Msg, messages, clear, subscribe } from './history';
 import { loadKeys, pickKey } from './keys';
 import { citeHref, citeLabel, PDF_CITE, resolveNote, resolvePdf, unsourced } from './cites';
 import { ctxLabel, type ChatCtx } from './context';
@@ -16,7 +16,8 @@ import { Mascot, MASCOT_NAME, useMascotState } from './mascot';
 import { MARK } from './quick';
 import { forgetProposals } from './proposal';
 import { Preview } from './preview';
-import type { Source } from './tools';
+import { hasNexusCtx, type Source } from './tools';
+import { isNexusContent } from '../lib/guard';
 import { send, stop } from './turn';
 import { setModels } from './providers';
 import { bar, loadUsage } from './usage';
@@ -74,6 +75,7 @@ const voiceErr = (c?: SpeakFail) => t(c === 'blocked' ? 'voz2.err_blocked' : c =
 
 function Answer(p: { text: string; sources?: Source[]; onCite: () => void; research?: boolean; done?: boolean; onNoVoice: (c?: SpeakFail) => void; mode: RoleId; socratic: boolean; level: Level; accent: boolean; progress?: Msg['progress']; onContinue?: () => void }) {
   const speaking = useSpeaking();
+  const isNex = (p.sources ? hasNexusCtx(p.sources) || p.sources.some((s) => s.origen === 'nexus') : getSessionOrigen() === 'nexus') || isNexusContent(p.text);
   // se endurece en un <template> inerte: así ninguna <img> remota llega a cargarse (ni una petición) antes de quitarla
   const html = useMemo(() => {
     const tpl = document.createElement('template');
@@ -86,7 +88,7 @@ function Answer(p: { text: string; sources?: Source[]; onCite: () => void; resea
       <span class="chat-av"><Mascot size={30} mode={p.mode} socratic={p.socratic} level={p.level} accent={p.accent} animate={false} /></span>
       <div class="chat-a-b">
         <div class="chat-who" aria-hidden="true">{MASCOT_NAME}</div>
-        <div class="chat-msg assistant md" data-user-content dangerouslySetInnerHTML={{ __html: html }} onClick={(e) => { if ((e.target as HTMLElement).closest('a.chat-cite')) p.onCite(); }} />
+        <div class="chat-msg assistant md" data-user-content data-origen={isNex ? 'nexus' : 'propio'} dangerouslySetInnerHTML={{ __html: html }} onClick={(e) => { if ((e.target as HTMLElement).closest('a.chat-cite')) p.onCite(); }} />
         {p.onContinue && (
           <div class="chat-cont">
             {p.progress && <span class="chip">{t('chat.progreso_tanda', { done: p.progress.done, target: p.progress.target, kind: t(`chat.kind_${p.progress.kind}`) })}</span>}

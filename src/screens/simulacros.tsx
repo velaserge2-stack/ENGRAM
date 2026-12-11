@@ -21,6 +21,25 @@ import { dueFailed, EXAM_KINDS, type ExamKind, pickExam } from '../sim/pick';
 import { loadPending } from '../sim/review';
 import { CURRENT, discardPaused, listPaused, pauseCurrent, resumePaused, type Run } from '../sim/paused';
 import { AiSheet, ComparePanel, DistractorPanel, ReviewSheet } from './simextra';
+import { isNexusContent, isNexusPath, NEXUS_BLOCKED_MSG } from '../lib/guard';
+import { type Origen } from '../lib/frontmatter';
+import { tieneSello } from '../lib/seal';
+
+function isNexusQuestion(q: Question): boolean {
+  return isNexusContent(q) || tieneSello(q.topic) || q.options.some((o) => tieneSello(o.text));
+}
+
+function isNexusBank(b: Bank, raw?: string): boolean {
+  return b.origen === 'nexus' || (raw ? (isNexusContent(raw) || tieneSello(raw)) : false) || isNexusContent(b) || b.questions.some(isNexusQuestion);
+}
+
+async function isBankPathNexus(vault: ReturnType<typeof useApp>['vault'], path: string): Promise<boolean> {
+  if (!path) return false;
+  if (await isNexusPath(vault, path)) return true;
+  const raw = await readTextOr(vault, path, '');
+  if (!raw) return false;
+  return isNexusBank(parseBankMarkdown(raw, path), raw);
+}
 
 export interface Attempt {
   id: string;
@@ -50,7 +69,11 @@ async function loadBanks(vault: ReturnType<typeof useApp>['vault']): Promise<{ p
   for (const f of await walk(vault, 'exams-bank')) {
     if (!f.path.endsWith('.md')) continue;
     const text = await readTextOr(vault, f.path, '');
-    if (text.trim()) out.push({ path: f.path, bank: parseBankMarkdown(text, f.name.replace(/\.md$/, '')) }); // vacío (lo dejó «Deshacer»): no es un banco
+    if (text.trim()) {
+      const bank = parseBankMarkdown(text, f.name.replace(/\.md$/, ''));
+      if (isNexusContent(text) || tieneSello(text)) bank.origen = 'nexus';
+      out.push({ path: f.path, bank }); // vacío (lo dejó «Deshacer»): no es un banco
+    }
   }
   return out;
 }
@@ -411,8 +434,21 @@ function Runner() {
   const [now, setNow] = useState(Date.now());
   const [shownAt, setShownAt] = useState(Date.now());
   const [confirmEnd, setConfirmEnd] = useState(false);
+  const [nexusBanks, setNexusBanks] = useState<Set<string>>(() => new Set());
   useEffect(() => {
-    void readTextOr(app.vault, CURRENT, 'null').then((t) => { const c = parseCurrent(t); setAt(c?.finishedAt ? null : c); }).catch(() => setAt(null));
+    void readTextOr(app.vault, CURRENT, 'null').then(async (t) => {
+      const c = parseCurrent(t);
+      const active = c?.finishedAt ? null : c;
+      if (active) {
+        const paths = [...new Set([...active.banks, ...active.qs.map((x) => x.bank)].filter(Boolean))];
+        const nex = new Set<string>();
+        for (const p of paths) {
+          if (await isBankPathNexus(app.vault, p)) nex.add(p);
+        }
+        setNexusBanks(nex);
+      }
+      setAt(active);
+    }).catch(() => setAt(null));
     app.focus(true);
     return () => app.focus(false);
   }, []);
@@ -502,7 +538,7 @@ function Runner() {
       <section class="glass panel"><div class="qnav" role="navigation" aria-label={tr('simulacros.preguntas')}>
         {at.qs.map((x, i) => <button type="button" class={`${at.answers[x.q.id]?.length ? 'answered' : ''}${at.marked.includes(x.q.id) ? ' marked' : ''}${i === at.cur ? ' cur' : ''}`} aria-label={tr('simulacros.pregunta_pp2p3', { p: i + 1, p2: at.answers[x.q.id]?.length ? ', respondida' : ', sin responder', p3: at.marked.includes(x.q.id) ? ', marcada' : '' })} onClick={() => goTo(i)}>{i + 1}</button>)}
       </div></section>
-      <article class="study-card glass strong" data-user-content style={{ fontSize: '1.2rem' }}>
+      <article class="study-card glass strong" data-user-content data-origen={nexusBanks.has(q.bank) || (!q.bank && at.banks.some((p) => nexusBanks.has(p))) || isNexusQuestion(q.q) ? 'nexus' : 'propio'} style={{ fontSize: '1.2rem' }}>
         {q.q.case && <div class="inset" style={{ padding: '12px 14px', borderRadius: 'var(--r-row)', fontSize: '1rem' }}><b>{tr('simulacros.caso_clinico')}</b> {q.q.case}</div>}
         <p><b>{at.cur + 1}.</b> {q.q.text}</p>
         <div class="stack-s">
@@ -546,21 +582,37 @@ function Runner() {
 function Results(props: { id: string }) {
   const simGo = useSimGo();
   const app = useApp();
-  const { data } = useAsync(() => loadAttempts(app.vault), [app.version, app.notesVersion]);
+  const { data } = useAsync(async () => {
+    const [attempts, banks] = await Promise.all([loadAttempts(app.vault), loadBanks(app.vault)]);
+    const att = attempts.find((x) => x.id === props.id);
+    const paths = att ? [...new Set([...att.banks, ...att.qs.map((x) => x.bank)].filter(Boolean))] : [];
+    const bankMap = new Map(banks.map((b) => [b.path, b.bank]));
+    const nexus = new Set<string>();
+    for (const p of paths) {
+      const b = bankMap.get(p);
+      if ((b && isNexusBank(b)) || await isBankPathNexus(app.vault, p)) nexus.add(p);
+    }
+    return { attempts, nexus };
+  }, [app.version, app.notesVersion, props.id]);
   const [onlyBad, setOnlyBad] = useState(false);
   const [view, setView] = useState<'sum' | 'dis' | 'cmp'>('sum');
   const del = useDeleteAttempt(() => simGo()); // al borrar, de vuelta a Simulacros
-  const a = data?.find((x) => x.id === props.id);
+  const a = data?.attempts.find((x) => x.id === props.id);
   const qs = useMemo(() => a?.qs.map((x) => x.q) ?? [], [a]);
   if (!data) return <p class="t2">{tr('deck.cargando')}</p>;
   if (!a) return <p>{tr('simulacros.no_se_encontro_el_intento')}</p>;
   const sc = score(qs, a.answers, a.penalty, a.pass);
   const topics = byTopic(qs, a.answers);
-  const prev = data.filter((x) => x.title === a.title && x.id !== a.id).slice(-5);
+  const prev = data.attempts.filter((x) => x.title === a.title && x.id !== a.id).slice(-5);
   const failed = a.qs.filter((x) => !isCorrect(x.q, a.answers[x.q.id]));
+  const isQNexus = (x: { bank: string; q: Question }) => data.nexus.has(x.bank) || (!x.bank && a.banks.some((p) => data.nexus.has(p))) || isNexusQuestion(x.q);
+  const attemptOrigen: Origen = a.qs.some(isQNexus) || a.banks.some((p) => data.nexus.has(p)) ? 'nexus' : 'propio';
+  const allNexus = a.qs.length > 0 && a.qs.every(isQNexus);
   const mkCards = async () => {
     const name = a.title.split(' + ')[0] ?? tr('simulacros.simulacro');
     const path = `decks/Simulacros/${safeName(name)}.md`;
+    const targetIsNexus = await isNexusPath(app.vault, path);
+    if (failed.some(isQNexus) && !targetIsNexus) return app.toast(NEXUS_BLOCKED_MSG);
     if (!(await app.vault.exists(path))) await app.vault.write(path, `---\ndeck: ${safeName(name)}\ntags: [simulacro]\n---\n`);
     for (const x of failed) {
       const q = x.q;
@@ -588,24 +640,24 @@ function Results(props: { id: string }) {
       {del.sheet}
       {rg.sheet}
       <Segmented label={tr('examen2.vista')} value={view} onChange={setView} options={[['sum', tr('examen2.vista_resumen')], ['dis', tr('examen2.vista_distractores')], ['cmp', tr('examen2.vista_comparar')]]} />
-      {view === 'dis' && <DistractorPanel a={a} all={data} />}
-      {view === 'cmp' && <ComparePanel a={a} all={data} />}
+      {view === 'dis' && <DistractorPanel a={a} all={data.attempts} origen={attemptOrigen} nexusBanks={data.nexus} />}
+      {view === 'cmp' && <ComparePanel a={a} all={data.attempts} origen={attemptOrigen} nexusBanks={data.nexus} />}
       {view === 'sum' && <>
       <div class="grid cards3">
         <section class="glass panel center stack-s"><div class="big">{Math.round(sc.pct * 100)}<small>%</small></div><p class="t2">{tr('simulacros.points_de_n_puntos', { points: sc.points, n: qs.length })}{' '}{sc.passed ? tr('simulacros.aprobado_2') : tr('simulacros.no_aprobado')} {tr('simulacros.umbral', { n: Math.round(a.pass * 100) })}</p></section>
         <section class="glass panel stack-s"><div class="kv"><span class="k">{tr('simulacros.correctas')}</span><span class="v">{sc.correct}</span></div><div class="kv"><span class="k">{tr('simulacros.incorrectas')}</span><span class="v">{sc.wrong}</span></div><div class="kv"><span class="k">{tr('simulacros.en_blanco')}</span><span class="v">{sc.blank}</span></div><div class="kv"><span class="k">{tr('simulacros.tiempo_total')}</span><span class="v">{Math.round((a.elapsedMs ?? 0) / 60000)} {tr('unit.min')}</span></div><div class="kv"><span class="k">{tr('simulacros.por_pregunta')}</span><span class="v">{per} {tr('unit.s')}</span></div></section>
         <section class="glass panel stack-s"><h3>{tr('simulacros.intentos_anteriores')}</h3>{prev.length ? prev.map((p) => { const s2 = score(p.qs.map((x) => x.q), p.answers, p.penalty, p.pass); return <div class="kv"><span class="k">{new Date(p.startedAt).toLocaleDateString(locale())}</span><span class="v">{Math.round(s2.pct * 100)} %</span></div>; }) : <p class="t2">{tr('simulacros.es_el_primero')}</p>}</section>
       </div>
-      <section class="glass panel stack-s" style={{ marginTop: '16px' }}>
+      <section class="glass panel stack-s" style={{ marginTop: '16px' }} data-origen={attemptOrigen}>
         <h2 style={{ fontSize: 'var(--t-3)' }}>{tr('simulacros.por_tema')}</h2>
         {topics.map((t) => <div><div class="kv"><span class="k">{t.topic}</span><span class="v">{t.ok}/{t.n}</span></div><Bar value={t.ok / t.n} label={`${t.topic}: ${t.ok} de ${t.n}`} /></div>)}
       </section>
-      <section class="glass strong panel stack-s" style={{ marginTop: '16px' }}>
+      <section class="glass strong panel stack-s" style={{ marginTop: '16px' }} data-origen={allNexus ? 'nexus' : 'propio'}>
         <div class="row"><h2 style={{ fontSize: 'var(--t-3)' }} class="grow">{tr('simulacros.revision')}</h2><label class="row note"><input type="checkbox" checked={onlyBad} onChange={(e) => setOnlyBad((e.target as HTMLInputElement).checked)} />{' '}{tr('simulacros.solo_falladas')}</label></div>
         {a.qs.filter((x) => !onlyBad || !isCorrect(x.q, a.answers[x.q.id])).map((x) => {
           const ok = isCorrect(x.q, a.answers[x.q.id]);
           return (
-            <div class="inset" style={{ padding: '12px', borderRadius: 'var(--r-row)' }} data-user-content>
+            <div class="inset" style={{ padding: '12px', borderRadius: 'var(--r-row)' }} data-user-content data-origen={isQNexus(x) ? 'nexus' : 'propio'}>
               <p><b>{ok ? '✓' : '✗'} {a.qs.indexOf(x) + 1}.</b> {x.q.text} <span class="foot">{Math.round((a.perQ[x.q.id] ?? 0) / 1000)} s</span></p>
               <ul style={{ margin: '6px 0', paddingLeft: '1.2em' }}>{x.q.options.map((o) => <li style={{ fontWeight: x.q.answer.includes(o.key) ? 700 : 400, textDecoration: a.answers[x.q.id]?.includes(o.key) && !x.q.answer.includes(o.key) ? 'line-through' : 'none' }}>{x.q.answer.includes(o.key) ? '✓ ' : ''}{o.text}{a.answers[x.q.id]?.includes(o.key) ? tr('simulacros.tu_respuesta') : ''}</li>)}</ul>
               {x.q.explanation && <p class="note t2">{x.q.explanation}</p>}
@@ -627,21 +679,41 @@ function ImportBank() {
   const [warn, setWarn] = useState<string[]>([]);
   const [paste, setPaste] = useState('');
   const [onlyBad, setOnlyBad] = useState(false);
+  const [origen, setOrigen] = useState<Origen | undefined>(undefined);
+  const blockImport = () => {
+    setQs(null);
+    setOrigen(undefined);
+    setWarn([NEXUS_BLOCKED_MSG]);
+    app.toast(NEXUS_BLOCKED_MSG);
+  };
   const load = async (f: File) => {
     const ext = extname(f.name);
     setName(f.name.replace(/\.[^.]+$/, ''));
+    setOrigen(undefined);
     try {
       const bytes = new Uint8Array(await f.arrayBuffer());
       if (ext === 'xlsx' || ext === 'xls') return setWarn([tr('simulacros.las_hojas_xlsx_no_se_leen')]);
-      if (ext === 'csv' || ext === 'tsv') return (setQs(parseBankCSV(new TextDecoder().decode(bytes))), setWarn([]));
-      if (ext === 'json') return (setQs(parseBankJSON(new TextDecoder().decode(bytes))), setWarn([]));
+      if (ext === 'csv' || ext === 'tsv') {
+        const raw = new TextDecoder().decode(bytes);
+        if (isNexusContent(raw) || tieneSello(raw)) return blockImport();
+        return (setQs(parseBankCSV(raw)), setWarn([]));
+      }
+      if (ext === 'json') {
+        const raw = new TextDecoder().decode(bytes);
+        if (isNexusContent(raw) || tieneSello(raw)) return blockImport();
+        return (setQs(parseBankJSON(raw)), setWarn([]));
+      }
       if (ext === 'md') {
-        const b = parseBankMarkdown(new TextDecoder().decode(bytes), f.name);
+        const raw = new TextDecoder().decode(bytes);
+        const b = parseBankMarkdown(raw, f.name);
+        if (b.origen === 'nexus' || isNexusContent(raw) || tieneSello(raw)) return blockImport();
         setName(b.name);
         setMinutes(b.minutes);
+        setOrigen(b.origen);
         return (setQs(b.questions), setWarn([]));
       }
       const t = await extractText(f.name, bytes);
+      if (isNexusContent(t.text) || tieneSello(t.text)) return blockImport();
       setWarn(t.warnings);
       setQs(parseText(t.text));
     } catch (e) {
@@ -651,10 +723,11 @@ function ImportBank() {
   const upd = (i: number, patch: Partial<Question>) => setQs((arr) => arr!.map((q, k) => (k === i ? finalize({ ...q, ...patch }) : q)));
   const save = async () => {
     if (!qs) return;
+    if (origen === 'nexus' || isNexusContent(name) || tieneSello(name) || qs.some(isNexusQuestion)) return app.toast(NEXUS_BLOCKED_MSG);
     const base = safeName(name || 'Banco');
     let path = `exams-bank/${base}.md`;
     for (let i = 2; await app.vault.exists(path); i++) path = `exams-bank/${base} (${i}).md`; // no pisar un banco existente
-    await app.vault.write(path, serializeBank({ name: name || tr('simulacros.banco'), minutes: clampMinutes(minutes), shuffle: true, questions: qs }));
+    await app.vault.write(path, serializeBank({ name: name || tr('simulacros.banco'), minutes: clampMinutes(minutes), shuffle: true, questions: qs, ...(origen ? { origen } : {}) }));
     app.changed();
     app.toast(tr('simulacros.banco_guardado_las_dudosas_quedan_como'));
     simGo();
@@ -667,7 +740,7 @@ function ImportBank() {
           <label class="btn" style={{ justifySelf: 'start' }}><FileUp size={18} />{' '}{tr('simulacros.elegir_archivo')}<input type="file" hidden accept=".md,.txt,.csv,.tsv,.json,.docx,.pdf,.xlsx" onChange={(e) => { const f = (e.target as HTMLInputElement).files?.[0]; if (f) void load(f); }} /></label>
           <details><summary>{tr('simulacros.o_pega_el_texto')}</summary>
             <textarea class="input code" style={{ minHeight: '20dvh', marginTop: '8px' }} value={paste} onInput={(e) => setPaste((e.target as HTMLTextAreaElement).value)} placeholder={tr('simulacros.1_pregunta_a_b_respuesta_b')} />
-            <button type="button" class="btn small" onClick={() => (setQs(parseText(paste)), setWarn([]))}>{tr('simulacros.analizar_texto')}</button>
+            <button type="button" class="btn small" onClick={() => { if (isNexusContent(paste) || tieneSello(paste)) return blockImport(); setOrigen(undefined); setQs(parseText(paste)); setWarn([]); }}>{tr('simulacros.analizar_texto')}</button>
           </details>
           {warn.map((w) => <div class="err">⚠ {w}</div>)}
         </section>

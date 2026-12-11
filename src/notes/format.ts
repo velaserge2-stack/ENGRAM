@@ -5,6 +5,7 @@
  * dos veces (alternar = poner/quitar).
  */
 import { replaceNotAfter } from '../lib/nolookbehind';
+import { assertNotNexus } from '../lib/guard';
 export interface Sel { text: string; s: number; e: number }
 
 export type Mark = '**' | '*' | '++' | '~~' | '==' | '`';
@@ -375,7 +376,10 @@ export function moveBlock(blocks: string[], i: number, dir: 1 | -1, section = fa
   const out = [...blocks.slice(0, a), ...blocks.slice(b, nb), ...blocks.slice(a, b), ...blocks.slice(nb)];
   return { blocks: out, i: a + (nb - b) };
 }
-export const duplicateBlock = (blocks: string[], i: number) => [...blocks.slice(0, i + 1), blocks[i]!, ...blocks.slice(i + 1)];
+export const duplicateBlock = (blocks: string[], i: number) => {
+  assertNotNexus(blocks[i] ?? '');
+  return [...blocks.slice(0, i + 1), blocks[i]!, ...blocks.slice(i + 1)];
+};
 export const removeBlock = (blocks: string[], i: number) => blocks.filter((_, k) => k !== i);
 export function mergeWithPrev(blocks: string[], i: number): string[] | null {
   if (i <= 0) return null;

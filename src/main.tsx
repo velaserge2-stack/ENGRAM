@@ -2,6 +2,7 @@ import { render } from 'preact';
 import { App } from './app';
 import { loadSettings } from './lib/settings';
 import { deviceLang, errMsg, loadLang, setLang, t } from './i18n';
+import { migrateNexusOrigin } from './lib/nexus-migrate';
 import { perf } from './lib/perf';
 import { requestPersist } from './lib/storage';
 import { registerSW } from './sw-register';
@@ -24,6 +25,7 @@ async function boot() {
   const d = demo ? await (await import('./demo/boot')).openDemo() : null;
   if (!d) registerSW();
   const opened = d?.opened ?? (await openVault());
+  await migrateNexusOrigin(opened.vault, typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '1.0.0').catch((e) => console.error('nexus-migrate:', e));
   const settings = d?.settings ?? (await loadSettings(opened.vault));
   if (perf.on) void import('./lib/perfhooks').then((m) => m.install(opened.vault)); // solo con ?perf
   const l = settings.lang || initLang;

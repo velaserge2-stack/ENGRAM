@@ -13,10 +13,16 @@ import { listPdfs } from '../pdf/library';
 import { parseBankMarkdown } from '../sim/parse';
 import type { VaultAdapter } from '../vault/types';
 import { readTextOr, walk } from '../vault/util';
+import { isNexusContent, isNexusPath } from '../lib/guard';
+import { getSessionOrigen, markSessionNexus } from './history';
 import { budget, toolCap } from './providers';
 
-export type Source = { tipo: 'nota' | 'pdf'; ruta: string; titulo: string; pagina?: number };
+export type Source = { tipo: 'nota' | 'pdf'; ruta: string; titulo: string; pagina?: number; origen?: 'nexus' | 'propio' };
 export interface ToolCtx { vault: VaultAdapter; col: Collection | null; /** AAAA-MM-DD de hoy (día de estudio) */ today: string; /** fuentes devueltas en este turno (las citas se validan contra esto) */ sources: Source[] }
+
+const nexusCtx = new WeakSet<object>();
+export function markNexusCtx(sources: object): void { nexusCtx.add(sources); markSessionNexus(); }
+export function hasNexusCtx(sources: object): boolean { return nexusCtx.has(sources) || getSessionOrigen() === 'nexus'; }
 
 /** Los topes de lectura (fragmentos, páginas, caracteres) salen de `budget()` (providers.ts): por proveedor y modo de contexto. */
 export const MAX_PDF_BYTES = 30 * 1024 * 1024;
@@ -139,7 +145,17 @@ export function makeTools(ctx: ToolCtx): ToolSet {
         await ensureIndex(vault);
         const rs = (await notesIndex.query(String(consulta ?? ''), materia ? { materia: String(materia) } : {})).slice(0, budget().frag.n);
         if (!rs.length) return none();
-        return { aviso: AVISO, fragmentos: rs.map((r) => ({ fuente: cite(ctx, { tipo: 'nota', ruta: r.id, titulo: r.title }), texto: clip(r.parts.map((p) => p.t).join('')) })) };
+        const fragmentos = await Promise.all(rs.map(async (r) => {
+          const texto = clip(r.parts.map((p) => p.t).join(''));
+          let nex = isNexusContent(texto);
+          if (!nex) {
+            const raw = noteStore.peek(r.id) ?? await readTextOr(vault, r.id, '');
+            nex = isNexusContent(raw);
+          }
+          if (nex) markNexusCtx(ctx.sources);
+          return { fuente: cite(ctx, { tipo: 'nota', ruta: r.id, titulo: r.title, ...(nex ? { origen: 'nexus' as const } : {}) }), texto };
+        }));
+        return { aviso: AVISO, fragmentos };
       }, used, ctx),
     }),
     leer_nota: tool({
@@ -153,7 +169,9 @@ export function makeTools(ctx: ToolCtx): ToolSet {
         if (!m) return none('No existe esa nota.');
         const text = noteStore.peek(m.path) ?? await readTextOr(vault, m.path, '');
         const body = text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '');
-        const fuente = cite(ctx, { tipo: 'nota', ruta: m.path, titulo: m.title });
+        const nex = isNexusContent(text);
+        if (nex) markNexusCtx(ctx.sources);
+        const fuente = cite(ctx, { tipo: 'nota', ruta: m.path, titulo: m.title, ...(nex ? { origen: 'nexus' as const } : {}) });
         if (String(consulta ?? '').trim()) {
           const fs = pick(body, consulta, budget().frag.n);
           if (!fs.length) return none('Sin pasajes relevantes en esa nota.');
@@ -183,9 +201,13 @@ export function makeTools(ctx: ToolCtx): ToolSet {
           if (f.size > MAX_PDF_BYTES) { omitidos.push(f.name); continue; }
           revisados.push(f.name);
           try {
+            const nex = await isNexusPath(vault, f.path);
             (await pdfPages(vault, f, p0, p1)).forEach((txt, i) => {
               const n = norm(txt), s = ts.reduce((a, w) => a + (n.includes(w) ? 1 : 0), 0);
-              if (s > 0) out.push({ fuente: { tipo: 'pdf', ruta: f.path, titulo: f.name, pagina: p0 + i }, texto: pick(txt, q, 1, b.pdf.chars)[0] ?? '', s });
+              if (s > 0) {
+                if (nex) markNexusCtx(ctx.sources);
+                out.push({ fuente: { tipo: 'pdf', ruta: f.path, titulo: f.name, pagina: p0 + i, ...(nex ? { origen: 'nexus' as const } : {}) }, texto: pick(txt, q, 1, b.pdf.chars)[0] ?? '', s });
+              }
             });
           } catch { omitidos.push(f.name); }
         }
@@ -207,6 +229,7 @@ export function makeTools(ctx: ToolCtx): ToolSet {
         const n = norm(String(nombre ?? ''));
         const d = (ctx.col?.decks ?? []).find((x) => norm(x.full) === n) ?? (ctx.col?.decks ?? []).find((x) => norm(x.full).includes(n));
         if (!d || !n) return none('No existe ese mazo.');
+        if (isNexusContent(d)) markNexusCtx(ctx.sources);
         const text = d.notes.filter((x) => !x.errors.length).map((x) => [x.front, x.back || x.items.join('; ') || x.pairs.map((p) => p.join(' = ')).join('; ')].filter(Boolean).join(' → ')).join('\n\n');
         const fs = pick(text, consulta, budget().frag.n);
         return fs.length ? { aviso: AVISO, mazo: d.full, fragmentos: fs.map((texto) => ({ texto })) } : none();
@@ -217,8 +240,17 @@ export function makeTools(ctx: ToolCtx): ToolSet {
       inputSchema: jsonSchema<Record<string, never>>({ type: 'object', properties: {}, additionalProperties: false }),
       execute: capped(async () => {
         const ex = [], bancos = [];
-        for (const f of (await walk(vault, 'exams')).filter((x) => x.path.endsWith('.md')).slice(0, 40)) { const e = parseExam(f.path, await readTextOr(vault, f.path, '')); ex.push({ nombre: e.name, fecha: e.date, temas: e.topics.slice(0, 10) }); }
-        for (const f of (await walk(vault, 'exams-bank')).filter((x) => x.path.endsWith('.md')).slice(0, 40)) bancos.push({ nombre: f.name.replace(/\.md$/, ''), preguntas: parseBankMarkdown(await readTextOr(vault, f.path, ''), f.name).questions.length });
+        for (const f of (await walk(vault, 'exams')).filter((x) => x.path.endsWith('.md')).slice(0, 40)) {
+          const text = await readTextOr(vault, f.path, '');
+          if (isNexusContent(text)) markNexusCtx(ctx.sources);
+          const e = parseExam(f.path, text);
+          ex.push({ nombre: e.name, fecha: e.date, temas: e.topics.slice(0, 10) });
+        }
+        for (const f of (await walk(vault, 'exams-bank')).filter((x) => x.path.endsWith('.md')).slice(0, 40)) {
+          const text = await readTextOr(vault, f.path, '');
+          if (isNexusContent(text)) markNexusCtx(ctx.sources);
+          bancos.push({ nombre: f.name.replace(/\.md$/, ''), preguntas: parseBankMarkdown(text, f.name).questions.length });
+        }
         return { examenes: ex.sort((a, b) => a.fecha.localeCompare(b.fecha)), bancos };
       }, used, ctx),
     }),
@@ -232,7 +264,14 @@ export function makeTools(ctx: ToolCtx): ToolSet {
         const max = dayOf(Date.parse(from) + 62 * 864e5);
         if (to > max) to = max;
         const blocks: StudyBlock[] = [];
-        for (const f of (await walk(vault, 'calendar')).filter((x) => x.path.endsWith('.ics'))) blocks.push(...fromICS(await readTextOr(vault, f.path, '').catch(() => ''), f.name));
+        for (const f of (await walk(vault, 'calendar')).filter((x) => x.path.endsWith('.ics'))) {
+          const raw = await readTextOr(vault, f.path, '').catch(() => '');
+          const parsed = fromICS(raw, f.name);
+          if (isNexusContent(raw) || (await isNexusPath(vault, f.path)) || parsed.some((b) => isNexusContent(b.title) || isNexusContent(b.note) || b.extra?.some((x) => isNexusContent(x)))) {
+            markNexusCtx(ctx.sources);
+          }
+          blocks.push(...parsed);
+        }
         const ev = blocks.flatMap((b) => occurrences(b, from, to, dayOf).map((o) => ({ fecha: o.date, hora: b.allDay ? 'todo el día' : new Date(o.start).toTimeString().slice(0, 5), titulo: b.title, tipo: b.kind ?? 'otro', materia: b.subject }))).sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
         return { aviso: AVISO, desde: from, hasta: to, eventos: ev.slice(0, 40), mas: Math.max(0, ev.length - 40) };
       }, used, ctx),

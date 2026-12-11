@@ -4,6 +4,8 @@
  * que esta función debe llamarse DIRECTAMENTE desde el manejador del toque,
  * con el File ya construido (por eso la UI prepara primero y entrega después).
  */
+import { isNexusContent, NexusBlockedError } from '../lib/guard';
+
 type DeliverResult = 'shared' | 'downloaded' | 'cancelled';
 
 function canShareFile(file: File): boolean {
@@ -27,6 +29,10 @@ function download(file: File): void {
 }
 
 export async function deliver(file: File): Promise<DeliverResult> {
+  if (file.type.startsWith('text/') || /\.(md|markdown|txt|csv|ics|json|svg)$/i.test(file.name)) {
+    const text = await file.text();
+    if (isNexusContent(text)) throw new NexusBlockedError();
+  }
   if (canShareFile(file)) {
     try {
       await navigator.share({ files: [file], title: file.name });

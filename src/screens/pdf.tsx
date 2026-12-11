@@ -15,6 +15,8 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { pdfjs } from '../io/extract';
 import { deliver } from '../io/share';
 import { useApp } from '../state';
+import { isNexusContent, isNexusPath, NEXUS_BLOCKED_MSG } from '../lib/guard';
+import { tieneSello } from '../lib/seal';
 import { readTextOr } from '../vault/util';
 import { Segmented, Sheet } from '../ui/kit';
 import { CardForm } from './deck';
@@ -68,6 +70,13 @@ export function PdfViewer(props: { path: string; page?: number }) {
   const [noteDraft, setNoteDraft] = useState<{ n: number; x: number; y: number } | null>(null);
   const [noteDel, setNoteDel] = useState<{ n: number; id: string } | null>(null);
   const [exporting, setExporting] = useState<File | null>(null);
+  const [nexus, setNexus] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    setNexus(false);
+    void isNexusPath(app.vault, props.path).then((v) => { if (alive) setNexus(v); });
+    return () => { alive = false; };
+  }, [props.path, app.version]);
   const box = useRef<HTMLDivElement>(null);
   const fp = useRef<{ size: number; hash: string } | null>(null);
   const lockSave = useRef(false); // `.annots.json` ilegible: no se guarda encima
@@ -254,6 +263,7 @@ export function PdfViewer(props: { path: string; page?: number }) {
     setSel(null);
   };
   const exportPdf = async () => {
+    if (nexus || await isNexusPath(app.vault, props.path)) return app.toast(NEXUS_BLOCKED_MSG);
     const bytes = await app.vault.read(props.path);
     const { PDFDocument, rgb, StandardFonts, BlendMode } = await import('pdf-lib');
     const pdf = await PDFDocument.load(bytes, { ignoreEncryption: true });
@@ -277,6 +287,7 @@ export function PdfViewer(props: { path: string; page?: number }) {
     setExporting(new File([out as BlobPart], props.path.split('/').pop()!.replace(/\.pdf$/i, '') + ' (anotado).pdf', { type: 'application/pdf' }));
   };
   const exportMd = async () => {
+    if (nexus || await isNexusPath(app.vault, props.path)) return app.toast(NEXUS_BLOCKED_MSG);
     const name = props.path.split('/').pop()!.replace(/\.pdf$/i, '');
     await deliver(new File([marksToMarkdown(name, props.path, ann, (p) => pdfLink(props.path, p))], `${name} (resaltados).md`, { type: 'text/markdown' }));
   };
@@ -313,8 +324,9 @@ export function PdfViewer(props: { path: string; page?: number }) {
   const wFrom = Math.min(win.from, doc.numPages), wTo = Math.min(win.to, doc.numPages);
   const pages = mode === 'scroll' ? (H ? Array.from({ length: wTo - wFrom + 1 }, (_, i) => wFrom + i) : []) : [cur];
   const allMarks = Object.entries(ann.pages).flatMap(([k, p]) => [...p.marks.map((m) => ({ page: Number(k), text: m.text || tr('pdf.resaltado'), kind: m.kind as string })), ...p.notes.map((n) => ({ page: Number(k), text: n.text, kind: 'note' }))]).sort((a, b) => a.page - b.page);
+  const isPdfNexus = nexus || (sel ? (isNexusContent(sel.text) || tieneSello(sel.text)) : false);
   return (
-    <div ref={root} class="pdf-viewer" data-own-zoom style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+    <div ref={root} class="pdf-viewer" data-own-zoom data-origen={isPdfNexus ? 'nexus' : 'propio'} style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div class="row wrap pdf-bar" style={{ padding: '6px 10px', borderBottom: 'var(--hair) solid var(--line)' }}>
         <SearchBox doc={doc} path={props.path} hash={fp.current} seed={seed} onGo={goStable} />
         <span class="grow" />
@@ -372,11 +384,23 @@ export function PdfViewer(props: { path: string; page?: number }) {
       </div>
       {mk === 'card' && sel && (
         <Sheet title={tr('pdf.tarjeta_desde_el_pdf')} onClose={() => setMk(null)} wide>
-          <CardForm initialFront={sel.text} onAdd={async (b) => { const d = app.col?.decks[0]?.path; if (!d) return app.toast(tr('pdf.crea_un_mazo_primero')); await appendCard(app.vault, d, `${b} <!-- src: ${src} -->`, app.col); app.changed(); app.toast(tr('pdf.tarjeta_creada_origen', { src })); setMk(null); }} />
-          <p class="foot">{tr('pdf.se_guarda_en_tu_primer_mazo', { page: sel.page })}</p>
+          <div data-origen={isPdfNexus ? 'nexus' : 'propio'}>
+            <CardForm initialFront={sel.text} onAdd={async (b) => {
+              const deck = app.col?.decks[0];
+              if (!deck) return app.toast(tr('pdf.crea_un_mazo_primero'));
+              const sourceIsNexus = isPdfNexus || isNexusContent(sel.text) || tieneSello(sel.text) || isNexusContent(b) || tieneSello(b);
+              const targetIsNexus = deck.origen === 'nexus' || isNexusContent(deck) || await isNexusPath(app.vault, deck.path);
+              if (sourceIsNexus && !targetIsNexus) return app.toast(NEXUS_BLOCKED_MSG);
+              await appendCard(app.vault, deck.path, `${b} <!-- src: ${src} -->`, app.col);
+              app.changed();
+              app.toast(tr('pdf.tarjeta_creada_origen', { src }));
+              setMk(null);
+            }} />
+            <p class="foot">{tr('pdf.se_guarda_en_tu_primer_mazo', { page: sel.page })}</p>
+          </div>
         </Sheet>
       )}
-      {mk === 'quote' && sel && <QuoteToNote text={sel.text} src={src} link={pdfLink(props.path, sel.page)} onClose={() => setMk(null)} />}
+      {mk === 'quote' && sel && <QuoteToNote text={sel.text} src={src} link={pdfLink(props.path, sel.page)} nexusPdf={isPdfNexus} onClose={() => setMk(null)} />}
       {noteDraft && <NoteSheet onClose={() => setNoteDraft(null)} onSave={(text) => { const { n, x, y } = noteDraft; const st = { id: Date.now().toString(36), x, y, text, ts: Date.now() }; setPage(n, { ...pageOf(n), notes: [...pageOf(n).notes, st] }); record({ type: 'note', page: n, id: st.id }); setNoteDraft(null); }} />}
       {noteDel && (
         <Sheet title={tr('pdf.borrar_nota')} onClose={() => setNoteDel(null)}>
@@ -455,17 +479,26 @@ function SearchBox(p: { doc: PDFDoc; path: string; hash: { size: number; hash: s
   );
 }
 
-function QuoteToNote(p: { text: string; src: string; link: string; onClose: () => void }) {
+function QuoteToNote(p: { text: string; src: string; link: string; nexusPdf?: boolean; onClose: () => void }) {
   const app = useApp();
   const [notes, setNotes] = useState<string[]>([]);
   const [target, setTarget] = useState('');
   useEffect(() => void listNotes(app.vault).then((n) => (setNotes(n.map((x) => x.path)), setTarget(n[0]?.path ?? ''))), []);
+  const sourceIsNexus = Boolean(p.nexusPdf) || isNexusContent(p.text) || tieneSello(p.text);
   return (
     <Sheet title={tr('pdf.insertar_cita_en_nota')} onClose={p.onClose}>
-      <div class="stack">
+      <div class="stack" data-origen={sourceIsNexus ? 'nexus' : 'propio'}>
         <blockquote class="note">{p.text}</blockquote>
         <select value={target} onChange={(e) => setTarget((e.target as HTMLSelectElement).value)}>{notes.map((n) => <option value={n}>{n.replace(/^notes\//, '')}</option>)}</select>
-        <button type="button" class="btn primary" disabled={!target} onClick={async () => { const t = await readTextOr(app.vault, target, ''); await app.vault.write(target, `${t.replace(/\s*$/, '')}\n\n> ${p.text.replace(/\n/g, '\n> ')}\n> — [${p.src}](${p.link})\n`); app.changed(); app.toast(tr('pdf.cita_insertada')); p.onClose(); }}>{tr('pdf.insertar')}</button>
+        <button type="button" class="btn primary" disabled={!target} onClick={async () => {
+          const t = await readTextOr(app.vault, target, '');
+          const targetIsNexus = isNexusContent(t) || tieneSello(t) || await isNexusPath(app.vault, target);
+          if (sourceIsNexus && !targetIsNexus) return app.toast(NEXUS_BLOCKED_MSG);
+          await app.vault.write(target, `${t.replace(/\s*$/, '')}\n\n> ${p.text.replace(/\n/g, '\n> ')}\n> — [${p.src}](${p.link})\n`);
+          app.changed();
+          app.toast(tr('pdf.cita_insertada'));
+          p.onClose();
+        }}>{tr('pdf.insertar')}</button>
       </div>
     </Sheet>
   );

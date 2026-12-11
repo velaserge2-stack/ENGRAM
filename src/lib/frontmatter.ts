@@ -7,6 +7,11 @@ import { t } from '../i18n';
  */
 type FMValue = string | number | boolean | null | FMValue[];
 export type Frontmatter = Record<string, FMValue>;
+export type Origen = 'nexus' | 'propio';
+
+export function normalizeOrigen(v: unknown): Origen {
+  return v === 'nexus' ? 'nexus' : 'propio';
+}
 
 interface ParsedDoc {
   data: Frontmatter;

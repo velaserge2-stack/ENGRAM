@@ -8,6 +8,8 @@ import { parseBankMarkdown, serializeBank } from '../sim/parse';
 import { useApp, useAsync } from '../state';
 import { PageTitle, Switch } from '../ui/kit';
 import { readTextOr } from '../vault/util';
+import { isNexusContent, NEXUS_BLOCKED_MSG } from '../lib/guard';
+import { getInstallId, sellar } from '../lib/seal';
 
 const KEYS = 'ABCDEF';
 
@@ -21,7 +23,10 @@ export function ExamEditor(props: { path: string | null; onDone: () => void }) {
   const [d, setD] = useState<Draft | null>(null);
   const { data: loaded } = useAsync(async () => {
     if (!props.path) return { name: '', minutes: 60, shuffle: true, qs: [emptyQ()] } as Draft;
-    return bankToDraft(parseBankMarkdown(await readTextOr(app.vault, props.path, ''), props.path.split('/').pop()!.replace(/\.md$/, '')));
+    const raw = await readTextOr(app.vault, props.path, '');
+    const bank = parseBankMarkdown(raw, props.path.split('/').pop()!.replace(/\.md$/, ''));
+    if (isNexusContent(raw)) bank.origen = 'nexus';
+    return bankToDraft(bank);
   }, [props.path]);
   const draft = d ?? loaded;
   const [tried, setTried] = useState(false);
@@ -41,13 +46,19 @@ export function ExamEditor(props: { path: string | null; onDone: () => void }) {
       path = `${base}.md`;
       for (let n = 2; await app.vault.exists(path); n++) path = `${base} (${n}).md`;
     }
-    await app.vault.write(path, serializeBank(draftToBank(draft)));
+    let outText = serializeBank(draftToBank(draft));
+    if (draft.origen === 'nexus' || isNexusContent(outText)) {
+      const id = await getInstallId(app.vault);
+      outText = sellar(outText, id);
+    }
+    await app.vault.write(path, outText);
     app.changed();
     app.toast(t('examedit.examen_guardado', { n: draft.qs.length }));
     props.onDone();
   };
+  const isNex = draft.origen === 'nexus' || draft.qs.some((q) => isNexusContent(q.text) || isNexusContent(q.explanation));
   return (
-    <div class="stack exam-editor">
+    <div class="stack exam-editor" data-origen={isNex ? 'nexus' : 'propio'}>
       <PageTitle title={props.path ? t('examedit.editar_examen') : t('examedit.nuevo_examen')} sub={t('examedit.n_preguntas', { n: draft.qs.length })}>
         <button type="button" class="btn" onClick={props.onDone}><X size={18} />{' '}{t('settings.cancelar')}</button>
         <button type="button" class="btn primary" onClick={() => void save()}><Save size={18} />{' '}{t('calendar.guardar')}</button>
@@ -66,7 +77,7 @@ export function ExamEditor(props: { path: string | null; onDone: () => void }) {
             <b class="grow">{t('examedit.pregunta_n', { n: i + 1 })}</b>
             <button type="button" class="btn icon small" aria-label={t('examedit.subir')} disabled={!i} onClick={() => set({ qs: move(draft.qs, i, -1) })}><ArrowUp size={16} /></button>
             <button type="button" class="btn icon small" aria-label={t('examedit.bajar')} disabled={i === draft.qs.length - 1} onClick={() => set({ qs: move(draft.qs, i, 1) })}><ArrowDown size={16} /></button>
-            <button type="button" class="btn icon small" aria-label={t('examedit.duplicar')} onClick={() => set({ qs: [...draft.qs.slice(0, i + 1), structuredClone(q), ...draft.qs.slice(i + 1)] })}><Copy size={16} /></button>
+            <button type="button" class="btn icon small" aria-label={t('examedit.duplicar')} onClick={() => { if (isNex) return app.toast(NEXUS_BLOCKED_MSG); set({ qs: [...draft.qs.slice(0, i + 1), structuredClone(q), ...draft.qs.slice(i + 1)] }); }}><Copy size={16} /></button>
             <button type="button" class="btn icon small" aria-label={t('examedit.eliminar_pregunta')} disabled={draft.qs.length === 1} onClick={() => set({ qs: draft.qs.filter((_, k) => k !== i) })}><Trash2 size={16} /></button>
           </div>
           <label class="field">{t('examedit.caso')}<textarea class="input" rows={2} value={q.case} placeholder={t('examedit.caso_ph')} onInput={(e) => setQ(i, { case: (e.target as HTMLTextAreaElement).value })} data-user-content /></label>
