@@ -1,0 +1,22 @@
+# Auditoría de bugs · Notas (src/notes, src/md, src/stickies, src/tasks, src/screens/notes.tsx)
+
+[MEDIA] [lógica] src/screens/notes.tsx:305-310 · trashPicked manda trashMany sin noteStore.flush; si hay guardado pendiente, forget() lo escribe en la ruta vieja y recrea la nota · flush antes de trashMany (como notes.tsx:1116 y notemove.tsx:34) · confianza media
+[ALTA] [lógica] src/screens/notes.tsx:1570-1575 y 1604 · PromptSheet «Aceptar» y CardFromNote «Añadir» no tienen guardia síncrona; el estado `accepted` llega tras el await de appendCard, así que un doble toque añade la tarjeta dos veces · marcar busy en un ref antes del await · confianza alta
+[MEDIA] [lógica] src/screens/notes.tsx:1025-1040 y 1137 · tras `await saveImg` se usan `blocks`/`text` del render anterior; lo tecleado durante el guardado se pierde al llamar a setBody/setBlocks · recalcular desde noteStore.peek(props.path) después del await · confianza media
+[MEDIA] [lógica] src/screens/notes.tsx:1110 · el marcador lee `props.data.bookmarks` de la carga anterior; dos marcas seguidas antes de recargar pierden una · leer .app/bookmarks.json justo antes de escribir o usar una lista actualizada en memoria · confianza media
+[MEDIA] [lógica] src/notes/textcache.ts:81-83 · la lectura tolerante (`catch → ''`) se guarda en caché con su firma; un error de E/S deja la nota vacía en búsqueda, retroenlaces y grafo hasta que cambie su tamaño o fecha · no cachear cuando la lectura falla · confianza media
+[MEDIA] [lógica] src/notes/store.ts:99 con src/notes/move.ts:225 · refresh omite notas con guardado pendiente; el autoguardado posterior pisa la reescritura de enlaces que hizo moveNotes · reaplicar la reescritura al documento en memoria o forzar refresh tras el guardado · confianza media
+[MEDIA] [perf] src/stickies/tile.tsx:36-40 · relee todas las stickies en serie desde disco en cada cambio de notesVersion, sin caché · usar noteTexts (textcache) o Promise.all · confianza alta
+[MEDIA] [lógica] src/md/render.ts:24 con src/notes/io.ts:594 y src/screens/notes.tsx:1204-1206 · al pegar HTML (p. ej. de Word) las imágenes data: pasan como base64 dentro del .md y no van a media/ · guardarlas con saveImage o descartarlas · confianza media
+[BAJA] [visual] src/theme-cristal.css:376-377 · celdas del selector de tabla (.eb-grid button) de 28 px, por debajo de 44 px táctiles y sin ampliación ::before · 44 px o el patrón ::before del resto de botones · confianza alta
+[BAJA] [perf] src/screens/notes.tsx:1143 · diagramFence y blockEmbed devuelven objetos nuevos en cada render; el memo de ViewBlock falla en bloques de diagrama o embed · memorizar por texto del bloque, como renderMarkdownCached · confianza alta
+[BAJA] [perf] src/notes/format.ts:407 · paraMap es O(n²) (findIndex por párrafo) en cada acción de la barra si hay tarjetas con src · índice por contenido con Map · confianza alta
+[BAJA] [lógica] src/notes/io.ts:279 con io.ts:523 · wrapSpans descarta los espacios iniciales; la sangría de los bloques de código se pierde en el PDF · conservar la sangría en código · confianza alta
+[BAJA] [lógica] src/notes/create.ts:44-48 y src/screens/notes.tsx:512-519 · createNote no reserva la ruta y el formulario no tiene guardia de envío ni try/catch; dos creaciones simultáneas con el mismo título se pisan y un fallo no se muestra · guardia y reserva en memoria · confianza media
+[BAJA] [lógica] src/screens/notes.tsx:1532 · deck de PromptSheet se toma una vez de app.col; si el mazo llega después, el select muestra uno y el estado queda vacío (aceptar desactivado) · sincronizar con app.col · confianza media
+[BAJA] [lógica] src/stickies/tile.tsx:75-76 · toNote hace move y write sin batch; un corte entre ambos deja la nota en notes/ con frontmatter de sticky · envolver en batch · confianza media
+[BAJA] [lógica] src/notes/tabsbar.tsx:136 y src/tasks/tile.tsx:21 · promesas sin catch (rechazo no manejado) · añadir catch · confianza alta
+
+Regla CLAUDE.md: sin hallazgos en el área (no hay title nativo, z-index fuera de tokens, px numéricos en estilos inline, beforeunload ni texto de interfaz literal; las escrituras van por app.vault, que es SafeVault).
+
+No revisado: src/screens/notemove.tsx (fuera del glob), los Workers (search.worker, thumb.worker), notes-layout.css y notes-tabs.css salvo tamaños táctiles, y el código de diagrams/ y chat/ solo en los puntos de contacto. Sin ejecutar la app ni los tests; todo verificado leyendo el código.
