@@ -160,10 +160,24 @@ async function move(vault: VaultAdapter, log: Undo, from: string, to: string) {
  * `rename` → «Nota (2).md»; `replace` → la existente va a la papelera (se puede restaurar).
  * `rel` conserva subcarpetas al mover un tema entero (ruta relativa por nota).
  */
-export function moveNotes(vault: VaultAdapter, paths: string[], dest: string, clash: NoteClash = 'rename', rel?: Map<string, string>, log: Undo = []): Promise<MoveResult> {
-  return batch(vault, (tx) => moveNotesIn(tx, paths, dest, clash, rel, log)); // un solo diario para todo el movimiento
+export async function moveNotes(vault: VaultAdapter, paths: string[], dest: string, clash: NoteClash = 'rename', rel?: Map<string, string>, log: Undo = [], open?: OpenRewrite[]): Promise<MoveResult> {
+  const mine = open ?? [];
+  const r = await batch(vault, (tx) => moveNotesIn(tx, paths, dest, clash, rel, log, mine)); // un solo diario para todo el movimiento
+  if (!open) await syncOpen(vault, mine); // el lote ya confirmó (si se revierte, el editor no se toca)
+  return r;
 }
-async function moveNotesIn(vault: VaultAdapter, paths: string[], dest: string, clash: NoteClash, rel: Map<string, string> | undefined, log: Undo): Promise<MoveResult> {
+/** Reescritura de una nota abierta en un editor, para aplicarla en memoria cuando el lote confirme. */
+interface OpenRewrite { path: string; base: string; next: string; rewrite: (t: string) => string }
+async function syncOpen(vault: VaultAdapter, list: OpenRewrite[]) {
+  for (const o of list) {
+    const now = noteStore.peek(o.path);
+    if (now === null) continue;
+    // lo tecleado mientras corría el lote no se pisa: los enlaces se reescriben sobre el texto actual
+    noteStore.set(vault, o.path, now === o.base ? o.next : o.rewrite(now));
+    await noteStore.flush(o.path);
+  }
+}
+async function moveNotesIn(vault: VaultAdapter, paths: string[], dest: string, clash: NoteClash, rel: Map<string, string> | undefined, log: Undo, openList: OpenRewrite[]): Promise<MoveResult> {
   const moved: [string, string][] = [];
   const now = Date.now();
   for (const from of paths) {
@@ -226,7 +240,7 @@ async function moveNotesIn(vault: VaultAdapter, paths: string[], dest: string, c
     const next = rewrite(t);
     if (next !== t) {
       await write(vault, log, f.path, next);
-      if (open !== null) noteStore.set(vault, f.path, next); // el editor recibe los enlaces nuevos y el guardado pendiente los lleva
+      if (open !== null) openList.push({ path: f.path, base: t, next, rewrite });
       updated++;
     }
   }
@@ -271,17 +285,20 @@ async function moveNotesIn(vault: VaultAdapter, paths: string[], dest: string, c
 }
 
 /** Un tema (o una subcarpeta) entero a otra materia o carpeta: `Cardiología/ECG` → `Urgencias`. */
-export function moveNoteFolder(vault: VaultAdapter, folder: string, destParent: string, clash: NoteClash = 'rename', log: Undo = []): Promise<MoveResult> {
-  return batch(vault, (tx) => moveNoteFolderIn(tx, folder, destParent, clash, log));
+export async function moveNoteFolder(vault: VaultAdapter, folder: string, destParent: string, clash: NoteClash = 'rename', log: Undo = []): Promise<MoveResult> {
+  const open: OpenRewrite[] = [];
+  const r = await batch(vault, (tx) => moveNoteFolderIn(tx, folder, destParent, clash, log, open));
+  await syncOpen(vault, open);
+  return r;
 }
-async function moveNoteFolderIn(vault: VaultAdapter, folder: string, destParent: string, clash: NoteClash, log: Undo): Promise<MoveResult> {
+async function moveNoteFolderIn(vault: VaultAdapter, folder: string, destParent: string, clash: NoteClash, log: Undo, open: OpenRewrite[]): Promise<MoveResult> {
   const base = folder.split('/').pop()!;
   const parent = folder.includes('/') ? folder.slice(0, folder.lastIndexOf('/')) : '';
   if (destParent === parent || destParent === folder || destParent.startsWith(folder + '/')) return { undo: log, moved: [], updated: 0, ambiguous: 0 };
   const files = (await walk(vault, `notes/${folder}`)).filter((f) => f.path.endsWith('.md')).map((f) => f.path);
   const rel = new Map(files.map((p) => [p, p.slice(`notes/${folder}/`.length)]));
   const dest = destParent ? `${destParent}/${base}` : base;
-  const r = await moveNotes(vault, files, dest, clash, rel, log);
+  const r = await moveNotes(vault, files, dest, clash, rel, log, open);
   // los marcadores de carpeta vacía (`.carpeta`) viajan con ella; si el destino ya tiene uno, se quita el del origen
   for (const f of await walk(vault, `notes/${folder}`)) {
     if (!f.path.endsWith(`/${FOLDER_MARK}`)) continue;

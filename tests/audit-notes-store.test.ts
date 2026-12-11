@@ -50,4 +50,39 @@ describe('B-notes-6: mover con una nota abierta con guardado pendiente', () => {
     expect(await readTextOr(v, 'notes/Cardio/Ondas.md', '')).toBe('Ver [[Urgencias/Bloqueos]] tecleado');
     await noteStore.forget('notes/Cardio/Ondas.md');
   });
+
+  it('lo tecleado mientras corre el lote se conserva', async () => {
+    const mem = new MemoryBackend();
+    const mv = mem.move.bind(mem);
+    let typed = false;
+    mem.move = (async (from: string, to: string) => {
+      await mv(from, to);
+      // el lote ya dejó la nota reescrita en su sitio: el usuario teclea justo ahora
+      if (!typed && to === 'notes/Cardio/Ondas.md') { typed = true; noteStore.set(v, to, 'Ver [[Cardio/Bloqueos]] tecleado ahora'); }
+    }) as typeof mem.move;
+    const v = new SafeVault(mem);
+    await v.write('notes/Cardio/Bloqueos.md', '# B');
+    await v.write('notes/Cardio/Ondas.md', 'Ver [[Cardio/Bloqueos]]');
+    await noteStore.load(v, 'notes/Cardio/Ondas.md');
+    await moveNotes(v, ['notes/Cardio/Bloqueos.md'], 'Urgencias');
+    expect(typed).toBe(true);
+    expect(noteStore.peek('notes/Cardio/Ondas.md')).toBe('Ver [[Urgencias/Bloqueos]] tecleado ahora');
+    await noteStore.flush('notes/Cardio/Ondas.md');
+    expect(await readTextOr(v, 'notes/Cardio/Ondas.md', '')).toBe('Ver [[Urgencias/Bloqueos]] tecleado ahora');
+    await noteStore.forget('notes/Cardio/Ondas.md');
+  });
+
+  it('lote revertido: el editor no recibe los enlaces reescritos', async () => {
+    const mem = new MemoryBackend();
+    const v = new SafeVault(mem);
+    await v.write('notes/Cardio/Bloqueos.md', '# B');
+    await v.write('notes/Cardio/Ondas.md', 'Ver [[Cardio/Bloqueos]]');
+    await noteStore.load(v, 'notes/Cardio/Ondas.md');
+    const rd = mem.read.bind(mem);
+    // el lote falla al leer el calendario/marcadores tras reescribir las notas
+    mem.read = ((p: string) => (p === 'calendar/estudio.ics' ? Promise.reject(new Error('EIO')) : rd(p))) as typeof mem.read;
+    await expect(moveNotes(v, ['notes/Cardio/Bloqueos.md'], 'Urgencias')).rejects.toThrow();
+    expect(noteStore.peek('notes/Cardio/Ondas.md')).toBe('Ver [[Cardio/Bloqueos]]');
+    await noteStore.forget('notes/Cardio/Ondas.md');
+  });
 });
