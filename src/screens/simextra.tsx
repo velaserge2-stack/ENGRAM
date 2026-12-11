@@ -145,7 +145,9 @@ export function ReviewSheet(p: { b: BankRef; onClose: () => void }) {
     busy.current = true;
     try {
       if (!cur || !chk.every(Boolean) || validateGenerated(cur.q, bank).length) return; // la validación y la revisión son obligatorias, no solo un botón deshabilitado
-      const text = acceptInto(await readTextOr(app.vault, p.b.path, ''), p.b.bank.name, cur.q);
+      const raw = await readTextOr(app.vault, p.b.path, '');
+      if (bankNexus || isNexusContent(raw)) return app.toast(NEXUS_BLOCKED_MSG); // un banco Nexus no admite preguntas añadidas (rompería el sello)
+      const text = acceptInto(raw, p.b.bank.name, cur.q);
       await app.vault.write(p.b.path, text);
       setBank([...bank, cur.q]);
       app.toast(tr('examen2.rev_aceptada'));
@@ -155,7 +157,7 @@ export function ReviewSheet(p: { b: BankRef; onClose: () => void }) {
     }
   };
   const upd = (patch: Partial<Question>) => (setChk([false, false, false]), setItems(items!.map((x, i) => (i ? x : editPending(x, patch, bank, items!.slice(1).map((o) => o.q))))));
-  const ok = !!cur && !cur.errors.length && chk.every(Boolean);
+  const ok = !!cur && !cur.errors.length && chk.every(Boolean) && !bankNexus;
   const isNex = bankNexus || (cur ? isNexusQ(cur.q) : false);
   const fld = (label: string, value: string, set: (v: string) => void) => <label class="field">{label}<input class="input" value={value} onInput={(e) => set((e.target as HTMLInputElement).value)} /></label>;
   return (

@@ -77,5 +77,5 @@ export async function savePending(vault: VaultAdapter, bank: string, items: Pend
 /** Banco con la pregunta añadida; `origen: ia` en el frontmatter marca que contiene preguntas generadas. Solo se llama tras «Aceptar» de esa pregunta. */
 export function acceptInto(bankText: string, fallbackName: string, q: Question): string {
   const b = parseBankMarkdown(bankText, fallbackName);
-  return serializeBank({ ...b, questions: [...b.questions, q] }).replace('\n---\n', '\norigen: ia\n---\n');
+  return serializeBank({ ...b, ...(b.origen === 'nexus' ? {} : { ia: true }), questions: [...b.questions, q] });
 }
