@@ -38,7 +38,7 @@ describe('SafeVault (W1)', () => {
     });
     await v.write('decks/d.md', 'viejo + otra');
     release();
-    await expect(p).rejects.toThrow(/cambió/);
+    await expect(p).rejects.toThrow(/vault\.err_changed/);
     expect(decodeText(await v.read('decks/d.md'))).toBe('viejo + otra');
   });
 

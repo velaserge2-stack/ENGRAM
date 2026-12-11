@@ -16,6 +16,7 @@
  * (si tampoco puede, se niega con un error claro en vez de pisar el diario).
  */
 import { perf } from '../lib/perf';
+import { t } from '../i18n';
 import { Batch } from './batch';
 import { normalizePath } from './paths';
 import { type BlobWriteOptions, type FileStat, type VaultAdapter, VaultError } from './types';
@@ -163,7 +164,7 @@ export class SafeVault implements VaultAdapter {
     const r = await this.replay();
     // recuperación a media sesión: se informa (la interfaz se suscribe aquí; antes el informe se perdía)
     if (r.recovered.length || r.discarded.length || r.journalCorrupt) try { this.onRecovery?.(r); } catch { /* el aviso no debe romper la escritura */ }
-    if (this.stuck) throw new VaultError('Una escritura anterior quedó a medias y no se pudo completar; no se escribe nada más hasta recuperarla', 'io', JOURNAL_PATH);
+    if (this.stuck) throw new VaultError(t('vault.err_stuck'), 'io', JOURNAL_PATH);
   }
 
   /** Paso 3 con un reintento; si vuelve a fallar, el diario queda para `settle`. */
@@ -226,7 +227,7 @@ export class SafeVault implements VaultAdapter {
       await this.apply(async () => {
         if (await this.raw.exists(tmp)) return this.raw.move(tmp, p);
         const s = (await this.raw.exists(p)) ? await this.sum(p) : null;
-        if (s?.size !== r.size || s.hash !== r.hash) throw new VaultError(`El temporal de ${p} desapareció antes de moverlo`, 'io', p);
+        if (s?.size !== r.size || s.hash !== r.hash) throw new VaultError(t('vault.err_tmp_gone', { path: p }), 'io', p);
       });
       await this.raw.remove(JOURNAL_PATH);
     });
@@ -299,7 +300,7 @@ export class SafeVault implements VaultAdapter {
     for (const [p, was] of tx.seen) {
       if (!tx.st.has(p)) continue;
       const now = await this.sum(p).catch(() => null);
-      if (!now || now.size !== was.size || now.hash !== was.hash) throw new VaultError(`${p} cambió mientras se preparaba la operación; no se cambió nada, inténtalo de nuevo`, 'io', p);
+      if (!now || now.size !== was.size || now.hash !== was.hash) throw new VaultError(t('vault.err_changed', { path: p }), 'io', p);
     }
   }
 
@@ -354,7 +355,7 @@ export class SafeVault implements VaultAdapter {
         for (const f of fresh) {
           if (opts.signal?.aborted) throw aborted();
           opts.onProgress?.(n++, total);
-          if (!(await this.createNew(f.path, f.data))) throw new VaultError(`Apareció un archivo mientras se escribía: ${f.path}. No se cambió nada.`, 'io', f.path);
+          if (!(await this.createNew(f.path, f.data))) throw new VaultError(t('vault.err_appeared', { path: f.path }), 'io', f.path);
         }
       } catch (e) {
         try {
@@ -512,7 +513,7 @@ export class SafeVault implements VaultAdapter {
     const withSep = (add: boolean) => (add ? Uint8Array.of(10, ...data) : data);
     return this.serial(async () => {
       const st = await this.raw.stat(p);
-      if (st?.kind === 'dir') throw new VaultError(`Es una carpeta: ${path}`, 'io', path);
+      if (st?.kind === 'dir') throw new VaultError(t('vault.err_dir', { path }), 'io', path);
       const at = st?.size ?? 0;
       if (!this.raw.appendAt) {
         const prev = st ? await this.raw.read(p) : new Uint8Array();

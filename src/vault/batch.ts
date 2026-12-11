@@ -9,6 +9,7 @@
  * memoria (así ningún origen de un renombrado es también destino y la recuperación no es ambigua).
  */
 import { basename, normalizePath } from './paths';
+import { t } from '../i18n';
 import { type FileStat, type VaultAdapter, VaultError } from './types';
 import { checksum, toBytes, walk } from './util';
 
@@ -18,7 +19,7 @@ type Staged =
   | { k: 'moved'; src: string; size: number; mtime: number }
   | { k: 'gone' };
 
-const notFound = (p: string) => new VaultError(`No existe: ${p}`, 'not-found', p);
+const notFound = (p: string) => new VaultError(t('vault.err_not_found', { path: p }), 'not-found', p);
 const parentOf = (p: string) => (p.includes('/') ? p.slice(0, p.lastIndexOf('/')) : '');
 
 export class Batch implements VaultAdapter {
@@ -126,21 +127,21 @@ export class Batch implements VaultAdapter {
 
   async write(path: string, data: Uint8Array | string): Promise<void> {
     const p = normalizePath(path);
-    if (!p) throw new VaultError('Ruta vacía', 'invalid-path');
+    if (!p) throw new VaultError(t('vault.err_empty_path'), 'invalid-path');
     await this.put(p, { k: 'data', data: toBytes(data) });
   }
 
   /** Archivo grande: el Blob se escribe por trozos al confirmar (como `SafeVault.writeStream`). */
   async writeStream(path: string, blob: Blob): Promise<void> {
     const p = normalizePath(path);
-    if (!p) throw new VaultError('Ruta vacía', 'invalid-path');
+    if (!p) throw new VaultError(t('vault.err_empty_path'), 'invalid-path');
     await this.put(p, { k: 'data', data: blob });
   }
 
   /** Como `writeStream`, pero el Blob se produce al confirmar el lote (no se retiene mientras tanto). */
   async writeLazy(path: string, size: number, load: () => Promise<Blob>): Promise<void> {
     const p = normalizePath(path);
-    if (!p) throw new VaultError('Ruta vacía', 'invalid-path');
+    if (!p) throw new VaultError(t('vault.err_empty_path'), 'invalid-path');
     await this.put(p, { k: 'data', data: new Blob([]), load, size });
   }
 
@@ -169,7 +170,7 @@ export class Batch implements VaultAdapter {
       const r = await this.stat(a);
       if (!r) throw notFound(a);
       if (r.kind === 'dir') {
-        if (b.startsWith(a + '/')) throw new VaultError(`No se puede mover dentro de sí misma: ${a}`, 'io', a);
+        if (b.startsWith(a + '/')) throw new VaultError(t('vault.err_move_into_self', { path: a }), 'io', a);
         for (const f of await walk(this, a)) await this.move(f.path, b + f.path.slice(a.length));
         this.dirsGone.add(a);
         return;
