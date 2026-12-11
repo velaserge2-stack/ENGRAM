@@ -52,3 +52,21 @@ describe('B-io-1 · buildPlan compara existentes en paralelo', () => {
   });
 });
 const i0 = (d: Uint8Array) => d;
+
+describe('B-ui-3 · useMedia reactivo', () => {
+  it('cambia al disparar el evento de la media query', async () => {
+    const { useMedia } = await import('../src/ui/kit');
+    let listener: () => void = () => {};
+    const mq = { matches: false, addEventListener: (_: string, f: () => void) => (listener = f), removeEventListener: () => {} };
+    (globalThis as { matchMedia?: unknown }).matchMedia = () => mq;
+    const root = document.createElement('div');
+    const C = () => h('i', null, String(useMedia('(max-width: 899px)')));
+    render(h(C, null), root);
+    await new Promise((r) => setTimeout(r, 150)); // preact corre los efectos tras el pintado
+    expect(root.textContent).toBe('false');
+    mq.matches = true;
+    listener();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(root.textContent).toBe('true');
+  });
+});

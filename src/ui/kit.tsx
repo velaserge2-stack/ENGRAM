@@ -92,6 +92,20 @@ export function usePhone(): boolean {
   return phone;
 }
 
+/** Media query reactiva (girar/redimensionar). Sin `matchMedia`: false. */
+export function useMedia(query: string): boolean {
+  const [on, setOn] = useState(() => typeof matchMedia === 'function' && matchMedia(query).matches);
+  useEffect(() => {
+    if (typeof matchMedia !== 'function') return;
+    const mq = matchMedia(query);
+    const f = () => setOn(mq.matches);
+    f();
+    mq.addEventListener('change', f);
+    return () => mq.removeEventListener('change', f);
+  }, [query]);
+  return on;
+}
+
 export function Sheet(props: { title: string; onClose: () => void; children: ComponentChildren; actions?: ComponentChildren; wide?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   useLayer(props.onClose, { modal: true, el: () => ref.current });
