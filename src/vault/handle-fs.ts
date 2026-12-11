@@ -142,17 +142,23 @@ export class HandleFS {
     const h = await this.resolve(path);
     if (!h || h.kind !== 'directory') return [];
     const prefix = splitPath(path).join('/');
-    const out: FileStat[] = [];
-    for await (const [stored, child] of (h as DirHandle).entries()) {
-      const name = this.codec.dec(stored);
-      const p = prefix ? `${prefix}/${name}` : name;
-      if (child.kind === 'file') {
-        const f = await (child as FileSystemFileHandle).getFile();
-        out.push({ path: p, name, kind: 'file', size: f.size, mtime: f.lastModified });
-      } else {
-        out.push({ path: p, name, kind: 'dir', size: 0, mtime: 0 });
-      }
-      onEntry?.();
+    const ents: [string, FileSystemHandle][] = [];
+    for await (const e of (h as DirHandle).entries()) ents.push(e);
+    const out: FileStat[] = new Array(ents.length);
+    // getFile() en tandas: en OPFS cada uno es un viaje al Worker; el orden del resultado no cambia
+    const BATCH = 32;
+    for (let i = 0; i < ents.length; i += BATCH) {
+      await Promise.all(ents.slice(i, i + BATCH).map(async ([stored, child], j) => {
+        const name = this.codec.dec(stored);
+        const p = prefix ? `${prefix}/${name}` : name;
+        if (child.kind === 'file') {
+          const f = await (child as FileSystemFileHandle).getFile();
+          out[i + j] = { path: p, name, kind: 'file', size: f.size, mtime: f.lastModified };
+        } else {
+          out[i + j] = { path: p, name, kind: 'dir', size: 0, mtime: 0 };
+        }
+        onEntry?.();
+      }));
     }
     return out;
   }
