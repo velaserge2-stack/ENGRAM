@@ -17,6 +17,7 @@ import { extname } from '../vault/paths';
 import { appendLines, readTextOr, walk } from '../vault/util';
 import { shuffle } from './cardview';
 import { useKeyScope } from '../ui/keys';
+import { saveUnlessFinishing } from '../sim/analysis';
 import { MAX_OPTIONS } from '../sim/draft';
 import { dueFailed, EXAM_KINDS, type ExamKind, pickExam } from '../sim/pick';
 import { loadPending } from '../sim/review';
@@ -463,12 +464,11 @@ function Runner() {
   const atRef = useRef<Attempt | null>(null);
   atRef.current = atRef.current && at && atRef.current.id === at.id && (atRef.current.startedAt === at.startedAt) ? atRef.current : at;
   const finishing = useRef(false);
-  const save = async (next: Attempt) => {
-    if (finishing.current) return; // tras empezar `finish`, un guardado reescribiría el borrador sin `finishedAt` (intento a medias duplicado)
-    atRef.current = next;
-    setAt(next);
-    await app.vault.write(CURRENT, JSON.stringify(next));
-  };
+  const save = (next: Attempt) => saveUnlessFinishing(finishing, next, async (n) => { // carrera save vs finish
+    atRef.current = n;
+    setAt(n);
+    await app.vault.write(CURRENT, JSON.stringify(n));
+  });
   const finish = async (a: Attempt) => {
     if (finishing.current) return; // el tick del reloj y el botón no añaden dos veces el mismo intento
     finishing.current = true;

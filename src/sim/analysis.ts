@@ -89,3 +89,10 @@ export function compare(a: AttemptLike, b: AttemptLike): Comparison {
   }
   return { pctA: sa.pct, pctB: sb.pct, delta: sb.pct - sa.pct, minA: (a.elapsedMs ?? 0) / 60000, minB: (b.elapsedMs ?? 0) / 60000, topics, fixed, broke };
 }
+
+/** Carrera save vs finish: tras empezar `finish`, un guardado reescribiría el borrador sin `finishedAt` y dejaría un intento «a medias» duplicado. Ejecuta `apply` salvo si ya se está terminando; devuelve si lo ejecutó. */
+export async function saveUnlessFinishing<T>(finishing: { current: boolean }, next: T, apply: (n: T) => void | Promise<void>): Promise<boolean> {
+  if (finishing.current) return false;
+  await apply(next);
+  return true;
+}

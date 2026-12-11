@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compare, distractors } from '../src/sim/analysis';
+import { compare, distractors, saveUnlessFinishing } from '../src/sim/analysis';
 import { finalize, type Question } from '../src/sim/parse';
 
 const mk = (i: number, topic: string): Question => finalize({ n: i, case: '', text: `P${i}`, options: [{ key: 'A', text: 'a' + i }, { key: 'B', text: 'b' + i }, { key: 'C', text: 'c' + i }], answer: ['A'], explanation: '', topic });
@@ -50,5 +50,16 @@ describe('comparar', () => {
     expect(c.broke.map((q) => q.id)).toEqual([q2.id]);
     expect(c.topics.find((t) => t.topic === 'T1')!.delta).toBe(1);
     expect(c.topics.find((t) => t.topic === 'T2')!.delta).toBe(-1);
+  });
+});
+
+describe('saveUnlessFinishing (B-sim-4)', () => {
+  it('guarda si no se está terminando y no guarda si ya empezó finish', async () => {
+    const fin = { current: false };
+    const w: number[] = [];
+    expect(await saveUnlessFinishing(fin, 1, (n) => void w.push(n))).toBe(true);
+    fin.current = true;
+    expect(await saveUnlessFinishing(fin, 2, (n) => void w.push(n))).toBe(false);
+    expect(w).toEqual([1]);
   });
 });
