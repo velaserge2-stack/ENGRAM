@@ -138,15 +138,24 @@ function appendBody(target: string, text: string): string {
 
 /** Quita el bloque de una nota (su línea `^id` incluida) sin tocar el resto. */
 export function removeBlock(text: string, id: string): string {
+  return removeBlocks(text, [id]);
+}
+
+/** Como `removeBlock` para varias notas: un solo `parseDeck` y los bloques de abajo arriba (los índices de arriba no cambian). */
+export function removeBlocks(text: string, ids: string[]): string {
   const doc = parseFrontmatter(text);
   const head = text.slice(0, text.length - doc.body.length);
-  const n = parseDeck(text).notes.find((x) => x.id === id);
-  if (!n) return text;
+  const want = new Set(ids);
+  // un ID repetido en el mismo mazo: solo cae la primera copia (como antes, con `find`)
+  const found = parseDeck(text).notes.filter((x) => want.delete(x.id));
+  if (!found.length) return text;
   const lines = doc.body.split(/\r?\n/);
-  lines.splice(n.line, n.endLine - n.line + 1);
-  // solo se junta el hueco que dejó el bloque (dos líneas en blanco seguidas en su sitio); el resto del texto queda tal cual
-  const i = n.line;
-  if (i > 0 && i < lines.length && !lines[i - 1]!.trim() && !lines[i]!.trim()) lines.splice(i, 1);
+  for (const n of found.sort((a, b) => b.line - a.line)) {
+    lines.splice(n.line, n.endLine - n.line + 1);
+    // solo se junta el hueco que dejó el bloque (dos líneas en blanco seguidas en su sitio); el resto del texto queda tal cual
+    const i = n.line;
+    if (i > 0 && i < lines.length && !lines[i - 1]!.trim() && !lines[i]!.trim()) lines.splice(i, 1);
+  }
   return head + lines.join(doc.body.includes('\r\n') ? '\r\n' : '\n');
 }
 
@@ -272,7 +281,6 @@ async function moveCardsIn(vault: VaultAdapter, col: Collection, cids: string[],
       const nid = newId(taken);
       taken.add(nid);
       adds.push(`${raw.trim()} ^${nid}\n`);
-      dest = `${dest.replace(/\s*$/, '')}\n\n${adds[adds.length - 1]}`;
       duplicated++;
       continue;
     }
@@ -283,22 +291,23 @@ async function moveCardsIn(vault: VaultAdapter, col: Collection, cids: string[],
   const sources: [string, string, string, string[]][] = [];
   for (const [path, list] of bySource) {
     const base = await cur(path);
-    let text = base;
+    const byId = new Map<string, ReturnType<typeof parseDeck>['notes'][number]>();
+    for (const x of parseDeck(base).notes) if (!byId.has(x.id)) byId.set(x.id, x);
     const gone: string[] = [];
     for (const id of list) {
-      const n = parseDeck(text).notes.find((x) => x.id === id);
+      const n = byId.get(id);
       if (!n) continue;
       adds.push(`${n.raw.trim()}\n`);
-      dest = `${dest.replace(/\s*$/, '')}\n\n${adds[adds.length - 1]}`;
-      text = removeBlock(text, id);
       gone.push(id);
       moved++;
     }
-    sources.push([path, text, base, gone]);
+    sources.push([path, removeBlocks(base, gone), base, gone]);
   }
+  // el destino se arma una vez (antes: una concatenación completa por tarjeta)
+  if (adds.length) dest = destBase.replace(/\s*$/, '') + adds.map((a) => `\n\n${a.replace(/\s*$/, '')}`).join('') + '\n';
   try {
     if (moved || duplicated) (await write(vault, log, target.path, dest), texts.set(target.path, { base: destBase, x: dest, edit: (t) => adds.reduce((a, c) => `${a.replace(/\s*$/, '')}\n\n${c}`, t) }));
-    for (const [path, text, base, gone] of sources) (await write(vault, log, path, text), texts.set(path, { base, x: text, edit: (t) => gone.reduce(removeBlock, t) }));
+    for (const [path, text, base, gone] of sources) (await write(vault, log, path, text), texts.set(path, { base, x: text, edit: (t) => removeBlocks(t, gone) }));
   } catch (e) {
     await undoMove(vault, log).catch(() => {});
     throw e;
