@@ -304,9 +304,12 @@ export async function buildPlan(vault: VaultAdapter, files: VaultFile[]): Promis
     const isText = /\.(md|txt|json|jsonl|csv|ics)$/i.test(f.path);
     plan.push({ ...f, kind: kindOf(f.path), status, preview: isText ? decodeText(f.data.subarray(0, 600)) : '' });
   };
-  // comparar existentes con concurrencia 6 (restaurar miles en serie = miles de viajes); el orden final lo da el sort
-  const queue = [...seen.values()];
+  // no perezosos: concurrencia 6 (restaurar miles en serie = miles de viajes); los medios `lazy` de un .apkg
+  // se descomprimen de uno en uno (memoria en iPad). El orden final lo da el sort.
+  const all = [...seen.values()];
+  const queue = all.filter((f) => !f.lazy);
   await Promise.all(Array.from({ length: Math.min(6, queue.length) }, async () => { for (let f; (f = queue.shift()); ) await one(f); }));
+  for (const f of all) if (f.lazy) await one(f);
   return plan.sort((a, b) => a.path.localeCompare(b.path));
 }
 

@@ -51,6 +51,21 @@ describe('B-io-1 · buildPlan compara existentes en paralelo', () => {
     expect(peak).toBeLessThanOrEqual(8);
   });
 });
+describe('B-io-1 · medios perezosos en serie', () => {
+  it('lazy se produce de uno en uno y el estado es el correcto', async () => {
+    const m = new MemoryBackend();
+    const enc = (x: string) => new TextEncoder().encode(x);
+    for (let i = 0; i < 10; i++) await m.write(`media/${i}.png`, enc('abc'));
+    let live = 0, peak = 0;
+    const files = Array.from({ length: 10 }, (_, i) => {
+      const lazy = async () => { live++; peak = Math.max(peak, live); await new Promise((r) => setTimeout(r, 2)); live--; return new Blob([enc(i === 9 ? 'zzz' : 'abc')]); };
+      return { path: `media/${i}.png`, data: new Uint8Array(0), size: 3, lazy, exactSize: async () => 3 };
+    });
+    const plan = await buildPlan(m, files);
+    expect(peak).toBe(1);
+    expect(plan.map((p) => p.status)).toEqual([...Array(9).fill('same'), 'conflict']);
+  });
+});
 const i0 = (d: Uint8Array) => d;
 
 describe('B-ui-3 · useMedia reactivo', () => {
