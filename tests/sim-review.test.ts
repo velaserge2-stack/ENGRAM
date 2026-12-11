@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { acceptInto, editPending, equivalents, equivalentPrompt, examples, loadPending, savePending, toPending, validateGenerated } from '../src/sim/review';
-import { finalize, parseBankMarkdown, type Question } from '../src/sim/parse';
+import { finalize, parseBankMarkdown, type Question, serializeBank } from '../src/sim/parse';
+import { bankToDraft, draftToBank } from '../src/sim/draft';
 import { MemoryBackend } from '../src/vault/memory';
 
 const mk = (i: number, topic: string, extra: Partial<Question> = {}): Question => finalize({ n: i, case: '', text: `Pregunta ${i}`, options: [{ key: 'A', text: 'a' + i }, { key: 'B', text: 'b' + i }], answer: ['A'], explanation: 'e', topic, ...extra });
@@ -54,5 +55,25 @@ describe('pendientes dañadas', () => {
     expect(r[0]!.q.text).toBe('Pregunta 1');
     await v.write('.app/exam-pending/c.json', '{no es json');
     expect(await loadPending(v, 'c')).toEqual([]);
+  });
+});
+
+describe('origen del banco (B-sim-1, B-sim-3)', () => {
+  const q = () => toPending(GEN, []).slice(0, 1)[0]!.q;
+  it('acceptInto no toca el origen de un banco nexus ni añade origen: ia', () => {
+    const nex = `---\nexamen: N\nminutos: 30\norigen: nexus\n---\n1. ¿Dos más dos?\n   A) 4\n   B) 5\n   Respuesta: A\n`;
+    const out = acceptInto(nex, 'n', q());
+    expect(out).toContain('origen: nexus');
+    expect(out).not.toContain('origen: ia');
+    expect((out.match(/origen:/g) ?? []).length).toBe(1);
+    expect(parseBankMarkdown(out, 'n').origen).toBe('nexus');
+  });
+  it('la marca ia sobrevive a parsear y reserializar (editor visual)', () => {
+    const out = acceptInto(BANK, 'b', q());
+    const b = parseBankMarkdown(out, 'b');
+    expect(b.ia).toBe(true);
+    expect(serializeBank(draftToBank(bankToDraft(b)))).toContain('origen: ia');
+    expect(serializeBank(b)).toContain('origen: ia');
+    expect(serializeBank(parseBankMarkdown(BANK, 'b'))).not.toContain('origen:');
   });
 });

@@ -8,7 +8,7 @@ import type { Origen } from '../lib/frontmatter';
 import { type Bank, finalize, type Question } from './parse';
 
 export interface DraftQ { case: string; text: string; options: { text: string; correct: boolean }[]; explanation: string; topic: string }
-export interface Draft { name: string; minutes: number; shuffle: boolean; qs: DraftQ[]; origen?: Origen }
+export interface Draft { name: string; minutes: number; shuffle: boolean; qs: DraftQ[]; origen?: Origen; ia?: boolean }
 
 export const MAX_OPTIONS = 6; // A–F, como el analizador
 const KEYS = 'ABCDEF';
@@ -19,6 +19,7 @@ export function bankToDraft(b: Bank): Draft {
   return {
     name: b.name, minutes: b.minutes, shuffle: b.shuffle,
     ...(b.origen ? { origen: b.origen } : {}),
+    ...(b.ia ? { ia: true } : {}),
     qs: b.questions.map((q) => ({ case: q.case, text: q.text, explanation: q.explanation, topic: q.topic, options: q.options.map((o) => ({ text: o.text, correct: q.answer.includes(o.key) })) })),
   };
 }
@@ -38,6 +39,7 @@ export function draftToBank(d: Draft): Bank {
     minutes: Math.min(720, Math.max(1, Math.round(d.minutes) || 60)),
     shuffle: d.shuffle,
     ...(d.origen ? { origen: d.origen } : {}),
+    ...(d.ia ? { ia: true } : {}),
     questions: d.qs.map((q, i) => draftQuestion(q, i + 1)),
   };
 }
