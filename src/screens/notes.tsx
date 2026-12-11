@@ -26,6 +26,7 @@ import { buildPrompt, buildTree, coverage, DAILY, foldersFrom, linkIndex, newNot
 import { go, href, useApp, useAsync } from '../state';
 import { Empty, PageTitle, Segmented, Sheet } from '../ui/kit';
 import { Html, hydrateAllMedia } from '../ui/md';
+import type { VaultAdapter } from '../vault/types';
 import { readTextOr, walk } from '../vault/util';
 import { noteTexts } from '../notes/textcache';
 import { type DiagramKind, type NoteKind, diagramFence, diagramKindOf, mermaidFence, newDiagramText, replaceBlockAt, setFenceAlto } from '../notes/diagramtype';
@@ -62,6 +63,41 @@ import type { Filters, Result } from '../notes/search-core';
 import './notes-layout.css';
 
 const BOOKMARKS = '.app/bookmarks.json';
+
+/** Guardia síncrona contra el doble toque: la bandera se levanta antes del primer `await`. */
+export async function exclusive(busy: { current: boolean }, fn: () => Promise<void>): Promise<void> {
+  if (busy.current) return;
+  busy.current = true;
+  try { await fn(); } finally { busy.current = false; }
+}
+
+/** Papelera de varias notas: lo pendiente se guarda ANTES de mover, o `forget` lo escribiría en la ruta vieja. */
+export async function trashNotes(vault: VaultAdapter, paths: string[]) {
+  for (const p of paths) await noteStore.flush(p);
+  const done = await trashMany(vault, paths);
+  for (const p of paths) await noteStore.forget(p);
+  return done;
+}
+
+/** Marcadores: relee el archivo justo antes de escribir (dos marcas seguidas, desde pestañas, no se pisan). */
+export async function toggleBookmark(vault: VaultAdapter, path: string, marked: boolean) {
+  let b: string[] = [];
+  try { b = JSON.parse(await readTextOr(vault, BOOKMARKS, '[]')) as string[]; } catch { b = []; }
+  await vault.write(BOOKMARKS, JSON.stringify(marked ? b.filter((x) => x !== path) : b.includes(path) ? b : [...b, path]));
+}
+
+/** Inserta `![[name]]` tras el bloque `i` del texto vigente de la nota; `block` es el índice del bloque nuevo. */
+export function insertImageBlock(cur: string, i: number, name: string) {
+  const all = splitBlocks(parseFrontmatter(cur).body);
+  const body = [...all.slice(0, i + 1), `![[${name}]]`, ...all.slice(i + 1)].join('\n\n');
+  return { body, block: Math.max(0, splitBlocks(body).findIndex((b) => b.includes(`![[${name}`))) };
+}
+
+type Flat = Record<string, unknown> | null | undefined;
+const sameFlat = (a: Flat, b: Flat) => a === b || (!!a && !!b && Object.keys(a).length === Object.keys(b).length && Object.keys(a).every((k) => a[k] === b[k]));
+/** `diagramFence`/`blockEmbed` devuelven objetos planos nuevos en cada render: se comparan por valor. */
+export const sameViewProps = (a: Record<string, unknown>, b: Record<string, unknown>) =>
+  [...new Set([...Object.keys(a), ...Object.keys(b)])].every((k) => (k === 'diagram' || k === 'embed' ? sameFlat(a[k] as Flat, b[k] as Flat) : a[k] === b[k]));
 
 /** Preferencias de la vista de notas (por usuario y dispositivo: localStorage, no la bóveda). */
 type LineWidth = 'comodo' | 'ancho' | 'completo';
@@ -306,8 +342,7 @@ function NoteTree(props: { data: NotesData; current: string | null; onNew: () =>
     const paths = [...picking!];
     if (!paths.length || !confirm(tr('notes.confirm_borrar_n', { n: paths.length }))) return;
     let done: { stored: string; path: string }[];
-    try { done = await trashMany(app.vault, paths); } catch (e) { app.changed(); return app.toast(errMsg(e)); }
-    for (const p of paths) await noteStore.forget(p);
+    try { done = await trashNotes(app.vault, paths); } catch (e) { app.changed(); return app.toast(errMsg(e)); }
     app.changed('notes');
     setPicking(null);
     if (props.current && paths.includes(props.current)) go('notas');
@@ -718,7 +753,7 @@ const ViewBlock = memo(function ViewBlock(p: { html: string; i: number; onEdit: 
       {p.embed?.state === 'diagram' ? <DiagramEmbedBlock e={p.embed} /> : p.embed?.state === 'missing' ? <span class="chip">{tr('md.falta_media', { media: p.embed.name })}</span> : p.mermaid !== null && p.mermaid !== undefined ? <MermaidSlot src={p.mermaid} /> : p.diagram ? <DiagramSlot kind={p.diagram.kind} src={p.diagram.src} {...(p.origen ? { origen: p.origen } : {})} {...(p.diagram.alto ? { alto: p.diagram.alto } : {})} {...(p.onAlto ? { onAlto: (h: number) => p.onAlto!(p.i, h) } : {})} /> : <Html html={p.html} />}
     </div>
   );
-});
+}, sameViewProps);
 
 /**
  * Prompt 14: los bloques van en tramos de 40; en notas de más de 80 bloques, con
@@ -1107,7 +1142,7 @@ function NoteEditor(props: { path: string; data: NotesData; ui: NotesUI; setUi: 
             <div {...keep}><Segmented label={tr('notes.ancho_de_linea')} value={props.ui.width} onChange={(w) => props.setUi({ width: w })} options={[['comodo', tr('notes.comodo')], ['ancho', tr('notes.ancho')], ['completo', tr('notes.completo')]]} /></div>
             {!props.embedded && <button type="button" class="btn icon" {...keep} aria-label={full ? tr('notes.salir_de_pantalla_completa') : tr('notes.pantalla_completa_de_notas')} aria-pressed={full} onClick={() => toggleFull(!full)}>{full ? <Minimize2 size={18} /> : <Maximize2 size={18} />}</button>}
             <Segmented label={tr('calendar.vista')} value={mode} onChange={(m) => (setMode(m), setEditing(null))} options={[['doc', tr('notes.documento')], ['md', tr('deck.ver_markdown')]]} />
-            <button type="button" class="btn icon" aria-label={bookmarked ? tr('notes.quitar_marcador') : tr('notes.marcar')} aria-pressed={bookmarked} onClick={async () => { const b = props.data?.bookmarks ?? []; await app.vault.write(BOOKMARKS, JSON.stringify(bookmarked ? b.filter((x) => x !== props.path) : [...b, props.path])); app.changed('notes'); }}>{bookmarked ? <Star size={18} fill="currentColor" /> : <Bookmark size={18} />}</button>
+            <button type="button" class="btn icon" aria-label={bookmarked ? tr('notes.quitar_marcador') : tr('notes.marcar')} aria-pressed={bookmarked} onClick={async () => { await toggleBookmark(app.vault, props.path, !!bookmarked); app.changed('notes'); }}>{bookmarked ? <Star size={18} fill="currentColor" /> : <Bookmark size={18} />}</button>
             <button type="button" class="btn icon" aria-label={tr('find.buscar_en_esta_nota')} aria-pressed={find !== null} onClick={() => (setMode('doc'), setEditing(null), setFind(find === null ? '' : null))}><Search size={18} /></button>
             <button type="button" class="btn icon" aria-label={tr('notes.crear_tarjetas_con_ia_copiar_prompt')} onClick={() => setSheet('prompt')}><Sparkles size={18} /></button>
             <button type="button" class="btn icon" aria-label={tr('notes.historial_de_versiones')} onClick={() => setSheet('history')}><History size={18} /></button>
@@ -1134,7 +1169,7 @@ function NoteEditor(props: { path: string; data: NotesData; ui: NotesUI; setUi: 
                 <BlockInput key={i} onMount={() => (lastBlock.current = i)} caretEnd={caretEnd} value={b} notes={props.data?.notes ?? []} onChange={(v) => setBody([...blocks.slice(0, i), v, ...blocks.slice(i + 1)].join('\n\n'), 'type')}
                   onDone={() => setEditing(null)} onSplit={(a, rest) => { setBody([...blocks.slice(0, i), a, rest, ...blocks.slice(i + 1)].join('\n\n')); setEditing(i + 1); }}
                   onCard={(sel, kind) => { setCardSeed({ text: sel, kind, para: i }); setSheet('card'); }}
-                  onImage={async (f) => { const name = await saveImg(f, f.name); if (!name) return; const body = [...blocks.slice(0, i + 1), `![[${name}]]`, ...blocks.slice(i + 1)].join('\n\n'); setBody(body); setEditing(null); setImgSel({ block: Math.max(0, splitBlocks(body).findIndex((b) => b.includes(`![[${name}`))), n: 0 }); }}
+                  onImage={async (f) => { const name = await saveImg(f, f.name); if (!name) return; const r = insertImageBlock(noteStore.peek(props.path) ?? text, i, name); setBody(r.body); setEditing(null); setImgSel({ block: r.block, n: 0 }); }}
                   onSlashCard={() => { setCardSeed({ text: '', kind: 'basic', para: i }); setSheet('card'); }}
                   onDraw={(notebook) => void insertDrawing(i, notebook)} />
               ) : DRAW_RE.test(b.trim()) ? (
@@ -1527,6 +1562,7 @@ function HistorySheet(p: { path: string; onRestore: (t: string) => void; onClose
 /** Tarjetas desde notas — modo B "Copiar prompt": se copia, se pega la respuesta y se revisa una por una. */
 export function PromptSheet(p: { path: string; title: string; body: string; origen?: Origen; raw?: string; onClose: () => void; onAccepted?: (n: number) => void }) {
   const app = useApp();
+  const busy = useRef(false);
   const [resp, setResp] = useState('');
   const [items, setItems] = useState<{ block: string; ok: boolean; errors: string[]; state: 'pending' | 'accepted' | 'discarded' }[] | null>(null);
   const [deck, setDeck] = useState(app.col?.decks[0]?.path ?? '');
@@ -1567,12 +1603,12 @@ export function PromptSheet(p: { path: string; title: string; body: string; orig
                   {n && <NotePreview note={n} />}
                   <textarea class="input code" rows={3} value={it.block} onInput={(e) => setItems(items.map((x, k) => (k === i ? { ...x, block: (e.target as HTMLTextAreaElement).value, ok: !parseDeck((e.target as HTMLTextAreaElement).value + ' ^v').notes[0]?.errors.length } : x)))} aria-label={tr('notes.editar_tarjeta')} />
                   <div class="row">
-                    <button type="button" class="btn small primary" disabled={!it.ok || it.state !== 'pending' || !deck} onClick={async () => {
+                    <button type="button" class="btn small primary" disabled={!it.ok || it.state !== 'pending' || !deck} onClick={() => exclusive(busy, async () => {
                       const targetDeck = app.col?.decks.find((d) => d.path === deck);
-                      if ((isNx || isNexusContent(it.block)) && targetDeck?.origen !== 'nexus') return app.toast(NEXUS_BLOCKED_MSG);
+                      if ((isNx || isNexusContent(it.block)) && targetDeck?.origen !== 'nexus') return void app.toast(NEXUS_BLOCKED_MSG);
                       await appendCard(app.vault, deck, withOrigin(it.block, p.path, true), app.col);
                       setItems(items.map((x, k) => (k === i ? { ...x, state: 'accepted' } : x)));
-                    }}>{it.state === 'accepted' ? tr('notes.aceptada') : tr('notes.aceptar')}</button>
+                    })}>{it.state === 'accepted' ? tr('notes.aceptada') : tr('notes.aceptar')}</button>
                     <button type="button" class="btn small" disabled={it.state !== 'pending'} onClick={() => setItems(items.map((x, k) => (k === i ? { ...x, state: 'discarded' } : x)))}>{tr('notes.descartar')}</button>
                   </div>
                 </div>
@@ -1589,6 +1625,7 @@ export function PromptSheet(p: { path: string; title: string; body: string; orig
 /** Modo A: seleccionar texto → cloze o básica → elegir mazo (src apunta al párrafo). */
 function CardFromNote(p: { seed: { text: string; kind: 'cloze' | 'basic' }; path: string; paraIdx: number; origen?: Origen; raw?: string; onClose: () => void }) {
   const app = useApp();
+  const busy = useRef(false);
   const [deck, setDeck] = useState(app.col?.decks[0]?.path ?? '');
   const [front, setFront] = useState(p.seed.kind === 'cloze' ? `{{c1::${p.seed.text}}}` : p.seed.text);
   const [back, setBack] = useState('');
@@ -1597,14 +1634,16 @@ function CardFromNote(p: { seed: { text: string; kind: 'cloze' | 'basic' }; path
   const isNx = p.origen === 'nexus' || isNexusContent(p.raw ?? p.seed.text) || isNexusContent(block);
   return (
     <Sheet title={p.seed.kind === 'cloze' ? tr('notes.crear_cloze') : tr('notes.crear_basica')} onClose={p.onClose}>
-      <form class="stack" data-origen={isNx ? 'nexus' : 'propio'} onSubmit={async (e) => {
+      <form class="stack" data-origen={isNx ? 'nexus' : 'propio'} onSubmit={(e) => {
         e.preventDefault();
-        const targetDeck = app.col?.decks.find((d) => d.path === deck);
-        if (isNx && targetDeck?.origen !== 'nexus') return app.toast(NEXUS_BLOCKED_MSG);
-        await appendCard(app.vault, deck, withOrigin(block, `${p.path}#p${p.paraIdx}`, false), app.col);
-        app.changed();
-        app.toast(tr('notes.tarjeta_creada_origen'));
-        p.onClose();
+        return exclusive(busy, async () => {
+          const targetDeck = app.col?.decks.find((d) => d.path === deck);
+          if (isNx && targetDeck?.origen !== 'nexus') return void app.toast(NEXUS_BLOCKED_MSG);
+          await appendCard(app.vault, deck, withOrigin(block, `${p.path}#p${p.paraIdx}`, false), app.col);
+          app.changed();
+          app.toast(tr('notes.tarjeta_creada_origen'));
+          p.onClose();
+        });
       }}>
         <label class="field">{tr('deck.mazo')}<select value={deck} onChange={(e) => setDeck((e.target as HTMLSelectElement).value)}>{app.col?.decks.map((d) => <option value={d.path}>{d.full}</option>)}</select></label>
         <label class="field">{p.seed.kind === 'cloze' ? tr('notes.texto_amplia_el_contexto_alrededor_del') : tr('deck.pregunta')}<textarea class="input" rows={3} value={front} onInput={(e) => setFront((e.target as HTMLTextAreaElement).value)} /></label>
