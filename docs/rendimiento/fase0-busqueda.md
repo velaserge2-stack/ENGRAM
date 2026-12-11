@@ -16,3 +16,15 @@ Hallazgos que ajustan el plan:
 - La consulta ya es barata (≈ 17 ms): la Fase 2 difícilmente llega al 15 %; medir antes de tocar.
 - Búsqueda en PDF (300 páginas): **sin medir** (el harness no la cubre).
 - Ojo: `docs/rendimiento/05-busqueda.md` ya descartó una vez saltar `reset` (sin mejora visible: el índice vive en su Worker). Fase 1 debe demostrar ≥ 15 % en una métrica que el usuario vea.
+
+## Fase 1 · `notesIndex.sync` (commit `670c1ba`)
+Tras editar 1 nota (`fase1-sync.json`, 3 corridas):
+
+| | M (500 notas) | L (2 000 notas) |
+|---|---|---|
+| `reset` completo (solo indexar) | ~140–157 ms | ~528 ms |
+| `sync` con 1 cambio | ~4 ms | ~13 ms |
+| Mejora | −97 % | −97 % |
+
+Pasa el criterio del 15 % sobre el paso de indexado. Lo que ve el usuario en L sigue dominado por leer textos (≈ 1.9 s en frío, ya cubierto por `textcache`), así que la ganancia visible es la del reindexado tras cada cambio (Notas y Asistente). `ensureIndex` del Asistente ya usa `sync` (Fase 5, cambio 1).
+Fase 2: se descarta por ahora (consulta ≈ 17 ms; no hay 15 % que ganar).
