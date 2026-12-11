@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { History, LIMIT, runEdits } from '../src/diagrams/history';
-import { orderEdits } from '../src/diagrams/editor';
+import { confirmRemoveBody, orderEdits } from '../src/diagrams/editor';
 import { parseDiagram } from '../src/diagrams/parse';
 import type { Edit } from '../src/diagrams/types';
 
@@ -71,5 +71,12 @@ describe('historial del editor', () => {
     const r = runEdits(MAPA, 'mapa', [{ op: 'rename', id: 'zz', text: 'x' }, { op: 'rename', id: 'n1', text: 'Y' }]);
     expect(r.fwd.length).toBe(1);
     expect(runEdits(r.text, 'mapa', r.inv).text).toBe(MAPA);
+  });
+});
+
+describe('B-diag-2: confirmar eliminar', () => {
+  it('una sola frase con el nombre dentro (también si trae $& o {name})', () => {
+    expect(confirmRemoveBody('Cámaras')).toBe('Se eliminará «Cámaras» con sus ramas. Puedes deshacerlo.');
+    expect(confirmRemoveBody('a$&{name}')).toContain('«a$&{name}»');
   });
 });

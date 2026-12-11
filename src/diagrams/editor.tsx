@@ -36,6 +36,9 @@ interface EditorProps {
 }
 
 /** «Ordenar»: acomodo automático sin posiciones fijadas, escrito como `move` por nodo. */
+/** Frase completa con `{name}` (el orden de las palabras cambia por idioma; no se arma por trozos). */
+export const confirmRemoveBody = (name: string): string => tx('diag.confirmar_eliminar_nombre', 'Se eliminará «{name}» con sus ramas. Puedes deshacerlo.').replace('{name}', () => name);
+
 export function orderEdits(doc: DiagramDoc): Edit[] {
   const bare: DiagramDoc = { ...doc, nodes: doc.nodes.map((n) => { const c = { ...n }; delete c.x; delete c.y; return c; }) };
   const sizes: SizeMap = new Map([...measureDoc(bare)].map(([id, m]) => [id, { w: m.w, h: m.h }])); // medidas reales, como la pantalla
@@ -109,7 +112,7 @@ export function DiagramEditor({ kind, src, origen, onText, fill, height, backdro
   const remove = (n: DiagramNode) => {
     if (isMap && n.depth === 0) return;
     const go = () => apply([{ op: 'remove', id: n.id }]);
-    if (hasKids(doc, n)) setAsk({ t: 'confirm', title: tx('diag.eliminar', 'Eliminar (Supr)'), body: tx('diag.confirmar_eliminar', 'Se eliminará «') + nodeName(n) + tx('diag.confirmar_eliminar_fin', '» con sus ramas. Puedes deshacerlo.'), ok: go });
+    if (hasKids(doc, n)) setAsk({ t: 'confirm', title: tx('diag.eliminar', 'Eliminar (Supr)'), body: confirmRemoveBody(nodeName(n)), ok: go });
     else go();
   };
   const connect = (n: DiagramNode) => setAsk({ t: 'pick', title: tx('diag.conectar', 'Conectar con…'), options: doc.nodes.filter((k) => k.id !== n.id).map((k) => [k.id, nodeName(k)]), ok: (to) => apply([{ op: 'connect', from: n.id, to }]) });
