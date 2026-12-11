@@ -262,7 +262,7 @@ describe('SafeVault: apply fallido con la app viva (auditoría plan 2)', () => {
     raw.target = 'notes/a.md';
     raw.fails = 3;
     await expect(v.write('notes/a.md', 'v2')).rejects.toThrow();
-    await expect(v.write('notes/b.md', 'otra')).rejects.toThrow(/vault\.err_stuck/);
+    await expect(v.write('notes/b.md', 'otra')).rejects.toThrow(/a medias/);
     expect(await raw.exists('notes/b.md')).toBe(false);
     const r = await new SafeVault(raw).recover();
     expect(r.recovered).toEqual(['notes/a.md']);

@@ -19,7 +19,7 @@ type Staged =
   | { k: 'moved'; src: string; size: number; mtime: number }
   | { k: 'gone' };
 
-const notFound = (p: string) => new VaultError(t('vault.err_not_found', { path: p }), 'not-found', p);
+const notFound = (p: string) => new VaultError(t('vault.err_missing', { path: p }), 'not-found', p);
 const parentOf = (p: string) => (p.includes('/') ? p.slice(0, p.lastIndexOf('/')) : '');
 
 export class Batch implements VaultAdapter {

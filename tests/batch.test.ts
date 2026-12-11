@@ -411,7 +411,7 @@ describe('SafeVault.batch: archivos nuevos sin renombrar (diario v4)', () => {
     const m = new Intruso();
     await seed(m);
     const before = await snapshot(m);
-    await expect(new SafeVault(m).batch(workMix)).rejects.toThrow(/vault\.err_appeared/);
+    await expect(new SafeVault(m).batch(workMix)).rejects.toThrow(/Apareció un archivo/);
     expect(await snapshot(m)).toEqual({ ...before, 'notes/Nueva/Sub1/n3.md': 'de otro escritor' });
     expect(await m.exists(JOURNAL_PATH)).toBe(false);
     expect(await m.exists(TMP_DIR)).toBe(false);

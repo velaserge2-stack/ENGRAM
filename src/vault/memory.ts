@@ -38,7 +38,7 @@ export class MemoryBackend implements VaultAdapter {
 
   async read(path: string): Promise<Uint8Array> {
     const f = this.files.get(normalizePath(path));
-    if (!f) throw new VaultError(t('vault.err_not_found', { path }), 'not-found', path);
+    if (!f) throw new VaultError(t('vault.err_missing', { path }), 'not-found', path);
     return f.data.slice();
   }
 
@@ -85,7 +85,7 @@ export class MemoryBackend implements VaultAdapter {
     const a = normalizePath(from);
     const b = normalizePath(to);
     if (a === b) {
-      if (!(await this.exists(a))) throw new VaultError(t('vault.err_not_found', { path: from }), 'not-found', from);
+      if (!(await this.exists(a))) throw new VaultError(t('vault.err_missing', { path: from }), 'not-found', from);
       return;
     }
     const f = this.files.get(a);
@@ -102,7 +102,7 @@ export class MemoryBackend implements VaultAdapter {
         moved = true;
       }
     }
-    if (!moved) throw new VaultError(t('vault.err_not_found', { path: from }), 'not-found', from);
+    if (!moved) throw new VaultError(t('vault.err_missing', { path: from }), 'not-found', from);
   }
 
   /** Por trozos como los demás (pruebas de cancelación y de corte a mitad). `failAfter`: simula un corte. */
@@ -132,7 +132,7 @@ export class MemoryBackend implements VaultAdapter {
   }
   async file(path: string): Promise<File> {
     const d = this.files.get(normalizePath(path));
-    if (!d) throw new VaultError(t('vault.err_not_found', { path }), 'not-found', path);
+    if (!d) throw new VaultError(t('vault.err_missing', { path }), 'not-found', path);
     return new File([d.data as BlobPart], basename(path));
   }
 
