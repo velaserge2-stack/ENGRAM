@@ -205,7 +205,7 @@ describe('Conversation UI · Continuar, Reintentar, Contexto y Avisos', () => {
     expect(box.textContent).not.toContain(t('chat.p_detenida'));
   });
 
-  it('Answer renderiza el texto completo durante streaming sin truncar', () => {
+  it('Answer renderiza el texto completo durante streaming sin truncar', async () => {
     add('user', 'Explica');
     const a = add('assistant', '');
     setStatus({ busy: true });
@@ -217,7 +217,7 @@ describe('Conversation UI · Continuar, Reintentar, Contexto y Avisos', () => {
     );
 
     const longChunk = 'A'.repeat(6500) + ' MARCA_FINAL_STREAM';
-    act(() => { append(a.id, 'Inicio '); append(a.id, longChunk); });
+    await act(async () => { append(a.id, 'Inicio '); append(a.id, longChunk); await new Promise((r) => setTimeout(r, 40)); });
     const msgEl = box.querySelector('.chat-msg.assistant');
     expect(msgEl?.textContent).toContain('Inicio ');
     expect(msgEl?.textContent).toContain('MARCA_FINAL_STREAM');

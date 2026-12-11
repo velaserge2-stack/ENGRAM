@@ -67,6 +67,26 @@ describe('límites y fallos de carga', () => {
     const bad = await renderMermaid('BAD', false);
     expect(bad.ok === false && bad.error.startsWith('Parse error')).toBe(true);
   });
+  it('B-diag-1: tras el tiempo agotado el siguiente espera al render real (sin concurrencia)', async () => {
+    const { renderMermaid, TIMEOUT } = await import('../src/diagrams/mermaid');
+    await renderMermaid('graph TD; W-->X', false);
+    vi.useFakeTimers();
+    try {
+      let live = 0, max = 0, finish!: () => void;
+      render.mockImplementation(async (id: string, src: string) => {
+        live++; max = Math.max(max, live);
+        if (src.includes('SLOW')) await new Promise<void>((r) => { finish = r; });
+        live--; return { svg: `<svg id="${id}">${src}</svg>` };
+      });
+      const slow = renderMermaid('graph TD; SLOW', false), next = renderMermaid('graph TD; U-->V', false);
+      await vi.advanceTimersByTimeAsync(TIMEOUT + 1);
+      expect(await slow).toEqual({ ok: false, error: 'timeout' });
+      expect(render).toHaveBeenCalledTimes(2); // el de carga + SLOW; el siguiente aún espera
+      finish();
+      expect((await next).ok).toBe(true);
+      expect(max).toBe(1);
+    } finally { vi.useRealTimers(); }
+  });
   it('tiempo agotado: libera la cola', async () => {
     const { renderMermaid, TIMEOUT } = await import('../src/diagrams/mermaid');
     await renderMermaid('graph TD; W-->X', false); // carga la biblioteca antes de simular el reloj
@@ -74,7 +94,7 @@ describe('límites y fallos de carga', () => {
     try {
       render.mockImplementationOnce(() => new Promise(() => undefined));
       const slow = renderMermaid('graph TD; S-->T', false), next = renderMermaid('graph TD; U-->V', false);
-      await vi.advanceTimersByTimeAsync(TIMEOUT + 1);
+      await vi.advanceTimersByTimeAsync(2 * TIMEOUT + 2); // un render colgado retiene la cola a lo sumo otro TIMEOUT
       expect(await slow).toEqual({ ok: false, error: 'timeout' });
       expect((await next).ok).toBe(true);
     } finally { vi.useRealTimers(); }

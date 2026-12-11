@@ -15,7 +15,8 @@ let status: Status = { busy: false };
 let seq = 0, epoch = 0;
 let sessionOrigen: 'nexus' | 'propio' = 'propio';
 const subs = new Set<() => void>();
-const emit = () => subs.forEach((f) => f());
+let queued = false;
+const emit = () => { queued = false; subs.forEach((f) => f()); };
 
 export const messages = (): readonly Msg[] => msgs;
 export const getStatus = (): Status => status;
@@ -31,9 +32,13 @@ export function add(role: Role, text: string, extra?: { code?: string; detail?: 
   emit();
   return m;
 }
+/** El texto se actualiza al instante, pero el aviso a la interfaz se agrupa por cuadro (un re-render por tramo, no por token). */
 export function append(id: number, delta: string): void {
   msgs = msgs.map((m) => (m.id === id ? { ...m, text: m.text + delta } : m));
-  emit();
+  if (queued) return;
+  queued = true;
+  const flush = () => { if (queued) emit(); };
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(flush); else setTimeout(flush, 16);
 }
 export function patch(id: number, p: Partial<Msg>): void {
   msgs = msgs.map((m) => (m.id === id ? { ...m, ...p } : m));

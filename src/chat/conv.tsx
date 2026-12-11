@@ -1,6 +1,7 @@
 import { t } from '../i18n';
 import { techLine } from './errors';
 import { AudioLines, CircleAlert, Maximize2, Minimize2, SendHorizontal, Square, SquarePen, Volume2, X } from 'lucide-preact';
+import { memo } from 'preact/compat';
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'preact/hooks';
 import { renderMarkdown } from '../md/render';
 import { dayKey } from '../lib/days';
@@ -73,9 +74,9 @@ export function harden(el: HTMLElement, sources: readonly Source[]) {
 
 const voiceErr = (c?: SpeakFail) => t(c === 'blocked' ? 'voz2.err_blocked' : c === 'novoices' ? 'voz2.err_novoices' : 'voz2.err_error');
 
-function Answer(p: { text: string; sources?: Source[]; onCite: () => void; research?: boolean; done?: boolean; onNoVoice: (c?: SpeakFail) => void; mode: RoleId; socratic: boolean; level: Level; accent: boolean; progress?: Msg['progress']; onContinue?: () => void }) {
+function Answer(p: { origen: 'nexus' | 'propio'; text: string; sources?: Source[]; onCite: () => void; research?: boolean; done?: boolean; onNoVoice: (c?: SpeakFail) => void; mode: RoleId; socratic: boolean; level: Level; accent: boolean; progress?: Msg['progress']; onContinue?: () => void }) {
   const speaking = useSpeaking();
-  const isNex = (p.sources ? hasNexusCtx(p.sources) || p.sources.some((s) => s.origen === 'nexus') : getSessionOrigen() === 'nexus') || isNexusContent(p.text);
+  const isNex = (p.sources ? hasNexusCtx(p.sources) || p.sources.some((s) => s.origen === 'nexus') : p.origen === 'nexus') || isNexusContent(p.text);
   // se endurece en un <template> inerte: así ninguna <img> remota llega a cargarse (ni una petición) antes de quitarla
   const html = useMemo(() => {
     const tpl = document.createElement('template');
@@ -120,11 +121,11 @@ function Settings(p: { onClick: () => void }) {
   return <button type="button" class="btn small" onClick={p.onClick}>{t('chat.p_ajustes')}</button>;
 }
 
-function Bubble(p: { m: Msg; onSettings: () => void; onCite: () => void; onRetry?: () => void; onContinue?: () => void; research?: boolean; done?: boolean; onNoVoice: (c?: SpeakFail) => void; mode: RoleId; socratic: boolean; level: Level; accent: boolean }) {
+const Bubble = memo(function Bubble(p: { origen: 'nexus' | 'propio'; m: Msg; onSettings: () => void; onCite: () => void; onRetry?: () => void; onContinue?: (m: Msg) => void; research?: boolean; done?: boolean; onNoVoice: (c?: SpeakFail) => void; mode: RoleId; socratic: boolean; level: Level; accent: boolean }) {
   const { m } = p;
   if (m.role === 'user') return <article class="chat-msg user" data-user-content><span class="sr-only">{t('chat.p_tu')}: </span>{m.text}</article>;
   if (m.role === 'proposal') return <Preview m={m} />;
-  if (m.role === 'assistant') return <Answer text={m.text} sources={m.sources} onCite={p.onCite} research={p.research} done={p.done} onNoVoice={p.onNoVoice} mode={p.mode} socratic={p.socratic} level={p.level} accent={p.accent} progress={m.progress} onContinue={p.onContinue} />;
+  if (m.role === 'assistant') return <Answer origen={p.origen} text={m.text} sources={m.sources} onCite={p.onCite} research={p.research} done={p.done} onNoVoice={p.onNoVoice} mode={p.mode} socratic={p.socratic} level={p.level} accent={p.accent} progress={m.progress} onContinue={p.onContinue && (() => p.onContinue!(m))} />;
   if (m.role === 'notice') {
     if (m.code === 'groq_batch' || m.code === 'trimmed') return <p class="chat-note chat-notice-info" role="status">{m.text}</p>;
     return <p class="chat-note">{m.code === 'rotated' ? t('chat.p_rotada', { alias: m.alias ?? '' }) : m.code === 'notools' ? t('chat.p_sin_herramientas') : t('chat.p_detenida')}</p>;
@@ -139,7 +140,7 @@ function Bubble(p: { m: Msg; onSettings: () => void; onCite: () => void; onRetry
       {m.detail && techLine(m.detail) && <details class="chat-tech"><summary>{t('chat.detalle')}</summary><code>{techLine(m.detail)}</code></details>}
     </div>
   );
-}
+});
 
 /** Barra de uso: solo al acercarse al límite; con todas las claves agotadas o inválidas, además, el botón a Ajustes. */
 function Meter(p: { alias?: string; onSettings: () => void }) {
@@ -232,6 +233,14 @@ export default function Conversation(p: { size: 'compact' | 'large'; phone: bool
   const grow = (e: Event) => { const el = e.currentTarget as HTMLTextAreaElement; el.style.height = 'auto'; el.style.height = `${Math.min(el.scrollHeight, 140)}px`; };
   const last = msgs[msgs.length - 1];
   const waiting = st.busy && (!!st.tool || (last?.role === 'assistant' && !last.text));
+  // manejadores de identidad fija (leen siempre el último render): así `memo(Bubble)` salta las burbujas que no cambian durante el streaming
+  const live = useRef<Record<'noVoice' | 'settings' | 'cite' | 'retry', (c?: SpeakFail) => void> & { cont: (m: Msg) => void }>(null!);
+  live.current = {
+    noVoice: (c) => app.toast(voiceErr(c)), settings: toSettings, cite: () => { if (p.phone) p.onClose(); },
+    retry: () => { if (!lastUser) return; stick.current = true; setModels(app.settings.chat.models, app.settings.chat.context); run(lastUser); },
+    cont: (m) => { stick.current = true; setModels(app.settings.chat.models, app.settings.chat.context); run(m.progress?.dest ? t('chat.prompt_continuar_dest', { dest: m.progress.dest }) : t('chat.prompt_continuar'), true); },
+  };
+  const H = useRef({ onNoVoice: (c?: SpeakFail) => live.current.noVoice(c), onSettings: () => live.current.settings(), onCite: () => live.current.cite(), onRetry: () => live.current.retry(), onContinue: (m: Msg) => live.current.cont(m) }).current;
 
   return (
     <>
@@ -262,7 +271,7 @@ export default function Conversation(p: { size: 'compact' | 'large'; phone: bool
         <div ref={log} class="chat-log" role="log" aria-live="polite" aria-relevant="additions text" aria-busy={st.busy} aria-label={t('chat.p_conv')} tabIndex={0}
           onScroll={(e) => { const l = e.currentTarget as HTMLElement; stick.current = l.scrollHeight - l.scrollTop - l.clientHeight < 40; }}>
           {!msgs.length && <div class="chat-empty"><Mascot size={64} state={ms} mode={prefs.role} socratic={prefs.socratic} level={prefs.level} accent={accent} animate={true} /><p><b>{t('chat.p_vacio')}</b></p><p class="foot">{t('chat.p_vacio_sub')}</p></div>}
-          {msgs.map((m) => (m.role === 'assistant' && !m.text && !m.incomplete ? null : <Bubble key={m.id} m={m} mode={prefs.role} socratic={prefs.socratic} level={prefs.level} accent={accent} onNoVoice={(c) => app.toast(voiceErr(c))} research={prefs.role === 'investigador'} done={!st.busy || m !== last} onSettings={toSettings} onCite={() => { if (p.phone) p.onClose(); }} onRetry={lastUser && !st.busy ? () => { stick.current = true; setModels(app.settings.chat.models, app.settings.chat.context); run(lastUser); } : undefined} onContinue={!st.busy && m.role === 'assistant' && m.incomplete && m.id === lastAssistId ? () => { stick.current = true; setModels(app.settings.chat.models, app.settings.chat.context); run(m.progress?.dest ? t('chat.prompt_continuar_dest', { dest: m.progress.dest }) : t('chat.prompt_continuar'), true); } : undefined} />))}
+          {msgs.map((m) => (m.role === 'assistant' && !m.text && !m.incomplete ? null : <Bubble key={m.id} origen={getSessionOrigen()} m={m} mode={prefs.role} socratic={prefs.socratic} level={prefs.level} accent={accent} onNoVoice={H.onNoVoice} research={prefs.role === 'investigador'} done={!st.busy || m !== last} onSettings={H.onSettings} onCite={H.onCite} onRetry={lastUser && !st.busy ? H.onRetry : undefined} onContinue={!st.busy && m.role === 'assistant' && m.incomplete && m.id === lastAssistId ? H.onContinue : undefined} />))}
           {waiting && <p class="chat-note" role="status">{st.waitS ? t('chat.p_espera', { s: st.waitS }) : st.tool ? t('chat.p_buscando') : t('chat.p_pensando')}</p>}
         </div>
         {marks && <p class="chat-hint">{t('chat.p_marcas')}</p>}
