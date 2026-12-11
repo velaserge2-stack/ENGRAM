@@ -17,7 +17,9 @@ export function normalizePath(input: string): string {
     if (seg === '' || seg === '.') continue;
     if (seg === '..') throw new VaultError('Ruta con ".." no permitida', 'invalid-path', input);
     // el nombre en disco (OPFS lo codifica con %XX por cada carácter no ASCII) no puede pasar de 255
-    if (encodeURIComponent(seg).length > MAX_SEGMENT) throw new VaultError('Nombre demasiado largo', 'invalid-path', input);
+    let enc: string;
+    try { enc = encodeURIComponent(seg); } catch { throw new VaultError('Nombre con carácter inválido', 'invalid-path', input); } // surrogate suelto
+    if (enc.length > MAX_SEGMENT) throw new VaultError('Nombre demasiado largo', 'invalid-path', input);
     parts.push(seg.normalize('NFC'));
   }
   if (parts.length > MAX_DEPTH) throw new VaultError('Ruta demasiado profunda', 'invalid-path', input);
