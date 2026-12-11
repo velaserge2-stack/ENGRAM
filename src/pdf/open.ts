@@ -38,7 +38,7 @@ export async function openPdfFile(file: Blob, onError?: (e: unknown) => void): P
     void read().catch(read).then((b) => transport.onDataRange(begin, new Uint8Array(b)), (e) => {
       if (!opened) onFail(e); else onError?.(e);
       void task.destroy();
-    });
+    }).catch(() => {}); // onDataRange puede lanzar tras destroy: no es un rechazo sin atender
   };
   const task = lib.getDocument({ range: transport, rangeChunkSize: RANGE_CHUNK, disableAutoFetch: true, disableStream: true });
   const doc = countGetPage(await Promise.race([task.promise, failed]));
