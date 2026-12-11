@@ -167,8 +167,8 @@ export async function moveNotes(vault: VaultAdapter, paths: string[], dest: stri
   return r;
 }
 /** Reescritura de una nota abierta en un editor, para aplicarla en memoria cuando el lote confirme. */
-interface OpenRewrite { path: string; base: string; next: string; rewrite: (t: string) => string }
-async function syncOpen(vault: VaultAdapter, list: OpenRewrite[]) {
+export interface OpenRewrite { path: string; base: string; next: string; rewrite: (t: string) => string }
+export async function syncOpen(vault: VaultAdapter, list: OpenRewrite[]) {
   for (const o of list) {
     const now = noteStore.peek(o.path);
     if (now === null) continue;
@@ -285,10 +285,10 @@ async function moveNotesIn(vault: VaultAdapter, paths: string[], dest: string, c
 }
 
 /** Un tema (o una subcarpeta) entero a otra materia o carpeta: `Cardiología/ECG` → `Urgencias`. */
-export async function moveNoteFolder(vault: VaultAdapter, folder: string, destParent: string, clash: NoteClash = 'rename', log: Undo = []): Promise<MoveResult> {
-  const open: OpenRewrite[] = [];
+export async function moveNoteFolder(vault: VaultAdapter, folder: string, destParent: string, clash: NoteClash = 'rename', log: Undo = [], outer?: OpenRewrite[]): Promise<MoveResult> {
+  const open = outer ?? [];
   const r = await batch(vault, (tx) => moveNoteFolderIn(tx, folder, destParent, clash, log, open));
-  await syncOpen(vault, open);
+  if (!outer) await syncOpen(vault, open); // con `outer`, quien llama lo aplica tras confirmar su lote
   return r;
 }
 async function moveNoteFolderIn(vault: VaultAdapter, folder: string, destParent: string, clash: NoteClash, log: Undo, open: OpenRewrite[]): Promise<MoveResult> {

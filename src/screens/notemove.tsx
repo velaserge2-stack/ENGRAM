@@ -3,7 +3,7 @@ import { FolderInput, FolderPlus } from 'lucide-preact';
 import { useState } from 'preact/hooks';
 import { type Undo, undoMove } from '../data/move';
 import { reservedFolderName } from '../notes/model';
-import { moveNoteFolder, moveNotes, type NoteClash, noteDir, noteFolders } from '../notes/move';
+import { moveNoteFolder, moveNotes, type NoteClash, type OpenRewrite, syncOpen, noteDir, noteFolders } from '../notes/move';
 import { notesIndex } from '../notes/search-client';
 import { noteStore } from '../notes/store';
 import { go, useApp } from '../state';
@@ -32,17 +32,18 @@ async function runNoteMove(app: ReturnType<typeof useApp>, items: NoteItems, des
   const involved = [...items.notes];
   for (const f of items.folders) involved.push(...(await walk(app.vault, `notes/${f}`)).filter((x) => x.path.endsWith('.md')).map((x) => x.path));
   for (const p of involved) { await noteStore.flush(p); await noteStore.forget(p); }
-  const undo: Undo = [], moved: [string, string][] = [];
+  const undo: Undo = [], moved: [string, string][] = [], openList: OpenRewrite[] = [];
   try {
     await app.vault.batch(async (tx) => { // notas y carpetas en un solo diario
-      if (items.notes.length) moved.push(...(await moveNotes(tx, items.notes, dest, clash, new Map(items.notes.map((n) => [n, fileName(items, n)])), undo)).moved);
-      for (const f of items.folders) moved.push(...(await moveNoteFolder(tx, f, dest, clash, undo)).moved);
+      if (items.notes.length) moved.push(...(await moveNotes(tx, items.notes, dest, clash, new Map(items.notes.map((n) => [n, fileName(items, n)])), undo, openList)).moved);
+      for (const f of items.folders) moved.push(...(await moveNoteFolder(tx, f, dest, clash, undo, openList)).moved);
     });
   } catch (e) {
     // lote todo o nada: nada que deshacer (ver move.tsx)
     app.changed();
     return app.toast(tr('move.fallo', { message: errMsg(e) }));
   }
+  try { await syncOpen(app.vault, openList); } catch { /* el lote ya confirmó; el editor se recarga con app.changed() */ } // las notas abiertas reciben los enlaces nuevos
   const reindex = async (pairs: [string, string][]) => {
     for (const [a, b] of pairs) { await noteStore.forget(a); await notesIndex.remove(a); await notesIndex.upsert(b, await readTextOr(app.vault, b, '')); }
   };

@@ -1606,7 +1606,7 @@ export function PromptSheet(p: { path: string; title: string; body: string; orig
                     <button type="button" class="btn small primary" disabled={!it.ok || it.state !== 'pending' || !deck} onClick={() => exclusive(busy, i, async () => {
                       const targetDeck = app.col?.decks.find((d) => d.path === deck);
                       if ((isNx || isNexusContent(it.block)) && targetDeck?.origen !== 'nexus') return void app.toast(NEXUS_BLOCKED_MSG);
-                      await serialFile(app.vault, deck, () => appendCard(app.vault, deck, withOrigin(it.block, p.path, true), app.col)); // appendCard lee-y-escribe: dos a la vez al mismo mazo se pisarían
+                      await appendCard(app.vault, deck, withOrigin(it.block, p.path, true), app.col); // serializa por dentro (serialFile no es reentrante)
                       setItems((cur) => cur?.map((x, k) => (k === i ? { ...x, state: 'accepted' as const } : x)) ?? cur);
                     })}>{it.state === 'accepted' ? tr('notes.aceptada') : tr('notes.aceptar')}</button>
                     <button type="button" class="btn small" disabled={it.state !== 'pending'} onClick={() => setItems(items.map((x, k) => (k === i ? { ...x, state: 'discarded' } : x)))}>{tr('notes.descartar')}</button>
