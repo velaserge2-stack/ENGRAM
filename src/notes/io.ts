@@ -588,7 +588,7 @@ export async function markdownToPdf(
 }
 
 /** HTML (de Word, de mammoth o pegado) → Markdown, con tablas e imágenes de la bóveda. */
-export async function htmlToMarkdown(html: string): Promise<string> {
+export async function htmlToMarkdown(html: string, saveData?: (img: Blob) => Promise<string | null>): Promise<string> {
   const TurndownService = (await import('turndown')).default;
   const td = new TurndownService({ headingStyle: 'atx', bulletListMarker: '-', codeBlockStyle: 'fenced', emDelimiter: '*' });
   td.addRule('mediaImg', { filter: (n) => n.nodeName === 'IMG' && ((n as HTMLImageElement).getAttribute('src') ?? '').startsWith('media:'), replacement: (_c, n) => `![[${(n as HTMLImageElement).getAttribute('src')!.slice(6)}]]` });
@@ -604,7 +604,15 @@ export async function htmlToMarkdown(html: string): Promise<string> {
     },
   });
   td.remove(['script', 'style', 'meta', 'title' as keyof HTMLElementTagNameMap]);
-  return td.turndown(sanitize(html)).replace(/^(\s*)([-*]|\d+\.)\s{2,}/gm, '$1$2 ').replace(/\n{3,}/g, '\n\n').trim() + '\n';
+  // `<img src="data:…">`: se guarda en media/ con `saveData`; sin él (o si falla) se descarta, nunca base64 dentro del .md
+  const dom = new DOMParser().parseFromString(sanitize(html), 'text/html');
+  for (const im of [...dom.querySelectorAll('img[src^="data:" i]')]) {
+    const m = /^data:(image\/(?:png|jpe?g|gif|webp|bmp|avif));base64,([\s\S]*)$/i.exec(im.getAttribute('src')!.trim());
+    let name: string | null = null;
+    try { if (m && saveData) name = await saveData(new Blob([Uint8Array.from(atob(m[2]!), (c) => c.charCodeAt(0))], { type: m[1]!.toLowerCase().replace('jpg', 'jpeg') })); } catch { /* base64 inválido: se descarta */ }
+    if (name) im.setAttribute('src', `media:${name}`); else im.remove();
+  }
+  return td.turndown(dom.body.innerHTML).replace(/^(\s*)([-*]|\d+\.)\s{2,}/gm, '$1$2 ').replace(/\n{3,}/g, '\n\n').trim() + '\n';
 }
 
 export async function docxToMarkdown(bytes: Uint8Array): Promise<{ md: string; images: { name: string; data: Uint8Array }[] }> {
