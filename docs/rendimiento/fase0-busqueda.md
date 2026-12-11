@@ -28,3 +28,14 @@ Tras editar 1 nota (`fase1-sync.json`, 3 corridas):
 
 Pasa el criterio del 15 % sobre el paso de indexado. Lo que ve el usuario en L sigue dominado por leer textos (≈ 1.9 s en frío, ya cubierto por `textcache`), así que la ganancia visible es la del reindexado tras cada cambio (Notas y Asistente). `ensureIndex` del Asistente ya usa `sync` (Fase 5, cambio 1).
 Fase 2: se descarta por ahora (consulta ≈ 17 ms; no hay 15 % que ganar).
+
+## Fase 4 · búsqueda en PDF con Worker: descartada
+Primera búsqueda, PDF de 300 páginas, Chromium, 5 corridas (`fase4-antes.json`, `fase4-despues.json`):
+
+| | Mediana |
+|---|---|
+| Hilo principal (actual, cede cada 4 páginas) | 636.8 ms |
+| Worker (pdfjs + copia del archivo) | 736.5 ms (+16 %, peor) |
+
+Criterio del 15 % no cumplido: no se conserva el cambio. Queda la medición (`ONLY=busqueda-pdf`, `scripts/pdf-fixture.mjs`) y el bucle movido a `src/pdf/text.ts`. No medido: extraer en segundo plano al abrir y buscar mucho después.
+Consecuencia: Fase 5 cambio 2 (reutilizar caché de PDF del chat) queda sin base y se omite.
