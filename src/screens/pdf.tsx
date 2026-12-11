@@ -84,11 +84,17 @@ export function PdfViewer(props: { path: string; page?: number }) {
   const acts = useRef<{ undo: Act[]; redo: Act[] }>({ undo: [], redo: [] });
   const saveT = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const pendingSave = useRef<{ path: string; json: string } | null>(null);
+  const saveSeq = useRef(0); // número de la última escritura lanzada: una vieja que falla no restaura su JSON
   /** Escribe ya lo pendiente (también al salir antes de los 400 ms: no se pierde lo recién anotado). */
   const flushSave = () => {
     const p = pendingSave.current;
     pendingSave.current = null;
-    if (p) void app.vault.write(p.path, p.json);
+    if (!p) return;
+    const seq = ++saveSeq.current;
+    void app.vault.write(p.path, p.json).catch((e) => {
+      if (seq === saveSeq.current) pendingSave.current ??= p; // no se pierde: el siguiente guardado o salida lo reintenta
+      app.toast(errMsg(e));
+    });
   };
   const [, bump] = useState(0);
   // Prompt 11 · Fase 3: virtualización (alturas, ventana, cola de render, presupuesto de píxeles)
@@ -110,7 +116,7 @@ export function PdfViewer(props: { path: string; page?: number }) {
         // Prompt 11: por rangos sobre el File (sin leer el archivo entero ni copiarlo)
         const file = await fileOf(app.vault, props.path);
         fp.current = await fingerprintFile(file);
-        const o = await openPdfFile(file);
+        const o = await openPdfFile(file, (e) => app.toast(errMsg(e)));
         if (gone) return void o.destroy();
         opened = o;
         const d = o.doc as unknown as PDFDoc;
@@ -135,7 +141,7 @@ export function PdfViewer(props: { path: string; page?: number }) {
         // alturas: proporción de la pág. 1 (o la guardada) y las excepciones medidas antes; cero getPage de páginas lejanas
         const meta = await updatePdfMeta(app.vault, props.path, { pages: d.numPages, opened: Date.now() });
         let ratio = meta.ratio;
-        if (!ratio) { const p1 = await d.getPage(1); const v = p1.getViewport({ scale: 1 }); ratio = v.height / v.width; p1.cleanup(); void updatePdfMeta(app.vault, props.path, { ratio }); }
+        if (!ratio) { const p1 = await d.getPage(1); const v = p1.getViewport({ scale: 1 }); ratio = v.height / v.width; p1.cleanup(); void updatePdfMeta(app.vault, props.path, { ratio }).catch(() => {}); }
         heights.current = new Heights(d.numPages, ratio, meta.aspects ?? {});
         bump((x) => x + 1);
         if (!props.page && meta.last && meta.last > 1) { setCur(meta.last); setTimeout(() => goTo(meta.last!, d.numPages), 350); }
@@ -158,7 +164,7 @@ export function PdfViewer(props: { path: string; page?: number }) {
   // última página vista (para volver ahí)
   useEffect(() => {
     if (!doc) return;
-    const tm = setTimeout(() => void updatePdfMeta(app.vault, props.path, { last: cur, pages: doc.numPages }), 800);
+    const tm = setTimeout(() => void updatePdfMeta(app.vault, props.path, { last: cur, pages: doc.numPages }).catch(() => {}), 800);
     return () => clearTimeout(tm);
   }, [cur, doc]);
 
@@ -199,7 +205,7 @@ export function PdfViewer(props: { path: string; page?: number }) {
     if (mode === 'scroll' && b && top < b.scrollTop) b.scrollTop += delta;
     bump((x) => x + 1);
     clearTimeout(aspectT.current);
-    aspectT.current = setTimeout(() => void updatePdfMeta(app.vault, props.path, { aspects: h.exceptions(h.ratio(1)) }), 1500);
+    aspectT.current = setTimeout(() => void updatePdfMeta(app.vault, props.path, { aspects: h.exceptions(h.ratio(1)) }).catch(() => {}), 1500);
   };
   // prioridad de los renders pendientes: la página central primero
   const curRef = useRef(cur);
@@ -459,7 +465,7 @@ function SearchBox(p: { doc: PDFDoc; path: string; hash: { size: number; hash: s
       const out = await textsMain(doc, (done) => setProg({ done, total: doc.numPages }), () => token === finding.current);
       if (!out) return; // cancelada (nueva búsqueda o el visor se cerró)
       all = out;
-      void app.vault.write(cacheFile, JSON.stringify(out));
+      void app.vault.write(cacheFile, JSON.stringify(out)).catch(() => {}); // caché reconstruible
     }
     texts.current = { doc, t: all };
     if (token !== finding.current) return;
@@ -699,7 +705,9 @@ const Page = memo(function Page(p: PageProps) {
         if (TL && !signal.aborted) {
           // la capa nueva se arma junto a la vieja y la reemplaza al terminar (sin parpadeo); si se cancela, se descarta
           const old = [...tl.childNodes];
-          const layer = new TL({ textContentSource: await pg.getTextContent(), container: tl, viewport: cssVp });
+          const textContentSource = await pg.getTextContent();
+          if (signal.aborted) return;
+          const layer = new TL({ textContentSource, container: tl, viewport: cssVp });
           const stop = () => layer.cancel();
           signal.addEventListener('abort', stop);
           try { await layer.render(); old.forEach((x) => x.remove()); } catch { [...tl.childNodes].filter((x) => !old.includes(x)).forEach((x) => x.remove()); }

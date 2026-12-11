@@ -20,8 +20,8 @@ export async function fileOf(vault: FileSource, path: string): Promise<File> {
   return new File([(await vault.read(path)) as BlobPart], path.split('/').pop() ?? 'doc.pdf');
 }
 
-/** Abre por rangos. `destroy()` libera el documento y su worker. */
-export async function openPdfFile(file: Blob): Promise<{ doc: PDFDoc; destroy: () => Promise<void> }> {
+/** Abre por rangos. `destroy()` libera el documento y su worker. `onError`: fallo de lectura tras abrir (ya reintentado una vez). */
+export async function openPdfFile(file: Blob, onError?: (e: unknown) => void): Promise<{ doc: PDFDoc; destroy: () => Promise<void> }> {
   const lib = await pdfjs();
   const head = new Uint8Array(await file.slice(0, Math.min(file.size, RANGE_CHUNK)).arrayBuffer());
   let onFail: (e: unknown) => void = () => {};
@@ -32,8 +32,13 @@ export async function openPdfFile(file: Blob): Promise<{ doc: PDFDoc; destroy: (
   transport.requestDataRange = (begin: number, end: number) => {
     perf.inc('rangeReads');
     perf.inc('rangeBytes', end - begin);
-    // si la lectura falla, pdf.js esperaría ese rango para siempre: se aborta y el error llega a quien abre
-    void file.slice(begin, end).arrayBuffer().then((b) => transport.onDataRange(begin, new Uint8Array(b))).catch((e) => { if (opened) return; onFail(e); void task.destroy(); });
+    // si la lectura falla, pdf.js esperaría ese rango para siempre: se reintenta una vez; si vuelve a fallar
+    // se destruye la tarea (los trabajos colgados terminan y liberan su hueco) y el error llega a quien abre
+    const read = () => file.slice(begin, end).arrayBuffer();
+    void read().catch(read).then((b) => transport.onDataRange(begin, new Uint8Array(b)), (e) => {
+      if (!opened) onFail(e); else onError?.(e);
+      void task.destroy();
+    }).catch(() => {}); // onDataRange puede lanzar tras destroy: no es un rechazo sin atender
   };
   const task = lib.getDocument({ range: transport, rangeChunkSize: RANGE_CHUNK, disableAutoFetch: true, disableStream: true });
   const doc = countGetPage(await Promise.race([task.promise, failed]));
