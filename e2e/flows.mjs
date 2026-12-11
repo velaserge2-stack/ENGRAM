@@ -66,7 +66,7 @@ try {
   const before = await page.getByRole('timer').textContent();
   await page.reload();
   await page.goto(URL_ + '?app#/simulacros');
-  await page.getByRole('link', { name: 'Continuar simulacro' }).click();
+  await page.getByRole('link', { name: /^Continuar/ }).click();
   await page.getByRole('timer').waitFor();
   const answered = await page.locator('.qnav button.answered').count();
   const after = await page.getByRole('timer').textContent();

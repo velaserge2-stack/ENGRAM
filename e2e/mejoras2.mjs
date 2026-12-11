@@ -178,7 +178,7 @@ try {
     await page.locator('.win').first().waitFor();
     check(await page.getByRole('button', { name: 'Minimizar Estudio' }).count() === 1, 'la sesión de estudio tiene botón de minimizar');
     await addPanel(page, 'Simulacro');
-    await page.getByRole('link', { name: 'Continuar simulacro' }).waitFor();
+    await page.getByRole('link', { name: /^Continuar/ }).waitFor();
     check(true, 'el panel de simulacro ofrece continuar el intento en curso');
     await page.getByRole('button', { name: 'Minimizar todos' }).first().click();
     await page.waitForTimeout(300);
