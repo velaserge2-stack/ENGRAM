@@ -25,7 +25,10 @@ export function createDeck(vault: VaultAdapter, name: string, folder = ''): Prom
 }
 
 /** Añade un bloque de tarjeta al final del mazo con ID nuevo. */
-export async function appendCard(vault: VaultAdapter, deckPath: string, block: string, col: Collection | null): Promise<string> {
+export function appendCard(vault: VaultAdapter, deckPath: string, block: string, col: Collection | null): Promise<string> {
+  return serialFile(vault, deckPath, () => appendCardNow(vault, deckPath, block, col));
+}
+async function appendCardNow(vault: VaultAdapter, deckPath: string, block: string, col: Collection | null): Promise<string> {
   // si el mazo está abierto en un editor (NoteStore), se añade sobre ese documento y se guarda ya
   const open = noteStore.peek(deckPath);
   const text = open ?? (await readTextOr(vault, deckPath, ''));
@@ -40,7 +43,10 @@ export async function appendCard(vault: VaultAdapter, deckPath: string, block: s
   return id;
 }
 
-export async function setDeckMeta(vault: VaultAdapter, deckPath: string, patch: Record<string, string | number | string[] | null>): Promise<void> {
+export function setDeckMeta(vault: VaultAdapter, deckPath: string, patch: Record<string, string | number | string[] | null>): Promise<void> {
+  return serialFile(vault, deckPath, () => setDeckMetaNow(vault, deckPath, patch));
+}
+async function setDeckMetaNow(vault: VaultAdapter, deckPath: string, patch: Record<string, string | number | string[] | null>): Promise<void> {
   // como `appendCard`: si el mazo está abierto en un editor, el cambio va sobre ese documento (si no, su guardado lo deshace)
   const open = noteStore.peek(deckPath);
   const text = open ?? (await readTextOr(vault, deckPath, ''));
